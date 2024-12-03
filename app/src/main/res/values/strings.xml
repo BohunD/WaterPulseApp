@@ -1,3 +1,16 @@
 <resources>
     <string name="app_name">WaterPulse</string>
+    <string name="next">Next</string>
+    <string name="get_pro">Get Pro</string>
+    <string name="skip">Skip</string>
+    <string name="water_pulse">Water Pulse</string>
+    <string name="welcome_aboard_with_waterpulse_tracking_your_water_intake_has_never_been_easier_let_s_hydrate_smart">Welcome aboard! With WaterPulse, tracking your water intake has never been easier. Let\'s hydrate smart! 💧</string>
+    <string name="water_tracking">Water Tracking</string>
+    <string name="keep_your_hydration_on_point_with_our_easy_to_use_tracking_features">Keep your hydration on point with our easy-to-use tracking features! 🚰</string>
+    <string name="set_reminder">Set Reminder</string>
+    <string name="set_reminders_to_hydrate_regularly_and_keep_your_body_happy_and_healthy">Set reminders to hydrate regularly and keep your body happy and healthy! ⏰</string>
+    <string name="rich_your_goals">Rich your Goals</string>
+    <string name="set_your_hydration_goals_and_achieve_them_with_our_supportive_features_you_got_this">Set your hydration goals and achieve them with our supportive features. You got this! 🥇</string>
+    <string name="become_pro">Become PRO</string>
+    <string name="upgrade_to_pro_for_advanced_features_and_deeper_hydration_insights_go_pro">Upgrade to PRO for advanced features and deeper hydration insights. Go PRO! 🚀</string>
 </resources>

@@ -1,4 +1,5 @@
 [versions]
+accompanistPager = "1.1.0"
 agp = "8.7.2"
 coreSplashscreen = "1.0.1"
 hiltCompiler = "2.51.1"
@@ -21,11 +22,14 @@ firebaseAuthKtx = "23.1.0"
 firebaseStorageKtx = "21.0.1"
 hilt = "2.51.1"
 androidxHiltNavigationCompose = "1.2.0"
+pagingRuntimeKtx = "3.3.4"
 
 
 
 [libraries]
+accompanist-pager = { module = "com.google.accompanist:accompanist-pager", version.ref = "accompanistPager" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-paging-runtime-ktx = { module = "androidx.paging:paging-runtime-ktx", version.ref = "pagingRuntimeKtx" }
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
 dagger-hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hiltCompiler" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }

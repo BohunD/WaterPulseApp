@@ -66,8 +66,8 @@ dependencies {
     implementation(libs.firebase.auth.ktx)
     implementation(libs.firebase.auth)
 
+    implementation (libs.androidx.paging.runtime.ktx)
     implementation (libs.androidx.core.splashscreen)
-
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

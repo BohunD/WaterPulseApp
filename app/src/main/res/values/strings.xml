@@ -21,5 +21,8 @@
     <string name="and">" and "</string>
     <string name="privacy_policy">Privacy Policy</string>
     <string name="by_continuing_you_agree_with">By continuing you agree with</string>
-    <string name="terms_conditions"><![CDATA[Terms & Conditions]]></string>
+    <string name="terms_conditions">Terms &amp; Conditions</string>
+    <string name="complete_registration">Complete\nRegistration</string>
+    <string name="enter_your_name">Enter your name</string>
+    <string name="your_name">Your Name</string>
 </resources>

@@ -1,0 +1,77 @@
+package com.waterpulse.app.presentation.common
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.waterpulse.app.R
+
+@Composable
+fun RoundedButton(
+    text: String,
+    containerColorId: Int,
+    textColorId: Int,
+    paddingValues: PaddingValues,
+    buttonWidth: Dp? = null,
+    iconId: Int? = null,
+    iconHeight: Dp? = null,
+    iconWidth: Dp? = null,
+    iconPaddingStart: Dp? = null,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .padding(paddingValues)
+            .height(56.dp)
+            .clip(RoundedCornerShape(46.dp))
+            .background(colorResource(containerColorId))
+            .clickable { onClick() }
+            .then(
+                buttonWidth?.let { Modifier.width(it) } ?: Modifier.fillMaxWidth()
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        if (iconId != null && iconHeight != null && iconWidth != null && iconPaddingStart != null) {
+            Icon(
+                painter = painterResource(iconId),
+                tint = colorResource(textColorId),
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(start = iconPaddingStart)
+                    .align(Alignment.CenterStart)
+                    .height(iconHeight)
+                    .width(iconWidth)
+            )
+        }
+        Text(
+            text = text,
+            style = TextStyle(
+                fontSize = 18.sp,
+                lineHeight = 24.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(700),
+                color = colorResource(textColorId),
+            ),
+        )
+    }
+}

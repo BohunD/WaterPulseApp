@@ -53,11 +53,11 @@ fun LoginScreen(
             .gradientBackground(
                 colors = listOf(
                     colorResource(R.color.GradientBlue),
-                    colorResource(R.color.white),
-                    colorResource(R.color.white),
-                    colorResource(R.color.white),
-                    colorResource(R.color.white),
-                    colorResource(R.color.white),
+                    colorResource(R.color.MainBG),
+                    colorResource(R.color.MainBG),
+                    colorResource(R.color.MainBG),
+                    colorResource(R.color.MainBG),
+                    colorResource(R.color.MainBG),
                 ),
                 angle = 270f
             )

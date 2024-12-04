@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -57,8 +58,7 @@ fun OnboardingContent(list: List<OnboardingPagerItem>,onGetPro: () -> Unit, onSk
 
         Modifier
             .fillMaxSize()
-            .background(Color.White)
-
+            .background(colorResource(R.color.MainBG))
             .padding(top = 37.dp)
             .verticalScroll(rememberScrollState()),
 
@@ -103,12 +103,14 @@ private fun OnboardingText(
         Text(
             text = list[currentIndex].headerText,
             fontSize = 32.sp,
+            color = colorResource(R.color.ThemeRelatedContent),
             fontFamily = FontFamily(Font(R.font.nunito_bold)),
             fontWeight = FontWeight(900),
             modifier = Modifier.padding(top = 10.dp)
         )
         Text(
             text = list[currentIndex].bodyText,
+            color = colorResource(R.color.ThemeRelatedContent),
             fontSize = 16.sp,
             lineHeight = 24.sp,
             fontFamily = FontFamily(Font(R.font.nunito)),

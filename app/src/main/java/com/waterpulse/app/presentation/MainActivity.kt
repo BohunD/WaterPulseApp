@@ -10,7 +10,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.rememberNavController
 import com.waterpulse.app.presentation.navigation.MainNavigation
 import com.waterpulse.app.presentation.onboarding.ONBOARDING_ROUTE
-import com.waterpulse.app.presentation.onboarding.OnboardingScreen
 import com.waterpulse.app.ui.theme.WaterPulseTheme
 
 class MainActivity : ComponentActivity() {
@@ -27,3 +26,5 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+

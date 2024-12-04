@@ -56,16 +56,17 @@ fun OnboardingContent(list: List<OnboardingPagerItem>,onGetPro: () -> Unit, onSk
     Column(
 
         Modifier
-            .padding(top = 37.dp)
             .fillMaxSize()
             .background(Color.White)
+
+            .padding(top = 37.dp)
             .verticalScroll(rememberScrollState()),
 
         ) {
         LaunchedEffect(pagerState.currentPage) {
             currentIndex = pagerState.currentPage
         }
-        Column(modifier = Modifier.weight(2.3f)) {
+        Column(modifier = Modifier.weight(2.6f)) {
             OnboardingPager(pagerState, list)
         }
         Column(modifier = Modifier.weight(2f)) {
@@ -125,9 +126,10 @@ private fun OnboardingPager(
     HorizontalPager(
         state = pagerState,
         key = { list[it].imageId },
-        contentPadding = PaddingValues(horizontal = 20.dp),
+        contentPadding = PaddingValues(horizontal = 30.dp),
         pageSpacing = 10.dp,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxHeight().fillMaxWidth()
+
     ) { index ->
         val pageOffset = pagerState.currentPage - index + pagerState.currentPageOffsetFraction
         val scale = 0.9f + (1 - abs(pageOffset)) * 0.1f
@@ -135,13 +137,14 @@ private fun OnboardingPager(
             painter = painterResource(id = list[index].imageId),
             contentDescription = null,
             modifier = Modifier
+                .graphicsLayer {
+                    scaleY = scale
+                }
                 .clip(RoundedCornerShape(32.dp))
                 .fillMaxWidth()
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(32.dp))
-                .graphicsLayer {
-                    scaleY = scale
-                },
+                ,
+
             contentScale = ContentScale.FillBounds,
         )
     }

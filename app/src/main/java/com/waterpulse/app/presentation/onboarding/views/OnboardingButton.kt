@@ -48,7 +48,7 @@ internal fun OnboardingButtonsBox(
             )
         }
         OnboardingButton(
-            padding = PaddingValues(start = 24.dp, top = 8.dp, end = 24.dp, bottom = 40.dp),
+            padding = PaddingValues(start = 24.dp, top = 8.dp, end = 24.dp, bottom = 30.dp),
             colorId = R.color.PrimaryColorPrimary,
             textColorId = R.color.white,
             text =

@@ -13,4 +13,13 @@
     <string name="set_your_hydration_goals_and_achieve_them_with_our_supportive_features_you_got_this">Set your hydration goals and achieve them with our supportive features. You got this! 🥇</string>
     <string name="become_pro">Become PRO</string>
     <string name="upgrade_to_pro_for_advanced_features_and_deeper_hydration_insights_go_pro">Upgrade to PRO for advanced features and deeper hydration insights. Go PRO! 🚀</string>
+    <string name="login_to_continue">Login to continue</string>
+    <string name="continue_with_facebook">Continue with Facebook</string>
+    <string name="explore_as_guest">Explore as Guest</string>
+    <string name="continue_with_google">Continue with Google</string>
+    <string name="if_you_continue_as_a_guest_you_may_lose_your_progress">If you continue as a guest, you may lose your progress</string>
+    <string name="and">" and "</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="by_continuing_you_agree_with">By continuing you agree with</string>
+    <string name="terms_conditions"><![CDATA[Terms & Conditions]]></string>
 </resources>

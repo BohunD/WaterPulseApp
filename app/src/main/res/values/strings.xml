@@ -25,4 +25,12 @@
     <string name="complete_registration">Complete\nRegistration</string>
     <string name="enter_your_name">Enter your name</string>
     <string name="your_name">Your Name</string>
+    <string name="enter_your_age">Enter your age</string>
+    <string name="this_amount_we_will_use_to_motivate_you_and_count_success">This amount we will use to motivate you and count success</string>
+    <string name="years">years</string>
+    <string name="minus">-</string>
+    <string name="plus">+</string>
+    <string name="kg">kg</string>
+    <string name="enter_your_weight">Enter your weight</string>
+    <string name="_0">0</string>
 </resources>

@@ -28,7 +28,7 @@ fun MainNavigation(
             onPrivacyPolicy={}
         )
         enterNameScreenScreen { navController.navigateToEnterAge() }
-        enterAgeScreenScreen { navController.navigateToEnterWeight()
-        enterWeightScreenScreen {  }}
+        enterAgeScreenScreen { navController.navigateToEnterWeight()}
+        enterWeightScreenScreen {  }
     }
 }

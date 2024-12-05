@@ -16,7 +16,8 @@ class EnterNameViewModel @Inject constructor(): ViewModel(),
             setName(name = event.name)
         }
 
-        EnterNameContract.Event.SaveName -> TODO()
+        EnterNameContract.Event.SaveName -> {//TODO
+         }
     }
 
     private fun setName(name: String){

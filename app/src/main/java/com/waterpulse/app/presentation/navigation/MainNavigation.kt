@@ -6,6 +6,12 @@ import androidx.navigation.compose.NavHost
 import com.waterpulse.app.presentation.login.loginScreen
 import com.waterpulse.app.presentation.login.navigateToLogin
 import com.waterpulse.app.presentation.onboarding.onboardingScreen
+import com.waterpulse.app.presentation.registration.enterAge.enterAgeScreenScreen
+import com.waterpulse.app.presentation.registration.enterAge.navigateToEnterAge
+import com.waterpulse.app.presentation.registration.enterName.enterNameScreenScreen
+import com.waterpulse.app.presentation.registration.enterName.navigateToEnterName
+import com.waterpulse.app.presentation.registration.enterWeight.enterWeightScreenScreen
+import com.waterpulse.app.presentation.registration.enterWeight.navigateToEnterWeight
 
 @Composable
 fun MainNavigation(
@@ -17,9 +23,12 @@ fun MainNavigation(
         loginScreen(
             onContinueWithGoogle={},
             onContinueWithFacebook={},
-            onExploreAsGuest={},
+            onExploreAsGuest={navController.navigateToEnterName()},
             onTermsAndConditions={},
             onPrivacyPolicy={}
         )
+        enterNameScreenScreen { navController.navigateToEnterAge() }
+        enterAgeScreenScreen { navController.navigateToEnterWeight()}
+        enterWeightScreenScreen {  }
     }
 }

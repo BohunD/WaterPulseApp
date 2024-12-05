@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
+import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.util.gradientBackground
 
 @Composable
@@ -50,24 +52,13 @@ fun LoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .gradientBackground(
-                colors = listOf(
-                    colorResource(R.color.GradientBlue),
-                    colorResource(R.color.white),
-                    colorResource(R.color.white),
-                    colorResource(R.color.white),
-                    colorResource(R.color.white),
-                    colorResource(R.color.white),
-                ),
-                angle = 270f
-            )
-            .padding(horizontal = 24.dp)
+            .lightGradientBackground()
+            .padding(start = 24.dp,end = 24.dp, top = 72.dp ),
 
     ) {
         Image(
             painter = painterResource(R.drawable.ic_logo), contentDescription = null,
             modifier = Modifier
-                .padding(top = 26.dp)
                 .width(57.78048.dp)
                 .height(69.dp)
         )
@@ -81,7 +72,7 @@ fun LoginScreen(
             modifier = Modifier.padding(top = 32.dp)
 
         )
-        LoginButton(
+        RoundedButton(
             text = stringResource(R.string.continue_with_google),
             iconId = R.drawable.ic_google,
             containerColorId = R.color.RedGoogleBtn,
@@ -93,7 +84,7 @@ fun LoginScreen(
         ) {
             onContinueWithGoogle()
         }
-        LoginButton(
+        RoundedButton(
             text = stringResource(R.string.continue_with_facebook),
             iconId = R.drawable.ic_facebook,
             containerColorId = R.color.BlueFacebookBtn,
@@ -106,7 +97,7 @@ fun LoginScreen(
             onContinueWithFacebook()
         }
         DashedLine()
-        LoginButton(
+        RoundedButton(
             text = stringResource(R.string.explore_as_guest),
             iconId = R.drawable.ic_guest,
             containerColorId = R.color.ThemeRelatedBG,
@@ -140,63 +131,22 @@ fun LoginScreen(
 
 @Composable
 private fun BottomText(onTermsAndConditions: () -> Unit, onPrivacyPolicy: () -> Unit) {
-    GrayTextBottom(stringResource(R.string.by_continuing_you_agree_with))
-    Row(
-        modifier = Modifier
-            .padding(bottom = 40.dp, top = 4.dp)
-            .fillMaxWidth(), horizontalArrangement = Arrangement.Center
-    ) {
-        UnderlinedText(stringResource(R.string.terms_conditions), onTermsAndConditions)
-        GrayTextBottom(stringResource(R.string.and))
-        UnderlinedText(stringResource(R.string.privacy_policy), onPrivacyPolicy)
-    }
-}
-
-
-@Composable
-fun LoginButton(
-    text: String,
-    iconId: Int,
-    containerColorId: Int,
-    textColorId: Int,
-    paddingValues: PaddingValues,
-    iconHeight: Dp,
-    iconWidth: Dp,
-    iconPaddingStart: Dp,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier = Modifier
-            .padding(paddingValues)
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(46.dp))
-            .background(colorResource(containerColorId))
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            painter = painterResource(iconId),
-            tint = colorResource(textColorId),
-            contentDescription = null,
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        GrayTextBottom(stringResource(R.string.by_continuing_you_agree_with))
+        Row(
             modifier = Modifier
-                .padding(start = iconPaddingStart)
-                .align(Alignment.CenterStart)
-                .height(iconHeight)
-                .width(iconWidth)
-        )
-        Text(
-            text = text,
-            style = TextStyle(
-                fontSize = 18.sp,
-                lineHeight = 24.sp,
-                fontFamily = FontFamily(Font(R.font.nunito)),
-                fontWeight = FontWeight(700),
-                color = colorResource(textColorId),
-            ),
-            modifier = Modifier.padding(vertical = 16.dp)
-        )
+                .padding(bottom = 40.dp, top = 4.dp)
+                .fillMaxWidth(), horizontalArrangement = Arrangement.Center
+        ) {
+            UnderlinedText(stringResource(R.string.terms_conditions), onTermsAndConditions)
+            GrayTextBottom(stringResource(R.string.and))
+            UnderlinedText(stringResource(R.string.privacy_policy), onPrivacyPolicy)
+        }
     }
 }
+
+
+
 
 @Composable
 private fun DashedLine() {
@@ -221,8 +171,7 @@ private fun DashedLine() {
 private fun GrayTextBottom(text: String) {
     Text(
         text = text,
-        modifier = Modifier
-            .fillMaxWidth(),
+        modifier = Modifier,
         style = TextStyle(
             fontSize = 14.sp,
             lineHeight = 24.sp,
@@ -252,3 +201,17 @@ private fun UnderlinedText(text: String, onClick: () -> Unit) {
         modifier = Modifier.clickable { onClick() }
     )
 }
+
+@Composable
+fun Modifier.lightGradientBackground() = Modifier.gradientBackground(
+    colors = listOf(
+        colorResource(R.color.GradientBlue),
+        colorResource(R.color.MainBG),
+        colorResource(R.color.MainBG),
+        colorResource(R.color.MainBG),
+        colorResource(R.color.MainBG),
+        colorResource(R.color.MainBG),
+        colorResource(R.color.MainBG),
+    ),
+    angle = 270f
+)

@@ -7,11 +7,13 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="MainBG">#FFFFFFFF</color>
     <color name="splashBG">#0c1220</color>
     <color name="PrimaryColorPrimaryBG">#331675FF</color>
     <color name="PrimaryColorPrimary">#1675FF</color>
     <color name="ThemeRelatedBG">#EFEFF3</color>
     <color name="ThemeRelatedContent">#141A1E</color>
+    <color name="ThemeRelatedTertiary">#DDE2E8</color>
     <color name="ThemeRelatedSecondary">#898C8E</color>
     <color name="GradientBlue">#a3c8ff</color>
     <color name="RedGoogleBtn">#EE3D2E</color>

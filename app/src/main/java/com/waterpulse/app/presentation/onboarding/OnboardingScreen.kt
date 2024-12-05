@@ -2,6 +2,7 @@ package com.waterpulse.app.presentation.onboarding
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -28,16 +29,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
+import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.onboarding.util.Constants
 import com.waterpulse.app.presentation.onboarding.util.OnboardingPagerItem
-import com.waterpulse.app.presentation.onboarding.views.OnboardingButtonsBox
 import com.waterpulse.app.presentation.onboarding.views.PagerIndicator
 import kotlin.math.abs
 
@@ -57,9 +60,8 @@ fun OnboardingContent(list: List<OnboardingPagerItem>,onGetPro: () -> Unit, onSk
 
         Modifier
             .fillMaxSize()
-            .background(Color.White)
-
-            .padding(top = 37.dp)
+            .background(colorResource(R.color.MainBG))
+            .padding(top = 65.dp)
             .verticalScroll(rememberScrollState()),
 
         ) {
@@ -97,23 +99,24 @@ private fun OnboardingText(
             .fillMaxWidth()
     ) {
         PagerIndicator(
-            modifier = Modifier.padding(top = 25.dp),
+            modifier = Modifier.padding(top = 20.dp),
             pagerState = pagerState,
         )
         Text(
             text = list[currentIndex].headerText,
             fontSize = 32.sp,
+            color = colorResource(R.color.ThemeRelatedContent),
             fontFamily = FontFamily(Font(R.font.nunito_bold)),
             fontWeight = FontWeight(900),
             modifier = Modifier.padding(top = 10.dp)
         )
         Text(
             text = list[currentIndex].bodyText,
+            color = colorResource(R.color.ThemeRelatedContent),
             fontSize = 16.sp,
             lineHeight = 24.sp,
             fontFamily = FontFamily(Font(R.font.nunito)),
             fontWeight = FontWeight(600),
-            modifier = Modifier.padding(top = 15.dp)
         )
     }
 }
@@ -150,3 +153,47 @@ private fun OnboardingPager(
     }
 }
 
+@Composable
+internal fun OnboardingButtonsBox(
+    currentIndex: Int,
+    list: List<OnboardingPagerItem>,
+    onNextClicked: () -> Unit,
+    onGetPro: () -> Unit, onSkip: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Bottom
+    ) {
+        if (currentIndex == list.size - 1) {
+            RoundedButton(
+                paddingValues = PaddingValues(start = 24.dp, top = 8.dp, end = 24.dp),
+                containerColorId = R.color.ThemeRelatedBG,
+                textColorId = R.color.ThemeRelatedContent,
+                text = stringResource(R.string.skip),
+            ) {
+                onSkip()
+            }
+
+        }
+        RoundedButton(
+            paddingValues = PaddingValues(start = 24.dp, top = 8.dp, end = 24.dp, bottom = 40.dp),
+            containerColorId = R.color.PrimaryColorPrimary,
+            textColorId = R.color.white,
+            text =
+            if (currentIndex == list.size - 1) {
+                stringResource(R.string.get_pro)
+            } else {
+                stringResource(
+                    R.string.next
+                )
+            }
+        )
+        {
+            if (currentIndex < list.size - 1) {
+                onNextClicked()
+            } else {
+                onGetPro()
+            }
+        }
+
+    }
+}

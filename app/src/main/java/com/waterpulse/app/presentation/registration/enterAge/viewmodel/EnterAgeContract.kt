@@ -1,0 +1,23 @@
+package com.waterpulse.app.presentation.registration.enterAge.viewmodel
+
+import javax.annotation.concurrent.Immutable
+
+interface EnterAgeContract {
+    @Immutable
+    data class State(
+        val currentAge: String = "20",
+        val buttonEnabled: Boolean = true
+    )
+
+    sealed interface Event{
+        data class SetAge(val age: String): Event
+        data object SaveAge: Event
+        data object IncrementAge: Event
+        data object DecrementAge: Event
+
+    }
+
+    sealed interface Effect{
+
+    }
+}

@@ -1,36 +1,3 @@
 <resources>
     <string name="app_name">WaterPulse</string>
-    <string name="next">Next</string>
-    <string name="get_pro">Get Pro</string>
-    <string name="skip">Skip</string>
-    <string name="water_pulse">Water Pulse</string>
-    <string name="welcome_aboard_with_waterpulse_tracking_your_water_intake_has_never_been_easier_let_s_hydrate_smart">Welcome aboard! With WaterPulse, tracking your water intake has never been easier. Let\'s hydrate smart! 💧</string>
-    <string name="water_tracking">Water Tracking</string>
-    <string name="keep_your_hydration_on_point_with_our_easy_to_use_tracking_features">Keep your hydration on point with our easy-to-use tracking features! 🚰</string>
-    <string name="set_reminder">Set Reminder</string>
-    <string name="set_reminders_to_hydrate_regularly_and_keep_your_body_happy_and_healthy">Set reminders to hydrate regularly and keep your body happy and healthy! ⏰</string>
-    <string name="rich_your_goals">Rich your Goals</string>
-    <string name="set_your_hydration_goals_and_achieve_them_with_our_supportive_features_you_got_this">Set your hydration goals and achieve them with our supportive features. You got this! 🥇</string>
-    <string name="become_pro">Become PRO</string>
-    <string name="upgrade_to_pro_for_advanced_features_and_deeper_hydration_insights_go_pro">Upgrade to PRO for advanced features and deeper hydration insights. Go PRO! 🚀</string>
-    <string name="login_to_continue">Login to continue</string>
-    <string name="continue_with_facebook">Continue with Facebook</string>
-    <string name="explore_as_guest">Explore as Guest</string>
-    <string name="continue_with_google">Continue with Google</string>
-    <string name="if_you_continue_as_a_guest_you_may_lose_your_progress">If you continue as a guest, you may lose your progress</string>
-    <string name="and">" and "</string>
-    <string name="privacy_policy">Privacy Policy</string>
-    <string name="by_continuing_you_agree_with">By continuing you agree with</string>
-    <string name="terms_conditions">Terms &amp; Conditions</string>
-    <string name="complete_registration">Complete\nRegistration</string>
-    <string name="enter_your_name">Enter your name</string>
-    <string name="your_name">Your Name</string>
-    <string name="enter_your_age">Enter your age</string>
-    <string name="this_amount_we_will_use_to_motivate_you_and_count_success">This amount we will use to motivate you and count success</string>
-    <string name="years">years</string>
-    <string name="minus">-</string>
-    <string name="plus">+</string>
-    <string name="kg">kg</string>
-    <string name="enter_your_weight">Enter your weight</string>
-    <string name="_0">0</string>
 </resources>

@@ -12,6 +12,8 @@ import com.waterpulse.app.presentation.registration.enterName.enterNameScreenScr
 import com.waterpulse.app.presentation.registration.enterName.navigateToEnterName
 import com.waterpulse.app.presentation.registration.enterWeight.enterWeightScreenScreen
 import com.waterpulse.app.presentation.registration.enterWeight.navigateToEnterWeight
+import com.waterpulse.app.presentation.registration.setupDailyGoal.navigateToSetupDailyGoal
+import com.waterpulse.app.presentation.registration.setupDailyGoal.setupDailyGoalScreenScreen
 
 @Composable
 fun MainNavigation(
@@ -29,6 +31,7 @@ fun MainNavigation(
         )
         enterNameScreenScreen { navController.navigateToEnterAge() }
         enterAgeScreenScreen { navController.navigateToEnterWeight()}
-        enterWeightScreenScreen {  }
+        enterWeightScreenScreen ( onWatchAd={}, onGetPro={}, onEnterManually={navController.navigateToSetupDailyGoal(false)} )
+        setupDailyGoalScreenScreen {  }
     }
 }

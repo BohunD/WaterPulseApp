@@ -33,4 +33,15 @@
     <string name="kg">kg</string>
     <string name="enter_your_weight">Enter your weight</string>
     <string name="_0">0</string>
+    <string name="calculate_your_water_daily_goal">Calculate your\nwater Daily Goal</string>
+    <string name="we_will_calculate_your_daily_water_goal_on_our_servers_with_ai_assistant">We will calculate your daily water goal on our servers, with AI assistant</string>
+    <string name="watch_add_calculate_free"><![CDATA[Watch Ad & Calculate Free]]></string>
+    <string name="enter_manually">Enter Manually</string>
+    <string name="setup_water_daily_goal">Setup Water\nDaily Goal</string>
+    <string name="ml">mL</string>
+    <string name="health_experts_used_to_recommend_eight_glasses_which_equals_about_2_000_liters">Health experts used to recommend eight glasses, which equals about 2 000 liters</string>
+    <string name="recommended_daily_amount_of_water">Recommended daily amount of water</string>
+    <string name="based_on_your_age_and_weight">Based on your age and weight</string>
+    <string name="continue_with_recomended">Continue with recomended</string>
+    <string name="setup_my_own">Setup my own</string>
 </resources>

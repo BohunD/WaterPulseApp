@@ -1,7 +1,6 @@
 package com.waterpulse.app.presentation.registration.enterWeight.viewmodel
 
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
@@ -32,7 +31,12 @@ class EnterWeightViewModel @Inject constructor() : ViewModel(),
         EnterWeightContract.Event.IncrementWeight -> {
             incrementWeight()
         }
+
+        is EnterWeightContract.Event.ChangeDialogVisibility -> {
+            updateUiState { copy(showDialog = event.visible) }
+        }
     }
+
 
     private fun incrementWeight() {
         try {
@@ -70,7 +74,6 @@ class EnterWeightViewModel @Inject constructor() : ViewModel(),
         } else {
             if (age.length <= WEIGHT_MAX_LENGTH) {
                 val isNumber = age.toIntOrNull()
-                Log.d("LENGTH", age.length.toString())
                 updateUiState {
                     if (isNumber != null) {
                         copy(

@@ -6,11 +6,13 @@ interface EnterWeightContract {
     @Immutable
     data class State(
         val currentWeight: String = "60",
-        val buttonEnabled: Boolean = true
+        val buttonEnabled: Boolean = true,
+        var showDialog: Boolean = false
     )
 
     sealed interface Event{
         data class SetWeight(val age: String): Event
+        data class ChangeDialogVisibility(val visible: Boolean): Event
         data object SaveWeight: Event
         data object IncrementWeight: Event
         data object DecrementWeight: Event

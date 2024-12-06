@@ -143,7 +143,7 @@ private fun InputAgeTextField(
             onMinusClicked()
         }
         TextField(
-            modifier = Modifier.width(70.dp),
+            modifier = Modifier.width(80.dp),
             maxLines = 1,
             value = value,
             onValueChange = { onValueChanged(it) },

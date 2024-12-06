@@ -1,0 +1,116 @@
+package com.waterpulse.app.presentation.registration.calculating
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.waterpulse.app.R
+import com.waterpulse.app.presentation.common.RoundedButton
+import com.waterpulse.app.presentation.common.WavesBox
+import com.waterpulse.app.presentation.login.lightGradientBackground
+
+
+@Composable
+fun CalculatingGoalScreen(onNext: ()->Unit, onCancel:()->Unit) {
+    Column(
+        modifier = Modifier
+            .lightGradientBackground()
+            .fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(modifier = Modifier.weight(110f))
+        Box(
+            modifier = Modifier
+                .size(256.dp)
+                .clip(CircleShape)
+                .background(colorResource(R.color.ThemeRelatedBG)),
+            contentAlignment = Alignment.Center
+        ) {
+            WavesBox(
+                circleSize = 252.dp, heightPercentage = 0.5f,
+                firstWaveColor = colorResource(R.color.GoalCalculatingWave1),
+                secondWaveColor = colorResource(R.color.GoalCalculatingWave2)
+            )
+        }
+        Image(
+            painter = painterResource(R.drawable.ic_ellipse_blurred),
+            contentDescription = null,
+            modifier = Modifier.width(200.dp),
+            contentScale = ContentScale.FillBounds
+        )
+
+        var percentage by remember { mutableStateOf(0) }
+
+        LaunchedEffect(Unit) {
+            val durationMillis = 10000
+            val stepMillis = 100
+            val steps = durationMillis / stepMillis
+            repeat(steps) {
+                percentage = (it + 1) * 100 / steps
+                kotlinx.coroutines.delay(stepMillis.toLong())
+            }
+            onNext()
+        }
+
+        Text(
+            text = "$percentage %",
+            style = TextStyle(
+                fontSize = 70.sp,
+                fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                fontWeight = FontWeight(900),
+                color = Color(0xFF0a4df4),
+                textAlign = TextAlign.Center,
+            )
+        )
+        Text(
+            text = stringResource(R.string.calculating_daily_goal),
+            style = TextStyle(
+                fontSize = 20.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(400),
+                color = colorResource(R.color.ThemeRelatedContent),
+                textAlign = TextAlign.Center,
+            )
+        )
+        Spacer(modifier = Modifier.weight(198f))
+
+        RoundedButton(
+            text = stringResource(R.string.cancel),
+            containerColorId = R.color.ThemeRelatedBG,
+            textColorId = R.color.ThemeRelatedContent,
+            paddingValues = PaddingValues(horizontal = 24.dp),
+        ) {
+            onCancel()
+        }
+        Spacer(modifier = Modifier.weight(40f))
+    }
+}
+

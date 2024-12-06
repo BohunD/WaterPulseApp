@@ -44,4 +44,6 @@
     <string name="based_on_your_age_and_weight">Based on your age and weight</string>
     <string name="continue_with_recomended">Continue with recomended</string>
     <string name="setup_my_own">Setup my own</string>
+    <string name="calculating_daily_goal">Calculating daily goal...</string>
+    <string name="cancel">Cancel</string>
 </resources>

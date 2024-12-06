@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -125,9 +126,18 @@ fun EnterWeightScreen(onWatchAd: () -> Unit, onGetPro: () -> Unit, onEnterManual
             onDismiss = {
                 event(EnterWeightContract.Event.ChangeDialogVisibility(false))
             },
-            onWatchAdd = {onWatchAd()},
-            onGetPro = {onGetPro()},
-            onEnterManually = {onEnterManually()}
+            onWatchAdd = {
+                event(EnterWeightContract.Event.ChangeDialogVisibility(false))
+                onWatchAd()
+            },
+            onGetPro = {
+                event(EnterWeightContract.Event.ChangeDialogVisibility(false))
+                onGetPro()
+            },
+            onEnterManually = {
+                event(EnterWeightContract.Event.ChangeDialogVisibility(false))
+                onEnterManually()
+            }
         )
     }
 }

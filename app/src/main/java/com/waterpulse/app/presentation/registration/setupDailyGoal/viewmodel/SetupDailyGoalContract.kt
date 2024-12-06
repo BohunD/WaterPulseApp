@@ -7,7 +7,7 @@ interface SetupDailyGoalContract {
     data class State(
         val currentDailyGoal: String = "1000",
         val buttonEnabled: Boolean = true,
-        val showDialog: Boolean = true
+        val showDialog: Boolean = false
     )
 
     sealed interface Event{

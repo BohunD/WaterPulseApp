@@ -136,6 +136,8 @@ fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
     LaunchedEffect(isCalculated) {
         if (isCalculated) {
             event(SetupDailyGoalContract.Event.ChangeGoalDialogVisibility(true))
+        }else{
+            event(SetupDailyGoalContract.Event.ChangeGoalDialogVisibility(false))
         }
     }
     if (state.showDialog) {

@@ -1,4 +1,4 @@
-package com.waterpulse.app.presentation.registration.calculating
+package com.waterpulse.app.presentation.registration.calculatingGoal
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -14,7 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,7 +39,25 @@ import com.waterpulse.app.presentation.login.lightGradientBackground
 
 
 @Composable
-fun CalculatingGoalScreen(onNext: ()->Unit, onCancel:()->Unit) {
+fun CalculatingGoalScreen(onNext: () -> Unit, onCancel: () -> Unit) {
+    var targetPercentage by remember { mutableFloatStateOf(0f) }
+    val animatedPercentage by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = targetPercentage,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 500),
+        label = "animatedPercentage"
+    )
+
+    LaunchedEffect(Unit) {
+        val durationMillis = 10000
+        val stepMillis = 100
+        val steps = durationMillis / stepMillis
+        repeat(steps) {
+            targetPercentage = ((it + 1) * 100f / steps)
+            kotlinx.coroutines.delay(stepMillis.toLong())
+        }
+        targetPercentage = 100f
+        onNext()
+    }
     Column(
         modifier = Modifier
             .lightGradientBackground()
@@ -55,7 +73,7 @@ fun CalculatingGoalScreen(onNext: ()->Unit, onCancel:()->Unit) {
             contentAlignment = Alignment.Center
         ) {
             WavesBox(
-                circleSize = 252.dp, heightPercentage = 0.5f,
+                circleSize = 252.dp, heightPercentage = animatedPercentage/100f,
                 firstWaveColor = colorResource(R.color.GoalCalculatingWave1),
                 secondWaveColor = colorResource(R.color.GoalCalculatingWave2)
             )
@@ -67,21 +85,8 @@ fun CalculatingGoalScreen(onNext: ()->Unit, onCancel:()->Unit) {
             contentScale = ContentScale.FillBounds
         )
 
-        var percentage by remember { mutableStateOf(0) }
-
-        LaunchedEffect(Unit) {
-            val durationMillis = 10000
-            val stepMillis = 100
-            val steps = durationMillis / stepMillis
-            repeat(steps) {
-                percentage = (it + 1) * 100 / steps
-                kotlinx.coroutines.delay(stepMillis.toLong())
-            }
-            onNext()
-        }
-
         Text(
-            text = "$percentage %",
+            text = "${animatedPercentage.toInt()} %",
             style = TextStyle(
                 fontSize = 70.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -113,4 +118,5 @@ fun CalculatingGoalScreen(onNext: ()->Unit, onCancel:()->Unit) {
         Spacer(modifier = Modifier.weight(40f))
     }
 }
+
 

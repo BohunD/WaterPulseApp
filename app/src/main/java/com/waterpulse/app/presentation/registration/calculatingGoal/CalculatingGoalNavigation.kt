@@ -1,9 +1,8 @@
-package com.waterpulse.app.presentation.registration.calculating
+package com.waterpulse.app.presentation.registration.calculatingGoal
 
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import com.waterpulse.app.presentation.registration.enterAge.EnterAgeScreen
 
 const val CALCULATING_GOAL_ROUTE = "calculating_goal"
 

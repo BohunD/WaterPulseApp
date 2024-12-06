@@ -6,8 +6,8 @@ import androidx.navigation.compose.NavHost
 import com.waterpulse.app.presentation.login.loginScreen
 import com.waterpulse.app.presentation.login.navigateToLogin
 import com.waterpulse.app.presentation.onboarding.onboardingScreen
-import com.waterpulse.app.presentation.registration.calculating.calculatingGoalScreenScreen
-import com.waterpulse.app.presentation.registration.calculating.navigateToCalculatingGoal
+import com.waterpulse.app.presentation.registration.calculatingGoal.calculatingGoalScreenScreen
+import com.waterpulse.app.presentation.registration.calculatingGoal.navigateToCalculatingGoal
 import com.waterpulse.app.presentation.registration.enterAge.enterAgeScreenScreen
 import com.waterpulse.app.presentation.registration.enterAge.navigateToEnterAge
 import com.waterpulse.app.presentation.registration.enterName.enterNameScreenScreen

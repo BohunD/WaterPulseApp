@@ -20,6 +20,8 @@ import androidx.core.view.WindowCompat
 import androidx.navigation.compose.rememberNavController
 import com.waterpulse.app.presentation.navigation.MainNavigation
 import com.waterpulse.app.presentation.onboarding.ONBOARDING_ROUTE
+import com.waterpulse.app.presentation.registration.calculating.CALCULATING_GOAL_ROUTE
+import com.waterpulse.app.presentation.registration.enterWeight.ENTER_WEIGHT_ROUTE
 import com.waterpulse.app.ui.theme.WaterPulseTheme
 import dagger.hilt.android.AndroidEntryPoint
 

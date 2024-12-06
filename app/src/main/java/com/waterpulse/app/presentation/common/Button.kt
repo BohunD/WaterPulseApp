@@ -2,8 +2,11 @@ package com.waterpulse.app.presentation.common
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -73,5 +76,49 @@ fun RoundedButton(
                 color = colorResource(textColorId),
             ),
         )
+    }
+}
+
+@Composable
+fun RoundedButtonCenterContent(
+    modifier: Modifier,
+    text: String,
+    textColorId: Int,
+    paddingValues: PaddingValues,
+    iconId: Int,
+    iconHeight: Dp,
+    iconWidth: Dp,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .padding(paddingValues)
+            .height(56.dp)
+            .clip(RoundedCornerShape(46.dp))
+            .clickable { onClick() }
+            .then(modifier),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            Icon(
+                painter = painterResource(iconId),
+                tint = colorResource(textColorId),
+                contentDescription = null,
+                modifier = Modifier
+                    .height(iconHeight)
+                    .width(iconWidth)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = text,
+                style = TextStyle(
+                    fontSize = 18.sp,
+                    lineHeight = 24.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(700),
+                    color = colorResource(textColorId),
+                ),
+            )
+        }
     }
 }

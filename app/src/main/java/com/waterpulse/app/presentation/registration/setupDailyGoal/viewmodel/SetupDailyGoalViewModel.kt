@@ -1,0 +1,95 @@
+package com.waterpulse.app.presentation.registration.setupDailyGoal.viewmodel
+
+
+import androidx.lifecycle.ViewModel
+import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
+import com.waterpulse.app.ui.mvi.mvi
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+
+private const val GOAL_STEP = 100
+
+private const val GOAL_MIN_VALUE = GOAL_STEP
+
+private const val GOAL_MAX_VALUE = 15000
+
+private const val GOAL_MAX_LENGTH = 5
+
+@HiltViewModel
+class SetupDailyGoalViewModel @Inject constructor() : ViewModel(),
+    UnidirectionalViewModel<SetupDailyGoalContract.State, SetupDailyGoalContract.Event, SetupDailyGoalContract.Effect> by mvi(
+        SetupDailyGoalContract.State(),
+    ) {
+    override fun event(event: SetupDailyGoalContract.Event) = when (event) {
+        SetupDailyGoalContract.Event.SaveDailyGoal -> {
+            TODO()
+        }
+
+        is SetupDailyGoalContract.Event.SetDailyGoal -> setDailyGoal(event.dailyGoal)
+        SetupDailyGoalContract.Event.DecrementDailyGoal -> {
+            decrementDailyGoal()
+        }
+
+        SetupDailyGoalContract.Event.IncrementDailyGoal -> {
+            incrementDailyGoal()
+        }
+
+        is SetupDailyGoalContract.Event.ChangeGoalDialogVisibility -> {
+            updateUiState { copy(showDialog = event.visible) }
+        }
+    }
+
+    private fun incrementDailyGoal() {
+        try {
+            if (state.value.currentDailyGoal != GOAL_MAX_VALUE.toString()) {
+                if (state.value.currentDailyGoal.isEmpty()) {
+                    updateUiState { copy(currentDailyGoal = GOAL_MIN_VALUE.toString()) }
+                } else {
+                    updateUiState { copy(currentDailyGoal = (currentDailyGoal.toInt() + GOAL_STEP).toString()) }
+                }
+                updateUiState { copy(buttonEnabled = state.value.currentDailyGoal.toInt() in GOAL_MIN_VALUE..GOAL_MAX_VALUE) }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun decrementDailyGoal() {
+        try {
+            if (state.value.currentDailyGoal.isNotEmpty() && state.value.currentDailyGoal.length > 1
+                && state.value.currentDailyGoal != GOAL_MIN_VALUE.toString()
+                &&state.value.currentDailyGoal.toInt()> GOAL_STEP) {
+                updateUiState {
+                    copy(
+                        currentDailyGoal = (currentDailyGoal.toInt() - GOAL_STEP).toString(),
+                        buttonEnabled = state.value.currentDailyGoal.toInt() in GOAL_MIN_VALUE..GOAL_MAX_VALUE
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun setDailyGoal(dailyGoal: String) {
+        if (dailyGoal.isEmpty()) {
+            updateUiState { copy(currentDailyGoal = dailyGoal, buttonEnabled = false) }
+        } else {
+            if (dailyGoal.length <= GOAL_MAX_LENGTH) {
+                val isNumber = dailyGoal.toIntOrNull()
+                updateUiState {
+                    if (isNumber != null) {
+                        copy(
+                            currentDailyGoal = dailyGoal,
+                            buttonEnabled = isNumber in GOAL_MIN_VALUE..GOAL_MAX_VALUE
+                        )
+                    } else {
+                        copy(buttonEnabled = false)
+                    }
+                }
+            }
+        }
+
+    }
+
+}

@@ -19,6 +19,12 @@
     <color name="RedGoogleBtn">#EE3D2E</color>
     <color name="BlueFacebookBtn">#2547A8</color>
     <color name="ThemeRelatedLines">#E7E7E9</color>
-
-
+    <color name="CalculateDailyGoalBGTop">#74adff</color>
+    <color name="CalculateDailyGoalBGBottom">#d0e3ff</color>
+    <color name="YellowGradientStart">#fddf59</color>
+    <color name="YellowGradientEnd">#FBAB52</color>
+    <color name="RecommendedGoalText">#1262F5</color>
+    <color name="RecommendedGoalBlueBG">#D0E3FF</color>
+    <color name="GoalCalculatingWave1">#0094FB</color>
+    <color name="GoalCalculatingWave2">#1D36E4</color>
 </resources>

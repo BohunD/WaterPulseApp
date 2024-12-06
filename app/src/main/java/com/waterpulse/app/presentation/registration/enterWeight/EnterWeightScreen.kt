@@ -1,6 +1,5 @@
 package com.waterpulse.app.presentation.registration.enterWeight
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,7 +45,7 @@ import com.waterpulse.app.presentation.registration.enterWeight.viewmodel.EnterW
 import com.waterpulse.app.ui.mvi.use
 
 @Composable
-fun EnterWeightScreen(onNext: ()->Unit) {
+fun EnterWeightScreen(onWatchAd: () -> Unit, onGetPro: () -> Unit, onEnterManually: () -> Unit) {
     val viewModel: EnterWeightViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
     Column(
@@ -88,8 +88,8 @@ fun EnterWeightScreen(onNext: ()->Unit) {
         InputWeightRow(value = state.currentWeight, onValueChanged = {
             event(EnterWeightContract.Event.SetWeight(it))
         },
-            onMinusClicked = {event(EnterWeightContract.Event.DecrementWeight)},
-            onPlusClicked = {event(EnterWeightContract.Event.IncrementWeight)})
+            onMinusClicked = { event(EnterWeightContract.Event.DecrementWeight) },
+            onPlusClicked = { event(EnterWeightContract.Event.IncrementWeight) })
         Spacer(Modifier.weight(1f))
         Row(
             modifier = Modifier
@@ -110,7 +110,7 @@ fun EnterWeightScreen(onNext: ()->Unit) {
                     text = stringResource(R.string.next),
                 ) {
                     if (state.buttonEnabled) {
-                        onNext()
+                        event(EnterWeightContract.Event.ChangeDialogVisibility(true))
                     }
                 }
             }
@@ -119,6 +119,26 @@ fun EnterWeightScreen(onNext: ()->Unit) {
 
         }
 
+    }
+
+    if (state.showDialog) {
+        CalculateDailyGoalDialog(
+            onDismiss = {
+                event(EnterWeightContract.Event.ChangeDialogVisibility(false))
+            },
+            onWatchAdd = {
+                event(EnterWeightContract.Event.ChangeDialogVisibility(false))
+                onWatchAd()
+            },
+            onGetPro = {
+                event(EnterWeightContract.Event.ChangeDialogVisibility(false))
+                onGetPro()
+            },
+            onEnterManually = {
+                event(EnterWeightContract.Event.ChangeDialogVisibility(false))
+                onEnterManually()
+            }
+        )
     }
 }
 
@@ -201,3 +221,5 @@ fun ZeroPlaceHolder() {
         )
     }
 }
+
+

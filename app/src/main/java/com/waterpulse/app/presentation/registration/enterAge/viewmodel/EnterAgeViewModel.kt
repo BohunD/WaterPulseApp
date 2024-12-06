@@ -68,7 +68,6 @@ class EnterAgeViewModel @Inject constructor() : ViewModel(),
         } else {
             if (age.length <= 2) {
                 val isNumber = age.toIntOrNull()
-                Log.d("LENGTH", age.length.toString())
                 updateUiState {
                     if (isNumber != null) {
                         copy(

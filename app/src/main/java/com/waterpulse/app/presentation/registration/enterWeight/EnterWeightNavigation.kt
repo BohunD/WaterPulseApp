@@ -9,11 +9,11 @@ const val ENTER_WEIGHT_ROUTE = "enter_weight"
 fun NavController.navigateToEnterWeight() = navigate(ENTER_WEIGHT_ROUTE)
 
 fun NavGraphBuilder.enterWeightScreenScreen(
-    onNext: ()->Unit
+    onWatchAd: () -> Unit, onGetPro: () -> Unit, onEnterManually: () -> Unit
 ) {
     composable(
         route = ENTER_WEIGHT_ROUTE,
     ) {
-        EnterWeightScreen(onNext)
+        EnterWeightScreen(onWatchAd, onGetPro, onEnterManually)
     }
 }

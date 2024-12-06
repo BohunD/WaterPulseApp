@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.login
 
+import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -55,7 +56,7 @@ fun LoginScreen(
             .lightGradientBackground()
             .padding(start = 24.dp,end = 24.dp, top = 72.dp ),
 
-    ) {
+        ) {
         Image(
             painter = painterResource(R.drawable.ic_logo), contentDescription = null,
             modifier = Modifier
@@ -203,15 +204,16 @@ private fun UnderlinedText(text: String, onClick: () -> Unit) {
 }
 
 @Composable
-fun Modifier.lightGradientBackground() = Modifier.gradientBackground(
-    colors = listOf(
-        colorResource(R.color.GradientBlue),
-        colorResource(R.color.MainBG),
-        colorResource(R.color.MainBG),
-        colorResource(R.color.MainBG),
-        colorResource(R.color.MainBG),
-        colorResource(R.color.MainBG),
-        colorResource(R.color.MainBG),
-    ),
-    angle = 270f
-)
+fun Modifier.lightGradientBackground(blueParts: Int = 1, whiteParts: Int = 6): Modifier {
+    val colorsList = mutableListOf<Color>()
+    for(i in 0..<blueParts){
+        colorsList.add(colorResource(R.color.GradientBlue))
+    }
+    for(i in 0..<whiteParts){
+        colorsList.add(colorResource(R.color.MainBG))
+    }
+    return Modifier.gradientBackground(
+        colors = colorsList,
+        angle = 270f
+    )
+}

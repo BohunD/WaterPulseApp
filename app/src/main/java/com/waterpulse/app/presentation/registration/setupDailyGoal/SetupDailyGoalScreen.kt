@@ -1,0 +1,212 @@
+package com.waterpulse.app.presentation.registration.setupDailyGoal
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.waterpulse.app.R
+import com.waterpulse.app.presentation.common.RoundedButton
+import com.waterpulse.app.presentation.login.lightGradientBackground
+import com.waterpulse.app.presentation.registration.enterAge.PlusMinusButton
+import com.waterpulse.app.presentation.registration.enterWeight.ZeroPlaceHolder
+import com.waterpulse.app.presentation.registration.setupDailyGoal.viewmodel.SetupDailyGoalContract
+import com.waterpulse.app.presentation.registration.setupDailyGoal.viewmodel.SetupDailyGoalViewModel
+import com.waterpulse.app.ui.mvi.use
+
+@Composable
+fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
+    val viewModel: SetupDailyGoalViewModel = hiltViewModel()
+    val (state, event) = use(viewModel)
+    Column(
+        modifier = Modifier
+            .lightGradientBackground()
+            .fillMaxSize()
+            .padding(start = 24.dp, end = 24.dp, top = 72.dp)
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_drop),
+            tint = Color.Unspecified,
+            contentDescription = null,
+            modifier = Modifier
+                .size(39.dp)
+        )
+        Text(
+            text = stringResource(R.string.setup_water_daily_goal),
+            style = TextStyle(
+                fontSize = 32.sp,
+                fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                fontWeight = FontWeight(900),
+                color = colorResource(R.color.ThemeRelatedContent),
+                textAlign = TextAlign.Center,
+            )
+        )
+        Text(
+            text = stringResource(R.string.this_amount_we_will_use_to_motivate_you_and_count_success),
+            style = TextStyle(
+                fontSize = 16.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(600),
+                color = colorResource(R.color.ThemeRelatedContent),
+                textAlign = TextAlign.Center,
+            )
+        )
+
+        Spacer(Modifier.weight(0.7f))
+        InputGoalTextField(value = state.currentDailyGoal, onValueChanged = {
+            event(SetupDailyGoalContract.Event.SetDailyGoal(it))
+        },
+            onMinusClicked = { event(SetupDailyGoalContract.Event.DecrementDailyGoal) },
+            onPlusClicked = { event(SetupDailyGoalContract.Event.IncrementDailyGoal) }
+        )
+        Spacer(modifier = Modifier.weight(0.1f))
+        Text(
+            text = stringResource(R.string.health_experts_used_to_recommend_eight_glasses_which_equals_about_2_000_liters),
+            style = TextStyle(
+                fontSize = 14.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(600),
+                color = colorResource(R.color.ThemeRelatedSecondary),
+                textAlign = TextAlign.Center,
+            )
+        )
+        Spacer(Modifier.weight(1f))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .imePadding()
+        ) {
+            Spacer(modifier = Modifier.weight(1f))
+            Box(Modifier.weight(4f)) {
+                RoundedButton(
+                    paddingValues = PaddingValues(
+                        start = 24.dp,
+                        top = 8.dp,
+                        end = 24.dp,
+                        bottom = 40.dp
+                    ),
+                    containerColorId = if (state.buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
+                    textColorId = if (state.buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
+                    text = stringResource(R.string.next),
+                ) {
+                    if (state.buttonEnabled) {
+                        onNext()
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+        }
+
+    }
+    LaunchedEffect(isCalculated) {
+        if (isCalculated) {
+            event(SetupDailyGoalContract.Event.ChangeGoalDialogVisibility(true))
+        }else{
+            event(SetupDailyGoalContract.Event.ChangeGoalDialogVisibility(false))
+        }
+    }
+    if (state.showDialog) {
+        RecommendedAmountOfWaterDialog(onContinue = {},
+            onSetupOwn = {
+                event(SetupDailyGoalContract.Event.ChangeGoalDialogVisibility(false))
+            })
+    }
+}
+
+@Composable
+private fun InputGoalTextField(
+    value: String,
+    onValueChanged: (String) -> Unit,
+    onMinusClicked: () -> Unit,
+    onPlusClicked: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        PlusMinusButton(
+            stringResource(R.string.minus),
+            paddingValues = PaddingValues(end = 0.dp)
+        ) {
+            onMinusClicked()
+        }
+        TextField(
+            modifier = Modifier.width(130.dp),
+            maxLines = 1,
+            value = value,
+            onValueChange = { onValueChanged(it) },
+            colors = TextFieldDefaults.colors().copy(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                cursorColor = if (value.isEmpty()) Color.Transparent else colorResource(
+                    R.color.ThemeRelatedContent
+                )
+            ),
+            placeholder = { ZeroPlaceHolder() },
+            textStyle = TextStyle(
+                fontSize = 32.sp,
+                fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                fontWeight = FontWeight(900),
+                color = colorResource(R.color.ThemeRelatedContent),
+                textAlign = TextAlign.Center
+            ),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+        )
+        Text(
+            text = stringResource(R.string.ml),
+            style = TextStyle(
+                fontSize = 32.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                color = colorResource(R.color.ThemeRelatedContent),
+                textAlign = TextAlign.Center,
+
+                )
+        )
+        PlusMinusButton(
+            stringResource(R.string.plus),
+            paddingValues = PaddingValues(start = 24.dp)
+        ) {
+            onPlusClicked()
+        }
+
+    }
+}
+
+

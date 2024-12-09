@@ -37,7 +37,7 @@ import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.common.RoundedButtonCenterContent
 
 @Composable
-fun RecommendedAmountOfWaterDialog(onContinue: () -> Unit, onSetupOwn: () -> Unit) {
+fun RecommendedAmountOfWaterDialog(recommendedGoal: String, onContinue: () -> Unit, onSetupOwn: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
 
     Dialog(
@@ -75,7 +75,7 @@ fun RecommendedAmountOfWaterDialog(onContinue: () -> Unit, onSetupOwn: () -> Uni
                             .clip(RoundedCornerShape(20.dp))
                             .align(Alignment.Center)
                     ) {
-                        DialogContent("2 500", { onContinue() }) { onSetupOwn() }
+                        DialogContent(recommendedGoal, { onContinue() }) { onSetupOwn() }
                     }
                 }
             )
@@ -143,7 +143,9 @@ private fun DialogContent(recommendedGoal: String, onContinue: () -> Unit, onSet
             text = stringResource(R.string.continue_with_recomended),
             textColorId = R.color.white, containerColorId = R.color.PrimaryColorPrimary,
             paddingValues = PaddingValues()
-        ) { }
+        ) {
+            onContinue()
+        }
         Spacer(modifier = Modifier.weight(16f))
         Box(
             modifier = Modifier

@@ -1,11 +1,14 @@
 package com.waterpulse.app.presentation.registration.enterAge.viewmodel
 
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private const val AGE_MIN_VALUE = 10
@@ -13,13 +16,13 @@ private const val AGE_MIN_VALUE = 10
 private const val AGE_MAX_VALUE = 99
 
 @HiltViewModel
-class EnterAgeViewModel @Inject constructor() : ViewModel(),
+class EnterAgeViewModel @Inject constructor(private val databaseRepository: DatabaseRepository) : ViewModel(),
     UnidirectionalViewModel<EnterAgeContract.State, EnterAgeContract.Event, EnterAgeContract.Effect> by mvi(
         EnterAgeContract.State(),
     ) {
     override fun event(event: EnterAgeContract.Event) = when (event) {
         EnterAgeContract.Event.SaveAge -> {
-            TODO()
+            saveAge()
         }
 
         is EnterAgeContract.Event.SetAge -> setAge(event.age)
@@ -29,6 +32,15 @@ class EnterAgeViewModel @Inject constructor() : ViewModel(),
 
         EnterAgeContract.Event.IncrementAge -> {
             incrementAge()
+        }
+    }
+
+    private fun saveAge(){
+        viewModelScope.launch(Dispatchers.IO) {
+            val user = databaseRepository.getUser()
+            user?.let {
+                databaseRepository.addUser(user.copy(age = state.value.currentAge.toInt()))
+            }
         }
     }
 

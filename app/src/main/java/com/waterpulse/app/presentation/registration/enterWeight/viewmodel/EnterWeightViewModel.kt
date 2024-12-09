@@ -2,9 +2,13 @@ package com.waterpulse.app.presentation.registration.enterWeight.viewmodel
 
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private const val WEIGHT_MIN_VALUE = 30
@@ -14,13 +18,13 @@ private const val WEIGHT_MAX_VALUE = 255
 private const val WEIGHT_MAX_LENGTH = 3
 
 @HiltViewModel
-class EnterWeightViewModel @Inject constructor() : ViewModel(),
+class EnterWeightViewModel @Inject constructor(private val databaseRepository: DatabaseRepository) : ViewModel(),
     UnidirectionalViewModel<EnterWeightContract.State, EnterWeightContract.Event, EnterWeightContract.Effect> by mvi(
         EnterWeightContract.State(),
     ) {
     override fun event(event: EnterWeightContract.Event) = when (event) {
         EnterWeightContract.Event.SaveWeight -> {
-            TODO()
+            saveWeight()
         }
 
         is EnterWeightContract.Event.SetWeight -> setWeight(event.age)
@@ -34,6 +38,15 @@ class EnterWeightViewModel @Inject constructor() : ViewModel(),
 
         is EnterWeightContract.Event.ChangeDialogVisibility -> {
             updateUiState { copy(showDialog = event.visible) }
+        }
+    }
+
+    private fun saveWeight(){
+        viewModelScope.launch(Dispatchers.IO) {
+            val user = databaseRepository.getUser()
+            user?.let {
+                databaseRepository.addUser(user.copy(weight = state.value.currentWeight.toInt()))
+            }
         }
     }
 

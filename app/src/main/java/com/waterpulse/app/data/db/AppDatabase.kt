@@ -1,0 +1,20 @@
+package com.waterpulse.app.data.db
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+import com.waterpulse.app.data.db.appSettings.AppSettingsDao
+import com.waterpulse.app.data.db.appSettings.AppSettingsEntity
+import com.waterpulse.app.data.db.records.RecordDao
+import com.waterpulse.app.data.db.records.RecordEntity
+import com.waterpulse.app.data.db.typeConverters.AppSettingsTypeConverters
+import com.waterpulse.app.data.db.user.UserDao
+import com.waterpulse.app.data.db.user.UserEntity
+
+@Database(entities = [UserEntity::class, AppSettingsEntity::class, RecordEntity::class], version = 1)
+@TypeConverters(AppSettingsTypeConverters::class,)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun userDao(): UserDao
+    abstract fun appSettingsDao(): AppSettingsDao
+    abstract fun recordDao(): RecordDao
+}

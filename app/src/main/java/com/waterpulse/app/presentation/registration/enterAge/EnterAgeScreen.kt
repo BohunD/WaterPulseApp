@@ -114,6 +114,7 @@ fun EnterAgeScreen(onNext: () -> Unit) {
                 ) {
                     if (state.buttonEnabled) {
                         onNext()
+                        event(EnterAgeContract.Event.SaveAge)
                     }
                 }
             }

@@ -1,10 +1,15 @@
 package com.waterpulse.app.presentation.registration.setupDailyGoal.viewmodel
 
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private const val GOAL_STEP = 100
@@ -16,13 +21,13 @@ private const val GOAL_MAX_VALUE = 15000
 private const val GOAL_MAX_LENGTH = 5
 
 @HiltViewModel
-class SetupDailyGoalViewModel @Inject constructor() : ViewModel(),
+class SetupDailyGoalViewModel @Inject constructor(private val databaseRepository: DatabaseRepository) : ViewModel(),
     UnidirectionalViewModel<SetupDailyGoalContract.State, SetupDailyGoalContract.Event, SetupDailyGoalContract.Effect> by mvi(
         SetupDailyGoalContract.State(),
     ) {
     override fun event(event: SetupDailyGoalContract.Event) = when (event) {
-        SetupDailyGoalContract.Event.SaveDailyGoal -> {
-            TODO()
+        is SetupDailyGoalContract.Event.SaveDailyGoal -> {
+            saveDailyGoal(event.goal)
         }
 
         is SetupDailyGoalContract.Event.SetDailyGoal -> setDailyGoal(event.dailyGoal)
@@ -36,6 +41,16 @@ class SetupDailyGoalViewModel @Inject constructor() : ViewModel(),
 
         is SetupDailyGoalContract.Event.ChangeGoalDialogVisibility -> {
             updateUiState { copy(showDialog = event.visible) }
+        }
+    }
+
+    private fun saveDailyGoal(goal: String?){
+        Log.d("SAVE_GOAL", goal.toString())
+        viewModelScope.launch(Dispatchers.IO) {
+            val user = databaseRepository.getUser()
+            user?.let {
+                databaseRepository.addUser(user.copy(dailyGoal = goal?.toInt() ?:state.value.currentDailyGoal.toInt()))
+            }
         }
     }
 

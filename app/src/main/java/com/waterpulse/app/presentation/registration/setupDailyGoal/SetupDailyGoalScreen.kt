@@ -123,6 +123,7 @@ fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
                     text = stringResource(R.string.next),
                 ) {
                     if (state.buttonEnabled) {
+                        event(SetupDailyGoalContract.Event.SaveDailyGoal())
                         onNext()
                     }
                 }
@@ -140,8 +141,14 @@ fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
             event(SetupDailyGoalContract.Event.ChangeGoalDialogVisibility(false))
         }
     }
+    val recommendedGoal = "2500"
     if (state.showDialog) {
-        RecommendedAmountOfWaterDialog(onContinue = {},
+        RecommendedAmountOfWaterDialog(
+            recommendedGoal = recommendedGoal,
+            onContinue = {
+            onNext()
+            event(SetupDailyGoalContract.Event.SaveDailyGoal(recommendedGoal))
+        },
             onSetupOwn = {
                 event(SetupDailyGoalContract.Event.ChangeGoalDialogVisibility(false))
             })

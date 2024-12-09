@@ -13,7 +13,7 @@ interface SetupDailyGoalContract {
     sealed interface Event{
         data class SetDailyGoal(val dailyGoal: String): Event
         data class ChangeGoalDialogVisibility(val visible: Boolean): Event
-        data object SaveDailyGoal: Event
+        data class SaveDailyGoal(val goal: String?=null): Event
         data object IncrementDailyGoal: Event
         data object DecrementDailyGoal: Event
 

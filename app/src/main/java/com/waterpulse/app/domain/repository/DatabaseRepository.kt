@@ -1,0 +1,27 @@
+package com.waterpulse.app.domain.repository
+
+import com.waterpulse.app.domain.models.AppSettings
+import com.waterpulse.app.domain.models.Record
+import com.waterpulse.app.domain.models.User
+
+interface DatabaseRepository {
+
+    suspend fun addRecord(entity: Record)
+
+    suspend fun getAllRecords(): List<Record>?
+
+
+    suspend fun addUser(entity: User)
+
+    suspend fun getUser(): User?
+
+    suspend fun updateUser(user: User)
+
+
+    suspend fun addAppSettings(entity: AppSettings)
+
+    suspend fun getAppSettings(): AppSettings?
+
+    suspend fun updateAppSettings(settings: AppSettings)
+
+}

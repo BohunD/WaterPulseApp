@@ -6,16 +6,16 @@ import androidx.navigation.compose.NavHost
 import com.waterpulse.app.presentation.login.loginScreen
 import com.waterpulse.app.presentation.login.navigateToLogin
 import com.waterpulse.app.presentation.onboarding.onboardingScreen
-import com.waterpulse.app.presentation.registration.calculatingGoal.calculatingGoalScreenScreen
+import com.waterpulse.app.presentation.registration.calculatingGoal.calculatingGoalScreen
 import com.waterpulse.app.presentation.registration.calculatingGoal.navigateToCalculatingGoal
-import com.waterpulse.app.presentation.registration.enterAge.enterAgeScreenScreen
+import com.waterpulse.app.presentation.registration.enterAge.enterAgeScreen
 import com.waterpulse.app.presentation.registration.enterAge.navigateToEnterAge
-import com.waterpulse.app.presentation.registration.enterName.enterNameScreenScreen
+import com.waterpulse.app.presentation.registration.enterName.enterNameScreen
 import com.waterpulse.app.presentation.registration.enterName.navigateToEnterName
-import com.waterpulse.app.presentation.registration.enterWeight.enterWeightScreenScreen
+import com.waterpulse.app.presentation.registration.enterWeight.enterWeightScreen
 import com.waterpulse.app.presentation.registration.enterWeight.navigateToEnterWeight
 import com.waterpulse.app.presentation.registration.setupDailyGoal.navigateToSetupDailyGoal
-import com.waterpulse.app.presentation.registration.setupDailyGoal.setupDailyGoalScreenScreen
+import com.waterpulse.app.presentation.registration.setupDailyGoal.setupDailyGoalScreen
 
 @Composable
 fun MainNavigation(
@@ -25,20 +25,20 @@ fun MainNavigation(
     NavHost(navController = navController, startDestination = startDestination) {
         onboardingScreen(onGetPro = {}, onSkip = { navController.navigateToLogin() })
         loginScreen(
-            onContinueWithGoogle = {},
-            onContinueWithFacebook = {},
+            onContinueWithGoogle = {navController.navigateToEnterName()},
+            onContinueWithFacebook = {navController.navigateToEnterName()},
             onExploreAsGuest = { navController.navigateToEnterName() },
             onTermsAndConditions = {},
             onPrivacyPolicy = {}
         )
-        enterNameScreenScreen { navController.navigateToEnterAge() }
-        enterAgeScreenScreen { navController.navigateToEnterWeight() }
-        enterWeightScreenScreen(
+        enterNameScreen { navController.navigateToEnterAge() }
+        enterAgeScreen { navController.navigateToEnterWeight() }
+        enterWeightScreen(
             onWatchAd = {navController.navigateToCalculatingGoal()},
             onGetPro = {},
             onEnterManually = { navController.navigateToSetupDailyGoal(false) })
-        setupDailyGoalScreenScreen { }
-        calculatingGoalScreenScreen(
+        setupDailyGoalScreen { }
+        calculatingGoalScreen(
             onCancel = { navController.popBackStack() },
             onNext = { navController.navigateToSetupDailyGoal(true) })
     }

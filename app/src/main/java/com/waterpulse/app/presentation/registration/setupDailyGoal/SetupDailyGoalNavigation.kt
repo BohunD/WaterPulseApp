@@ -12,7 +12,7 @@ const val IS_CALCULATED = "is_calculated"
 fun NavController.navigateToSetupDailyGoal(isCalculated: Boolean) =
     navigate("setup_daily_goal/$isCalculated")
 
-fun NavGraphBuilder.setupDailyGoalScreenScreen(
+fun NavGraphBuilder.setupDailyGoalScreen(
     onNext: () -> Unit,
 ) {
     composable(

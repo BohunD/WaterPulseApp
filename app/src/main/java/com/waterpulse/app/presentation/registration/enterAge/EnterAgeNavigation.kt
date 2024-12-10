@@ -8,7 +8,7 @@ const val ENTER_AGE_ROUTE = "enter_age"
 
 fun NavController.navigateToEnterAge() = navigate(ENTER_AGE_ROUTE)
 
-fun NavGraphBuilder.enterAgeScreenScreen(
+fun NavGraphBuilder.enterAgeScreen(
     onNext: ()->Unit
 ) {
     composable(

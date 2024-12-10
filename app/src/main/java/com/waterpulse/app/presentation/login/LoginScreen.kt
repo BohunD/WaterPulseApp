@@ -1,6 +1,6 @@
 package com.waterpulse.app.presentation.login
 
-import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -16,16 +16,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -35,12 +35,23 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.credentials.CredentialManager
+import androidx.credentials.GetCredentialRequest
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.RoundedButton
+import com.waterpulse.app.presentation.login.viewmodel.LoginContract
+import com.waterpulse.app.presentation.login.viewmodel.LoginViewModel
 import com.waterpulse.app.presentation.util.gradientBackground
+import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
+import com.waterpulse.app.ui.mvi.use
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
+
 
 @Composable
 fun LoginScreen(
@@ -50,11 +61,20 @@ fun LoginScreen(
     onTermsAndConditions: () -> Unit,
     onPrivacyPolicy: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val viewModel: LoginViewModel = hiltViewModel()
+    val (state, event, effect) = use(viewModel)
+    effect.collectInLaunchedEffect {
+        when (it) {
+            is LoginContract.Effect.ShowToast -> Toast.makeText(context, it.message, Toast.LENGTH_LONG).show()
+            LoginContract.Effect.OpenNextScreen -> onContinueWithGoogle()
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .lightGradientBackground()
-            .padding(start = 24.dp,end = 24.dp, top = 72.dp ),
+            .padding(start = 24.dp, end = 24.dp, top = 72.dp),
 
         ) {
         Image(
@@ -73,18 +93,7 @@ fun LoginScreen(
             modifier = Modifier.padding(top = 32.dp)
 
         )
-        RoundedButton(
-            text = stringResource(R.string.continue_with_google),
-            iconId = R.drawable.ic_google,
-            containerColorId = R.color.RedGoogleBtn,
-            textColorId = R.color.white,
-            paddingValues = PaddingValues(top = 22.dp),
-            iconWidth = 20.dp,
-            iconHeight = 20.5.dp,
-            iconPaddingStart = 26.dp
-        ) {
-            onContinueWithGoogle()
-        }
+        GoogleSignInButton (event)
         RoundedButton(
             text = stringResource(R.string.continue_with_facebook),
             iconId = R.drawable.ic_facebook,
@@ -109,6 +118,7 @@ fun LoginScreen(
             iconPaddingStart = 24.dp
         ) {
             onExploreAsGuest()
+            event(LoginContract.Event.CompleteAsGuest)
         }
         Text(
             text = stringResource(R.string.if_you_continue_as_a_guest_you_may_lose_your_progress),
@@ -126,6 +136,58 @@ fun LoginScreen(
         )
         Spacer(modifier = Modifier.weight(1f))
         BottomText(onTermsAndConditions, onPrivacyPolicy)
+    }
+    if (state.isLoading) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(colorResource(R.color.MainBG).copy(alpha = 0.8f))
+        ){
+            CircularProgressIndicator(color = colorResource(R.color.ThemeRelatedContent))
+        }
+    }
+}
+
+@Composable
+private fun GoogleSignInButton(
+    event: (LoginContract.Event) -> Unit,
+) {
+    val clientId = stringResource(id = R.string.web_client_id)
+    val ctx = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+
+    RoundedButton(
+        text = stringResource(R.string.continue_with_google),
+        iconId = R.drawable.ic_google,
+        containerColorId = R.color.RedGoogleBtn,
+        textColorId = R.color.white,
+        paddingValues = PaddingValues(top = 22.dp),
+        iconWidth = 20.dp,
+        iconHeight = 20.5.dp,
+        iconPaddingStart = 26.dp
+    ) {
+        val gso = GetGoogleIdOption.Builder()
+            .setAutoSelectEnabled(false)
+            .setFilterByAuthorizedAccounts(false)
+            .setServerClientId(clientId)
+            .build()
+        val request = GetCredentialRequest.Builder()
+            .addCredentialOption(gso)
+            .build()
+        val credentialManager = CredentialManager.create(ctx)
+
+        coroutineScope.launch(Dispatchers.IO) {
+            val result = try {
+                credentialManager.getCredential(request = request, context = ctx)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                if (e is CancellationException) throw e
+                null
+            }
+            result?.credential?.let {
+                event(LoginContract.Event.LogInWithGoogle(it))
+            }
+        }
     }
 }
 
@@ -145,8 +207,6 @@ private fun BottomText(onTermsAndConditions: () -> Unit, onPrivacyPolicy: () -> 
         }
     }
 }
-
-
 
 
 @Composable
@@ -206,10 +266,10 @@ private fun UnderlinedText(text: String, onClick: () -> Unit) {
 @Composable
 fun Modifier.lightGradientBackground(blueParts: Int = 1, whiteParts: Int = 6): Modifier {
     val colorsList = mutableListOf<Color>()
-    for(i in 0..<blueParts){
+    for (i in 0..<blueParts) {
         colorsList.add(colorResource(R.color.GradientBlue))
     }
-    for(i in 0..<whiteParts){
+    for (i in 0..<whiteParts) {
         colorsList.add(colorResource(R.color.MainBG))
     }
     return Modifier.gradientBackground(

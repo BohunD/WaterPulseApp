@@ -72,6 +72,9 @@ dependencies {
     implementation (libs.firebase.auth)
     implementation (libs.androidx.credentials)
 
+    implementation (libs.facebook.android.sdk)
+
+
 
     implementation (libs.androidx.paging.runtime.ktx)
     implementation (libs.androidx.core.splashscreen)

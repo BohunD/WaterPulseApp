@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.login
 
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -40,6 +41,11 @@ import androidx.compose.ui.unit.sp
 import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.facebook.CallbackManager
+import com.facebook.FacebookCallback
+import com.facebook.FacebookException
+import com.facebook.login.LoginResult
+import com.facebook.login.widget.LoginButton
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.RoundedButton
@@ -94,18 +100,7 @@ fun LoginScreen(
 
         )
         GoogleSignInButton (event)
-        RoundedButton(
-            text = stringResource(R.string.continue_with_facebook),
-            iconId = R.drawable.ic_facebook,
-            containerColorId = R.color.BlueFacebookBtn,
-            textColorId = R.color.white,
-            paddingValues = PaddingValues(top = 16.dp),
-            iconHeight = 22.dp,
-            iconWidth = 12.dp,
-            iconPaddingStart = 30.dp
-        ) {
-            onContinueWithFacebook()
-        }
+        FacebookSignInButton(onContinueWithFacebook)
         DashedLine()
         RoundedButton(
             text = stringResource(R.string.explore_as_guest),
@@ -145,6 +140,48 @@ fun LoginScreen(
         ){
             CircularProgressIndicator(color = colorResource(R.color.ThemeRelatedContent))
         }
+    }
+}
+
+@Composable
+private fun FacebookSignInButton(onContinueWithFacebook: () -> Unit) {
+    val callbackManager = FacebookUtil.callbackManager
+    val context = LocalContext.current
+    RoundedButton(
+        text = stringResource(R.string.continue_with_facebook),
+        iconId = R.drawable.ic_facebook,
+        containerColorId = R.color.BlueFacebookBtn,
+        textColorId = R.color.white,
+        paddingValues = PaddingValues(top = 16.dp),
+        iconHeight = 22.dp,
+        iconWidth = 12.dp,
+        iconPaddingStart = 30.dp
+    ) {
+        val loginButton = LoginButton(context).apply {
+            setPermissions("email")
+            isEnabled = true
+
+            registerCallback(callbackManager, object : FacebookCallback<LoginResult> {
+                override fun onSuccess(result: LoginResult) {
+                    onSuccess(result)
+                    Log.e("FB_LOG", "Login : ${result.accessToken}")
+                    onContinueWithFacebook()
+                }
+
+                override fun onCancel() {
+                    onCancel()
+                    Log.e("FB_LOG", "Login : On Cancel")
+                }
+
+                override fun onError(error: FacebookException) {
+                    onError(error)
+                    Log.e("FB_LOG", "Login : ${error.localizedMessage}")
+                }
+            })
+        }
+
+        loginButton.performClick()
+
     }
 }
 
@@ -276,4 +313,10 @@ fun Modifier.lightGradientBackground(blueParts: Int = 1, whiteParts: Int = 6): M
         colors = colorsList,
         angle = 270f
     )
+}
+
+object FacebookUtil {
+    val callbackManager by lazy {
+        CallbackManager.Factory.create()
+    }
 }

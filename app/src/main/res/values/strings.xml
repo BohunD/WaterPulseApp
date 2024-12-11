@@ -47,4 +47,6 @@
     <string name="calculating_daily_goal">Calculating daily goal…</string>
     <string name="cancel">Cancel</string>
     <string name="web_client_id">318225433276-dokaallrl3ja4tp0daqnd3o2j1p9m6i6.apps.googleusercontent.com</string>
+    <string name="facebook_app_id">512100271216743</string>
+    <string name="facebook_client_token">e2599545a5f2bfa5c3c32c96517a8804</string>
 </resources>

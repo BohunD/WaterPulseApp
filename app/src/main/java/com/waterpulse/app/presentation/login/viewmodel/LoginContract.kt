@@ -1,6 +1,7 @@
 package com.waterpulse.app.presentation.login.viewmodel
 
 import androidx.credentials.Credential
+import com.google.firebase.auth.AuthCredential
 import javax.annotation.concurrent.Immutable
 
 interface LoginContract {
@@ -11,7 +12,8 @@ interface LoginContract {
     )
 
     sealed interface Event{
-        data class LogInWithGoogle(val credential: Credential): Event
+        data class LogInWithGoogle(val credential: AuthCredential): Event
+        data class LogInWithFacebook(val credential: AuthCredential): Event
         data object CompleteAsGuest: Event
 
     }

@@ -1,7 +1,9 @@
 package com.waterpulse.app.presentation.login
 
+import android.app.Activity
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -48,6 +50,8 @@ import com.facebook.login.LoginResult
 import com.facebook.login.widget.LoginButton
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.waterpulse.app.R
+import com.waterpulse.app.auth.FacebookAuthHelper
+import com.waterpulse.app.auth.GoogleAuthHelper
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.login.viewmodel.LoginContract
 import com.waterpulse.app.presentation.login.viewmodel.LoginViewModel
@@ -72,7 +76,12 @@ fun LoginScreen(
     val (state, event, effect) = use(viewModel)
     effect.collectInLaunchedEffect {
         when (it) {
-            is LoginContract.Effect.ShowToast -> Toast.makeText(context, it.message, Toast.LENGTH_LONG).show()
+            is LoginContract.Effect.ShowToast -> Toast.makeText(
+                context,
+                it.message,
+                Toast.LENGTH_LONG
+            ).show()
+
             LoginContract.Effect.OpenNextScreen -> onContinueWithGoogle()
         }
     }
@@ -99,8 +108,8 @@ fun LoginScreen(
             modifier = Modifier.padding(top = 32.dp)
 
         )
-        GoogleSignInButton (event)
-        FacebookSignInButton(onContinueWithFacebook)
+        GoogleSignInButton(event)
+        FacebookSignInButton(event)
         DashedLine()
         RoundedButton(
             text = stringResource(R.string.explore_as_guest),
@@ -137,16 +146,16 @@ fun LoginScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(colorResource(R.color.MainBG).copy(alpha = 0.8f))
-        ){
+        ) {
             CircularProgressIndicator(color = colorResource(R.color.ThemeRelatedContent))
         }
     }
 }
 
 @Composable
-private fun FacebookSignInButton(onContinueWithFacebook: () -> Unit) {
-    val callbackManager = FacebookUtil.callbackManager
+private fun FacebookSignInButton(event: (LoginContract.Event) -> Unit) {
     val context = LocalContext.current
+    val activity = context as? ComponentActivity
     RoundedButton(
         text = stringResource(R.string.continue_with_facebook),
         iconId = R.drawable.ic_facebook,
@@ -157,31 +166,15 @@ private fun FacebookSignInButton(onContinueWithFacebook: () -> Unit) {
         iconWidth = 12.dp,
         iconPaddingStart = 30.dp
     ) {
-        val loginButton = LoginButton(context).apply {
-            setPermissions("email")
-            isEnabled = true
-
-            registerCallback(callbackManager, object : FacebookCallback<LoginResult> {
-                override fun onSuccess(result: LoginResult) {
-                    onSuccess(result)
-                    Log.e("FB_LOG", "Login : ${result.accessToken}")
-                    onContinueWithFacebook()
+        if (activity != null) {
+            FacebookAuthHelper().signIn(activity) { credential, throwable ->
+                Log.w("TAG", "FacebookSignInButton: ", )
+                if (credential != null) {
+                    event.invoke(LoginContract.Event.LogInWithGoogle(credential))
                 }
-
-                override fun onCancel() {
-                    onCancel()
-                    Log.e("FB_LOG", "Login : On Cancel")
-                }
-
-                override fun onError(error: FacebookException) {
-                    onError(error)
-                    Log.e("FB_LOG", "Login : ${error.localizedMessage}")
-                }
-            })
+                throwable?.printStackTrace()
+            }
         }
-
-        loginButton.performClick()
-
     }
 }
 
@@ -189,10 +182,8 @@ private fun FacebookSignInButton(onContinueWithFacebook: () -> Unit) {
 private fun GoogleSignInButton(
     event: (LoginContract.Event) -> Unit,
 ) {
-    val clientId = stringResource(id = R.string.web_client_id)
-    val ctx = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
-
+    val context = LocalContext.current
+    val activity = context as? ComponentActivity
     RoundedButton(
         text = stringResource(R.string.continue_with_google),
         iconId = R.drawable.ic_google,
@@ -203,26 +194,12 @@ private fun GoogleSignInButton(
         iconHeight = 20.5.dp,
         iconPaddingStart = 26.dp
     ) {
-        val gso = GetGoogleIdOption.Builder()
-            .setAutoSelectEnabled(false)
-            .setFilterByAuthorizedAccounts(false)
-            .setServerClientId(clientId)
-            .build()
-        val request = GetCredentialRequest.Builder()
-            .addCredentialOption(gso)
-            .build()
-        val credentialManager = CredentialManager.create(ctx)
-
-        coroutineScope.launch(Dispatchers.IO) {
-            val result = try {
-                credentialManager.getCredential(request = request, context = ctx)
-            } catch (e: Exception) {
-                e.printStackTrace()
-                if (e is CancellationException) throw e
-                null
-            }
-            result?.credential?.let {
-                event(LoginContract.Event.LogInWithGoogle(it))
+        if (activity != null) {
+            GoogleAuthHelper().signIn(activity) { credential, throwable ->
+                if (credential != null) {
+                    event.invoke(LoginContract.Event.LogInWithGoogle(credential))
+                }
+                throwable?.printStackTrace()
             }
         }
     }
@@ -313,10 +290,4 @@ fun Modifier.lightGradientBackground(blueParts: Int = 1, whiteParts: Int = 6): M
         colors = colorsList,
         angle = 270f
     )
-}
-
-object FacebookUtil {
-    val callbackManager by lazy {
-        CallbackManager.Factory.create()
-    }
 }

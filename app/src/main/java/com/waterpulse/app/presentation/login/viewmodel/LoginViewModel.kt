@@ -1,10 +1,12 @@
 package com.waterpulse.app.presentation.login.viewmodel
 
+import android.util.Log
 import androidx.credentials.Credential
 import androidx.credentials.CustomCredential
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.GoogleAuthProvider
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.User
@@ -29,36 +31,31 @@ class LoginViewModel @Inject constructor(
     ) {
 
     override fun event(event: LoginContract.Event) = when (event) {
-        is LoginContract.Event.LogInWithGoogle -> loginWithGoogle(credential = event.credential)
+        is LoginContract.Event.LogInWithGoogle -> signIn(credential = event.credential)
+        is LoginContract.Event.LogInWithFacebook -> signIn(credential = event.credential)
         LoginContract.Event.CompleteAsGuest -> saveUserToDB(UserType.GUEST)
     }
 
-    private fun loginWithGoogle(credential: Credential) {
 
+    private fun signIn(credential: AuthCredential) {
 
-        if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-            val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
-            val firebaseCredential =
-                GoogleAuthProvider.getCredential(googleIdTokenCredential.idToken, null)
+        viewModelScope.launch(Dispatchers.IO) {
 
-            viewModelScope.launch(Dispatchers.IO) {
-
-                val result = authenticationRepository.loginWithGoogle(
-                    firebaseCredential, viewModelScope
-                )
-                if(result.isSuccess){
-                    saveUserToDB(UserType.AUTHORIZED)
-                    emitSideEffect(LoginContract.Effect.OpenNextScreen)
-                }else{
-                    emitSideEffect(LoginContract.Effect.ShowToast("Something went wrong..."))
-                }
-
-
+            val result = authenticationRepository.signInWithCredential(
+                credential
+            )
+            if (result.isSuccess) {
+                saveUserToDB(UserType.AUTHORIZED)
+                emitSideEffect(LoginContract.Effect.OpenNextScreen)
+            } else {
+                emitSideEffect(LoginContract.Effect.ShowToast("Something went wrong..."))
             }
+
         }
+
     }
 
-    private fun saveUserToDB(userType: UserType){
+    private fun saveUserToDB(userType: UserType) {
         val user = User(
             id = 1,
             username = "",

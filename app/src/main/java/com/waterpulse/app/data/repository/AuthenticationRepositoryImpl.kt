@@ -14,9 +14,8 @@ import kotlin.coroutines.resume
 class AuthenticationRepositoryImpl @Inject constructor(
     private val firebaseAuth: FirebaseAuth,
 ): AuthenticationRepository {
-    override suspend fun loginWithGoogle(
-        credential: AuthCredential,
-        coroutineScope: CoroutineScope,
+    override suspend fun signInWithCredential(
+        credential: AuthCredential
     ): Result<FirebaseUser> {
         return suspendCancellableCoroutine { cont ->
             firebaseAuth.signInWithCredential(credential)
@@ -73,7 +72,6 @@ class AuthenticationRepositoryImpl @Inject constructor(
                 }
             }?.addOnFailureListener {
                 Log.d("DELETE FAILURE", it.message.toString())
-
             }
     }
 }

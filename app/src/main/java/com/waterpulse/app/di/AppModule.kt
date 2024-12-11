@@ -2,8 +2,11 @@ package com.waterpulse.app.di
 
 import android.content.Context
 import androidx.room.Room
+import com.google.firebase.auth.FirebaseAuth
 import com.waterpulse.app.data.db.AppDatabase
+import com.waterpulse.app.data.repository.AuthenticationRepositoryImpl
 import com.waterpulse.app.data.repository.DatabaseRepositoryImpl
+import com.waterpulse.app.domain.repository.AuthenticationRepository
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import dagger.Module
 import dagger.Provides
@@ -31,4 +34,14 @@ object AppModule {
     fun provideDatabaseRepository(
         database: AppDatabase
     ): DatabaseRepository = DatabaseRepositoryImpl(database)
+
+    @Provides
+    @Singleton
+    fun provideFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
+
+    @Provides
+    @Singleton
+    fun provideAuthenticationRepository(
+        firebaseAuth: FirebaseAuth
+    ): AuthenticationRepository = AuthenticationRepositoryImpl(firebaseAuth)
 }

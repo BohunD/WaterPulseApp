@@ -8,7 +8,7 @@ const val CALCULATING_GOAL_ROUTE = "calculating_goal"
 
 fun NavController.navigateToCalculatingGoal() = navigate(CALCULATING_GOAL_ROUTE)
 
-fun NavGraphBuilder.calculatingGoalScreenScreen(
+fun NavGraphBuilder.calculatingGoalScreen(
     onNext: ()->Unit,
     onCancel: ()->Unit
 ) {

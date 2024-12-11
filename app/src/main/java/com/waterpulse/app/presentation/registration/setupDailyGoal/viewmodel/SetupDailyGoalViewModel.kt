@@ -1,7 +1,6 @@
 package com.waterpulse.app.presentation.registration.setupDailyGoal.viewmodel
 
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waterpulse.app.domain.repository.DatabaseRepository
@@ -45,7 +44,6 @@ class SetupDailyGoalViewModel @Inject constructor(private val databaseRepository
     }
 
     private fun saveDailyGoal(goal: String?){
-        Log.d("SAVE_GOAL", goal.toString())
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
             user?.let {

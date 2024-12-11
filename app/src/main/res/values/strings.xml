@@ -42,8 +42,11 @@
     <string name="health_experts_used_to_recommend_eight_glasses_which_equals_about_2_000_liters">Health experts used to recommend eight glasses, which equals about 2 000 liters</string>
     <string name="recommended_daily_amount_of_water">Recommended daily amount of water</string>
     <string name="based_on_your_age_and_weight">Based on your age and weight</string>
-    <string name="continue_with_recomended">Continue with recomended</string>
+    <string name="continue_with_recommended">Continue with recommended</string>
     <string name="setup_my_own">Setup my own</string>
-    <string name="calculating_daily_goal">Calculating daily goal...</string>
+    <string name="calculating_daily_goal">Calculating daily goal…</string>
     <string name="cancel">Cancel</string>
+    <string name="web_client_id">318225433276-dokaallrl3ja4tp0daqnd3o2j1p9m6i6.apps.googleusercontent.com</string>
+    <string name="facebook_app_id">512100271216743</string>
+    <string name="facebook_client_token">e2599545a5f2bfa5c3c32c96517a8804</string>
 </resources>

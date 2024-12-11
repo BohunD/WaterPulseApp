@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    id("com.google.gms.google-services")
 
 }
 
@@ -58,13 +59,22 @@ dependencies {
     //hilt
     implementation (libs.androidx.hilt.navigation.compose)
     implementation(libs.hilt.android)
+    implementation(libs.googleid)
     ksp (libs.dagger.hilt.compiler)
 
     //firebase
+    implementation(platform(libs.firebase.bom.v3370))
+    implementation(libs.firebase.analytics)
     implementation(libs.firebase.storage.ktx)
-    implementation(libs.firebase.firestore.ktx)
     implementation(libs.firebase.auth.ktx)
-    implementation(libs.firebase.auth)
+
+
+    implementation (libs.firebase.auth)
+    implementation (libs.androidx.credentials)
+
+    implementation (libs.facebook.android.sdk)
+
+
 
     implementation (libs.androidx.paging.runtime.ktx)
     implementation (libs.androidx.core.splashscreen)

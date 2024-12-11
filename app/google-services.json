@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "318225433276",
+    "firebase_url": "https://waterpulse-800b0-default-rtdb.firebaseio.com",
+    "project_id": "waterpulse-800b0",
+    "storage_bucket": "waterpulse-800b0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:318225433276:android:2bd20334be7ae9fa0286b9",
+        "android_client_info": {
+          "package_name": "com.waterpulse.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "318225433276-24q0qtsfoib8uhpgehgvrase1hbdkine.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.waterpulse.app",
+            "certificate_hash": "677f6370b83407b6c9dfea7e2536db1ddbdbaebd"
+          }
+        },
+        {
+          "client_id": "318225433276-dokaallrl3ja4tp0daqnd3o2j1p9m6i6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA5zjcCgObz1cMrLNFvOvxmrEaheYAyb9I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "318225433276-dokaallrl3ja4tp0daqnd3o2j1p9m6i6.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -2,9 +2,6 @@ package com.waterpulse.app.presentation.registration.enterName.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.waterpulse.app.domain.models.SubscriptionType
-import com.waterpulse.app.domain.models.User
-import com.waterpulse.app.domain.models.UserType
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
@@ -27,26 +24,19 @@ class EnterNameViewModel @Inject constructor(private val databaseRepository: Dat
         EnterNameContract.Event.SaveName -> {
             saveName()
         }
+
+        is EnterNameContract.Event.SetUserType -> {
+            updateUiState { copy(userType = userType) }
+        }
     }
 
     private fun saveName() {
-        val user = User(
-            id = 1,
-            username = state.value.currentName,
-            photoUrl = "",
-            dailyGoal = 0,
-            email = "",
-            age = 0,
-            weight = 0,
-            userType = UserType.GUEST,
-            subscriptionType = SubscriptionType.FREE,
-            accountCreatedDateTime = "",
-            accountUpdatedDateTime = "",
-        )
         viewModelScope.launch(Dispatchers.IO) {
-            databaseRepository.addUser(user)
+            val user = databaseRepository.getUser()
+            user?.let {
+                databaseRepository.addUser(user.copy(username = state.value.currentName))
+            }
         }
-
     }
 
     private fun setName(name: String) {

@@ -140,7 +140,7 @@ private fun DialogContent(recommendedGoal: String, onContinue: () -> Unit, onSet
         )
         Spacer(modifier = Modifier.weight(32f))
         RoundedButton(
-            text = stringResource(R.string.continue_with_recomended),
+            text = stringResource(R.string.continue_with_recommended),
             textColorId = R.color.white, containerColorId = R.color.PrimaryColorPrimary,
             paddingValues = PaddingValues()
         ) {

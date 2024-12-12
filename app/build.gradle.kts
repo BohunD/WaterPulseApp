@@ -68,6 +68,9 @@ dependencies {
     implementation(libs.firebase.storage.ktx)
     implementation(libs.firebase.auth.ktx)
 
+    implementation (libs.firebase.database.ktx)
+
+
 
     implementation (libs.firebase.auth)
     implementation (libs.androidx.credentials)

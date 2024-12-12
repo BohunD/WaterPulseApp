@@ -3,7 +3,9 @@ package com.waterpulse.app.presentation.registration.setupDailyGoal.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.waterpulse.app.domain.models.UserType
 import com.waterpulse.app.domain.repository.DatabaseRepository
+import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -20,7 +22,10 @@ private const val GOAL_MAX_VALUE = 15000
 private const val GOAL_MAX_LENGTH = 5
 
 @HiltViewModel
-class SetupDailyGoalViewModel @Inject constructor(private val databaseRepository: DatabaseRepository) : ViewModel(),
+class SetupDailyGoalViewModel @Inject constructor(
+    private val databaseRepository: DatabaseRepository,
+    private val firebaseDatabaseRepository: FirebaseDatabaseRepository
+) : ViewModel(),
     UnidirectionalViewModel<SetupDailyGoalContract.State, SetupDailyGoalContract.Event, SetupDailyGoalContract.Effect> by mvi(
         SetupDailyGoalContract.State(),
     ) {
@@ -44,11 +49,21 @@ class SetupDailyGoalViewModel @Inject constructor(private val databaseRepository
     }
 
     private fun saveDailyGoal(goal: String?){
-        viewModelScope.launch(Dispatchers.IO) {
-            val user = databaseRepository.getUser()
-            user?.let {
-                databaseRepository.addUser(user.copy(dailyGoal = goal?.toInt() ?:state.value.currentDailyGoal.toInt()))
+        try {
+            viewModelScope.launch(Dispatchers.IO) {
+                val user = databaseRepository.getUser()
+                user?.let {
+                    val updatedUser =
+                        user.copy(dailyGoal = goal?.toInt() ?: state.value.currentDailyGoal.toInt())
+                    databaseRepository.addUser(updatedUser)
+                    if (updatedUser.userType == UserType.AUTHORIZED) {
+                        firebaseDatabaseRepository.saveUserInfo(userInfo = updatedUser)
+                    }
+                }
+
             }
+        }catch (e:Exception){
+            e.printStackTrace()
         }
     }
 

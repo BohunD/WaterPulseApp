@@ -3,7 +3,7 @@ package com.waterpulse.app.domain.models
 import com.waterpulse.app.data.db.user.UserEntity
 
 data class User(
-    val id: Int,
+    val id: String,
     val username: String,
     val email: String,
     val photoUrl: String,
@@ -18,7 +18,7 @@ data class User(
 
 fun UserEntity.toModel(): User {
     return User(
-        id = id,
+        id = id.toString(),
         username = username,
         email = email,
         photoUrl = photoUrl,
@@ -34,7 +34,7 @@ fun UserEntity.toModel(): User {
 
 fun User.toEntity(): UserEntity {
     return UserEntity(
-        id = id,
+        id = 1,
         username = username,
         email = email,
         photoUrl = photoUrl,

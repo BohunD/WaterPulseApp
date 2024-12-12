@@ -1,13 +1,8 @@
 package com.waterpulse.app.presentation.login.viewmodel
 
-import android.util.Log
-import androidx.credentials.Credential
-import androidx.credentials.CustomCredential
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.AuthCredential
-import com.google.firebase.auth.GoogleAuthProvider
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.UserType
@@ -18,6 +13,8 @@ import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Locale
 import javax.inject.Inject
 
 
@@ -44,8 +41,16 @@ class LoginViewModel @Inject constructor(
             val result = authenticationRepository.signInWithCredential(
                 credential
             )
+            var creationDate: String? = null
+            val userEmail = result.getOrNull()?.email
+            val creationDateMillis = result.getOrNull()?.metadata?.creationTimestamp
+            if (creationDateMillis != null) {
+                val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+                creationDate = dateFormat.format(creationDateMillis)
+            }
+
             if (result.isSuccess) {
-                saveUserToDB(UserType.AUTHORIZED)
+                saveUserToDB(UserType.AUTHORIZED, creationDate, userEmail)
                 emitSideEffect(LoginContract.Effect.OpenNextScreen)
             } else {
                 emitSideEffect(LoginContract.Effect.ShowToast("Something went wrong..."))
@@ -55,18 +60,18 @@ class LoginViewModel @Inject constructor(
 
     }
 
-    private fun saveUserToDB(userType: UserType) {
+    private fun saveUserToDB(userType: UserType, accountCreatedDateTime: String?=null, userEmail: String?=null) {
         val user = User(
-            id = 1,
+            id = "1",
             username = "",
             photoUrl = "",
             dailyGoal = 0,
-            email = "",
+            email = userEmail?:"",
             age = 0,
             weight = 0,
             userType = userType,
             subscriptionType = SubscriptionType.FREE,
-            accountCreatedDateTime = "",
+            accountCreatedDateTime = accountCreatedDateTime?:"",
             accountUpdatedDateTime = "",
         )
         viewModelScope.launch(Dispatchers.IO) {

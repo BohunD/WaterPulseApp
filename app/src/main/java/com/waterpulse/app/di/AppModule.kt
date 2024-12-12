@@ -6,8 +6,10 @@ import com.google.firebase.auth.FirebaseAuth
 import com.waterpulse.app.data.db.AppDatabase
 import com.waterpulse.app.data.repository.AuthenticationRepositoryImpl
 import com.waterpulse.app.data.repository.DatabaseRepositoryImpl
+import com.waterpulse.app.data.repository.FirebaseDatabaseRepositoryImpl
 import com.waterpulse.app.domain.repository.AuthenticationRepository
 import com.waterpulse.app.domain.repository.DatabaseRepository
+import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -32,7 +34,7 @@ object AppModule {
     @Provides
     @Singleton
     fun provideDatabaseRepository(
-        database: AppDatabase
+        database: AppDatabase,
     ): DatabaseRepository = DatabaseRepositoryImpl(database)
 
     @Provides
@@ -42,6 +44,11 @@ object AppModule {
     @Provides
     @Singleton
     fun provideAuthenticationRepository(
-        firebaseAuth: FirebaseAuth
+        firebaseAuth: FirebaseAuth,
     ): AuthenticationRepository = AuthenticationRepositoryImpl(firebaseAuth)
+
+    @Provides
+    @Singleton
+    fun provideFirebaseDatabaseRepository(): FirebaseDatabaseRepository =
+        FirebaseDatabaseRepositoryImpl()
 }

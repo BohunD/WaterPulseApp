@@ -26,7 +26,6 @@ fun MainNavigation(
         onboardingScreen(onGetPro = {}, onSkip = { navController.navigateToLogin() })
         loginScreen(
             onContinueWithGoogle = {navController.navigateToEnterName()},
-            onContinueWithFacebook = {navController.navigateToEnterName()},
             onExploreAsGuest = { navController.navigateToEnterName() },
             onTermsAndConditions = {},
             onPrivacyPolicy = {}

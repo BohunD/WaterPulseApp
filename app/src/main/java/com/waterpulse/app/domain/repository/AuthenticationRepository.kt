@@ -7,9 +7,13 @@ interface AuthenticationRepository {
 
     suspend fun signInWithCredential(credential: AuthCredential): Result<FirebaseUser>
 
+    suspend fun linkWithCredential(credential: AuthCredential): Result<FirebaseUser>
+    suspend fun unlink(provider: String): Result<FirebaseUser>
+
     suspend fun getUserInfo(): Result<Map<String,Any>>
 
     fun logOut()
+
     fun deleteAccount()
 }
 

@@ -28,8 +28,7 @@ class LoginViewModel @Inject constructor(
     ) {
 
     override fun event(event: LoginContract.Event) = when (event) {
-        is LoginContract.Event.LogInWithGoogle -> signIn(credential = event.credential)
-        is LoginContract.Event.LogInWithFacebook -> signIn(credential = event.credential)
+        is LoginContract.Event.LogInWithCredential -> signIn(credential = event.credential)
         LoginContract.Event.CompleteAsGuest -> saveUserToDB(UserType.GUEST)
     }
 

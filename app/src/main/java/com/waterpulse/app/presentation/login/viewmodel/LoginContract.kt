@@ -12,8 +12,7 @@ interface LoginContract {
     )
 
     sealed interface Event{
-        data class LogInWithGoogle(val credential: AuthCredential): Event
-        data class LogInWithFacebook(val credential: AuthCredential): Event
+        data class LogInWithCredential(val credential: AuthCredential): Event
         data object CompleteAsGuest: Event
 
     }

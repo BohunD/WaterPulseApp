@@ -13,6 +13,7 @@ import kotlin.coroutines.resume
 class AuthenticationRepositoryImpl @Inject constructor(
     private val firebaseAuth: FirebaseAuth,
 ) : AuthenticationRepository {
+
     override suspend fun signInWithCredential(
         credential: AuthCredential,
     ): Result<FirebaseUser> {
@@ -50,6 +51,94 @@ class AuthenticationRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun linkWithCredential(credential: AuthCredential): Result<FirebaseUser> {
+        return suspendCancellableCoroutine { cont ->
+            val currentUser = firebaseAuth.currentUser
+            if (currentUser != null) {
+                currentUser.linkWithCredential(credential)
+                    .addOnCompleteListener { task ->
+                        if (task.isSuccessful) {
+                            Log.d("LINK_WITH_CREDENTIAL", "success: ${task.result}")
+                            val user = task.result?.user
+                            if (cont.isActive) {
+                                user?.let {
+                                    cont.resume(Result.success(it))
+                                } ?: cont.resume(Result.failure(Throwable("User is null")))
+                            }
+                        } else {
+                            Log.w(
+                                "LINK_WITH_CREDENTIAL",
+                                "linkWithCredential:failure",
+                                task.exception
+                            )
+                            if (cont.isActive) {
+                                cont.resume(Result.failure(task.exception ?: Throwable("Authentication failed.")))
+                            }
+                        }
+                    }
+                    .addOnFailureListener { exception ->
+                        Log.e("LINK_WITH_CREDENTIAL", "Failure: ${exception.message}")
+                        if (cont.isActive) {
+                            cont.resume(Result.failure(exception))
+                        }
+                    }
+                    .addOnCanceledListener {
+                        Log.e("LINK_WITH_CREDENTIAL", "Cancelled")
+                        if (cont.isActive) {
+                            cont.resume(Result.failure(CancellationException("Operation cancelled")))
+                        }
+                    }
+            } else {
+                Log.w("LINK_WITH_CREDENTIAL", "No current user to link with")
+                if (cont.isActive) {
+                    cont.resume(Result.failure(Throwable("No current user to link with")))
+                }
+            }
+        }
+    }
+
+    override suspend fun unlink(provider: String): Result<FirebaseUser> {
+        return suspendCancellableCoroutine { cont ->
+            val currentUser = firebaseAuth.currentUser
+            if (currentUser == null) {
+                cont.resume(Result.failure(Throwable("No authenticated user found to unlink credentials.")))
+                return@suspendCancellableCoroutine
+            }
+
+            val linkedProviders = currentUser.providerData.filter { it.providerId != "firebase" }
+            if (linkedProviders.size <= 1) {
+                cont.resume(Result.failure(Throwable("Cannot unlink provider: At least one linked provider is required.")))
+                return@suspendCancellableCoroutine
+            }
+
+            currentUser.unlink(provider)
+                .addOnCompleteListener { task ->
+                    if (task.isSuccessful) {
+                        Log.d("UNLINK", "Success: ${task.result?.user?.uid}")
+                        val user = task.result?.user
+                        if (user != null && cont.isActive) {
+                            cont.resume(Result.success(user))
+                        } else if (cont.isActive) {
+                            cont.resume(Result.failure(Throwable("User is null after unlinking credentials.")))
+                        }
+                    } else {
+                        val exception = task.exception
+                        Log.w("UNLINK", "unlink:failure", exception)
+                        if (cont.isActive) {
+                            cont.resume(Result.failure(exception ?: Throwable("Unknown error occurred during unlinking.")))
+                        }
+                    }
+                }
+                .addOnFailureListener { exception ->
+                    Log.e("UNLINK", "Failure: ${exception.message}")
+                    if (cont.isActive) {
+                        cont.resume(Result.failure(exception))
+                    }
+                }
+        }
+    }
+
+
 
     override suspend fun getUserInfo(): Result<Map<String, Any>> {
         TODO("Not yet implemented")
@@ -72,4 +161,5 @@ class AuthenticationRepositoryImpl @Inject constructor(
                 Log.d("DELETE FAILURE", it.message.toString())
             }
     }
+
 }

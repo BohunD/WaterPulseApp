@@ -1,6 +1,5 @@
 package com.waterpulse.app.presentation.login
 
-import android.app.Activity
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -40,15 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.credentials.CredentialManager
-import androidx.credentials.GetCredentialRequest
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.facebook.CallbackManager
-import com.facebook.FacebookCallback
-import com.facebook.FacebookException
-import com.facebook.login.LoginResult
-import com.facebook.login.widget.LoginButton
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.waterpulse.app.R
 import com.waterpulse.app.auth.FacebookAuthHelper
 import com.waterpulse.app.auth.GoogleAuthHelper
@@ -58,15 +48,11 @@ import com.waterpulse.app.presentation.login.viewmodel.LoginViewModel
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
 
 
 @Composable
 fun LoginScreen(
     onContinueWithGoogle: () -> Unit,
-    onContinueWithFacebook: () -> Unit,
     onExploreAsGuest: () -> Unit,
     onTermsAndConditions: () -> Unit,
     onPrivacyPolicy: () -> Unit,
@@ -170,7 +156,7 @@ private fun FacebookSignInButton(event: (LoginContract.Event) -> Unit) {
             FacebookAuthHelper().signIn(activity) { credential, throwable ->
                 Log.w("TAG", "FacebookSignInButton: ", )
                 if (credential != null) {
-                    event.invoke(LoginContract.Event.LogInWithGoogle(credential))
+                    event.invoke(LoginContract.Event.LogInWithCredential(credential))
                 }
                 throwable?.printStackTrace()
             }
@@ -197,7 +183,7 @@ private fun GoogleSignInButton(
         if (activity != null) {
             GoogleAuthHelper().signIn(activity) { credential, throwable ->
                 if (credential != null) {
-                    event.invoke(LoginContract.Event.LogInWithGoogle(credential))
+                    event.invoke(LoginContract.Event.LogInWithCredential(credential))
                 }
                 throwable?.printStackTrace()
             }

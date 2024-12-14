@@ -40,16 +40,12 @@ class LoginViewModel @Inject constructor(
             val result = authenticationRepository.signInWithCredential(
                 credential
             )
-            var creationDate: String? = null
             val userEmail = result.getOrNull()?.email
-            val creationDateMillis = result.getOrNull()?.metadata?.creationTimestamp
-            if (creationDateMillis != null) {
-                val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-                creationDate = dateFormat.format(creationDateMillis)
-            }
+            val creationDateMillis = result.getOrNull()?.metadata?.creationTimestamp.toString()
+
 
             if (result.isSuccess) {
-                saveUserToDB(UserType.AUTHORIZED, creationDate, userEmail)
+                saveUserToDB(UserType.AUTHORIZED, creationDateMillis, userEmail)
                 emitSideEffect(LoginContract.Effect.OpenNextScreen)
             } else {
                 emitSideEffect(LoginContract.Effect.ShowToast("Something went wrong..."))

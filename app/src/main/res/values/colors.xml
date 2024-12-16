@@ -29,4 +29,11 @@
     <color name="GoalCalculatingWave2">#1D36E4</color>
     <color name="MainNavBarBgLayer1">#80000000</color>
     <color name="MainNavBarBg">#CC141A1E</color>
+    <color name="CircleGradientColor1">#bbc2fb</color>
+    <color name="CircleGradientColor2">#FFFFFFFF</color>
+    <color name="CircleGradientColor3">#B3EBE0</color>
+    <color name="WaterIntakeTodayFirstWave1">#A8DAFE</color>
+    <color name="WaterIntakeTodayFirstWave2">#6DBDFC</color>
+    <color name="WaterIntakeTodaySecondWave1">#DDE2FF</color>
+    <color name="WaterIntakeTodaySecondWave2">#D6DBFF</color>
 </resources>

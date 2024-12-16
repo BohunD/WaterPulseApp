@@ -5,6 +5,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import com.waterpulse.app.presentation.login.loginScreen
 import com.waterpulse.app.presentation.login.navigateToLogin
+import com.waterpulse.app.presentation.navigationBar.navigateToNavigationBar
+import com.waterpulse.app.presentation.navigationBar.navigationBarScreen
 import com.waterpulse.app.presentation.onboarding.onboardingScreen
 import com.waterpulse.app.presentation.registration.calculatingGoal.calculatingGoalScreen
 import com.waterpulse.app.presentation.registration.calculatingGoal.navigateToCalculatingGoal
@@ -36,9 +38,10 @@ fun MainNavigation(
             onWatchAd = {navController.navigateToCalculatingGoal()},
             onGetPro = {},
             onEnterManually = { navController.navigateToSetupDailyGoal(false) })
-        setupDailyGoalScreen { }
+        setupDailyGoalScreen { navController.navigateToNavigationBar() }
         calculatingGoalScreen(
             onCancel = { navController.popBackStack() },
             onNext = { navController.navigateToSetupDailyGoal(true) })
+        navigationBarScreen()
     }
 }

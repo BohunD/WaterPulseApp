@@ -18,6 +18,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.navigation.compose.rememberNavController
 import com.waterpulse.app.presentation.navigation.MainNavigation
 import com.waterpulse.app.presentation.onboarding.ONBOARDING_ROUTE
+import com.waterpulse.app.presentation.registration.enterWeight.ENTER_WEIGHT_ROUTE
+import com.waterpulse.app.presentation.registration.setupDailyGoal.SETUP_DAILY_GOAL_ROUTE
 import com.waterpulse.app.ui.theme.WaterPulseTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -44,7 +46,7 @@ class MainActivity : ComponentActivity() {
                     val navController = rememberNavController()
                     MainNavigation(
                         navController = navController,
-                        startDestination = ONBOARDING_ROUTE
+                        startDestination = ENTER_WEIGHT_ROUTE
                     )
                 }
             }

@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
                     val navController = rememberNavController()
                     MainNavigation(
                         navController = navController,
-                        startDestination = NAVIGATION_BAR_ROUTE
+                        startDestination = ONBOARDING_ROUTE
                     )
                 }
             }

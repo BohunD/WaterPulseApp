@@ -27,12 +27,20 @@ import com.waterpulse.app.R
 
 
 @Composable
-fun WavesBox(circleSize: Dp, heightPercentage: Float, firstWaveColor: Color, secondWaveColor: Color, firstWaveColor2: Color?=null, secondWaveColor2: Color?=null) {
+fun WavesBox(
+    circleSize: Dp,
+    heightPercentage: Float,
+    firstWaveColor: Color,
+    secondWaveColor: Color,
+    backgroundColor: Color = colorResource(R.color.MainBG),
+    firstWaveColor2: Color? = null,
+    secondWaveColor2: Color? = null,
+) {
     Box(
         Modifier
             .size(circleSize)
             .clip(CircleShape)
-            .background(colorResource(R.color.MainBG)),
+            .background(backgroundColor),
         contentAlignment = Alignment.BottomCenter
     ) {
         SlidingWave(
@@ -47,7 +55,13 @@ fun WavesBox(circleSize: Dp, heightPercentage: Float, firstWaveColor: Color, sec
 
 
 @Composable
-fun SlidingWave(heightPercentage: Float, firstWaveColor: Color, secondWaveColor: Color, firstWaveColor2: Color?, secondWaveColor2: Color?) {
+fun SlidingWave(
+    heightPercentage: Float,
+    firstWaveColor: Color,
+    secondWaveColor: Color,
+    firstWaveColor2: Color?,
+    secondWaveColor2: Color?,
+) {
     val infiniteTransition = rememberInfiniteTransition(label = "waveTransition")
 
     val progress1 = infiniteTransition.animateFloat(
@@ -89,11 +103,11 @@ fun SlidingWave(heightPercentage: Float, firstWaveColor: Color, secondWaveColor:
         path2.moveTo(-waveLengthPx + offset2, startY)
 
         for (i in -1..(size.width / waveLengthPx).toInt() + 1) {
-            path2.relativeQuadraticBezierTo(
+            path2.relativeQuadraticTo(
                 waveLengthPx / 4, -waveHeightPx,
                 waveLengthPx / 2, 0f
             )
-            path2.relativeQuadraticBezierTo(
+            path2.relativeQuadraticTo(
                 waveLengthPx / 4, waveHeightPx,
                 waveLengthPx / 2, 0f
             )
@@ -105,7 +119,7 @@ fun SlidingWave(heightPercentage: Float, firstWaveColor: Color, secondWaveColor:
         val gradient2 = Brush.linearGradient(
             colors = listOf(
                 secondWaveColor,
-                secondWaveColor2?: secondWaveColor
+                secondWaveColor2 ?: secondWaveColor
             ),
             start = Offset(0f, startY),
             end = Offset(size.width, size.height)
@@ -120,11 +134,11 @@ fun SlidingWave(heightPercentage: Float, firstWaveColor: Color, secondWaveColor:
         path1.moveTo(-waveLengthPx + offset1, startY)
 
         for (i in -1..(size.width / waveLengthPx).toInt() + 1) {
-            path1.relativeQuadraticBezierTo(
+            path1.relativeQuadraticTo(
                 waveLengthPx / 4, -waveHeightPx,
                 waveLengthPx / 2, 0f
             )
-            path1.relativeQuadraticBezierTo(
+            path1.relativeQuadraticTo(
                 waveLengthPx / 4, waveHeightPx,
                 waveLengthPx / 2, 0f
             )
@@ -138,7 +152,7 @@ fun SlidingWave(heightPercentage: Float, firstWaveColor: Color, secondWaveColor:
         val gradient1 = Brush.linearGradient(
             colors = listOf(
                 firstWaveColor,
-                firstWaveColor2?: firstWaveColor
+                firstWaveColor2 ?: firstWaveColor
             ),
             start = Offset(0f, startY),
             end = Offset(size.width, size.height)

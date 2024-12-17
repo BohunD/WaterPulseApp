@@ -49,4 +49,10 @@
     <string name="web_client_id">318225433276-dokaallrl3ja4tp0daqnd3o2j1p9m6i6.apps.googleusercontent.com</string>
     <string name="facebook_app_id">512100271216743</string>
     <string name="facebook_client_token">e2599545a5f2bfa5c3c32c96517a8804</string>
+    <string name="water_intake_today">Water Intake Today</string>
+    <string name="slash">"/ "</string>
+    <string name="_150_ml">150 ml</string>
+    <string name="_250_ml">250 ml</string>
+    <string name="_350_ml">350 ml</string>
+    <string name="_500_ml">500 ml</string>
 </resources>

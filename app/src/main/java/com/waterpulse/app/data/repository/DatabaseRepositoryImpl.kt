@@ -20,6 +20,10 @@ class DatabaseRepositoryImpl(
         return database.recordDao().getAllRecords()?.map { it.toModel() }
     }
 
+    override suspend fun removeMostRecentRecord() {
+        database.recordDao().deleteMostRecent()
+    }
+
     override suspend fun addUser(entity: User) {
         database.userDao().insert(entity.toEntity())
     }
@@ -43,4 +47,6 @@ class DatabaseRepositoryImpl(
     override suspend fun updateAppSettings(settings: AppSettings) {
         database.appSettingsDao().update(settings.toEntity())
     }
+
+
 }

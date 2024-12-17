@@ -4,12 +4,14 @@ import com.waterpulse.app.data.db.records.RecordEntity
 
 data class Record(
     val id: Int,
+    val volume: Int,
     val dateTime: String
 )
 
 fun RecordEntity.toModel(): Record {
     return Record(
         id = id,
+        volume = volume,
         dateTime = dateTime
     )
 }
@@ -17,6 +19,7 @@ fun RecordEntity.toModel(): Record {
 fun Record.toEntity(): RecordEntity {
     return RecordEntity(
         id = id,
+        volume = volume,
         dateTime = dateTime
     )
 }

@@ -16,4 +16,7 @@ interface RecordDao {
 
     @Update
     suspend fun update(entity: RecordEntity)
+
+    @Query("DELETE FROM record WHERE id = (SELECT MAX(id) FROM record)")
+    suspend fun deleteMostRecent()
 }

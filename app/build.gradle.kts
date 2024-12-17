@@ -60,6 +60,7 @@ dependencies {
     implementation (libs.androidx.hilt.navigation.compose)
     implementation(libs.hilt.android)
     implementation(libs.googleid)
+    implementation(libs.androidx.datastore.core.android)
     ksp (libs.dagger.hilt.compiler)
 
     //firebase

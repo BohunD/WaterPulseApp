@@ -1,6 +1,8 @@
 package com.waterpulse.app.presentation.homeScreen.viewmodel
 
+import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waterpulse.app.domain.models.Record
@@ -13,6 +15,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.util.Locale
@@ -28,6 +32,7 @@ class HomeScreenViewModel @Inject constructor(
         HomeScreenContract.State(),
     ) {
 
+    @RequiresApi(Build.VERSION_CODES.O)
     override fun event(event: HomeScreenContract.Event)= when(event) {
         is HomeScreenContract.Event.AddWaterIntake -> {
             saveRecord(event.intake)
@@ -47,18 +52,29 @@ class HomeScreenViewModel @Inject constructor(
         updateDefaultIntake()
     }
 
-    private fun deleteCurrentSessionIntakes(){
-        Log.d("DELETE LAST", "")
-        if(state.value.currentSessionSavedIntakes.isNotEmpty()){
-            state.value.currentSessionSavedIntakes.removeAt(state.value.currentSessionSavedIntakes.size-1)
-            viewModelScope.launch(Dispatchers.IO) {
-                databaseRepository.removeMostRecentRecord()
-                getInfoFromDB()
+    private val mutex = Mutex()
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun deleteCurrentSessionIntakes() {
+        viewModelScope.launch(Dispatchers.IO) {
+            mutex.withLock {
+                if (state.value.currentSessionSavedIntakes.isNotEmpty()) {
+                    try {
+                        state.value.currentSessionSavedIntakes.removeAt(state.value.currentSessionSavedIntakes.size-1)
+                        databaseRepository.removeMostRecentRecord()
+                        getInfoFromDB()
+                        if (firebaseDatabaseRepository.isUserLoggedIn()) {
+                            firebaseDatabaseRepository.deleteLastRecord()
+                        }
+                    } catch (e: Exception) {
+                        Log.e("DELETE_INTAKE", "Error during deletion: ${e.message}")
+                    }
+                }
+                updateUiState { copy(backButtonLocked = state.value.currentSessionSavedIntakes.isEmpty()) }
             }
         }
-        updateUiState { copy(backButtonLocked = state.value.currentSessionSavedIntakes.isEmpty()) }
-
     }
+
 
     private fun lockDefaultIntake(intake: Int){
         sharedPreferencesRepository.saveDefaultWaterVolume(intake)
@@ -74,6 +90,7 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     private fun getInfoFromDB() {
         viewModelScope.launch {
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
@@ -124,8 +141,18 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
+    private suspend fun saveRecordToFirebaseDB(intake: Int){
+            firebaseDatabaseRepository.saveRecord(
+                Record(
+                    id=0, volume = intake, dateTime = LocalDate.now().toString()
+                )
+            )
+    }
 
-    private fun saveRecord( intake: Int){
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun saveRecord(intake: Int){
         viewModelScope.launch(Dispatchers.IO) {
             databaseRepository.addRecord(
                 Record(
@@ -134,8 +161,9 @@ class HomeScreenViewModel @Inject constructor(
             )
             state.value.currentSessionSavedIntakes.add(intake)
             getInfoFromDB()
+            if(firebaseDatabaseRepository.isUserLoggedIn())
+                saveRecordToFirebaseDB(intake)
         }
-        Log.d("LOG GET INFO", "record saved. Info from DB received")
     }
 
     private fun formatNumberWithSpaces(number: String): String {

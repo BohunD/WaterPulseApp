@@ -10,7 +10,7 @@ interface HomeScreenContract {
         val animationPercentage: Float = 0f,
         val defaultIntakeVolume: Int = 0,
         val backButtonLocked: Boolean = true,
-        val currentSessionSavedIntakes: MutableList<Int> = mutableListOf()
+        val currentSessionSavedIntakes: MutableList<Int> = mutableListOf(),
     )
 
     sealed interface Event{

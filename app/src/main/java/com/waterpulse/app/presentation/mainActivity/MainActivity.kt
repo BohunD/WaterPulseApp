@@ -1,4 +1,4 @@
-package com.waterpulse.app.presentation
+package com.waterpulse.app.presentation.mainActivity
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -15,12 +15,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
 import com.waterpulse.app.presentation.navigation.MainNavigation
 import com.waterpulse.app.presentation.navigationBar.NAVIGATION_BAR_ROUTE
 import com.waterpulse.app.presentation.onboarding.ONBOARDING_ROUTE
-import com.waterpulse.app.presentation.registration.enterWeight.ENTER_WEIGHT_ROUTE
-import com.waterpulse.app.presentation.registration.setupDailyGoal.SETUP_DAILY_GOAL_ROUTE
 import com.waterpulse.app.ui.theme.WaterPulseTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -29,8 +28,8 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setContent {
+            val viewModel: MainActivityViewModel = hiltViewModel()
             val context = LocalContext.current
             (context as? Activity)?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             WaterPulseTheme {
@@ -43,11 +42,15 @@ class MainActivity : ComponentActivity() {
                         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = !isDarkMode()
                     }
                 }
+                //val route = ONBOARDING_ROUTE
+                val route = if(viewModel.checkIfUserIsLoggedIn())
+                    NAVIGATION_BAR_ROUTE
+                else ONBOARDING_ROUTE
                 Box(modifier = Modifier.fillMaxSize()) {
                     val navController = rememberNavController()
                     MainNavigation(
                         navController = navController,
-                        startDestination = ONBOARDING_ROUTE
+                        startDestination = route
                     )
                 }
             }

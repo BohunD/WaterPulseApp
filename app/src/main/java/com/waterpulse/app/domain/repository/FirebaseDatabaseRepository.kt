@@ -17,4 +17,6 @@ interface FirebaseDatabaseRepository {
 
     suspend fun deleteLastRecord()
 
+    suspend fun deleteRecord(record: Record)
+
 }

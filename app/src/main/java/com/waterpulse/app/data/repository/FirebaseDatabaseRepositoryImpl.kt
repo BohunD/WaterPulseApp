@@ -83,7 +83,6 @@ class FirebaseDatabaseRepositoryImpl : FirebaseDatabaseRepository {
     }
 
     override suspend fun deleteLastRecord() {
-        Log.d("FIREBASE_DELETE_LAST", "")
         try {
             val currentUser = auth.currentUser
             if (currentUser != null) {
@@ -105,6 +104,38 @@ class FirebaseDatabaseRepositoryImpl : FirebaseDatabaseRepository {
             throw Exception("Failed to delete the last record: ${e.message}")
         }
     }
+
+
+
+    override suspend fun deleteRecord(record: Record) {
+        Log.d("FIREBASE_DELETE_RECORD", "Attempting to delete record: $record")
+        try {
+            val currentUser = auth.currentUser
+            if (currentUser != null) {
+                val uid = currentUser.uid
+                val recordsRef = database.child(USERS).child(uid).child(RECORDS)
+
+                val recordsSnapshot = recordsRef.get().await()
+                val recordToDelete = recordsSnapshot.children.firstOrNull { snapshot ->
+                    val fetchedRecord = snapshot.getValue(Record::class.java)
+                    fetchedRecord != null && fetchedRecord.id == record.id
+                }
+
+                if (recordToDelete != null) {
+                    val recordKey = recordToDelete.key
+                    recordsRef.child(recordKey!!).removeValue().await()
+                    Log.d("FIREBASE_DELETE_RECORD", "Record deleted successfully")
+                } else {
+                    throw Exception("Record not found in the database")
+                }
+            } else {
+                throw Exception("User is not authenticated")
+            }
+        } catch (e: Exception) {
+            throw Exception("Failed to delete record: ${e.message}")
+        }
+    }
+
 
     override fun isUserLoggedIn(): Boolean {
         return auth.currentUser != null

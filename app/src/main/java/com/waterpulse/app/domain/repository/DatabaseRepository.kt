@@ -10,7 +10,11 @@ interface DatabaseRepository {
 
     suspend fun getAllRecords(): List<Record>?
 
-    suspend fun removeMostRecentRecord()
+    suspend fun removeLastRecord()
+
+    suspend fun removeRecord(record: Record)
+
+    suspend fun getLastRecord(): Record
 
     suspend fun addUser(entity: User)
 

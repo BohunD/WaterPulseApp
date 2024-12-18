@@ -1,6 +1,7 @@
 package com.waterpulse.app.presentation.homeScreen.views
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -29,27 +30,22 @@ import com.waterpulse.app.presentation.util.gradientBackground
 
 @Composable
 internal fun TodayIntakeCircle( currentIntake: String, dailyGoal: String, percentage: Float) {
-    val circleGradientColors = listOf(
-        colorResource(R.color.CircleGradientColor1),
-        colorResource(R.color.CircleGradientColor2),
-        colorResource(R.color.CircleGradientColor2),
-        colorResource(R.color.CircleGradientColor3)
-    )
-    Box(
-        modifier = Modifier
-            .padding(top = 70.dp)
-            .size(275.dp)
-            .clip(CircleShape)
-            .background(colorResource(R.color.ThemeRelatedLines).copy(alpha = 0.9f)),
-        contentAlignment = Alignment.Center
-    ) {
+
         Box(
             modifier = Modifier
-                .size(271.dp)
+                .padding(top = 70.dp)
+                .size(275.dp)
                 .clip(CircleShape)
-                .background(colorResource(R.color.ThemeRelatedBG)),
+                .background(colorResource(R.color.ThemeRelatedBG))
+                .border(2.dp,colorResource(R.color.ThemeRelatedLines), CircleShape),
             contentAlignment = Alignment.Center
         ) {
+            val circleGradientColors = listOf(
+                colorResource(R.color.CircleGradientColor1),
+                colorResource(R.color.CircleGradientColor2),
+                colorResource(R.color.CircleGradientColor2),
+                colorResource(R.color.CircleGradientColor3)
+            )
             Box(
                 modifier = Modifier
                     .size(240.dp)
@@ -79,7 +75,7 @@ internal fun TodayIntakeCircle( currentIntake: String, dailyGoal: String, percen
             }
         }
 
-    }
+    //}
 }
 
 @Composable

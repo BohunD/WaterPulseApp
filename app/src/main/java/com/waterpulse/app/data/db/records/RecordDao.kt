@@ -1,6 +1,7 @@
 package com.waterpulse.app.data.db.records
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -14,9 +15,15 @@ interface RecordDao {
     @Query("SELECT * FROM record")
     suspend fun getAllRecords(): List<RecordEntity>?
 
+    @Query("SELECT * FROM record WHERE id = (SELECT MAX(id) FROM record LIMIT 1)")
+    suspend fun getLast(): RecordEntity
+
     @Update
     suspend fun update(entity: RecordEntity)
 
     @Query("DELETE FROM record WHERE id = (SELECT MAX(id) FROM record)")
-    suspend fun deleteMostRecent()
+    suspend fun deleteLast()
+
+    @Delete
+    suspend fun deleteRecord(record: RecordEntity)
 }

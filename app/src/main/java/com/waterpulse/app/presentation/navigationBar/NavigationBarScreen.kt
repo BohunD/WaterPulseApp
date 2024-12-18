@@ -99,6 +99,7 @@ fun BottomNavigation(
         modifier = modifier
             .fillMaxWidth(0.6f)
             .height(60.dp)
+            .shadow(elevation = 14.dp, ambientColor = Color.Black, spotColor = Color.Black, shape = RoundedCornerShape(56.dp))
             .clip(RoundedCornerShape(56.dp))
             .background(Color(0x80000000))
             .padding(4.dp)

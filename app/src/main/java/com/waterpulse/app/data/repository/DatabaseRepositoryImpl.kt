@@ -20,8 +20,16 @@ class DatabaseRepositoryImpl(
         return database.recordDao().getAllRecords()?.map { it.toModel() }
     }
 
-    override suspend fun removeMostRecentRecord() {
-        database.recordDao().deleteMostRecent()
+    override suspend fun removeLastRecord() {
+        database.recordDao().deleteLast()
+    }
+
+    override suspend fun removeRecord(record: Record) {
+        database.recordDao().deleteRecord(record.toEntity())
+    }
+
+    override suspend fun getLastRecord(): Record {
+        return database.recordDao().getLast().toModel()
     }
 
     override suspend fun addUser(entity: User) {

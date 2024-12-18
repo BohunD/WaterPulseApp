@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.homeScreen.viewmodel
 
+import android.annotation.SuppressLint
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
@@ -18,7 +19,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.text.NumberFormat
-import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 import java.util.Locale
 import javax.inject.Inject
 
@@ -31,6 +34,8 @@ class HomeScreenViewModel @Inject constructor(
     UnidirectionalViewModel<HomeScreenContract.State, HomeScreenContract.Event, HomeScreenContract.Effect> by mvi(
         HomeScreenContract.State(),
     ) {
+
+    private val mutex = Mutex()
 
     @RequiresApi(Build.VERSION_CODES.O)
     override fun event(event: HomeScreenContract.Event)= when(event) {
@@ -47,12 +52,30 @@ class HomeScreenViewModel @Inject constructor(
         HomeScreenContract.Event.GetInfoFromDB -> {
             getInfoFromDB()
         }
+
+        HomeScreenContract.Event.DeleteRecord -> {
+            deleteRecord()
+        }
+
+        is HomeScreenContract.Event.ShowRecordOptions -> {
+            showRecordOptions(event.record)
+        }
+
+        HomeScreenContract.Event.HideRecordOptions -> {
+            hideRecordOptions()
+        }
     }
     init {
         updateDefaultIntake()
     }
 
-    private val mutex = Mutex()
+    private fun showRecordOptions(record: Record){
+        updateUiState { copy(showRemoveRecordBottomSheet = true, selectedRecordToDelete = record) }
+    }
+
+    private fun hideRecordOptions(){
+        updateUiState { copy(showRemoveRecordBottomSheet = false, selectedRecordToDelete = null) }
+    }
 
     @RequiresApi(Build.VERSION_CODES.O)
     private fun deleteCurrentSessionIntakes() {
@@ -61,7 +84,7 @@ class HomeScreenViewModel @Inject constructor(
                 if (state.value.currentSessionSavedIntakes.isNotEmpty()) {
                     try {
                         state.value.currentSessionSavedIntakes.removeAt(state.value.currentSessionSavedIntakes.size-1)
-                        databaseRepository.removeMostRecentRecord()
+                        databaseRepository.removeLastRecord()
                         getInfoFromDB()
                         if (firebaseDatabaseRepository.isUserLoggedIn()) {
                             firebaseDatabaseRepository.deleteLastRecord()
@@ -75,6 +98,22 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
+    @SuppressLint("NewApi")
+    private fun deleteRecord(){
+        state.value.selectedRecordToDelete?.let { record->
+            viewModelScope.launch(Dispatchers.IO) {
+                try {
+                    databaseRepository.removeRecord(record)
+                    if (firebaseDatabaseRepository.isUserLoggedIn()) {
+                        firebaseDatabaseRepository.deleteRecord(record)
+                    }
+                    getInfoFromDB()
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
+        }
+    }
 
     private fun lockDefaultIntake(intake: Int){
         sharedPreferencesRepository.saveDefaultWaterVolume(intake)
@@ -95,28 +134,49 @@ class HomeScreenViewModel @Inject constructor(
         viewModelScope.launch {
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
+
             try {
                 val user = userDeferred.await()
                 val allRecords = recordsDeferred.await()
 
-                val today = LocalDate.now()
+                val today = LocalDateTime.now()
+                val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
                 val todayRecords = allRecords?.filter { record ->
-                    val recordDate = LocalDate.parse(record.dateTime)
-                    recordDate == today
+                    try {
+                        val recordDate = LocalDateTime.parse(record.dateTime, formatter)
+                        recordDate.year == today.year &&
+                                recordDate.month == today.month &&
+                                recordDate.dayOfMonth == today.dayOfMonth
+                    } catch (e: DateTimeParseException) {
+                        e.printStackTrace()
+                        false
+                    }
+                }?.sortedByDescending { record ->
+                    LocalDateTime.parse(record.dateTime, formatter)
+                }
+
+                todayRecords?.let { records ->
+                    updateUiState {
+                        copy(
+                            todayIntakesList = records
+                        )
+                    }
                 }
 
                 val currentIntake = todayRecords?.sumOf { it.volume } ?: 0
-
                 val dailyGoal = user?.dailyGoal ?: 0
+
                 var currentPercentage = if (dailyGoal > 0) {
                     currentIntake.toFloat() / dailyGoal.toFloat()
                 } else {
                     0f
                 }
-                if(currentPercentage >= 1f){
-                    currentPercentage=1f
+
+                if (currentPercentage >= 1f) {
+                    currentPercentage = 1f
                 }
+
                 if (todayRecords?.isNotEmpty() == true) {
                     updateUiState {
                         copy(
@@ -141,28 +201,34 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
+
+
     @RequiresApi(Build.VERSION_CODES.O)
-    private suspend fun saveRecordToFirebaseDB(intake: Int){
+    private suspend fun saveRecordToFirebaseDB(record: Record){
+
             firebaseDatabaseRepository.saveRecord(
-                Record(
-                    id=0, volume = intake, dateTime = LocalDate.now().toString()
-                )
+                record
             )
     }
 
 
     @RequiresApi(Build.VERSION_CODES.O)
     private fun saveRecord(intake: Int){
+        val currentDateTime = LocalDateTime.now()
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+        val formattedDateTime = currentDateTime.format(formatter)
         viewModelScope.launch(Dispatchers.IO) {
+            val record = Record(
+                id=0, volume = intake, dateTime =  formattedDateTime
+            )
             databaseRepository.addRecord(
-                Record(
-                    id=0, volume = intake, dateTime = LocalDate.now().toString()
-                )
+                record
             )
             state.value.currentSessionSavedIntakes.add(intake)
             getInfoFromDB()
-            if(firebaseDatabaseRepository.isUserLoggedIn())
-                saveRecordToFirebaseDB(intake)
+            if(firebaseDatabaseRepository.isUserLoggedIn()) {
+                saveRecordToFirebaseDB(databaseRepository.getLastRecord())
+            }
         }
     }
 

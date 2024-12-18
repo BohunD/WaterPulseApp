@@ -55,4 +55,11 @@
     <string name="_250_ml">250 ml</string>
     <string name="_350_ml">350 ml</string>
     <string name="_500_ml">500 ml</string>
+    <string name="history_reminders"><![CDATA[History & Reminders]]></string>
+    <string name="you_have_no_history_of_water_intake_today">You have no history\nof water intake today</string>
+    <string name="statistics">Statistics</string>
+    <string name="you_have_no_statistics_of_water_intake_yet">You have no statistics\nof water intake yet</string>
+    <string name="total_drank">Total Drank</string>
+    <string name="next_reminder">Next Reminder</string>
+    <string name="record_options">Record Options</string>
 </resources>

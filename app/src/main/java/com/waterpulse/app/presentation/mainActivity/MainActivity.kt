@@ -7,16 +7,26 @@ import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
+import com.waterpulse.app.R
+import com.waterpulse.app.presentation.common.WavesBox
 import com.waterpulse.app.presentation.navigation.MainNavigation
 import com.waterpulse.app.presentation.navigationBar.NAVIGATION_BAR_ROUTE
 import com.waterpulse.app.presentation.onboarding.ONBOARDING_ROUTE
@@ -42,16 +52,23 @@ class MainActivity : ComponentActivity() {
                         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = !isDarkMode()
                     }
                 }
-                //val route = ONBOARDING_ROUTE
-                val route = if(viewModel.checkIfUserIsLoggedIn())
-                    NAVIGATION_BAR_ROUTE
-                else ONBOARDING_ROUTE
-                Box(modifier = Modifier.fillMaxSize()) {
-                    val navController = rememberNavController()
-                    MainNavigation(
-                        navController = navController,
-                        startDestination = route
-                    )
+                LaunchedEffect(Unit) {
+                    viewModel.checkIfUserIsGuestOrLoggedIn()
+                }
+                val isLoading by viewModel.isLoading.collectAsState()
+                val isGuestOrLoggedIn by viewModel.isGuestOrLoggedIn.collectAsState(initial = false)
+                val route = if (isGuestOrLoggedIn) NAVIGATION_BAR_ROUTE else ONBOARDING_ROUTE
+
+                if(isLoading){
+                    Loader()
+                }else {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        val navController = rememberNavController()
+                        MainNavigation(
+                            navController = navController,
+                            startDestination = route
+                        )
+                    }
                 }
             }
         }
@@ -63,4 +80,19 @@ class MainActivity : ComponentActivity() {
         return (currentUiMode and nightModeFlag) == android.content.res.Configuration.UI_MODE_NIGHT_YES
     }
 
+}
+@Composable
+private fun Loader(){
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colorResource(R.color.ThemeRelatedBG)),
+        contentAlignment = Alignment.Center
+    ) {
+        WavesBox(
+            circleSize = 252.dp, heightPercentage = 0.5f,
+            firstWaveColor = colorResource(R.color.GoalCalculatingWave1),
+            secondWaveColor = colorResource(R.color.GoalCalculatingWave2)
+        )
+    }
 }

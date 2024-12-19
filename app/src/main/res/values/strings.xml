@@ -67,4 +67,11 @@
     <string name="this_data_is_stored_deeply_on_our_servers">This data is stored deeply\non our servers</string>
     <string name="we_need_some_time_to_calculate_it">We need some time to calculate it</string>
     <string name="_continue">"Continue"</string>
+    <string name="daily">Daily</string>
+    <string name="weekly">Weekly</string>
+    <string name="quarterly">Quarterly</string>
+    <string name="yearly">Yearly</string>
+    <string name="all">All</string>
+    <string name="share_with_friends">Share with friends</string>
+    <string name="value_ml">%1$s mL</string>
 </resources>

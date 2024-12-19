@@ -3,6 +3,7 @@ package com.waterpulse.app.domain.repository
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.User
+import java.time.LocalDateTime
 
 interface DatabaseRepository {
 
@@ -19,6 +20,14 @@ interface DatabaseRepository {
     suspend fun getRecordsForWeek(startOfWeek: String, endOfWeek: String): List<Record>
 
     suspend fun hasRecords(): Boolean
+
+    suspend fun getRecordsForDay(date: LocalDateTime): List<Record>
+
+    suspend fun getRecordsForQuarter(date: LocalDateTime): List<Record>
+
+    suspend fun getRecordsForYear(date: LocalDateTime): List<Record>
+
+
 
     suspend fun addUser(entity: User)
 

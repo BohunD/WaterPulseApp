@@ -23,13 +23,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -78,7 +81,7 @@ fun StatisticsChart(
         ) {
             Icon(painter = painterResource(R.drawable.ic_arrow_back_black),
                 contentDescription = null,
-                tint = Color.Unspecified,
+                tint = colorResource(R.color.ThemeRelatedContent),
                 modifier = Modifier
                     .padding(start = 16.dp)
                     .size(24.dp)
@@ -112,7 +115,7 @@ fun StatisticsChart(
 
             Icon(painter = painterResource(R.drawable.ic_arrow_next_gray),
                 contentDescription = null,
-                tint = if (nextButtonEnabled) Color.Black else Color.Unspecified,
+                tint = if (nextButtonEnabled) colorResource(R.color.ThemeRelatedContent) else colorResource(R.color.ThemeRelatedTertiary),
                 modifier = Modifier
                     .padding(end = 16.dp)
                     .size(24.dp)
@@ -161,6 +164,20 @@ fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Bottom
     ) {
+
+        val textMeasurer = rememberTextMeasurer()
+        val textStyle = TextStyle(
+            fontSize = 12.sp,
+            fontFamily = FontFamily(Font(R.font.nunito)),
+            fontWeight = FontWeight(600)
+        )
+
+        val textHeight = with(LocalDensity.current) {
+            textMeasurer.measure(
+                text = AnnotatedString("1l"),
+                style = textStyle
+            ).size.height.toDp()
+        }.value * 1.5
         statistics.forEachIndexed { index, value ->
             val goalAchieved = value.second >= goal
             Column(
@@ -172,7 +189,7 @@ fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height((value.second / maxValue * 164).dp)
+                        .height((value.second / maxValue * (164-textHeight) + textHeight).dp)
                         //.height((value.second / maxValue * 160 + 20).dp)
                         .clip(RoundedCornerShape(8.dp))
                         .then(

@@ -32,4 +32,13 @@ interface RecordDao {
 
     @Query("SELECT COUNT(*) FROM record")
     suspend fun hasRecords(): Boolean
+
+    @Query("SELECT * FROM record WHERE strftime('%Y', dateTime) = :year AND strftime('%m', dateTime) = :month AND strftime('%d', dateTime) = :day")
+    suspend fun getRecordsForDay(year: String, month: String, day: String): List<RecordEntity>
+
+    @Query("SELECT * FROM record WHERE strftime('%Y', dateTime) = :year AND ((strftime('%m', dateTime) - 1) / 3 + 1) = :quarter")
+    suspend fun getRecordsForQuarter(year: String, quarter: Int): List<RecordEntity>
+
+    @Query("SELECT * FROM record WHERE strftime('%Y', dateTime) = :year")
+    suspend fun getRecordsForYear(year: String): List<RecordEntity>
 }

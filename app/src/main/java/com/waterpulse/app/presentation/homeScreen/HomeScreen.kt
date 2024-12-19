@@ -1,8 +1,6 @@
 package com.waterpulse.app.presentation.homeScreen
 
 import android.annotation.SuppressLint
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -56,7 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
-import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract.Event
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenViewModel
@@ -65,6 +62,7 @@ import com.waterpulse.app.presentation.homeScreen.views.IntakeCarousel
 import com.waterpulse.app.presentation.homeScreen.views.RemoveRecordModalBottomSheet
 import com.waterpulse.app.presentation.homeScreen.views.StatisticsChart
 import com.waterpulse.app.presentation.homeScreen.views.TodayIntakeCircle
+import com.waterpulse.app.presentation.homeScreen.views.TotalDrankSection
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.use
 import java.time.LocalDateTime
@@ -96,12 +94,8 @@ fun HomeScreen() {
         sheetContent = {
             BottomSheetContent(
                 state = state,
-                onPreviousWeek = { event(Event.ShowPreviousWeekStatistics) },
-                onDotsClicked = {
-                    event(Event.ShowRecordOptions(it))
-                },
-                onNextWeek = { event(Event.ShowNextWeekStatistics) },
-                onChangeDataStoredDeeplyVisibility = { event(Event.ChangeDataStoredDeeplyVisibility) })
+                event = event,
+            )
         },
         sheetContainerColor = colorResource(R.color.MainBG),
         sheetDragHandle = {
@@ -173,7 +167,8 @@ fun ButtonsRow(
                 Icon(
                     painter = painterResource(R.drawable.ic_back),
                     contentDescription = null,
-                    tint = Color.Unspecified
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(24.dp)
                 )
             }
         } else {
@@ -201,16 +196,18 @@ fun ButtonsRow(
             modifier = Modifier
                 .size(64.dp)
                 .clip(CircleShape)
-                .background(colorResource(R.color.IconLightBlue))
+                .background(
+                    if (isDefaultVolumeSelected) colorResource(R.color.ThemeRelatedContent)
+                    else colorResource(R.color.IconLightBlue)
+                )
                 .clickable { onLockButtonClicked() },
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_lock_rounded),
+                painter = painterResource(if (isDefaultVolumeSelected) R.drawable.ic_lock_closed else R.drawable.ic_lock_opened),
                 contentDescription = null,
-                tint = if (isDefaultVolumeSelected) colorResource(R.color.RedGoogleBtn) else colorResource(
-                    R.color.IconLightBlue
-                )
+                tint = Color.Unspecified,
+                modifier = Modifier.size(24.dp)
             )
         }
     }
@@ -221,10 +218,7 @@ fun ButtonsRow(
 @Composable
 private fun BottomSheetContent(
     state: HomeScreenContract.State,
-    onDotsClicked: (Record) -> Unit,
-    onPreviousWeek: () -> Unit,
-    onNextWeek: () -> Unit,
-    onChangeDataStoredDeeplyVisibility: () -> Unit,
+    event: (Event) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -239,7 +233,9 @@ private fun BottomSheetContent(
                     stringResource(R.string.you_have_no_history_of_water_intake_today)
                 )
             } else {
-                HistorySectionWithContent(state, onDotsClicked)
+                HistorySectionWithContent(state, onDotsClicked = {
+                    event(Event.ShowRecordOptions(it))
+                })
             }
         }
 
@@ -269,30 +265,37 @@ private fun BottomSheetContent(
                 nextButtonEnabled = state.nextWeekBtnEnabled,
                 showDataStoredDeeply = state.showDataStoredDeeply,
                 onBackBtnClicked = {
-                    onChangeDataStoredDeeplyVisibility()
+                    event(Event.ChangeDataStoredDeeplyVisibility)
                 },
 
                 onNextBtnClicked = {
-                    onNextWeek()
+                    event(Event.ShowNextWeekStatistics)
                 },
                 onContinueFromDataStoredDeeply = {
-                    onChangeDataStoredDeeplyVisibility()
-                    onPreviousWeek()
+                    event(Event.ShowPreviousWeekStatistics)
+                    event(Event.ChangeDataStoredDeeplyVisibility)
                 }
             )
         }
 
         Spacer(modifier = Modifier.size(8.dp))
         StatisticsFrameRounded(headerText = stringResource(R.string.total_drank)) {
-            FrameContentWithoutData(
+            /*FrameContentWithoutData(
                 R.drawable.no_statistics_of_total_drank,
                 stringResource(R.string.you_have_no_statistics_of_water_intake_yet)
+            )*/
+            TotalDrankSection(state.totalDrank, state.selectedPeriod,
+                onSelectPeriod = {
+                    event(Event.GetTotalDrank(it))
+                },
+                onShareWithFriends = {}
             )
         }
         Spacer(modifier = Modifier.height(76.dp))
 
     }
 }
+
 
 @Composable
 private fun FrameContentWithoutData(imageId: Int, text: String) {
@@ -363,7 +366,6 @@ fun StatisticsFrameRounded(headerText: String, content: @Composable() (ColumnSco
 }
 
 @SuppressLint("DefaultLocale")
-@RequiresApi(Build.VERSION_CODES.O)
 private fun extractDayAndMonth(date: LocalDateTime?): String {
     return date?.let {
         String.format("%02d.%02d", it.dayOfMonth, it.monthValue)

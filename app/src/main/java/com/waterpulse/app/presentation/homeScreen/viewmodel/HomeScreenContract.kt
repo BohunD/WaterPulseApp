@@ -1,14 +1,12 @@
 package com.waterpulse.app.presentation.homeScreen.viewmodel
 
-import android.os.Build
-import androidx.annotation.RequiresApi
-import javax.annotation.concurrent.Immutable
 import com.waterpulse.app.domain.models.Record
 import java.time.LocalDateTime
+import javax.annotation.concurrent.Immutable
 
 interface HomeScreenContract {
     @Immutable
-    data class State @RequiresApi(Build.VERSION_CODES.O) constructor(
+    data class State (
         val dbHasRecords: Boolean = false,
         val currentIntake: String = "",
         val goalIntake: String = "",
@@ -25,6 +23,8 @@ interface HomeScreenContract {
         val startAndEndOfWeek: Pair<LocalDateTime, LocalDateTime>?=null,
         val nextWeekBtnEnabled: Boolean = false,
         val showDataStoredDeeply: Boolean = false,
+        val totalDrank: Int = 0,
+        val selectedPeriod: String = DAILY,
         val nextReminder: String = "", //TODO add reminder after creating reminder screen
     )
 
@@ -32,6 +32,7 @@ interface HomeScreenContract {
         data class AddWaterIntake(val intake: Int) : Event
         data class LockDefaultWaterIntake(val intake: Int) : Event
         data class ShowRecordOptions(val record: Record) : Event
+        data class GetTotalDrank(val period: String) : Event
         data object DeleteRecord : Event
         data object HideRecordOptions : Event
         data object ClickBack : Event

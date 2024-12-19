@@ -1,7 +1,5 @@
 package com.waterpulse.app.presentation.homeScreen.views
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,7 +44,6 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun HistorySectionWithContent(
     state: HomeScreenContract.State,
@@ -60,7 +57,7 @@ fun HistorySectionWithContent(
             HistoryReminderRow(
                 R.drawable.ic_alarm_black,
                 text = stringResource(R.string.next_reminder),
-                time = "06:00 PM"
+                time = "06:00 PM",
             ) {}//TODO change for real reminder
         state.todayIntakesList.forEachIndexed { index, record ->
             if (index <= 3) {
@@ -80,7 +77,6 @@ fun HistorySectionWithContent(
 }
 
 
-@RequiresApi(Build.VERSION_CODES.O)
 fun formatTo12HourTime(inputDateTime: String): String {
     return try {
         val inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
@@ -105,7 +101,7 @@ fun HistoryReminderRow(iconId: Int, text: String, time: String, onDotsClicked: (
         Icon(
             painter = painterResource(iconId), contentDescription = null,
             modifier = Modifier.size(24.dp),
-            tint = Color.Unspecified
+            tint = if (iconId == R.drawable.ic_alarm_black) colorResource(R.color.ThemeRelatedContent) else Color.Unspecified
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(

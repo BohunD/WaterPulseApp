@@ -1,11 +1,15 @@
 package com.waterpulse.app.presentation.homeScreen.viewmodel
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import javax.annotation.concurrent.Immutable
 import com.waterpulse.app.domain.models.Record
+import java.time.LocalDateTime
 
 interface HomeScreenContract {
     @Immutable
-    data class State(
+    data class State @RequiresApi(Build.VERSION_CODES.O) constructor(
+        val dbHasRecords: Boolean = false,
         val currentIntake: String = "",
         val goalIntake: String = "",
         val animationPercentage: Float = 0f,
@@ -15,6 +19,12 @@ interface HomeScreenContract {
         val todayIntakesList: List<Record> = mutableListOf(),
         val selectedRecordToDelete: Record? = null,
         val showRemoveRecordBottomSheet: Boolean = false,
+        val weekStatisticsList: MutableList<Pair<String, Int>> = mutableListOf(),
+        val averageWeekVolume: Int = 0,
+        val currentStatisticsDay: LocalDateTime? = null,
+        val startAndEndOfWeek: Pair<LocalDateTime, LocalDateTime>?=null,
+        val nextWeekBtnEnabled: Boolean = false,
+        val showDataStoredDeeply: Boolean = false,
         val nextReminder: String = "", //TODO add reminder after creating reminder screen
     )
 
@@ -26,6 +36,9 @@ interface HomeScreenContract {
         data object HideRecordOptions : Event
         data object ClickBack : Event
         data object GetInfoFromDB : Event
+        data object ShowPreviousWeekStatistics : Event
+        data object ShowNextWeekStatistics : Event
+        data object ChangeDataStoredDeeplyVisibility : Event
 
     }
 

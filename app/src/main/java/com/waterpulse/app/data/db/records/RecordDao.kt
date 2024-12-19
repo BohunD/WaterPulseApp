@@ -26,4 +26,10 @@ interface RecordDao {
 
     @Delete
     suspend fun deleteRecord(record: RecordEntity)
+
+    @Query("SELECT * FROM record WHERE dateTime BETWEEN DATE(:startOfWeek) AND DATE(:endOfWeek)")
+    suspend fun getRecordsForWeek(startOfWeek: String, endOfWeek: String): List<RecordEntity>
+
+    @Query("SELECT COUNT(*) FROM record")
+    suspend fun hasRecords(): Boolean
 }

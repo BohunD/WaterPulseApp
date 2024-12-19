@@ -16,6 +16,10 @@ interface DatabaseRepository {
 
     suspend fun getLastRecord(): Record
 
+    suspend fun getRecordsForWeek(startOfWeek: String, endOfWeek: String): List<Record>
+
+    suspend fun hasRecords(): Boolean
+
     suspend fun addUser(entity: User)
 
     suspend fun getUser(): User?

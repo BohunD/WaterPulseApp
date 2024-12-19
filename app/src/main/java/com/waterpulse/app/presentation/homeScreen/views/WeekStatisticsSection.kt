@@ -1,0 +1,278 @@
+package com.waterpulse.app.presentation.homeScreen.views
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.waterpulse.app.R
+import com.waterpulse.app.presentation.common.RoundedButton
+import com.waterpulse.app.presentation.homeScreen.formatToShortNumber
+import com.waterpulse.app.presentation.util.gradientBackground
+
+
+@Composable
+fun StatisticsChart(
+    headerText: String,
+    averageVolume: Float,
+    statistics: List<Pair<String, Float>>,
+    dailyGoal: String,
+    nextButtonEnabled: Boolean,
+    showDataStoredDeeply: Boolean,
+    onBackBtnClicked: () -> Unit,
+    onNextBtnClicked: () -> Unit,
+    onContinueFromDataStoredDeeply: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp)
+            .shadow(
+                elevation = 16.dp,
+                shape = RoundedCornerShape(size = 17.dp),
+                spotColor = Color.Black,
+            )
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(colorResource(R.color.ThemeRelatedWhiteOnWhite))
+            .border(
+                1.5.dp,
+                color = colorResource(R.color.ThemeRelatedLines),
+                shape = RoundedCornerShape(16.dp)
+            ),
+        horizontalAlignment = Alignment.CenterHorizontally
+
+    ) {
+        Spacer(Modifier.height(13.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Icon(painter = painterResource(R.drawable.ic_arrow_back_black),
+                contentDescription = null,
+                tint = Color.Unspecified,
+                modifier = Modifier
+                    .padding(start = 16.dp)
+                    .size(24.dp)
+                    .clickable { onBackBtnClicked() }
+            )
+
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = headerText,
+                    style = TextStyle(
+                        fontSize = 18.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(700),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                        textAlign = TextAlign.Center,
+                    )
+                )
+                Text(
+                    text = stringResource(R.string.in_average_l, averageVolume),
+                    style = TextStyle(
+                        fontSize = 14.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(400),
+                        color = colorResource(R.color.ThemeRelatedSecondary),
+                        textAlign = TextAlign.Center,
+                    )
+                )
+
+            }
+
+            Icon(painter = painterResource(R.drawable.ic_arrow_next_gray),
+                contentDescription = null,
+                tint = if (nextButtonEnabled) Color.Black else Color.Unspecified,
+                modifier = Modifier
+                    .padding(end = 16.dp)
+                    .size(24.dp)
+                    .clickable {
+                        if (nextButtonEnabled)
+                            onNextBtnClicked()
+                    }
+            )
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        HorizontalDivider(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .fillMaxWidth(),
+            thickness = 1.5.dp,
+            color = colorResource(R.color.ThemeRelatedLines)
+        )
+        if (showDataStoredDeeply) {
+            DataStoredDeeply {
+                onContinueFromDataStoredDeeply()
+            }
+        } else {
+            Spacer(Modifier.height(10.dp))
+            val dailyGoalInt = try {
+                dailyGoal.toInt()
+            } catch (e: Exception) {
+                1000
+            }
+            WeeklyBarChart(statistics = statistics, dailyGoal = dailyGoalInt)
+        }
+    }
+}
+
+
+
+@Composable
+fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
+    val maxValue = statistics.maxOfOrNull { it.second } ?: 1f
+    val goal = formatToShortNumber(dailyGoal, 1)
+    Row(
+        modifier = Modifier
+            .padding(vertical = 16.dp, horizontal = 11.dp)
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Bottom
+    ) {
+        statistics.forEachIndexed { index, value ->
+            val goalAchieved = value.second >= goal
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .padding(horizontal = 7.dp)
+                    .weight(1f)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height((value.second / maxValue * 164).dp)
+                        //.height((value.second / maxValue * 160 + 20).dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .then(
+                            if (goalAchieved) {
+                                val gradientBgColors =
+                                    listOf(
+                                        colorResource(R.color.GradientFullBlue1),
+                                        colorResource(R.color.GradientFullBlue2)
+                                    )
+                                Modifier.gradientBackground(gradientBgColors, angle = 270f)
+                            } else
+                                Modifier.background(colorResource(R.color.PrimaryColorPrimaryBG))
+                        )
+                ) {
+                    Text(
+                        text = "${value.second}l",
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 4.dp),
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(600),
+                            color = if (goalAchieved) colorResource(R.color.ThemeRelatedMain) else colorResource(
+                                R.color.GradientFullBlue2
+                            ),
+                        )
+                    )
+                    if (goalAchieved) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_tick),
+                            contentDescription = null,
+                            tint = colorResource(R.color.ThemeRelatedMain),
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(horizontal = 12.dp)
+                                .fillMaxWidth()
+                                .height(30.dp)
+
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(14.dp))
+                Text(
+                    text = statistics[index].first,
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(500),
+                        color = colorResource(R.color.ThemeRelatedSecondary),
+                    )
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DataStoredDeeply(onContinueClicked: () -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(
+            painter = painterResource(R.drawable.ic_warning), contentDescription = null,
+            modifier = Modifier
+                .padding(top = 16.dp)
+                .size(40.dp),
+            tint = Color.Unspecified
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.this_data_is_stored_deeply_on_our_servers),
+            style = TextStyle(
+                fontSize = 18.sp,
+                lineHeight = 24.sp,
+                fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                fontWeight = FontWeight(700),
+                color = colorResource(R.color.ThemeRelatedContent),
+                textAlign = TextAlign.Center,
+            )
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.we_need_some_time_to_calculate_it),
+            style = TextStyle(
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(600),
+                color = colorResource(R.color.ThemeRelatedContent),
+                textAlign = TextAlign.Center,
+            )
+        )
+        Spacer(Modifier.height(24.dp))
+        RoundedButton(
+            text = stringResource(R.string._continue),
+            containerColorId = R.color.PrimaryColorPrimary,
+            textColorId = R.color.white,
+            paddingValues = PaddingValues(horizontal = 32.dp),
+        ) {
+            onContinueClicked()
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}

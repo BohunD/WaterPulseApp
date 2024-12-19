@@ -62,4 +62,9 @@
     <string name="total_drank">Total Drank</string>
     <string name="next_reminder">Next Reminder</string>
     <string name="record_options">Record Options</string>
+    <string name="in_average_l">In average %1$sl</string>
+    <string name="this_week">This week</string>
+    <string name="this_data_is_stored_deeply_on_our_servers">This data is stored deeply\non our servers</string>
+    <string name="we_need_some_time_to_calculate_it">We need some time to calculate it</string>
+    <string name="_continue">"Continue"</string>
 </resources>

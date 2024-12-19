@@ -32,6 +32,14 @@ class DatabaseRepositoryImpl(
         return database.recordDao().getLast().toModel()
     }
 
+    override suspend fun getRecordsForWeek(startOfWeek: String, endOfWeek: String): List<Record> {
+        return database.recordDao().getRecordsForWeek(startOfWeek, endOfWeek).map { it.toModel() }
+    }
+
+    override suspend fun hasRecords(): Boolean {
+        return database.recordDao().hasRecords()
+    }
+
     override suspend fun addUser(entity: User) {
         database.userDao().insert(entity.toEntity())
     }

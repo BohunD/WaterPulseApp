@@ -19,12 +19,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.text.NumberFormat
+import java.time.DayOfWeek
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
+import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 import javax.inject.Inject
 
+private const val DAYS_IN_WEEK = 7
+
+@RequiresApi(Build.VERSION_CODES.O)
 @HiltViewModel
 class HomeScreenViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
@@ -38,13 +44,15 @@ class HomeScreenViewModel @Inject constructor(
     private val mutex = Mutex()
 
     @RequiresApi(Build.VERSION_CODES.O)
-    override fun event(event: HomeScreenContract.Event)= when(event) {
+    override fun event(event: HomeScreenContract.Event) = when (event) {
         is HomeScreenContract.Event.AddWaterIntake -> {
             saveRecord(event.intake)
         }
+
         HomeScreenContract.Event.ClickBack -> {
             deleteCurrentSessionIntakes()
         }
+
         is HomeScreenContract.Event.LockDefaultWaterIntake -> {
             lockDefaultIntake(event.intake)
         }
@@ -64,16 +72,110 @@ class HomeScreenViewModel @Inject constructor(
         HomeScreenContract.Event.HideRecordOptions -> {
             hideRecordOptions()
         }
-    }
-    init {
-        updateDefaultIntake()
+
+        HomeScreenContract.Event.ShowNextWeekStatistics -> {
+            showNextWeekStatistics()
+        }
+        HomeScreenContract.Event.ShowPreviousWeekStatistics -> {
+            showPreviousWeekStatistics()}
+
+        HomeScreenContract.Event.ChangeDataStoredDeeplyVisibility -> {
+            updateUiState { copy(showDataStoredDeeply = !showDataStoredDeeply) }
+        }
     }
 
-    private fun showRecordOptions(record: Record){
+    init {
+        updateDefaultIntake()
+        updateUiState { copy(currentStatisticsDay = LocalDateTime.now()) }
+    }
+
+
+    private val dateTimeFormatter: DateTimeFormatter =
+        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+
+    private fun showPreviousWeekStatistics() {
+        state.value.currentStatisticsDay?.let { currentDay ->
+            val previousWeekDay = currentDay.minusDays(7)
+            getRecordsForWeek(previousWeekDay)
+            updateUiState {
+                copy(
+                    currentStatisticsDay = previousWeekDay,
+                    nextWeekBtnEnabled = canShowNextWeekStatistics(previousWeekDay)
+                )
+            }
+        }
+    }
+
+    private fun showNextWeekStatistics() {
+        state.value.currentStatisticsDay?.let { currentDay ->
+            if (!canShowNextWeekStatistics(currentDay)) {
+                Log.e("SHOW_NEXT", "Cannot show statistics for the next week.")
+                return
+            }
+            val nextWeekDay = currentDay.plusDays(7)
+            getRecordsForWeek(nextWeekDay)
+            updateUiState {
+                copy(
+                    currentStatisticsDay = nextWeekDay,
+                    nextWeekBtnEnabled = canShowNextWeekStatistics(nextWeekDay)
+                )
+            }
+        }
+    }
+
+    private fun canShowNextWeekStatistics(date: LocalDateTime): Boolean {
+        val startOfNextWeek = getWeekRange(date.plusDays(7)).first
+        val today = LocalDateTime.now()
+
+        val canShow = startOfNextWeek.isBefore(today) || startOfNextWeek.isEqual(today)
+        Log.e("SHOW_NEXT", "startDay: $startOfNextWeek, today: $today, canShow: $canShow")
+
+        return canShow
+    }
+
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun getRecordsForWeek(day: LocalDateTime) {
+        val (firstDay, lastDay) = getWeekRange(day)
+        updateUiState { copy(startAndEndOfWeek = Pair(firstDay, lastDay)) }
+        var totalVolumeForWeek = 0
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val records =
+                    databaseRepository.getRecordsForWeek(firstDay.toString(), lastDay.toString())
+                val daysOfWeek = listOf("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su")
+
+                val weeklyStatistics = records
+                    .groupBy { record ->
+                        LocalDateTime.parse(record.dateTime, dateTimeFormatter).dayOfWeek.name.take(
+                            2
+                        ).lowercase(Locale.ROOT)
+                            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() }
+                    }
+                    .map { (day, recordsForDay) ->
+                        val totalVolumeForDay = recordsForDay.sumOf { it.volume }
+                        totalVolumeForWeek+=totalVolumeForDay
+                        day to totalVolumeForDay
+                    }
+                    .toMap()
+
+                val weekStatisticsList: MutableList<Pair<String, Int>> = daysOfWeek.map { day ->
+                    day to (weeklyStatistics[day] ?: 0)
+                }.toMutableList()
+                updateUiState { copy(weekStatisticsList = weekStatisticsList, averageWeekVolume = totalVolumeForWeek/ DAYS_IN_WEEK) }
+                Log.e("WEEK_STAT_LIST", weekStatisticsList.toString())
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+
+    private fun showRecordOptions(record: Record) {
         updateUiState { copy(showRemoveRecordBottomSheet = true, selectedRecordToDelete = record) }
     }
 
-    private fun hideRecordOptions(){
+    private fun hideRecordOptions() {
         updateUiState { copy(showRemoveRecordBottomSheet = false, selectedRecordToDelete = null) }
     }
 
@@ -83,7 +185,7 @@ class HomeScreenViewModel @Inject constructor(
             mutex.withLock {
                 if (state.value.currentSessionSavedIntakes.isNotEmpty()) {
                     try {
-                        state.value.currentSessionSavedIntakes.removeAt(state.value.currentSessionSavedIntakes.size-1)
+                        state.value.currentSessionSavedIntakes.removeAt(state.value.currentSessionSavedIntakes.size - 1)
                         databaseRepository.removeLastRecord()
                         getInfoFromDB()
                         if (firebaseDatabaseRepository.isUserLoggedIn()) {
@@ -99,8 +201,8 @@ class HomeScreenViewModel @Inject constructor(
     }
 
     @SuppressLint("NewApi")
-    private fun deleteRecord(){
-        state.value.selectedRecordToDelete?.let { record->
+    private fun deleteRecord() {
+        state.value.selectedRecordToDelete?.let { record ->
             viewModelScope.launch(Dispatchers.IO) {
                 try {
                     databaseRepository.removeRecord(record)
@@ -115,16 +217,16 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
-    private fun lockDefaultIntake(intake: Int){
+    private fun lockDefaultIntake(intake: Int) {
         sharedPreferencesRepository.saveDefaultWaterVolume(intake)
         updateDefaultIntake()
     }
 
-    private fun updateDefaultIntake(){
+    private fun updateDefaultIntake() {
         try {
             val defaultVolume = sharedPreferencesRepository.getDefaultWaterVolume()
             updateUiState { copy(defaultIntakeVolume = defaultVolume) }
-        }catch (e:Exception){
+        } catch (e: Exception) {
             e.printStackTrace()
         }
     }
@@ -176,6 +278,8 @@ class HomeScreenViewModel @Inject constructor(
                 if (currentPercentage >= 1f) {
                     currentPercentage = 1f
                 }
+                val dbHasRecords = databaseRepository.hasRecords()
+                updateUiState { copy(dbHasRecords = dbHasRecords) }
 
                 if (todayRecords?.isNotEmpty() == true) {
                     updateUiState {
@@ -183,7 +287,7 @@ class HomeScreenViewModel @Inject constructor(
                             goalIntake = formatNumberWithSpaces(dailyGoal.toString()),
                             currentIntake = formatNumberWithSpaces(currentIntake.toString()),
                             animationPercentage = currentPercentage,
-                            backButtonLocked = state.value.currentSessionSavedIntakes.isEmpty()
+                            backButtonLocked = state.value.currentSessionSavedIntakes.isEmpty(),
                         )
                     }
                 } else {
@@ -199,34 +303,35 @@ class HomeScreenViewModel @Inject constructor(
                 e.printStackTrace()
             }
         }
-    }
-
-
-
-    @RequiresApi(Build.VERSION_CODES.O)
-    private suspend fun saveRecordToFirebaseDB(record: Record){
-
-            firebaseDatabaseRepository.saveRecord(
-                record
-            )
+        val today = LocalDateTime.now()
+        getRecordsForWeek(today)
     }
 
 
     @RequiresApi(Build.VERSION_CODES.O)
-    private fun saveRecord(intake: Int){
+    private suspend fun saveRecordToFirebaseDB(record: Record) {
+
+        firebaseDatabaseRepository.saveRecord(
+            record
+        )
+    }
+
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun saveRecord(intake: Int) {
         val currentDateTime = LocalDateTime.now()
         val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
         val formattedDateTime = currentDateTime.format(formatter)
         viewModelScope.launch(Dispatchers.IO) {
             val record = Record(
-                id=0, volume = intake, dateTime =  formattedDateTime
+                id = 0, volume = intake, dateTime = formattedDateTime
             )
             databaseRepository.addRecord(
                 record
             )
             state.value.currentSessionSavedIntakes.add(intake)
             getInfoFromDB()
-            if(firebaseDatabaseRepository.isUserLoggedIn()) {
+            if (firebaseDatabaseRepository.isUserLoggedIn()) {
                 saveRecordToFirebaseDB(databaseRepository.getLastRecord())
             }
         }
@@ -239,6 +344,19 @@ class HomeScreenViewModel @Inject constructor(
         } catch (e: NumberFormatException) {
             number
         }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun getWeekRange(date: LocalDateTime): Pair<LocalDateTime, LocalDateTime> {
+        val startOfWeek = date.toLocalDate()
+            .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            .atStartOfDay()
+
+        val endOfWeek = date.toLocalDate()
+            .with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))
+            .atTime(LocalTime.MAX)
+
+        return startOfWeek to endOfWeek
     }
 
 }

@@ -1,6 +1,5 @@
 package com.waterpulse.app.presentation.login.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.AuthCredential
@@ -59,9 +58,6 @@ class LoginViewModel @Inject constructor(
         accountCreatedDateTime: String? = null,
         userEmail: String? = null,
     ) {
-        Log.d("SYNC SAVE", "")
-
-
         val user = User(
             id = "1",
             username = "",
@@ -81,7 +77,6 @@ class LoginViewModel @Inject constructor(
     }
 
     private suspend fun syncFirebaseWithLocalDB(user: User) {
-        Log.d("SYNC", "")
         try {
             val firebaseRecords = firebaseDatabaseRepository.getRecords()
             firebaseRecords.forEach { record ->

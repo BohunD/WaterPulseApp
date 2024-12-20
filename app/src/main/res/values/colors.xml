@@ -29,7 +29,7 @@
     <color name="RecommendedGoalBlueBG">#D0E3FF</color>
     <color name="GoalCalculatingWave1">#0094FB</color>
     <color name="GoalCalculatingWave2">#1D36E4</color>
-    <color name="MainNavBarBgLayer1">#80000000</color>
+    <color name="MainNavBarBgLayer1">#CB000000</color>
     <color name="MainNavBarBg">#CC141A1E</color>
     <color name="CircleGradientColor1">#bbc2fb</color>
     <color name="CircleGradientColor2">#FFFFFFFF</color>
@@ -45,5 +45,6 @@
     <color name="IconLightBlue">#347FF6</color>
     <color name="SuccessFail100">#FF453A</color>
     <color name="SuccessFail20">#33FF453A</color>
+    <color name="NavBarBorder">#CD65696B</color>
 
 </resources>

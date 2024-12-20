@@ -56,7 +56,7 @@ class SetupDailyGoalViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
             withContext(Dispatchers.Main){
-                if (user != null) {
+                if (user != null && user.dailyGoal!=0) {
                     updateUiState { copy(currentDailyGoal = user.dailyGoal.toString()) }
                 }
             }

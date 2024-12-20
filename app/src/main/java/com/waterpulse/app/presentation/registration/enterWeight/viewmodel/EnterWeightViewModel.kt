@@ -50,7 +50,7 @@ class EnterWeightViewModel @Inject constructor(private val databaseRepository: D
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
             withContext(Dispatchers.Main){
-                if (user != null) {
+                if (user != null && user.weight!=0) {
                     updateUiState { copy(currentWeight = user.weight.toString()) }
                 }
             }

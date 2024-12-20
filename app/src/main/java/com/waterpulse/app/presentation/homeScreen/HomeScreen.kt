@@ -1,7 +1,6 @@
 package com.waterpulse.app.presentation.homeScreen
 
 import android.annotation.SuppressLint
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -83,12 +82,10 @@ fun HomeScreen() {
     }
 
     if(state.showHalfGoalAchieved == true){
-        Log.e("howHalfGoalAchieved == true", "")
         DailyGoalAchievedDialog(isFull = false, onDismiss = {event(Event.SetHalfGoalAchievedVisibility(false))}) { }
     }
 
     if(state.showFullGoalAchieved == true){
-        Log.e("showFullGoalAchieved == true", "")
 
         DailyGoalAchievedDialog(isFull = true, onDismiss = {event(Event.SetFullGoalAchievedVisibility(false))}) { }
     }
@@ -309,7 +306,7 @@ private fun BottomSheetContent(
             }
 
         }
-        Spacer(modifier = Modifier.height(76.dp))
+        Spacer(modifier = Modifier.height(86.dp))
 
     }
 }

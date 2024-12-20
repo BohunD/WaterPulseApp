@@ -25,7 +25,8 @@ fun MainNavigation(
     startDestination: String,
 ) {
     NavHost(navController = navController, startDestination = startDestination) {
-        onboardingScreen(onGetPro = {}, onSkip = { navController.navigateToLogin() })
+        onboardingScreen(onGetPro = {}, onSkip = { navController.navigateToLogin() },
+            onNavigationBarScreen = {navController.navigateToNavigationBar()})
         loginScreen(
             onContinueWithGoogle = {navController.navigateToEnterName()},
             onExploreAsGuest = { navController.navigateToEnterName() },

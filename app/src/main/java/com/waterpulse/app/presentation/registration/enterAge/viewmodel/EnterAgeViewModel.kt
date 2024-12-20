@@ -1,6 +1,7 @@
 package com.waterpulse.app.presentation.registration.enterAge.viewmodel
 
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waterpulse.app.domain.repository.DatabaseRepository
@@ -43,8 +44,9 @@ class EnterAgeViewModel @Inject constructor(private val databaseRepository: Data
     private fun getAgeFromDB(){
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
+            Log.d("USER: ", user.toString())
             withContext(Dispatchers.Main){
-                if (user != null) {
+                if (user != null && user.age!=0) {
                     updateUiState { copy(currentAge = user.age.toString()) }
                 }
             }

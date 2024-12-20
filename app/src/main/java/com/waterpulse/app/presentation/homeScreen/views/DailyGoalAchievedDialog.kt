@@ -152,7 +152,8 @@ fun DailyGoalAchievedDialog(
                             .size(180.dp)
                     )
                 }
-                AnimatedPreloader(Modifier.fillMaxSize())
+                if(isFull)
+                    AnimatedPreloader(Modifier.fillMaxSize())
             }
         }
     )

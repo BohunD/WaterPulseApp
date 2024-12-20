@@ -142,7 +142,7 @@ fun StatisticsChart(
         } else {
             Spacer(Modifier.height(10.dp))
             val dailyGoalInt = try {
-                dailyGoal.toInt()
+                dailyGoal.replace(" ", "").toInt()
             } catch (e: Exception) {
                 1000
             }
@@ -160,7 +160,8 @@ fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
     Row(
         modifier = Modifier
             .padding(vertical = 16.dp, horizontal = 11.dp)
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .height(202.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Bottom
     ) {

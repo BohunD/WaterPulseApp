@@ -10,11 +10,12 @@ fun NavController.navigateToOnboarding() = navigate(ONBOARDING_ROUTE)
 
 fun NavGraphBuilder.onboardingScreen(
     onGetPro: ()->Unit,
-    onSkip: ()->Unit
+    onSkip: ()->Unit,
+    onNavigationBarScreen: ()->Unit
 ) {
     composable(
         route = ONBOARDING_ROUTE,
     ) {
-        OnboardingScreen(onGetPro, onSkip)
+        OnboardingScreen(onGetPro, onSkip, onNavigationBarScreen)
     }
 }

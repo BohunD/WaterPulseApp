@@ -194,7 +194,6 @@ class HomeScreenViewModel @Inject constructor(
     private fun canShowNextWeekStatistics(date: LocalDateTime): Boolean {
         val startOfNextWeek = getWeekRange(date.plusDays(7)).first
         val canShow = startOfNextWeek.isBefore(today) || startOfNextWeek.isEqual(today)
-        Log.e("SHOW_NEXT", "startDay: $startOfNextWeek, today: $today, canShow: $canShow")
 
         return canShow
     }
@@ -207,7 +206,8 @@ class HomeScreenViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val records =
-                    databaseRepository.getRecordsForWeek(firstDay.toString(), lastDay.toString())
+                    databaseRepository.getRecordsForWeek(firstDay.toString(), lastDay.plusDays(1).toString())
+
                 val daysOfWeek = listOf("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su")
 
                 val weeklyStatistics = records
@@ -233,7 +233,6 @@ class HomeScreenViewModel @Inject constructor(
                         averageWeekVolume = totalVolumeForWeek / DAYS_IN_WEEK
                     )
                 }
-                Log.e("WEEK_STAT_LIST", weekStatisticsList.toString())
             } catch (e: Exception) {
                 e.printStackTrace()
             }

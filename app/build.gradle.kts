@@ -71,6 +71,8 @@ dependencies {
 
     implementation (libs.firebase.database.ktx)
 
+    implementation(libs.lottie.compose)
+
 
 
     implementation (libs.firebase.auth)

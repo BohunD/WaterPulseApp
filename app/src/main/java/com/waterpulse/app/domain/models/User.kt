@@ -3,17 +3,17 @@ package com.waterpulse.app.domain.models
 import com.waterpulse.app.data.db.user.UserEntity
 
 data class User(
-    val id: String,
-    val username: String,
-    val email: String,
-    val photoUrl: String,
-    val age: Int,
-    val weight: Int,
-    val dailyGoal: Int,
-    val userType: UserType,
-    val subscriptionType: SubscriptionType,
-    val accountCreatedDateTime: String,
-    val accountUpdatedDateTime: String
+    val id: String = "",
+    val username: String ="",
+    val email: String ="",
+    val photoUrl: String ="",
+    val age: Int =0,
+    val weight: Int=0,
+    val dailyGoal: Int=0,
+    val userType: UserType=UserType.GUEST,
+    val subscriptionType: SubscriptionType=SubscriptionType.FREE,
+    val accountCreatedDateTime: String="",
+    val accountUpdatedDateTime: String=""
 )
 
 fun UserEntity.toModel(): User {

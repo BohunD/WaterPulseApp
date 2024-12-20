@@ -96,6 +96,14 @@ class HomeScreenViewModel @Inject constructor(
         is HomeScreenContract.Event.GetTotalDrank -> {
             getTotalDrank(event.period)
         }
+
+        is HomeScreenContract.Event.SetFullGoalAchievedVisibility -> {
+            updateUiState { copy(showFullGoalAchieved = event.visible) }
+        }
+
+        is HomeScreenContract.Event.SetHalfGoalAchievedVisibility -> {
+            updateUiState { copy(showHalfGoalAchieved = event.visible) }
+        }
     }
 
     init {
@@ -358,12 +366,31 @@ class HomeScreenViewModel @Inject constructor(
                         )
                     }
                 }
+                if(state.value.currentIntake.isNotEmpty() && state.value.goalIntake.isNotEmpty())
+                    manageGoalDialogVisibility()
+                getRecordsForWeek(today)
+                getTotalDrank(state.value.selectedPeriod)
             } catch (e: Exception) {
                 e.printStackTrace()
             }
         }
-        getRecordsForWeek(today)
-        getTotalDrank(state.value.selectedPeriod)
+
+    }
+
+    private fun manageGoalDialogVisibility() {
+        if( state.value.showFullGoalAchieved == null) {
+            if (state.value.currentIntake.replace(" ", "")
+                    .toInt() >= (state.value.goalIntake.replace(" ", "")
+                    .toInt())
+            ) {
+                updateUiState { copy(showFullGoalAchieved = true) }
+            } else if (state.value.currentIntake.replace(" ", "")
+                    .toInt() >= (state.value.goalIntake.replace(" ", "")
+                    .toInt() / 2) && state.value.showHalfGoalAchieved == null
+            ) {
+                updateUiState { copy(showHalfGoalAchieved = true) }
+            }
+        }
     }
 
 
@@ -403,7 +430,7 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
-    fun getWeekRange(date: LocalDateTime): Pair<LocalDateTime, LocalDateTime> {
+    private fun getWeekRange(date: LocalDateTime): Pair<LocalDateTime, LocalDateTime> {
         val startOfWeek = date.toLocalDate()
             .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
             .atStartOfDay()

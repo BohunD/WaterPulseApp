@@ -11,6 +11,7 @@ import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 private const val GOAL_STEP = 100
@@ -45,6 +46,20 @@ class SetupDailyGoalViewModel @Inject constructor(
 
         is SetupDailyGoalContract.Event.ChangeGoalDialogVisibility -> {
             updateUiState { copy(showDialog = event.visible) }
+        }
+    }
+
+    init {
+        getDailyGoalFromDB()
+    }
+    private fun getDailyGoalFromDB(){
+        viewModelScope.launch(Dispatchers.IO) {
+            val user = databaseRepository.getUser()
+            withContext(Dispatchers.Main){
+                if (user != null) {
+                    updateUiState { copy(currentDailyGoal = user.dailyGoal.toString()) }
+                }
+            }
         }
     }
 

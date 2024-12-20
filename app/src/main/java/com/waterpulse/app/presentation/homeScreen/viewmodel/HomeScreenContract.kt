@@ -25,6 +25,8 @@ interface HomeScreenContract {
         val showDataStoredDeeply: Boolean = false,
         val totalDrank: Int = 0,
         val selectedPeriod: String = DAILY,
+        val showHalfGoalAchieved: Boolean? = null,
+        val showFullGoalAchieved: Boolean? = null ,
         val nextReminder: String = "", //TODO add reminder after creating reminder screen
     )
 
@@ -33,6 +35,8 @@ interface HomeScreenContract {
         data class LockDefaultWaterIntake(val intake: Int) : Event
         data class ShowRecordOptions(val record: Record) : Event
         data class GetTotalDrank(val period: String) : Event
+        data class SetHalfGoalAchievedVisibility(val visible: Boolean) : Event
+        data class SetFullGoalAchievedVisibility(val visible: Boolean) : Event
         data object DeleteRecord : Event
         data object HideRecordOptions : Event
         data object ClickBack : Event

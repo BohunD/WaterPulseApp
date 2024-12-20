@@ -39,7 +39,7 @@ class EnterNameViewModel @Inject constructor(private val databaseRepository: Dat
             val user = databaseRepository.getUser()
             withContext(Dispatchers.Main){
                 if (user != null) {
-                    updateUiState { copy(currentName = user.username) }
+                    updateUiState { copy(currentName = user.username, buttonEnabled = user.username.isNotEmpty()) }
                 }
             }
         }

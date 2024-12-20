@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.mainActivity
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waterpulse.app.domain.models.UserType
@@ -48,6 +49,7 @@ class MainActivityViewModel @Inject constructor(
 
     private suspend fun syncFirebaseRecordsWithLocalDatabase() {
         try {
+            Log.d("SYNC TRY", "")
             _isLoading.emit(true)
             val firebaseRecords = firebaseRepository.getRecords()
             val user = firebaseRepository.getUserInfo()
@@ -57,7 +59,11 @@ class MainActivityViewModel @Inject constructor(
             if (user != null) {
                 databaseRepository.addUser(user)
             }
+            Log.d("SYNC USER", user.toString())
+
         } catch (e: Exception) {
+            Log.d("SYNC CATCH", "")
+
             e.printStackTrace()
         }
     }

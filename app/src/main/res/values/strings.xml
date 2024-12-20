@@ -74,4 +74,8 @@
     <string name="all">All</string>
     <string name="share_with_friends">Share with friends</string>
     <string name="value_ml">%1$s mL</string>
+    <string name="share_your_achievements_with_friends">Share your achievements with friends</string>
+    <string name="great">Great!</string>
+    <string name="_50_of_dail_goal_achieved">50% of Dail\n Goal Achieved</string>
+    <string name="daily_goal_achieved">Daily Goal \nAchieved</string>
 </resources>

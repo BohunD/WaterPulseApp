@@ -1,6 +1,7 @@
 package com.waterpulse.app.presentation.homeScreen
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -57,6 +58,7 @@ import com.waterpulse.app.R
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract.Event
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenViewModel
+import com.waterpulse.app.presentation.homeScreen.views.DailyGoalAchievedDialog
 import com.waterpulse.app.presentation.homeScreen.views.HistorySectionWithContent
 import com.waterpulse.app.presentation.homeScreen.views.IntakeCarousel
 import com.waterpulse.app.presentation.homeScreen.views.RemoveRecordModalBottomSheet
@@ -78,6 +80,17 @@ fun HomeScreen() {
 
     LaunchedEffect(Unit) {
         event(Event.GetInfoFromDB)
+    }
+
+    if(state.showHalfGoalAchieved == true){
+        Log.e("howHalfGoalAchieved == true", "")
+        DailyGoalAchievedDialog(isFull = false, onDismiss = {event(Event.SetHalfGoalAchievedVisibility(false))}) { }
+    }
+
+    if(state.showFullGoalAchieved == true){
+        Log.e("showFullGoalAchieved == true", "")
+
+        DailyGoalAchievedDialog(isFull = true, onDismiss = {event(Event.SetFullGoalAchievedVisibility(false))}) { }
     }
 
     val screenHeight = LocalConfiguration.current.screenHeightDp
@@ -139,6 +152,7 @@ fun HomeScreen() {
         RemoveRecordModalBottomSheet(onRemove = { event(Event.DeleteRecord) },
             onDismiss = { event(Event.HideRecordOptions) })
     }
+
 }
 
 
@@ -280,16 +294,20 @@ private fun BottomSheetContent(
 
         Spacer(modifier = Modifier.size(8.dp))
         StatisticsFrameRounded(headerText = stringResource(R.string.total_drank)) {
-            /*FrameContentWithoutData(
-                R.drawable.no_statistics_of_total_drank,
-                stringResource(R.string.you_have_no_statistics_of_water_intake_yet)
-            )*/
-            TotalDrankSection(state.totalDrank, state.selectedPeriod,
-                onSelectPeriod = {
-                    event(Event.GetTotalDrank(it))
-                },
-                onShareWithFriends = {}
-            )
+            if(state.dbHasRecords){
+                TotalDrankSection(state.totalDrank, state.selectedPeriod,
+                    onSelectPeriod = {
+                        event(Event.GetTotalDrank(it))
+                    },
+                    onShareWithFriends = {}
+                )
+            }else {
+                FrameContentWithoutData(
+                    R.drawable.no_statistics_of_total_drank,
+                    stringResource(R.string.you_have_no_statistics_of_water_intake_yet)
+                )
+            }
+
         }
         Spacer(modifier = Modifier.height(76.dp))
 

@@ -9,6 +9,7 @@ import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 private const val WEIGHT_MIN_VALUE = 30
@@ -38,6 +39,21 @@ class EnterWeightViewModel @Inject constructor(private val databaseRepository: D
 
         is EnterWeightContract.Event.ChangeDialogVisibility -> {
             updateUiState { copy(showDialog = event.visible) }
+        }
+    }
+
+    init {
+        getWeightFromDB()
+    }
+
+    private fun getWeightFromDB(){
+        viewModelScope.launch(Dispatchers.IO) {
+            val user = databaseRepository.getUser()
+            withContext(Dispatchers.Main){
+                if (user != null) {
+                    updateUiState { copy(currentWeight = user.weight.toString()) }
+                }
+            }
         }
     }
 

@@ -25,12 +25,41 @@ class MainActivityViewModel @Inject constructor(
 
     fun checkIfUserIsGuestOrLoggedIn() {
         viewModelScope.launch {
-            _isLoading.emit(true)
-            val isLoggedIn = firebaseRepository.isUserLoggedIn()
-            val user = databaseRepository.getUser()
-            val isGuest = user?.userType == UserType.GUEST
-            _isGuestOrLoggedIn.emit(isLoggedIn || isGuest)
-            _isLoading.emit(false)
+            try {
+
+                _isLoading.emit(true)
+                val isLoggedIn = firebaseRepository.isUserLoggedIn()
+                val user = databaseRepository.getUser()
+                val isGuest = user?.userType == UserType.GUEST
+
+                if (isLoggedIn) {
+                    syncFirebaseRecordsWithLocalDatabase()
+                }
+
+                _isGuestOrLoggedIn.emit(isLoggedIn || isGuest)
+                _isLoading.emit(false)
+            }catch (e:Exception){
+                e.printStackTrace()
+            }finally {
+                _isLoading.emit(false)
+            }
         }
     }
+
+    private suspend fun syncFirebaseRecordsWithLocalDatabase() {
+        try {
+            _isLoading.emit(true)
+            val firebaseRecords = firebaseRepository.getRecords()
+            val user = firebaseRepository.getUserInfo()
+            firebaseRecords.forEach { record ->
+                databaseRepository.addRecord(record)
+            }
+            if (user != null) {
+                databaseRepository.addUser(user)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
 }

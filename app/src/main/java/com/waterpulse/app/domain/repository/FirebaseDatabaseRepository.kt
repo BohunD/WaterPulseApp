@@ -11,7 +11,7 @@ interface FirebaseDatabaseRepository {
 
     suspend fun getRecords(): List<Record>
 
-    suspend fun getUserInfo(userId: String): User?
+    suspend fun getUserInfo(): User?
 
     fun isUserLoggedIn(): Boolean
 

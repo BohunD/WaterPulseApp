@@ -56,9 +56,9 @@ class FirebaseDatabaseRepositoryImpl : FirebaseDatabaseRepository {
         }
     }
 
-    override suspend fun getUserInfo(userId: String): User? {
+    override suspend fun getUserInfo(): User? {
         return try {
-            val userSnapshot = database.child(USERS).child(userId).child(INFO).get().await()
+            val userSnapshot = database.child(USERS).child(auth.uid.toString()).child(INFO).get().await()
             userSnapshot.getValue(User::class.java)
         } catch (e: Exception) {
             throw Exception("Failed to retrieve user info: ${e.message}")

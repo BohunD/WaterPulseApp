@@ -14,7 +14,7 @@ android {
 
     defaultConfig {
         applicationId = "com.waterpulse.app"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
@@ -60,6 +60,7 @@ dependencies {
     implementation (libs.androidx.hilt.navigation.compose)
     implementation(libs.hilt.android)
     implementation(libs.googleid)
+    implementation(libs.androidx.datastore.core.android)
     ksp (libs.dagger.hilt.compiler)
 
     //firebase

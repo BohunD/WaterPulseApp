@@ -9,6 +9,7 @@ import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 private const val AGE_MIN_VALUE = 10
@@ -32,6 +33,21 @@ class EnterAgeViewModel @Inject constructor(private val databaseRepository: Data
 
         EnterAgeContract.Event.IncrementAge -> {
             incrementAge()
+        }
+    }
+
+    init {
+        getAgeFromDB()
+    }
+
+    private fun getAgeFromDB(){
+        viewModelScope.launch(Dispatchers.IO) {
+            val user = databaseRepository.getUser()
+            withContext(Dispatchers.Main){
+                if (user != null) {
+                    updateUiState { copy(currentAge = user.age.toString()) }
+                }
+            }
         }
     }
 

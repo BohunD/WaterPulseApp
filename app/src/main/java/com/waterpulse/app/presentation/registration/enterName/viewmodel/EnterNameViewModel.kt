@@ -8,6 +8,7 @@ import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -27,6 +28,20 @@ class EnterNameViewModel @Inject constructor(private val databaseRepository: Dat
 
         is EnterNameContract.Event.SetUserType -> {
             updateUiState { copy(userType = userType) }
+        }
+    }
+    init {
+        getNameFromDB()
+    }
+
+    private fun getNameFromDB(){
+        viewModelScope.launch(Dispatchers.IO) {
+            val user = databaseRepository.getUser()
+            withContext(Dispatchers.Main){
+                if (user != null) {
+                    updateUiState { copy(currentName = user.username) }
+                }
+            }
         }
     }
 

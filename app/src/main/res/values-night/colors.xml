@@ -11,16 +11,23 @@
     <color name="splashBG">#0c1220</color>
     <color name="PrimaryColorPrimaryBG">#331675FF</color>
     <color name="PrimaryColorPrimary">#1675FF</color>
-    <color name="ThemeRelatedBG">#0f1117</color>
+    <color name="ThemeRelatedBG">#242628</color>
+    <color name="ThemeRelatedMain">#1B1B1C</color>
     <color name="ThemeRelatedContent">#FFFFFF</color>
     <color name="ThemeRelatedSecondary">#898C8E</color>
     <color name="ThemeRelatedTertiary">#2A2F39</color>
+    <color name="ThemeRelatedWhiteOnWhite">#242628</color>
     <color name="GradientBlue">#103f81</color>
     <color name="RedGoogleBtn">#EE3D2E</color>
     <color name="BlueFacebookBtn">#2547A8</color>
-    <color name="ThemeRelatedLines">#1a1c22</color>
+    <color name="ThemeRelatedLines">#2A2C35</color>
     <color name="CalculateDailyGoalBGTop">#114A9E</color>
     <color name="CalculateDailyGoalBGBottom">#0d2141</color>
     <color name="RecommendedGoalBlueBG">#0D2141</color>
+    <color name="NeurtalsAlphaD50">#80FFFFFF</color>
+
+    <color name="CircleGradientColor1">#44497B</color>
+    <color name="CircleGradientColor2">#7e808d</color>
+    <color name="CircleGradientColor3">#3A5F67</color>
 
 </resources>

@@ -12,6 +12,7 @@
     <color name="PrimaryColorPrimaryBG">#331675FF</color>
     <color name="PrimaryColorPrimary">#1675FF</color>
     <color name="ThemeRelatedBG">#EFEFF3</color>
+    <color name="ThemeRelatedMain">#FFFFFF</color>
     <color name="ThemeRelatedContent">#141A1E</color>
     <color name="ThemeRelatedTertiary">#DDE2E8</color>
     <color name="ThemeRelatedSecondary">#898C8E</color>
@@ -19,6 +20,7 @@
     <color name="RedGoogleBtn">#EE3D2E</color>
     <color name="BlueFacebookBtn">#2547A8</color>
     <color name="ThemeRelatedLines">#E7E7E9</color>
+    <color name="ThemeRelatedWhiteOnWhite">#FFFFFF</color>
     <color name="CalculateDailyGoalBGTop">#74adff</color>
     <color name="CalculateDailyGoalBGBottom">#d0e3ff</color>
     <color name="YellowGradientStart">#fddf59</color>
@@ -27,4 +29,21 @@
     <color name="RecommendedGoalBlueBG">#D0E3FF</color>
     <color name="GoalCalculatingWave1">#0094FB</color>
     <color name="GoalCalculatingWave2">#1D36E4</color>
+    <color name="MainNavBarBgLayer1">#80000000</color>
+    <color name="MainNavBarBg">#CC141A1E</color>
+    <color name="CircleGradientColor1">#bbc2fb</color>
+    <color name="CircleGradientColor2">#FFFFFFFF</color>
+    <color name="CircleGradientColor3">#B3EBE0</color>
+    <color name="WaterIntakeTodayFirstWave1">#A8DAFE</color>
+    <color name="WaterIntakeTodayFirstWave2">#6DBDFC</color>
+    <color name="WaterIntakeTodaySecondWave1">#DDE2FF</color>
+    <color name="WaterIntakeTodaySecondWave2">#D6DBFF</color>
+    <color name="NeurtalsAlphaD50">#80141A1E</color>
+    <color name="GradientFullBlue1">#218FF6</color>
+    <color name="GradientFullBlue2">#0D55EF</color>
+    <color name="NeurtalsAlphaL30">#4DFFFFFF</color>
+    <color name="IconLightBlue">#347FF6</color>
+    <color name="SuccessFail100">#FF453A</color>
+    <color name="SuccessFail20">#33FF453A</color>
+
 </resources>

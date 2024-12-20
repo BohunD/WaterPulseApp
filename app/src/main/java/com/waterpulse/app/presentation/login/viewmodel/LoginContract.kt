@@ -1,6 +1,5 @@
 package com.waterpulse.app.presentation.login.viewmodel
 
-import androidx.credentials.Credential
 import com.google.firebase.auth.AuthCredential
 import javax.annotation.concurrent.Immutable
 

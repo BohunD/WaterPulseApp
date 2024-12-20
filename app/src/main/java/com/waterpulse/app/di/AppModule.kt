@@ -7,9 +7,11 @@ import com.waterpulse.app.data.db.AppDatabase
 import com.waterpulse.app.data.repository.AuthenticationRepositoryImpl
 import com.waterpulse.app.data.repository.DatabaseRepositoryImpl
 import com.waterpulse.app.data.repository.FirebaseDatabaseRepositoryImpl
+import com.waterpulse.app.data.repository.SharedPreferencesRepositoryImpl
 import com.waterpulse.app.domain.repository.AuthenticationRepository
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
+import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -28,7 +30,8 @@ object AppModule {
             context,
             AppDatabase::class.java,
             "water_pulse_database"
-        ).build()
+        ).addMigrations(AppDatabase.MIGRATION_1_2)
+            .build()
     }
 
     @Provides
@@ -51,4 +54,9 @@ object AppModule {
     @Singleton
     fun provideFirebaseDatabaseRepository(): FirebaseDatabaseRepository =
         FirebaseDatabaseRepositoryImpl()
+
+    @Provides
+    @Singleton
+    fun provideSharedPreferencesRepository(@ApplicationContext context: Context): SharedPreferencesRepository =
+        SharedPreferencesRepositoryImpl(context)
 }

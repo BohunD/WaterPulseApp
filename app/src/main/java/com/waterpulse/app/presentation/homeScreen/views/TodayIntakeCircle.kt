@@ -1,0 +1,130 @@
+package com.waterpulse.app.presentation.homeScreen.views
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.waterpulse.app.R
+import com.waterpulse.app.presentation.common.WavesBox
+import com.waterpulse.app.presentation.util.gradientBackground
+
+@Composable
+internal fun TodayIntakeCircle( currentIntake: String, dailyGoal: String, percentage: Float) {
+
+        Box(
+            modifier = Modifier
+                .padding(top = 70.dp)
+                .size(275.dp)
+                .clip(CircleShape)
+                .background(colorResource(R.color.ThemeRelatedBG))
+                .border(2.dp,colorResource(R.color.ThemeRelatedLines), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            val circleGradientColors = listOf(
+                colorResource(R.color.CircleGradientColor1),
+                colorResource(R.color.CircleGradientColor2),
+                colorResource(R.color.CircleGradientColor2),
+                colorResource(R.color.CircleGradientColor3)
+            )
+            Box(
+                modifier = Modifier
+                    .size(240.dp)
+                    .clip(CircleShape)
+                    .background(colorResource(R.color.ThemeRelatedLines).copy(alpha = 0.9f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(236.dp)
+                        .clip(CircleShape)
+                        .gradientBackground(colors = circleGradientColors, angle = -25f),
+                    contentAlignment = Alignment.Center
+                ) {
+
+                    Box(
+                        modifier = Modifier
+                            .size(232.dp)
+                            .clip(CircleShape)
+                            .background(colorResource(R.color.ThemeRelatedBG)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        TodayIntakeCircleContent(currentIntake, dailyGoal, percentage)
+                    }
+                }
+
+            }
+        }
+
+    //}
+}
+
+@Composable
+private fun TodayIntakeCircleContent(currentIntake: String, dayGoalIntake: String, percentage: Float) {
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .clip(CircleShape), contentAlignment = Alignment.Center) {
+        WavesBox(
+            circleSize = 232.dp,
+            heightPercentage = percentage,
+            firstWaveColor = colorResource(R.color.WaterIntakeTodayFirstWave1),
+            secondWaveColor = colorResource(R.color.WaterIntakeTodaySecondWave1),
+            backgroundColor = colorResource(R.color.ThemeRelatedBG),
+            firstWaveColor2 = colorResource(R.color.WaterIntakeTodayFirstWave2),
+            secondWaveColor2 = colorResource(R.color.WaterIntakeTodaySecondWave2),
+        )
+
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = stringResource(R.string.water_intake_today),
+                style = TextStyle(
+                    fontSize = 16.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(600),
+                    color = colorResource(R.color.ThemeRelatedContent),
+                    textAlign = TextAlign.Center,
+                )
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = currentIntake + stringResource(R.string.ml),
+                style = TextStyle(
+                    fontSize = 40.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(600),
+                    color = colorResource(R.color.ThemeRelatedContent),
+                    textAlign = TextAlign.Center,
+                )
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.slash) + dayGoalIntake + stringResource(R.string.ml),
+                style = TextStyle(
+                    fontSize = 16.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(500),
+                    color = colorResource(R.color.NeurtalsAlphaD50),
+                )
+            )
+        }
+    }
+}

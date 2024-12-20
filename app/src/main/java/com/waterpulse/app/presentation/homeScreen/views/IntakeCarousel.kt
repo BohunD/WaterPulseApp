@@ -1,0 +1,59 @@
+package com.waterpulse.app.presentation.homeScreen.views
+
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.waterpulse.app.R
+
+@Composable
+fun IntakeCarousel(defaultIntake: Int, onSelectIntake: (Int) -> Unit) {
+    val intakeValues = listOf(150, 250, 350, 500)
+    val defaultPage = intakeValues.indexOf(defaultIntake).coerceAtLeast(0)
+
+    val pagerState = rememberPagerState(
+        initialPage = defaultPage,
+        pageCount = { intakeValues.size }
+    )
+
+    HorizontalPager(
+        state = pagerState,
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = (LocalConfiguration.current.screenWidthDp * 0.34).dp)
+    ) { page ->
+        val isSelected = pagerState.currentPage == page
+
+        LaunchedEffect(isSelected) {
+            if (isSelected) {
+                onSelectIntake(intakeValues[page])
+            }
+        }
+
+        val fontSize = if (isSelected) 24.sp else 20.sp
+        val font = if (isSelected) Font(R.font.nunito_bold) else Font(R.font.nunito)
+        val fontColor = if (isSelected) colorResource(R.color.white) else colorResource(R.color.NeurtalsAlphaL30)
+
+        Text(
+            text = intakeValues[page].toString() + stringResource(R.string.ml),
+            fontSize = fontSize,
+            fontFamily = FontFamily(font),
+            color = fontColor,
+            modifier = Modifier
+                .padding(horizontal = 20.dp)
+                .fillMaxWidth()
+        )
+    }
+
+}

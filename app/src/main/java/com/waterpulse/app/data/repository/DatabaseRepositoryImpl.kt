@@ -7,10 +7,12 @@ import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.toModel
 import com.waterpulse.app.domain.models.toEntity
 import com.waterpulse.app.domain.repository.DatabaseRepository
+import java.time.LocalDateTime
 
 class DatabaseRepositoryImpl(
     private val database: AppDatabase
 ) : DatabaseRepository {
+
 
     override suspend fun addRecord(entity: Record) {
         database.recordDao().insert(entity.toEntity())
@@ -20,6 +22,43 @@ class DatabaseRepositoryImpl(
         return database.recordDao().getAllRecords()?.map { it.toModel() }
     }
 
+    override suspend fun removeLastRecord() {
+        database.recordDao().deleteLast()
+    }
+
+    override suspend fun removeRecord(record: Record) {
+        database.recordDao().deleteRecord(record.toEntity())
+    }
+
+    override suspend fun getLastRecord(): Record {
+        return database.recordDao().getLast().toModel()
+    }
+
+    override suspend fun getRecordsForWeek(startOfWeek: String, endOfWeek: String): List<Record> {
+        return database.recordDao().getRecordsForWeek(startOfWeek, endOfWeek).map { it.toModel() }
+    }
+
+    override suspend fun hasRecords(): Boolean {
+        return database.recordDao().hasRecords()
+    }
+
+    override suspend fun getRecordsForDay(date: LocalDateTime): List<Record> {
+        val year = date.year.toString()
+        val month = date.monthValue.toString().padStart(2, '0')
+        val day = date.dayOfMonth.toString().padStart(2, '0')
+        return database.recordDao().getRecordsForDay(year, month, day).map { it.toModel() }
+    }
+
+    override suspend fun getRecordsForQuarter(date: LocalDateTime): List<Record> {
+        val year = date.year.toString()
+        val quarter = (date.monthValue - 1) / 3 + 1
+        return database.recordDao().getRecordsForQuarter(year, quarter).map { it.toModel() }
+    }
+
+    override suspend fun getRecordsForYear(date: LocalDateTime): List<Record> {
+        val year = date.year.toString()
+        return database.recordDao().getRecordsForYear(year).map { it.toModel() }
+    }
     override suspend fun addUser(entity: User) {
         database.userDao().insert(entity.toEntity())
     }
@@ -43,4 +82,6 @@ class DatabaseRepositoryImpl(
     override suspend fun updateAppSettings(settings: AppSettings) {
         database.appSettingsDao().update(settings.toEntity())
     }
+
+
 }

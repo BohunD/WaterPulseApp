@@ -23,6 +23,14 @@
           }
         },
         {
+          "client_id": "318225433276-qh8b0c8ltkhphk03uj64heacl9v8j7oj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.waterpulse.app",
+            "certificate_hash": "0189a347fd8e915c758ae495964695b53f633e4d"
+          }
+        },
+        {
           "client_id": "318225433276-dokaallrl3ja4tp0daqnd3o2j1p9m6i6.apps.googleusercontent.com",
           "client_type": 3
         }

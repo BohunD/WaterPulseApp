@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.profileScreen.viewmodel
 
+import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -32,7 +33,7 @@ class ProfileScreenViewModel @Inject constructor(
         }
 
         is ProfileScreenContract.Event.EnableNotifications -> {
-            updateUiState { copy(notificationsEnabled = event.enabled) }
+            enableNotifications(event.enabled)
         }
 
         is ProfileScreenContract.Event.ChangeAppTheme -> {
@@ -41,6 +42,15 @@ class ProfileScreenViewModel @Inject constructor(
 
         is ProfileScreenContract.Event.ChangeAppThemeDialogVisibility -> {
             updateUiState { copy(showAppThemeDialog = event.visible) }
+        }
+    }
+
+    private fun enableNotifications(enabled: Boolean){
+        updateUiState { copy(notificationsEnabled = enabled) }
+        viewModelScope.launch {
+            state.value.currentAppSettings?.let {
+                databaseRepository.addAppSettings(it.copy(notificationsEnabled = enabled))
+            }
         }
     }
 
@@ -59,6 +69,7 @@ class ProfileScreenViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             val userInfo = databaseRepository.getUser()
             val appSettings = databaseRepository.getAppSettings()
+            Log.e("AppSettings", appSettings.toString())
             val currentThemeCode = sharedPreferencesRepository.getAppTheme()
             val themeMode = when (currentThemeCode) {
                  AppCompatDelegate.MODE_NIGHT_NO ->AppTheme.LIGHT
@@ -72,6 +83,7 @@ class ProfileScreenViewModel @Inject constructor(
                         loggedIn = userInfo?.userType == UserType.AUTHORIZED, isLoading = false,
                         user = userInfo,
                         currentTheme = themeMode,
+                        currentAppSettings = appSettings ,
                         notificationsEnabled = appSettings?.notificationsEnabled ?: true
                     )
                 }

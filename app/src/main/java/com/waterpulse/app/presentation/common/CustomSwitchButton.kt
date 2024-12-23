@@ -44,14 +44,13 @@ fun CustomSwitchButton(
     onCheckedChange: (Boolean) -> Unit,
     thumbColor: Color = Color.White,
 ) {
-    var currentState by remember { mutableStateOf(isChecked) }
     val thumbSize = 24.dp
     val width = 57.dp
     val height = 28.dp
     val checkedColor = colorResource(R.color.GradientFullBlue2)
     val uncheckedColor = colorResource(R.color.ThemeRelatedLines)
     val thumbOffset by animateDpAsState(
-        targetValue = if (currentState) width - thumbSize - 2.dp else 2.dp,
+        targetValue = if (isChecked) width - thumbSize - 2.dp else 2.dp,
         animationSpec = TweenSpec(durationMillis = 500), label = ""
     )
 
@@ -60,10 +59,10 @@ fun CustomSwitchButton(
             .width(width)
             .height(height)
             .clip(RoundedCornerShape(24.dp))
-            .background(if (currentState) checkedColor else uncheckedColor)
+            .background(if (isChecked) checkedColor else uncheckedColor)
             .clickable {
-                currentState = !currentState
-                onCheckedChange(currentState)
+                //currentState = !currentState
+                onCheckedChange(!isChecked)
             },
     ) {
         if(isChecked) {

@@ -72,6 +72,14 @@ class LoginViewModel @Inject constructor(
             accountCreatedDateTime = accountCreatedDateTime ?: "",
             accountUpdatedDateTime = "",
         )
+
+        viewModelScope.launch(Dispatchers.IO) {
+            databaseRepository.addUser(user)
+            saveAppSettingsToDb()
+        }
+    }
+
+    private suspend fun saveAppSettingsToDb(){
         val appSettings = AppSettings(
             id = 1,
             notificationsEnabled = true,
@@ -81,10 +89,7 @@ class LoginViewModel @Inject constructor(
             customNotificationMessage = "",
             customSoundUri = "",
         )
-        viewModelScope.launch(Dispatchers.IO) {
-            databaseRepository.addUser(user)
-            databaseRepository.addAppSettings(appSettings)
-        }
+        databaseRepository.addAppSettings(appSettings)
     }
 
     private suspend fun syncFirebaseWithLocalDB(user: User) {
@@ -95,7 +100,8 @@ class LoginViewModel @Inject constructor(
                 databaseRepository.addRecord(record)
             }
             databaseRepository.addUser(user)
-            appSettings?.let { databaseRepository.addAppSettings(it) }
+            appSettings?.let { databaseRepository.addAppSettings(it) }?: saveAppSettingsToDb()
+
         } catch (e: Exception) {
             e.printStackTrace()
         }

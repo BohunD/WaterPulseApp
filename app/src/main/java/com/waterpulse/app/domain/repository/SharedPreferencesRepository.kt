@@ -3,8 +3,11 @@ package com.waterpulse.app.domain.repository
 
 interface SharedPreferencesRepository {
 
-
     fun saveDefaultWaterVolume(volume: Int)
 
     fun getDefaultWaterVolume(): Int
+
+    fun saveAppTheme(appTheme: Int)
+
+    fun getAppTheme(): Int
 }

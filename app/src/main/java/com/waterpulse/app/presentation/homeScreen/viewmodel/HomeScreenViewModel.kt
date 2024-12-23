@@ -8,6 +8,7 @@ import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
+import com.waterpulse.app.presentation.common.formatNumberWithSpaces
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,7 +18,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.text.NumberFormat
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -420,14 +420,6 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
-    private fun formatNumberWithSpaces(number: String): String {
-        return try {
-            val formattedNumber = NumberFormat.getNumberInstance(Locale.US).format(number.toLong())
-            formattedNumber.replace(",", " ")
-        } catch (e: NumberFormatException) {
-            number
-        }
-    }
 
     private fun getWeekRange(date: LocalDateTime): Pair<LocalDateTime, LocalDateTime> {
         val startOfWeek = date.toLocalDate()

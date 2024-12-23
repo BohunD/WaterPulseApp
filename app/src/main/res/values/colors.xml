@@ -42,9 +42,14 @@
     <color name="GradientFullBlue1">#218FF6</color>
     <color name="GradientFullBlue2">#0D55EF</color>
     <color name="NeurtalsAlphaL30">#4DFFFFFF</color>
+    <color name="NeurtalsAlphaL20">#33FFFFFF</color>
+    <color name="NeurtalsAlphaL50">#80FFFFFF</color>
     <color name="IconLightBlue">#347FF6</color>
     <color name="SuccessFail100">#FF453A</color>
     <color name="SuccessFail20">#33FF453A</color>
     <color name="NavBarBorder">#CD65696B</color>
+    <color name="Transparent">#00000000</color>
+    <color name="BlackGradient1">#152331</color>
+    <color name="BlackGradient2">#000000</color>
 
 </resources>

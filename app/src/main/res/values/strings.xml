@@ -78,4 +78,19 @@
     <string name="great">Great!</string>
     <string name="_50_of_dail_goal_achieved">50% of Dail\n Goal Achieved</string>
     <string name="daily_goal_achieved">Daily Goal \nAchieved</string>
+    <string name="my_profile">My Profile</string>
+    <string name="daily_goal">Daily Goal</string>
+    <string name="app_theme">App Theme</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="notifications">Notifications</string>
+    <string name="about_app">About App</string>
+    <string name="ver">ver. %1$s</string>
+    <string name="rate_us">Rate Us</string>
+    <string name="support_us">Support Us</string>
+    <string name="log_out">Log Out</string>
+    <string name="light">Light</string>
+    <string name="dark">Dark</string>
+    <string name="auto">Auto</string>
+    <string name="based_on_your_phone_settings">Based on your phone settings</string>
 </resources>

@@ -1,0 +1,109 @@
+package com.waterpulse.app.presentation.common
+
+
+import android.annotation.SuppressLint
+import androidx.compose.animation.core.TweenSpec
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.waterpulse.app.R
+
+@SuppressLint("UseOfNonLambdaOffsetOverload")
+@Composable
+fun CustomSwitchButton(
+    modifier: Modifier,
+    isChecked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    thumbColor: Color = Color.White,
+) {
+    var currentState by remember { mutableStateOf(isChecked) }
+    val thumbSize = 24.dp
+    val width = 57.dp
+    val height = 28.dp
+    val checkedColor = colorResource(R.color.GradientFullBlue2)
+    val uncheckedColor = colorResource(R.color.ThemeRelatedLines)
+    val thumbOffset by animateDpAsState(
+        targetValue = if (currentState) width - thumbSize - 2.dp else 2.dp,
+        animationSpec = TweenSpec(durationMillis = 500), label = ""
+    )
+
+    Box (
+        modifier = modifier
+            .width(width)
+            .height(height)
+            .clip(RoundedCornerShape(24.dp))
+            .background(if (currentState) checkedColor else uncheckedColor)
+            .clickable {
+                currentState = !currentState
+                onCheckedChange(currentState)
+            },
+    ) {
+        if(isChecked) {
+            Text(
+                text = stringResource(R.string.on),
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 10.dp),
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(700),
+                    color = colorResource(R.color.white),
+                    textAlign = TextAlign.Center,
+                )
+            )
+        }
+        if(!isChecked) {
+            Text(
+                text = stringResource(R.string.off),
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 10.dp),
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(700),
+                    color = colorResource(R.color.ThemeRelatedSecondary),
+                    textAlign = TextAlign.Center,
+                )
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(thumbSize)
+                .offset(x = thumbOffset)
+                .shadow(elevation = 10.dp, shape = CircleShape, spotColor = Color.Black)
+                .clip(CircleShape)
+                .background(thumbColor)
+                .align(Alignment.CenterStart)
+        )
+    }
+}

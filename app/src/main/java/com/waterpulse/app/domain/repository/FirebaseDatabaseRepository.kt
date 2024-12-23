@@ -1,5 +1,6 @@
 package com.waterpulse.app.domain.repository
 
+import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.Record
 
@@ -18,5 +19,11 @@ interface FirebaseDatabaseRepository {
     suspend fun deleteLastRecord()
 
     suspend fun deleteRecord(record: Record)
+
+    suspend fun getAppSettings(): AppSettings?
+
+    suspend fun saveAppSettings(appSettings: AppSettings)
+
+    suspend fun updateAppSettings(appSettings: AppSettings)
 
 }

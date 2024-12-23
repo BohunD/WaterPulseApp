@@ -208,7 +208,7 @@ fun ButtonsRow(
                 .size(64.dp)
                 .clip(CircleShape)
                 .background(
-                    if (isDefaultVolumeSelected) colorResource(R.color.ThemeRelatedContent)
+                    if (isDefaultVolumeSelected) colorResource(R.color.black)
                     else colorResource(R.color.IconLightBlue)
                 )
                 .clickable { onLockButtonClicked() },

@@ -35,3 +35,20 @@ fun AppSettings.toEntity(): AppSettingsEntity {
         customSoundUri = customSoundUri
     )
 }
+
+fun AppSettings.toMap(): Map<String, Any> {
+    return mapOf(
+        "id" to id,
+        "notificationsEnabled" to notificationsEnabled,
+        "notificationsIntervalsMillis" to notificationsIntervalsMillis,
+        "notificationsStart" to notificationsStart,
+        "notificationsEnd" to notificationsEnd,
+        "customNotificationMessage" to customNotificationMessage,
+        "customSoundUri" to customSoundUri
+    )
+}
+
+enum class AppTheme{
+    LIGHT, DARK, AUTO
+}
+

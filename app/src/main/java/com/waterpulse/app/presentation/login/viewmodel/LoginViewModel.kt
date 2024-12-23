@@ -3,6 +3,7 @@ package com.waterpulse.app.presentation.login.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.AuthCredential
+import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.UserType
@@ -71,18 +72,30 @@ class LoginViewModel @Inject constructor(
             accountCreatedDateTime = accountCreatedDateTime ?: "",
             accountUpdatedDateTime = "",
         )
+        val appSettings = AppSettings(
+            id = 1,
+            notificationsEnabled = true,
+            notificationsIntervalsMillis = listOf(),
+            notificationsStart = "",
+            notificationsEnd = "",
+            customNotificationMessage = "",
+            customSoundUri = "",
+        )
         viewModelScope.launch(Dispatchers.IO) {
             databaseRepository.addUser(user)
+            databaseRepository.addAppSettings(appSettings)
         }
     }
 
     private suspend fun syncFirebaseWithLocalDB(user: User) {
         try {
+            val appSettings = firebaseDatabaseRepository.getAppSettings()
             val firebaseRecords = firebaseDatabaseRepository.getRecords()
             firebaseRecords.forEach { record ->
                 databaseRepository.addRecord(record)
             }
             databaseRepository.addUser(user)
+            appSettings?.let { databaseRepository.addAppSettings(it) }
         } catch (e: Exception) {
             e.printStackTrace()
         }

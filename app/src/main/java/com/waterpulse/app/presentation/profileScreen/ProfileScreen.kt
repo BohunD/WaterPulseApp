@@ -54,7 +54,9 @@ import com.waterpulse.app.ui.mvi.use
 import java.util.Locale
 
 @Composable
-fun ProfileScreen() {
+fun ProfileScreen(
+    onSetupDailyGoal: () -> Unit,
+) {
     val viewModel: ProfileScreenViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
     LaunchedEffect(Unit) {
@@ -98,7 +100,7 @@ fun ProfileScreen() {
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        AccountRelatedBlock(state, event)
+        AccountRelatedBlock(state, event){onSetupDailyGoal()}
         Spacer(modifier = Modifier.height(10.dp))
         AppInfoBlock(state, event)
         Spacer(modifier = Modifier.height(10.dp))
@@ -124,6 +126,7 @@ fun ProfileScreen() {
 private fun AccountRelatedBlock(
     state: ProfileScreenContract.State,
     event: (ProfileScreenContract.Event) -> Unit,
+    onSetupDailyGoal: ()->Unit
 ) {
     Column(
         modifier = Modifier
@@ -146,7 +149,9 @@ private fun AccountRelatedBlock(
             rightIconTintId = R.color.ThemeRelatedTertiary,
 
             showRightIcon = true
-        ) { }
+        ) {
+            onSetupDailyGoal()
+        }
         HorizontalDivider(
             modifier = Modifier
                 .padding(horizontal = 16.dp)

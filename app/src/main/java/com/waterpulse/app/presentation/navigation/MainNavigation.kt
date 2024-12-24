@@ -1,13 +1,16 @@
 package com.waterpulse.app.presentation.navigation
 
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import com.waterpulse.app.presentation.login.loginScreen
 import com.waterpulse.app.presentation.login.navigateToLogin
+import com.waterpulse.app.presentation.navigationBar.NAVIGATION_BAR_ROUTE
 import com.waterpulse.app.presentation.navigationBar.navigateToNavigationBar
 import com.waterpulse.app.presentation.navigationBar.navigationBarScreen
 import com.waterpulse.app.presentation.onboarding.onboardingScreen
+import com.waterpulse.app.presentation.profileScreen.PROFILE_SCREEN_ROUTE
 import com.waterpulse.app.presentation.registration.calculatingGoal.calculatingGoalScreen
 import com.waterpulse.app.presentation.registration.calculatingGoal.navigateToCalculatingGoal
 import com.waterpulse.app.presentation.registration.enterAge.enterAgeScreen
@@ -26,9 +29,9 @@ fun MainNavigation(
 ) {
     NavHost(navController = navController, startDestination = startDestination) {
         onboardingScreen(onGetPro = {}, onSkip = { navController.navigateToLogin() },
-            onNavigationBarScreen = {navController.navigateToNavigationBar()})
+            onNavigationBarScreen = { navController.navigateToNavigationBar() })
         loginScreen(
-            onContinueWithGoogle = {navController.navigateToEnterName()},
+            onContinueWithGoogle = { navController.navigateToEnterName() },
             onExploreAsGuest = { navController.navigateToEnterName() },
             onTermsAndConditions = {},
             onPrivacyPolicy = {}
@@ -36,13 +39,22 @@ fun MainNavigation(
         enterNameScreen { navController.navigateToEnterAge() }
         enterAgeScreen { navController.navigateToEnterWeight() }
         enterWeightScreen(
-            onWatchAd = {navController.navigateToCalculatingGoal()},
+            onWatchAd = { navController.navigateToCalculatingGoal() },
             onGetPro = {},
-            onEnterManually = { navController.navigateToSetupDailyGoal(false) })
-        setupDailyGoalScreen { navController.navigateToNavigationBar() }
+            onEnterManually = { navController.navigateToSetupDailyGoal(false, fromProfile = false) })
+        setupDailyGoalScreen(
+            onNext = {
+                Log.e("NOT_ON_PROFILE", "")
+
+                navController.navigateToNavigationBar() },
+            onProfile = {
+                Log.e("ON_PROFILE", "")
+                navController.popBackStack(NAVIGATION_BAR_ROUTE, true)
+                navController.navigateToNavigationBar(startRoute = PROFILE_SCREEN_ROUTE)
+            })
         calculatingGoalScreen(
             onCancel = { navController.popBackStack() },
-            onNext = { navController.navigateToSetupDailyGoal(true) })
-        navigationBarScreen()
+            onNext = { navController.navigateToSetupDailyGoal(isCalculated = true, fromProfile = false) })
+        navigationBarScreen(onSetupDailyGoal = {navController.navigateToSetupDailyGoal(isCalculated = false, fromProfile = true)})
     }
 }

@@ -17,9 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,7 +48,7 @@ fun CustomSwitchButton(
     val uncheckedColor = colorResource(R.color.ThemeRelatedLines)
     val thumbOffset by animateDpAsState(
         targetValue = if (isChecked) width - thumbSize - 2.dp else 2.dp,
-        animationSpec = TweenSpec(durationMillis = 500), label = ""
+        animationSpec = TweenSpec(durationMillis = 200), label = ""
     )
 
     Box (
@@ -61,7 +58,6 @@ fun CustomSwitchButton(
             .clip(RoundedCornerShape(24.dp))
             .background(if (isChecked) checkedColor else uncheckedColor)
             .clickable {
-                //currentState = !currentState
                 onCheckedChange(!isChecked)
             },
     ) {

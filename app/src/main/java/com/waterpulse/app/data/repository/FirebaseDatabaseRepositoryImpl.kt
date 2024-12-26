@@ -36,6 +36,28 @@ class FirebaseDatabaseRepositoryImpl : FirebaseDatabaseRepository {
         }
     }
 
+    override suspend fun updateUser(user: User) {
+        try {
+            val currentUser = auth.currentUser
+            if (currentUser != null) {
+                val uid = currentUser.uid
+                if (uid == user.id) {
+                    val userRef = database.child(USERS).child(uid).child(INFO)
+
+                    userRef.setValue(user).await()
+                } else {
+                    throw Exception("Provided user ID does not match the current user ID")
+                }
+            } else {
+                throw Exception("User is not authenticated")
+            }
+        } catch (e: Exception) {
+            throw Exception("Failed to update user: ${e.message}")
+        }
+    }
+
+
+
     override suspend fun saveRecord(record: Record) {
         Log.d("FIREBASE_SAVE_RECORD", "")
         try {

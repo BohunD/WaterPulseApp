@@ -10,8 +10,9 @@ interface AuthenticationRepository {
     suspend fun linkWithCredential(credential: AuthCredential): Result<FirebaseUser>
     suspend fun unlink(provider: String): Result<FirebaseUser>
 
-    suspend fun getUserInfo(): Result<Map<String,Any>>
+    fun isGoogleConnected(): Boolean
 
+    fun isFacebookConnected(): Boolean
     fun logOut()
 
     fun deleteAccount()

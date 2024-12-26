@@ -65,13 +65,13 @@ sealed class BottomNavItem(
 }
 
 @Composable
-fun NavigationBarScreen(startRoute: String, onSetupDailyGoal: () -> Unit) {
+fun NavigationBarScreen(startRoute: String, onSetupDailyGoal: () -> Unit, onProfileScreen: () -> Unit) {
     val navController = rememberNavController()
     Box(modifier = Modifier.fillMaxSize()) {
         NavHost(navController = navController, startDestination = startRoute) {
             homeScreen()
             reminderScreen()
-            profileScreen(onSetupDailyGoal)
+            profileScreen(onSetupDailyGoal, onProfileScreen)
         }
         BottomNavigation(
             modifier = Modifier

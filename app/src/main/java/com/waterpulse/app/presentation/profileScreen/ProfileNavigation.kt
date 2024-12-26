@@ -9,11 +9,12 @@ const val PROFILE_SCREEN_ROUTE = "profile_screen"
 fun NavController.navigateToProfileScreen() = navigate(PROFILE_SCREEN_ROUTE)
 
 fun NavGraphBuilder.profileScreen(
-    onSetupDailyGoal: ()->Unit
+    onSetupDailyGoal: ()->Unit,
+    onProfileSettingsScreen: ()->Unit
 ) {
     composable(
         route = PROFILE_SCREEN_ROUTE,
     ) {
-        ProfileScreen(onSetupDailyGoal)
+        ProfileScreen(onSetupDailyGoal, onProfileSettingsScreen)
     }
 }

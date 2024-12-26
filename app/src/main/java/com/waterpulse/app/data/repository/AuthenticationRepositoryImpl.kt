@@ -138,10 +138,6 @@ class AuthenticationRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getUserInfo(): Result<Map<String, Any>> {
-        TODO("Not yet implemented")
-    }
-
     override fun logOut() {
         firebaseAuth.signOut()
     }
@@ -160,4 +156,13 @@ class AuthenticationRepositoryImpl @Inject constructor(
             }
     }
 
+    override fun isGoogleConnected(): Boolean {
+        val currentUser = firebaseAuth.currentUser
+        return currentUser?.providerData?.any { it.providerId == "google.com" } ?: false
+    }
+
+    override fun isFacebookConnected(): Boolean {
+        val currentUser = firebaseAuth.currentUser
+        return currentUser?.providerData?.any { it.providerId == "facebook.com" } ?: false
+    }
 }

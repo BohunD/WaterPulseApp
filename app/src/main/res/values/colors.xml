@@ -51,5 +51,6 @@
     <color name="Transparent">#00000000</color>
     <color name="BlackGradient1">#152331</color>
     <color name="BlackGradient2">#000000</color>
+    <color name="GreenSuccess">#30DB5B</color>
 
 </resources>

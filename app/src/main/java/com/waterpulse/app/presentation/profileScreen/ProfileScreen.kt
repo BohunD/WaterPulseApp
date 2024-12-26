@@ -56,6 +56,7 @@ import java.util.Locale
 @Composable
 fun ProfileScreen(
     onSetupDailyGoal: () -> Unit,
+    onProfileSettingsScreen: () -> Unit,
 ) {
     val viewModel: ProfileScreenViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
@@ -69,7 +70,10 @@ fun ProfileScreen(
             .background(colorResource(R.color.ThemeRelatedBG))
     ) {
         if (state.loggedIn == true && state.user != null) {
-            AuthorizedUserHeader(state.user.username, state.user.email) { }
+            AuthorizedUserHeader(
+                state.user.username,
+                state.user.email
+            ) { onProfileSettingsScreen() }
             Spacer(modifier = Modifier.size(16.dp))
             if (state.user.subscriptionType != SubscriptionType.PAID) {
                 ProfileButton(
@@ -100,7 +104,7 @@ fun ProfileScreen(
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        AccountRelatedBlock(state, event){onSetupDailyGoal()}
+        AccountRelatedBlock(state, event) { onSetupDailyGoal() }
         Spacer(modifier = Modifier.height(10.dp))
         AppInfoBlock(state, event)
         Spacer(modifier = Modifier.height(10.dp))
@@ -126,7 +130,7 @@ fun ProfileScreen(
 private fun AccountRelatedBlock(
     state: ProfileScreenContract.State,
     event: (ProfileScreenContract.Event) -> Unit,
-    onSetupDailyGoal: ()->Unit
+    onSetupDailyGoal: () -> Unit,
 ) {
     Column(
         modifier = Modifier

@@ -8,6 +8,8 @@ interface FirebaseDatabaseRepository {
 
     suspend fun saveUserInfo(userInfo: User)
 
+    suspend fun updateUser(user: User)
+
     suspend fun saveRecord(record: Record)
 
     suspend fun getRecords(): List<Record>

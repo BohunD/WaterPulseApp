@@ -1,0 +1,115 @@
+package com.waterpulse.app.presentation.profileSettings.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.google.firebase.auth.AuthCredential
+import com.google.firebase.auth.FacebookAuthProvider
+import com.google.firebase.auth.GoogleAuthProvider
+import com.waterpulse.app.domain.repository.AuthenticationRepository
+import com.waterpulse.app.domain.repository.DatabaseRepository
+import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
+import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
+import com.waterpulse.app.ui.mvi.mvi
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class ProfileSettingsViewModel @Inject constructor(
+    private val databaseRepository: DatabaseRepository,
+    private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
+    private val authenticationRepository: AuthenticationRepository,
+) :
+    ViewModel(),
+    UnidirectionalViewModel<ProfileSettingsContract.State, ProfileSettingsContract.Event, ProfileSettingsContract.Effect> by mvi(
+        ProfileSettingsContract.State(),
+    ) {
+
+    override fun event(event: ProfileSettingsContract.Event) = when (event) {
+        ProfileSettingsContract.Event.ClearData -> {}
+        ProfileSettingsContract.Event.DeleteAccount -> {}
+        is ProfileSettingsContract.Event.SetName -> {
+            updateUiState { copy(currentName = event.name) }
+        }
+        ProfileSettingsContract.Event.SaveName -> {
+            saveName()
+        }
+
+        is ProfileSettingsContract.Event.LinkWithCredentials -> {
+            linkWithCredentials(event.credential)
+        }
+
+        ProfileSettingsContract.Event.UnlinkFacebook -> {
+            unlinkFacebook()
+        }
+        ProfileSettingsContract.Event.UnlinkGoogle -> {
+            unlinkGoogle()
+        }
+    }
+
+    init {
+        getName()
+        checkProviders()
+    }
+
+    private fun linkWithCredentials(credential: AuthCredential){
+        viewModelScope.launch(Dispatchers.IO) {
+            authenticationRepository.linkWithCredential(credential)
+            checkProviders()
+            //authenticationRepository.unlink(FacebookAuthProvider.PROVIDER_ID)
+        }
+    }
+
+    private fun unlinkFacebook(){
+        viewModelScope.launch(Dispatchers.IO) {
+            if (authenticationRepository.isGoogleConnected() && authenticationRepository.isFacebookConnected()) {
+                authenticationRepository.unlink(FacebookAuthProvider.PROVIDER_ID)
+            } else  if(authenticationRepository.isFacebookConnected() && !authenticationRepository.isGoogleConnected()){
+                emitSideEffect(ProfileSettingsContract.Effect.ShowToast("Can not unlink. You need to have more than 1 connected provider"))
+            }
+            checkProviders()
+        }
+    }
+
+    private fun unlinkGoogle(){
+        viewModelScope.launch(Dispatchers.IO) {
+            if (authenticationRepository.isFacebookConnected() && authenticationRepository.isGoogleConnected()) {
+                authenticationRepository.unlink(GoogleAuthProvider.PROVIDER_ID)
+            } else if(!authenticationRepository.isFacebookConnected() && authenticationRepository.isGoogleConnected()){
+                emitSideEffect(ProfileSettingsContract.Effect.ShowToast("Can not unlink. You need to have more than 1 connected provider"))
+            }
+            checkProviders()
+        }
+    }
+
+    private fun saveName() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val user = databaseRepository.getUser()
+            user?.let {
+                databaseRepository.updateUser(it.copy(username = state.value.currentName))
+                firebaseDatabaseRepository.saveUserInfo(it)
+            }
+            emitSideEffect(ProfileSettingsContract.Effect.CloseScreen)
+        }
+    }
+
+    private fun getName(){
+        viewModelScope.launch(Dispatchers.IO) {
+            val currentName = databaseRepository.getUser()?.username
+            currentName?.let {
+                updateUiState{copy(currentName = currentName)}
+            }
+        }
+    }
+
+    private fun checkProviders() {
+        updateUiState {
+            copy(
+                isGoogleConnected = authenticationRepository.isGoogleConnected(),
+                isFacebookConnected = authenticationRepository.isFacebookConnected()
+            )
+        }
+    }
+
+}

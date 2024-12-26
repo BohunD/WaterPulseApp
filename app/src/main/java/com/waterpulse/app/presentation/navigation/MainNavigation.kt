@@ -11,6 +11,8 @@ import com.waterpulse.app.presentation.navigationBar.navigateToNavigationBar
 import com.waterpulse.app.presentation.navigationBar.navigationBarScreen
 import com.waterpulse.app.presentation.onboarding.onboardingScreen
 import com.waterpulse.app.presentation.profileScreen.PROFILE_SCREEN_ROUTE
+import com.waterpulse.app.presentation.profileSettings.navigateToProfileSettingsScreen
+import com.waterpulse.app.presentation.profileSettings.profileSettingsScreen
 import com.waterpulse.app.presentation.registration.calculatingGoal.calculatingGoalScreen
 import com.waterpulse.app.presentation.registration.calculatingGoal.navigateToCalculatingGoal
 import com.waterpulse.app.presentation.registration.enterAge.enterAgeScreen
@@ -41,12 +43,18 @@ fun MainNavigation(
         enterWeightScreen(
             onWatchAd = { navController.navigateToCalculatingGoal() },
             onGetPro = {},
-            onEnterManually = { navController.navigateToSetupDailyGoal(false, fromProfile = false) })
+            onEnterManually = {
+                navController.navigateToSetupDailyGoal(
+                    false,
+                    fromProfile = false
+                )
+            })
         setupDailyGoalScreen(
             onNext = {
                 Log.e("NOT_ON_PROFILE", "")
 
-                navController.navigateToNavigationBar() },
+                navController.navigateToNavigationBar()
+            },
             onProfile = {
                 Log.e("ON_PROFILE", "")
                 navController.popBackStack(NAVIGATION_BAR_ROUTE, true)
@@ -54,7 +62,24 @@ fun MainNavigation(
             })
         calculatingGoalScreen(
             onCancel = { navController.popBackStack() },
-            onNext = { navController.navigateToSetupDailyGoal(isCalculated = true, fromProfile = false) })
-        navigationBarScreen(onSetupDailyGoal = {navController.navigateToSetupDailyGoal(isCalculated = false, fromProfile = true)})
+            onNext = {
+                navController.navigateToSetupDailyGoal(
+                    isCalculated = true,
+                    fromProfile = false
+                )
+            })
+        navigationBarScreen(onSetupDailyGoal = {
+            navController.navigateToSetupDailyGoal(
+                isCalculated = false,
+                fromProfile = true
+            )
+        },
+            onProfileSettingsScreen = {
+                navController.navigateToProfileSettingsScreen()
+            })
+        profileSettingsScreen {
+            navController.popBackStack(NAVIGATION_BAR_ROUTE, true)
+            navController.navigateToNavigationBar(startRoute = PROFILE_SCREEN_ROUTE)
+        }
     }
 }

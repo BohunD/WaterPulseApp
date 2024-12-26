@@ -27,7 +27,9 @@ class ProfileSettingsViewModel @Inject constructor(
     ) {
 
     override fun event(event: ProfileSettingsContract.Event) = when (event) {
-        ProfileSettingsContract.Event.ClearData -> {}
+        ProfileSettingsContract.Event.ClearLocalData -> {
+            clearLocalDb()
+        }
         ProfileSettingsContract.Event.DeleteAccount -> {}
         is ProfileSettingsContract.Event.SetName -> {
             updateUiState { copy(currentName = event.name) }
@@ -51,6 +53,12 @@ class ProfileSettingsViewModel @Inject constructor(
     init {
         getName()
         checkProviders()
+    }
+
+    private fun clearLocalDb(){
+        viewModelScope.launch(Dispatchers.IO) {
+            databaseRepository.clearLocalDB()
+        }
     }
 
     private fun linkWithCredentials(credential: AuthCredential){
@@ -111,5 +119,7 @@ class ProfileSettingsViewModel @Inject constructor(
             )
         }
     }
+
+
 
 }

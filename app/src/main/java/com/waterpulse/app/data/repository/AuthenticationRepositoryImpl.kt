@@ -139,7 +139,12 @@ class AuthenticationRepositoryImpl @Inject constructor(
     }
 
     override fun logOut() {
-        firebaseAuth.signOut()
+        try {
+            firebaseAuth.signOut()
+            Log.d("LOG OUT", "success")
+        }catch (e:Exception){
+            Log.e("LOG OUT", "error: ${e.message}")
+        }
     }
 
     override fun deleteAccount() {

@@ -16,4 +16,7 @@ interface UserDao {
 
     @Update
     suspend fun update(entity: UserEntity)
+
+    @Query("DELETE FROM user")
+    fun clearUserTable()
 }

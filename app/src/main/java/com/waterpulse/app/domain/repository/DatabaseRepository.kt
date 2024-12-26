@@ -42,4 +42,6 @@ interface DatabaseRepository {
 
     suspend fun updateAppSettings(settings: AppSettings)
 
+    suspend fun clearLocalDB()
+
 }

@@ -83,5 +83,14 @@ class DatabaseRepositoryImpl(
         database.appSettingsDao().update(settings.toEntity())
     }
 
+    override suspend fun clearLocalDB() {
+        try {
+            database.recordDao().clearRecordTable()
+            database.userDao().clearUserTable()
+            database.appSettingsDao().clearAppSettingsTable()
+        }catch (e:Exception){
+            e.printStackTrace()
+        }
+    }
 
 }

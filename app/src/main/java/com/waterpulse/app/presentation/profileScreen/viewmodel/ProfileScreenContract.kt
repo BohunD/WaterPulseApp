@@ -3,6 +3,7 @@ package com.waterpulse.app.presentation.profileScreen.viewmodel
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.AppTheme
 import com.waterpulse.app.domain.models.User
+import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsContract.Event
 import javax.annotation.concurrent.Immutable
 
 interface ProfileScreenContract {
@@ -23,11 +24,13 @@ interface ProfileScreenContract {
         data class EnableNotifications(val enabled: Boolean): Event
         data class ChangeAppTheme(val appTheme: AppTheme): Event
         data class ChangeAppThemeDialogVisibility(val visible: Boolean): Event
+        data object ClearLocalData: Event
+
 
     }
 
     sealed interface Effect{
-
+        data object GoToOnboarding:Effect
     }
 }
 

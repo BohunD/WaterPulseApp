@@ -10,11 +10,12 @@ fun NavController.navigateToProfileScreen() = navigate(PROFILE_SCREEN_ROUTE)
 
 fun NavGraphBuilder.profileScreen(
     onSetupDailyGoal: ()->Unit,
-    onProfileSettingsScreen: ()->Unit
+    onProfileSettingsScreen: ()->Unit,
+    onLogOut: ()->Unit
 ) {
     composable(
         route = PROFILE_SCREEN_ROUTE,
     ) {
-        ProfileScreen(onSetupDailyGoal, onProfileSettingsScreen)
+        ProfileScreen(onSetupDailyGoal, onProfileSettingsScreen, onLogOut)
     }
 }

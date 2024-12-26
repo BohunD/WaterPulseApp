@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waterpulse.app.domain.models.AppTheme
 import com.waterpulse.app.domain.models.UserType
+import com.waterpulse.app.domain.repository.AuthenticationRepository
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
@@ -20,6 +21,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileScreenViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
+    private val authenticationRepository: AuthenticationRepository,
     private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
     private val sharedPreferencesRepository: SharedPreferencesRepository,
 ) : ViewModel(),
@@ -42,6 +44,21 @@ class ProfileScreenViewModel @Inject constructor(
 
         is ProfileScreenContract.Event.ChangeAppThemeDialogVisibility -> {
             updateUiState { copy(showAppThemeDialog = event.visible) }
+        }
+
+        ProfileScreenContract.Event.ClearLocalData ->{ clearLocalDb() }
+    }
+
+    private fun clearLocalDb(){
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                databaseRepository.clearLocalDB()
+                authenticationRepository.logOut()
+                emitSideEffect(ProfileScreenContract.Effect.GoToOnboarding)
+            }catch (e: Exception){
+                Log.e("CLEAR DB", "ERROR: ${e.message}")
+            }
+
         }
     }
 

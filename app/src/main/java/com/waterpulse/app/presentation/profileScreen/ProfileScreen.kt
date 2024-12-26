@@ -50,6 +50,7 @@ import com.waterpulse.app.presentation.common.formatNumberWithSpaces
 import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenContract
 import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenViewModel
 import com.waterpulse.app.presentation.util.gradientBackground
+import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
 import java.util.Locale
 
@@ -57,11 +58,17 @@ import java.util.Locale
 fun ProfileScreen(
     onSetupDailyGoal: () -> Unit,
     onProfileSettingsScreen: () -> Unit,
+    onLogout:()->Unit
 ) {
     val viewModel: ProfileScreenViewModel = hiltViewModel()
-    val (state, event) = use(viewModel)
+    val (state, event, effect) = use(viewModel)
     LaunchedEffect(Unit) {
         event(ProfileScreenContract.Event.GetInfoFromDb)
+    }
+    effect.collectInLaunchedEffect {
+        when (it) {
+            ProfileScreenContract.Effect.GoToOnboarding -> {onLogout()}
+        }
     }
     Column(
         modifier = Modifier
@@ -120,7 +127,10 @@ fun ProfileScreen(
             text = stringResource(R.string.log_out),
             rightIconTintId = R.color.ThemeRelatedTertiary,
             showRightIcon = false
-        ) { }
+        ) {
+            event(ProfileScreenContract.Event.ClearLocalData)
+
+        }
 
         Spacer(modifier = Modifier.height(100.dp))
     }

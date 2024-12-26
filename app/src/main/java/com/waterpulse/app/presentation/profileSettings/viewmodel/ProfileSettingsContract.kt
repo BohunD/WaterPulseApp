@@ -20,7 +20,7 @@ interface ProfileSettingsContract {
         data object SaveName: Event
         data object UnlinkGoogle: Event
         data object UnlinkFacebook: Event
-        data object ClearData: Event
+        data object ClearLocalData: Event
         data object DeleteAccount: Event
 
     }

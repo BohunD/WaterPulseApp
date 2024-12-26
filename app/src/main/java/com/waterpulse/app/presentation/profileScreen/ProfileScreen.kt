@@ -1,11 +1,16 @@
 package com.waterpulse.app.presentation.profileScreen
 
+import android.util.Log
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,13 +20,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,31 +46,45 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
-import com.waterpulse.app.domain.models.AppTheme
+import com.waterpulse.app.auth.FacebookAuthHelper
+import com.waterpulse.app.auth.GoogleAuthHelper
 import com.waterpulse.app.domain.models.SubscriptionType
-import com.waterpulse.app.presentation.common.CustomSwitchButton
-import com.waterpulse.app.presentation.common.formatNumberWithSpaces
+import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenContract
 import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenViewModel
+import com.waterpulse.app.presentation.profileScreen.views.AppInfoColumn
+import com.waterpulse.app.presentation.profileScreen.views.AppSettingsColumn
+import com.waterpulse.app.presentation.profileScreen.views.LoginBottomSheet
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
-import java.util.Locale
 
 @Composable
 fun ProfileScreen(
     onSetupDailyGoal: () -> Unit,
     onProfileSettingsScreen: () -> Unit,
-    onLogout:()->Unit
+    onLogout: () -> Unit,
 ) {
     val viewModel: ProfileScreenViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
     LaunchedEffect(Unit) {
         event(ProfileScreenContract.Event.GetInfoFromDb)
     }
+    val context = LocalContext.current
+    val activity = context as? ComponentActivity
     effect.collectInLaunchedEffect {
         when (it) {
-            ProfileScreenContract.Effect.GoToOnboarding -> {onLogout()}
+            ProfileScreenContract.Effect.GoToOnboarding -> {
+                onLogout()
+            }
+
+            is ProfileScreenContract.Effect.ShowToast -> {
+                Toast.makeText(
+                    context,
+                    it.message,
+                    Toast.LENGTH_LONG
+                ).show()
+            }
         }
     }
     Column(
@@ -83,349 +100,155 @@ fun ProfileScreen(
             ) { onProfileSettingsScreen() }
             Spacer(modifier = Modifier.size(16.dp))
             if (state.user.subscriptionType != SubscriptionType.PAID) {
-                ProfileButton(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .gradientBackground(
-                            colors = listOf(
-                                colorResource(R.color.BlackGradient1),
-                                colorResource(R.color.BlackGradient2),
-                            ),
-                            angle = 0f
-                        )
-                        .border(
-                            width = 1.5.dp,
-                            color = colorResource(R.color.ThemeRelatedLines),
-                            shape = RoundedCornerShape(16.dp)
-                        ),
-                    containerColorId = R.color.Transparent,
-                    textColorId = R.color.white,
-                    leftIconId = R.drawable.ic_crown_in_frame,
-                    leftIconSize = 36.dp,
-                    text = stringResource(R.string.get_pro),
-                    rightIconTintId = R.color.NeurtalsAlphaL30,
-                    showRightIcon = true
-                ) { }
+                GetProButton {
+
+                }
+            }
+        } else {
+            GuestHeader {
+                event(ProfileScreenContract.Event.ChangeLoginDialogVisibility(true))
             }
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        AccountRelatedBlock(state, event) { onSetupDailyGoal() }
+        AppSettingsColumn(state, event) { onSetupDailyGoal() }
         Spacer(modifier = Modifier.height(10.dp))
-        AppInfoBlock(state, event)
+        AppInfoColumn(state, event)
         Spacer(modifier = Modifier.height(10.dp))
-        ProfileButton(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(colorResource(R.color.ThemeRelatedMain)),
-            containerColorId = R.color.Transparent,
-            textColorId = R.color.ThemeRelatedContent,
-            leftIconId = R.drawable.ic_profile_logout,
-            leftIconSize = 24.dp,
-            text = stringResource(R.string.log_out),
-            rightIconTintId = R.color.ThemeRelatedTertiary,
-            showRightIcon = false
-        ) {
-            event(ProfileScreenContract.Event.ClearLocalData)
+        if (state.loggedIn == true) {
+            ProfileButton(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(colorResource(R.color.ThemeRelatedMain)),
+                containerColorId = R.color.Transparent,
+                textColorId = R.color.ThemeRelatedContent,
+                leftIconId = R.drawable.ic_profile_logout,
+                leftIconSize = 24.dp,
+                text = stringResource(R.string.log_out),
+                rightIconTintId = R.color.ThemeRelatedTertiary,
+                showRightIcon = false
+            ) {
+                event(ProfileScreenContract.Event.ClearLocalData)
 
+            }
         }
 
         Spacer(modifier = Modifier.height(100.dp))
     }
-}
 
-@Composable
-private fun AccountRelatedBlock(
-    state: ProfileScreenContract.State,
-    event: (ProfileScreenContract.Event) -> Unit,
-    onSetupDailyGoal: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .padding(horizontal = 16.dp)
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(colorResource(R.color.ThemeRelatedMain)),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        ProfileButton(
-            containerColorId = R.color.ThemeRelatedMain,
-            textColorId = R.color.ThemeRelatedContent,
-            leftIconId = R.drawable.ic_profile_daily_goal,
-            leftIconSize = 36.dp,
-            text = stringResource(R.string.daily_goal),
-            rightText = stringResource(
-                R.string.value_ml,
-                formatNumberWithSpaces(state.user?.dailyGoal.toString())
-            ),
-            rightIconTintId = R.color.ThemeRelatedTertiary,
-
-            showRightIcon = true
-        ) {
-            onSetupDailyGoal()
-        }
-        HorizontalDivider(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .fillMaxWidth(),
-            color = colorResource(R.color.ThemeRelatedLines),
-            thickness = 1.5.dp
-        )
-        Box(modifier = Modifier.fillMaxWidth()) {
-            ProfileButton(
-                containerColorId = R.color.ThemeRelatedMain,
-                textColorId = R.color.ThemeRelatedContent,
-                leftIconId = R.drawable.ic_profile_notifications,
-                leftIconSize = 36.dp,
-                text = stringResource(R.string.notifications),
-                showRightIcon = false,
-                isClickable = false,
-                rightIconTintId = R.color.ThemeRelatedTertiary,
-            ) { }
-            CustomSwitchButton(
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(end = 16.dp),
-                isChecked = state.notificationsEnabled,
-                thumbColor = Color.White,
-                onCheckedChange = { isChecked ->
-                    event(
-                        ProfileScreenContract.Event.EnableNotifications(isChecked)
-                    )
-                })
-        }
-        HorizontalDivider(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .fillMaxWidth(),
-            color = colorResource(R.color.ThemeRelatedLines),
-            thickness = 1.5.dp
-        )
-        ProfileButton(
-            containerColorId = R.color.ThemeRelatedMain,
-            textColorId = R.color.ThemeRelatedContent,
-            leftIconId = R.drawable.ic_profile_app_theme,
-            leftIconSize = 36.dp,
-            text = stringResource(R.string.app_theme),
-            rightText = state.currentTheme.name.lowercase(Locale.ROOT)
-                .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() },
-            showRightIcon = true,
-            rightIconTintId = R.color.ThemeRelatedTertiary,
-        ) {
-            event(ProfileScreenContract.Event.ChangeAppThemeDialogVisibility(true))
-        }
-    }
-    if (state.showAppThemeDialog) {
-        AppThemeBottomSheet(onSelect = { theme ->
-            event(ProfileScreenContract.Event.ChangeAppTheme(theme))
-        }, onDismiss = {
-            event(ProfileScreenContract.Event.ChangeAppThemeDialogVisibility(false))
-        })
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun AppThemeBottomSheet(
-    onSelect: (AppTheme) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    ModalBottomSheet(
-        onDismissRequest = { onDismiss() },
-        containerColor = colorResource(R.color.MainBG),
-        dragHandle = null
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                .background(colorResource(R.color.MainBG))
-                .padding(start = 16.dp, end = 16.dp)
-        ) {
-            Spacer(Modifier.height(16.dp))
-            Row(
-                modifier = Modifier
-                    .padding(top = 1.dp)
-                    .fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = stringResource(R.string.app_theme),
-                    style = TextStyle(
-                        fontSize = 24.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                        fontWeight = FontWeight(700),
-                        color = colorResource(R.color.ThemeRelatedContent),
-                    )
-                )
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(colorResource(R.color.ThemeRelatedLines))
-                        .clickable { onDismiss() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_dismiss),
-                        contentDescription = "close",
-                        tint = Color.Unspecified,
-                        modifier = Modifier.size(20.dp)
-                    )
+    if (state.showLoginDialog) {
+        LoginBottomSheet(
+            onDismiss = { event(ProfileScreenContract.Event.ChangeLoginDialogVisibility(false)) },
+            onContinueWithGoogle = {
+                if (activity != null) {
+                    GoogleAuthHelper().signIn(activity) { credential, throwable ->
+                        if (credential != null) {
+                            event.invoke(ProfileScreenContract.Event.SignIn(credential))
+                        }
+                        throwable?.printStackTrace()
+                    }
+                }
+            },
+            onContinueWithFacebook = {
+                if (activity != null) {
+                    FacebookAuthHelper().signIn(activity) { credential, throwable ->
+                        Log.w("TAG", "FacebookSignInButton: ")
+                        if (credential != null) {
+                            event.invoke(ProfileScreenContract.Event.SignIn(credential))
+                        }
+                        throwable?.printStackTrace()
+                    }
                 }
             }
-            Spacer(Modifier.height(32.dp))
-            ProfileButton(
-                containerColorId = R.color.ThemeRelatedBG,
-                textColorId = R.color.ThemeRelatedContent,
-                leftIconId = R.drawable.ic_app_theme_light,
-                leftIconSize = 24.dp,
-                text = stringResource(R.string.light),
-                showRightIcon = true,
-                rightIconTintId = R.color.ThemeRelatedSecondary,
-            ) {
-                onSelect(AppTheme.LIGHT)
-                onDismiss()
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-            ProfileButton(
-                containerColorId = R.color.ThemeRelatedBG,
-                textColorId = R.color.ThemeRelatedContent,
-                leftIconId = R.drawable.ic_app_theme_dark,
-                leftIconSize = 24.dp,
-                text = stringResource(R.string.dark),
-                showRightIcon = true,
-                rightIconTintId = R.color.ThemeRelatedSecondary,
-            ) {
-                onSelect(AppTheme.DARK)
-                onDismiss()
-            }
-            Spacer(modifier = Modifier.height(8.dp))
-
-            AppThemeAutoButton(onDismiss, onSelect)
-        }
-        Spacer(modifier = Modifier.height(49.dp))
-    }
-
-}
-
-@Composable
-private fun AppThemeAutoButton(
-    onDismiss: () -> Unit,
-    onSelect: (AppTheme) -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(colorResource(R.color.ThemeRelatedBG))
-            .clickable {
-                onDismiss()
-                onSelect(AppTheme.AUTO)
-            }
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_app_theme_auto),
-            contentDescription = null,
-            modifier = Modifier.size(24.dp),
-            tint = Color.Unspecified
         )
-        Spacer(modifier = Modifier.width(12.dp))
-        Column {
-            Text(
-                text = stringResource(R.string.auto),
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(600),
-                    color = colorResource(R.color.ThemeRelatedContent),
-                )
-            )
-            Text(
-                text = stringResource(R.string.based_on_your_phone_settings),
-                style = TextStyle(
-                    fontSize = 14.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(500),
-                    color = colorResource(R.color.ThemeRelatedSecondary),
-                )
-            )
-        }
-        Spacer(modifier = Modifier.weight(1f))
-
-        Icon(
-            painter = painterResource(R.drawable.ic_arrow_next_gray),
-            contentDescription = null,
-            modifier = Modifier.size(24.dp),
-            tint = colorResource(R.color.ThemeRelatedSecondary)
-        )
-
     }
 }
 
 @Composable
-private fun AppInfoBlock(
-    state: ProfileScreenContract.State,
-    event: (ProfileScreenContract.Event) -> Unit,
-) {
-    Column(
+private fun GetProButton(onClick: () -> Unit) {
+    ProfileButton(
         modifier = Modifier
             .padding(horizontal = 16.dp)
-            .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(colorResource(R.color.ThemeRelatedMain)),
+            .gradientBackground(
+                colors = listOf(
+                    colorResource(R.color.BlackGradient1),
+                    colorResource(R.color.BlackGradient2),
+                ),
+                angle = 0f
+            )
+            .border(
+                width = 1.5.dp,
+                color = colorResource(R.color.ThemeRelatedLines),
+                shape = RoundedCornerShape(16.dp)
+            ),
+        containerColorId = R.color.Transparent,
+        textColorId = R.color.white,
+        leftIconId = R.drawable.ic_crown_in_frame,
+        leftIconSize = 36.dp,
+        text = stringResource(R.string.get_pro),
+        rightIconTintId = R.color.NeurtalsAlphaL30,
+        showRightIcon = true
+    ) { onClick() }
+}
+
+
+@Composable
+fun GuestHeader(onLogin: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .gradientBackground(
+                colors = listOf(
+                    colorResource(R.color.GradientFullBlue1),
+                    colorResource(R.color.GradientFullBlue2)
+                ), angle = 270f
+            )
+            .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
+
     ) {
-
-        ProfileButton(
-            containerColorId = R.color.ThemeRelatedMain,
-            textColorId = R.color.ThemeRelatedContent,
-            leftIconId = R.drawable.ic_profile_about_app,
-            leftIconSize = 24.dp,
-            text = stringResource(R.string.about_app),
-            rightText = stringResource(R.string.ver, state.currentAppVersion),
-            showRightIcon = true,
-            rightIconTintId = R.color.ThemeRelatedTertiary,
-        ) { }
-        HorizontalDivider(
+        Image(
+            painter = painterResource(R.drawable.ic_logo), contentDescription = null,
+            contentScale = ContentScale.FillBounds,
             modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .fillMaxWidth(),
-            color = colorResource(R.color.ThemeRelatedLines),
-            thickness = 1.5.dp
+                .padding(top = 46.dp)
+                .height(69.dp)
+                .width(58.dp)
         )
-
-        ProfileButton(
-            containerColorId = R.color.ThemeRelatedMain,
-            textColorId = R.color.ThemeRelatedContent,
-            leftIconId = R.drawable.ic_profile_rate_us,
-            leftIconSize = 24.dp,
-            text = stringResource(R.string.rate_us),
-            showRightIcon = true,
-            rightIconTintId = R.color.ThemeRelatedTertiary,
-        ) { }
-        HorizontalDivider(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .fillMaxWidth(),
-            color = colorResource(R.color.ThemeRelatedLines),
-            thickness = 1.5.dp
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.login_to_your_account),
+            style = TextStyle(
+                fontSize = 32.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(800),
+                color = colorResource(R.color.white),
+                textAlign = TextAlign.Center,
+            )
         )
-
-        ProfileButton(
-            containerColorId = R.color.ThemeRelatedMain,
-            textColorId = R.color.ThemeRelatedContent,
-            leftIconId = R.drawable.ic_profile_support_us,
-            leftIconSize = 24.dp,
-            text = stringResource(R.string.support_us),
-            showRightIcon = true,
-            rightIconTintId = R.color.ThemeRelatedTertiary,
-        ) { }
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = stringResource(R.string.this_will_allow_you_to_store_and_not_lose_secure_all_your_statistics_and_data),
+            style = TextStyle(
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(600),
+                color = colorResource(R.color.white),
+                textAlign = TextAlign.Center,
+            )
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        RoundedButton(
+            text = stringResource(R.string.login),
+            textColorId = R.color.white, containerColorId = R.color.dark,
+            paddingValues = PaddingValues()
+        ) {
+            onLogin()
+        }
+        Spacer(modifier = Modifier.height(16.dp))
     }
 }
 
@@ -509,6 +332,7 @@ fun AuthorizedUserHeader(username: String, email: String, onSettings: () -> Unit
                 )
             }
         }
+        Spacer(modifier = Modifier.height(16.dp))
         Spacer(modifier = Modifier.height(16.dp))
 
     }

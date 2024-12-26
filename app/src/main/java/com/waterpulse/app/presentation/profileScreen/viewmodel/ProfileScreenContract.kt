@@ -1,9 +1,9 @@
 package com.waterpulse.app.presentation.profileScreen.viewmodel
 
+import com.google.firebase.auth.AuthCredential
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.AppTheme
 import com.waterpulse.app.domain.models.User
-import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsContract.Event
 import javax.annotation.concurrent.Immutable
 
 interface ProfileScreenContract {
@@ -11,6 +11,7 @@ interface ProfileScreenContract {
     data class State(
         val loggedIn: Boolean?=null,
         val isLoading: Boolean = false,
+        val showLoginDialog: Boolean = false,
         val user: User?=null,
         val currentTheme: AppTheme = AppTheme.AUTO,
         val currentAppSettings: AppSettings?=null,
@@ -24,13 +25,16 @@ interface ProfileScreenContract {
         data class EnableNotifications(val enabled: Boolean): Event
         data class ChangeAppTheme(val appTheme: AppTheme): Event
         data class ChangeAppThemeDialogVisibility(val visible: Boolean): Event
+        data class ChangeLoginDialogVisibility(val visible: Boolean): Event
         data object ClearLocalData: Event
+        data class SignIn(val credential: AuthCredential): Event
 
 
     }
 
     sealed interface Effect{
         data object GoToOnboarding:Effect
+        data class ShowToast(val message: String) :Effect
     }
 }
 

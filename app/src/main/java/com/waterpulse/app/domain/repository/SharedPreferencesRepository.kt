@@ -10,4 +10,6 @@ interface SharedPreferencesRepository {
     fun saveAppTheme(appTheme: Int)
 
     fun getAppTheme(): Int
+
+    fun setDefaultData()
 }

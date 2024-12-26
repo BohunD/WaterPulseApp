@@ -4,7 +4,11 @@ import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.auth.AuthCredential
+import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.AppTheme
+import com.waterpulse.app.domain.models.SubscriptionType
+import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.UserType
 import com.waterpulse.app.domain.repository.AuthenticationRepository
 import com.waterpulse.app.domain.repository.DatabaseRepository
@@ -47,12 +51,97 @@ class ProfileScreenViewModel @Inject constructor(
         }
 
         ProfileScreenContract.Event.ClearLocalData ->{ clearLocalDb() }
+        is ProfileScreenContract.Event.ChangeLoginDialogVisibility -> {
+            updateUiState {
+                copy(showLoginDialog = event.visible)
+            }
+        }
+
+        is ProfileScreenContract.Event.SignIn -> {
+            signIn(event.credential)
+        }
+    }
+
+    private fun signIn(credential: AuthCredential) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val result = authenticationRepository.signInWithCredential(credential)
+            val userEmail = result.getOrNull()?.email
+            val creationDateMillis = result.getOrNull()?.metadata?.creationTimestamp.toString()
+
+            if (result.isSuccess) {
+                val userInfo = firebaseDatabaseRepository.getUserInfo()
+                val userHasRecords =
+                    (userInfo != null && userInfo.id != "")
+                if (userHasRecords) {
+                    syncFirebaseWithLocalDB(userInfo!!)
+                } else {
+                    saveUserToDB(UserType.AUTHORIZED, creationDateMillis, userEmail)
+                }
+            } else {
+                emitSideEffect(ProfileScreenContract.Effect.ShowToast("Something went wrong..."))
+            }
+            getUserInfo()
+            updateUiState{copy(showLoginDialog = false)}
+        }
+    }
+
+    private suspend fun syncFirebaseWithLocalDB(user: User) {
+        try {
+            val appSettings = firebaseDatabaseRepository.getAppSettings()
+            val firebaseRecords = firebaseDatabaseRepository.getRecords()
+            firebaseRecords.forEach { record ->
+                databaseRepository.addRecord(record)
+            }
+            databaseRepository.addUser(user)
+            appSettings?.let { databaseRepository.addAppSettings(it) }?: saveAppSettingsToDb()
+
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+    private fun saveUserToDB(
+        userType: UserType,
+        accountCreatedDateTime: String? = null,
+        userEmail: String? = null,
+    ) {
+        val user = User(
+            id = "1",
+            username = "",
+            photoUrl = "",
+            dailyGoal = 0,
+            email = userEmail ?: "",
+            age = 0,
+            weight = 0,
+            userType = userType,
+            subscriptionType = SubscriptionType.FREE,
+            accountCreatedDateTime = accountCreatedDateTime ?: "",
+            accountUpdatedDateTime = "",
+        )
+
+        viewModelScope.launch(Dispatchers.IO) {
+            databaseRepository.addUser(user)
+            saveAppSettingsToDb()
+        }
+    }
+
+    private suspend fun saveAppSettingsToDb(){
+        val appSettings = AppSettings(
+            id = 1,
+            notificationsEnabled = true,
+            notificationsIntervalsMillis = listOf(),
+            notificationsStart = "",
+            notificationsEnd = "",
+            customNotificationMessage = "",
+            customSoundUri = "",
+        )
+        databaseRepository.addAppSettings(appSettings)
     }
 
     private fun clearLocalDb(){
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 databaseRepository.clearLocalDB()
+                sharedPreferencesRepository.setDefaultData()
                 authenticationRepository.logOut()
                 emitSideEffect(ProfileScreenContract.Effect.GoToOnboarding)
             }catch (e: Exception){

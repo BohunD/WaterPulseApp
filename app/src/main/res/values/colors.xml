@@ -7,6 +7,7 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="dark">#141A1E</color>
     <color name="MainBG">#FFFFFFFF</color>
     <color name="splashBG">#0c1220</color>
     <color name="PrimaryColorPrimaryBG">#331675FF</color>
@@ -52,5 +53,7 @@
     <color name="BlackGradient1">#152331</color>
     <color name="BlackGradient2">#000000</color>
     <color name="GreenSuccess">#30DB5B</color>
+    <color name="ThemeRelatedGrayOnWhite">#EFEFF3</color>
+
 
 </resources>

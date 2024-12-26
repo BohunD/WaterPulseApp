@@ -103,4 +103,7 @@
     <string name="clear_all_records_and_info_about_your_water_intake">Clear all records and info about your water intake</string>
     <string name="danger_zone">Danger Zone</string>
     <string name="delete_my_account">Delete my account</string>
+    <string name="login_to_your_account">Login to your account</string>
+    <string name="this_will_allow_you_to_store_and_not_lose_secure_all_your_statistics_and_data">This will allow you to store and not lose secure all your statistics and data</string>
+    <string name="login">Login</string>
 </resources>

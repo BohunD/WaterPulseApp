@@ -3,10 +3,12 @@ package com.waterpulse.app.data.repository
 import android.content.SharedPreferences
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 
+
 class SharedPreferencesRepositoryImpl(private val sharedPreferences: SharedPreferences): SharedPreferencesRepository {
     companion object {
         private const val DEFAULT_WATER_VOLUME_KEY = "default_water_volume"
         private const val APP_THEME_KEY = "app_theme_key"
+        private const val APP_THEME_AUTO = -1
     }
 
 
@@ -24,12 +26,17 @@ class SharedPreferencesRepositoryImpl(private val sharedPreferences: SharedPrefe
     }
 
     override fun getAppTheme(): Int {
-        val themeName = sharedPreferences.getInt(APP_THEME_KEY, -1)
+        val themeName = sharedPreferences.getInt(APP_THEME_KEY, APP_THEME_AUTO)
         return try {
-            themeName ?:-1
+            themeName
         } catch (e: IllegalArgumentException) {
-            -1
+            APP_THEME_AUTO
         }
+    }
+
+    override fun setDefaultData() {
+        saveDefaultWaterVolume(150)
+        saveAppTheme(APP_THEME_AUTO)
     }
 
 

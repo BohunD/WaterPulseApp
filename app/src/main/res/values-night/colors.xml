@@ -25,6 +25,7 @@
     <color name="CalculateDailyGoalBGBottom">#0d2141</color>
     <color name="RecommendedGoalBlueBG">#0D2141</color>
     <color name="NeurtalsAlphaD50">#80FFFFFF</color>
+    <color name="ThemeRelatedGrayOnWhite">#242628</color>
 
     <color name="CircleGradientColor1">#44497B</color>
     <color name="CircleGradientColor2">#7e808d</color>

@@ -96,11 +96,12 @@ fun ProfileScreen(
         if (state.loggedIn == true && state.user != null) {
             AuthorizedUserHeader(
                 state.user.username,
-                state.user.email
+                state.user.email,
+                state.user.subscriptionType == SubscriptionType.PAID
             ) { onProfileSettingsScreen() }
             Spacer(modifier = Modifier.size(16.dp))
             if (state.user.subscriptionType != SubscriptionType.PAID) {
-                GetProButton {
+               GetProButton {
 
                 }
             }
@@ -253,7 +254,7 @@ fun GuestHeader(onLogin: () -> Unit) {
 }
 
 @Composable
-fun AuthorizedUserHeader(username: String, email: String, onSettings: () -> Unit) {
+fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSettings: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -263,12 +264,11 @@ fun AuthorizedUserHeader(username: String, email: String, onSettings: () -> Unit
                     colorResource(R.color.GradientFullBlue2)
                 ), angle = 270f
             )
-            .padding(horizontal = 16.dp)
 
     ) {
         Text(
             text = stringResource(R.string.my_profile),
-            modifier = Modifier.padding(top = 70.dp),
+            modifier = Modifier.padding(start = 16.dp, top = 70.dp),
             style = TextStyle(
                 fontSize = 40.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -279,17 +279,41 @@ fun AuthorizedUserHeader(username: String, email: String, onSettings: () -> Unit
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 18.dp),
+                .padding(
+                    top = if (isPro) 10.dp else 18.dp,
+                    start = if (isPro) 10.dp else 16.dp,
+                    end = 16.dp
+                ),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_user_avatar), contentDescription = null,
-                tint = Color.Unspecified, modifier = Modifier.size(48.dp)
-            )
+            Box {
+                Icon(
+                    painter = painterResource(R.drawable.ic_user_avatar),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(
+                            top = if (isPro) 16.dp else 0.dp,
+                            start = if (isPro) 6.dp else 0.dp
+                        )
+                        .size(48.dp)
+                )
+                if (isPro) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_crown_inclined),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .size(24.dp),
+                        tint = Color.Unspecified
+                    )
+                }
+            }
             Spacer(modifier = Modifier.width(12.dp))
             Column(
-                modifier = Modifier
-                    .weight(1f),
+                modifier = Modifier.padding(
+                    top = if (isPro) 16.dp else 0.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
@@ -315,9 +339,18 @@ fun AuthorizedUserHeader(username: String, email: String, onSettings: () -> Unit
                     overflow = TextOverflow.Ellipsis
                 )
             }
+            if(isPro){
+                Column(modifier = Modifier.height(50.dp)) {
+                    Icon(painter = painterResource(R.drawable.ic_pro_label), contentDescription = "pro",
+                        modifier = Modifier.padding(top = 6.dp,start = 4.dp).width(34.dp).height(20.dp), tint = Color.Unspecified)
+                }
+            }
+            Spacer(modifier = Modifier.weight(1f))
             Spacer(modifier = Modifier.width(12.dp))
             Box(
                 modifier = Modifier
+                    .padding(
+                        top = if (isPro) 16.dp else 0.dp)
                     .size(50.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(
@@ -332,7 +365,6 @@ fun AuthorizedUserHeader(username: String, email: String, onSettings: () -> Unit
                 )
             }
         }
-        Spacer(modifier = Modifier.height(16.dp))
         Spacer(modifier = Modifier.height(16.dp))
 
     }

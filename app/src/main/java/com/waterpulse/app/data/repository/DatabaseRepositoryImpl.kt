@@ -59,6 +59,11 @@ class DatabaseRepositoryImpl(
         val year = date.year.toString()
         return database.recordDao().getRecordsForYear(year).map { it.toModel() }
     }
+
+    override suspend fun deleteAllRecords() {
+        database.recordDao().clearRecordTable()
+    }
+
     override suspend fun addUser(entity: User) {
         database.userDao().insert(entity.toEntity())
     }

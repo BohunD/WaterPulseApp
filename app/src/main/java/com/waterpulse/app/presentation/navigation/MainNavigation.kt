@@ -9,7 +9,6 @@ import com.waterpulse.app.presentation.login.navigateToLogin
 import com.waterpulse.app.presentation.navigationBar.NAVIGATION_BAR_ROUTE
 import com.waterpulse.app.presentation.navigationBar.navigateToNavigationBar
 import com.waterpulse.app.presentation.navigationBar.navigationBarScreen
-import com.waterpulse.app.presentation.onboarding.navigateToOnboarding
 import com.waterpulse.app.presentation.onboarding.onboardingScreen
 import com.waterpulse.app.presentation.profileScreen.PROFILE_SCREEN_ROUTE
 import com.waterpulse.app.presentation.profileSettings.navigateToProfileSettingsScreen
@@ -79,12 +78,16 @@ fun MainNavigation(
                 navController.navigateToProfileSettingsScreen()
             },
             onLogOut = {
-                navController.navigateToOnboarding()
+                navController.navigateToLogin()
+            },
+            onRegistration = {
+                navController.navigateToEnterName()
             }
         )
-        profileSettingsScreen {
+        profileSettingsScreen (onBackButton = {
             navController.popBackStack(NAVIGATION_BAR_ROUTE, true)
             navController.navigateToNavigationBar(startRoute = PROFILE_SCREEN_ROUTE)
-        }
+        },
+            onLogin = {navController.navigateToLogin()})
     }
 }

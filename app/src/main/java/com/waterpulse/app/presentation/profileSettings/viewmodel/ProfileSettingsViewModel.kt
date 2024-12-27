@@ -8,6 +8,7 @@ import com.google.firebase.auth.GoogleAuthProvider
 import com.waterpulse.app.domain.repository.AuthenticationRepository
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
+import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,6 +20,7 @@ import javax.inject.Inject
 class ProfileSettingsViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
     private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
+    private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val authenticationRepository: AuthenticationRepository,
 ) :
     ViewModel(),
@@ -27,10 +29,12 @@ class ProfileSettingsViewModel @Inject constructor(
     ) {
 
     override fun event(event: ProfileSettingsContract.Event) = when (event) {
-        ProfileSettingsContract.Event.ClearLocalData -> {
-            clearLocalDb()
+        ProfileSettingsContract.Event.ClearData -> {
+            clearData()
         }
-        ProfileSettingsContract.Event.DeleteAccount -> {}
+        ProfileSettingsContract.Event.DeleteAccount -> {
+            deleteAccount()
+        }
         is ProfileSettingsContract.Event.SetName -> {
             updateUiState { copy(currentName = event.name) }
         }
@@ -48,6 +52,13 @@ class ProfileSettingsViewModel @Inject constructor(
         ProfileSettingsContract.Event.UnlinkGoogle -> {
             unlinkGoogle()
         }
+
+        is ProfileSettingsContract.Event.ChangeClearDataBottomSheetVisibility -> {
+            updateUiState { copy(showClearDataBottomSheet = event.visible) }
+        }
+        is ProfileSettingsContract.Event.ChangeDeleteAccountBottomSheetVisibility -> {
+            updateUiState { copy(showDeleteAccountBottomSheet = event.visible) }
+        }
     }
 
     init {
@@ -55,9 +66,14 @@ class ProfileSettingsViewModel @Inject constructor(
         checkProviders()
     }
 
-    private fun clearLocalDb(){
+    private fun clearData(){
         viewModelScope.launch(Dispatchers.IO) {
-            databaseRepository.clearLocalDB()
+            try {
+                databaseRepository.deleteAllRecords()
+                firebaseDatabaseRepository.deleteAllRecords()
+            }catch (e:Exception){
+                e.printStackTrace()
+            }
         }
     }
 
@@ -65,7 +81,6 @@ class ProfileSettingsViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             authenticationRepository.linkWithCredential(credential)
             checkProviders()
-            //authenticationRepository.unlink(FacebookAuthProvider.PROVIDER_ID)
         }
     }
 
@@ -117,6 +132,16 @@ class ProfileSettingsViewModel @Inject constructor(
                 isGoogleConnected = authenticationRepository.isGoogleConnected(),
                 isFacebookConnected = authenticationRepository.isFacebookConnected()
             )
+        }
+    }
+
+    private fun deleteAccount(){
+        viewModelScope.launch {
+            firebaseDatabaseRepository.deleteAllUserData()
+            databaseRepository.clearLocalDB()
+            sharedPreferencesRepository.setDefaultData()
+            authenticationRepository.deleteAccount()
+            emitSideEffect(ProfileSettingsContract.Effect.GoToLogin)
         }
     }
 

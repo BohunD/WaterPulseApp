@@ -160,6 +160,39 @@ class FirebaseDatabaseRepositoryImpl : FirebaseDatabaseRepository {
         }
     }
 
+    override suspend fun deleteAllRecords() {
+        try {
+            val currentUser = auth.currentUser
+            if (currentUser != null) {
+                val uid = currentUser.uid
+                val recordsRef = database.child(USERS).child(uid).child(RECORDS)
+
+                recordsRef.removeValue().await()
+            } else {
+                throw Exception("User is not authenticated")
+            }
+        } catch (e: Exception) {
+            throw Exception("Failed to delete all records: ${e.message}")
+        }
+    }
+
+    override suspend fun deleteAllUserData() {
+        try {
+            val currentUser = auth.currentUser
+            if (currentUser != null) {
+                val uid = currentUser.uid
+                val userRef = database.child(USERS).child(uid)
+
+                userRef.removeValue().await()
+            } else {
+                throw Exception("User is not authenticated")
+            }
+        } catch (e: Exception) {
+            throw Exception("Failed to delete user data: ${e.message}")
+        }
+    }
+
+
     override suspend fun getAppSettings(): AppSettings? {
         return try {
             val currentUser = auth.currentUser

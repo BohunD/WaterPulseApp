@@ -106,4 +106,9 @@
     <string name="login_to_your_account">Login to your account</string>
     <string name="this_will_allow_you_to_store_and_not_lose_secure_all_your_statistics_and_data">This will allow you to store and not lose secure all your statistics and data</string>
     <string name="login">Login</string>
+    <string name="remove">Remove</string>
+    <string name="clear_all_records">Clear all records?</string>
+    <string name="clear">Clear</string>
+    <string name="delete_account">Delete account?</string>
+    <string name="delete">Delete</string>
 </resources>

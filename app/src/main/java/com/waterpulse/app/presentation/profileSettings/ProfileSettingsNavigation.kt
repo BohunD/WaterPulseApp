@@ -9,11 +9,13 @@ const val PROFILE_SETTINGS_SCREEN_ROUTE = "profile_settings_screen"
 fun NavController.navigateToProfileSettingsScreen() = navigate(PROFILE_SETTINGS_SCREEN_ROUTE)
 
 fun NavGraphBuilder.profileSettingsScreen(
-    onBackButton: ()->Unit
+    onBackButton: ()->Unit,
+    onLogin:()->Unit
 ) {
     composable(
         route = PROFILE_SETTINGS_SCREEN_ROUTE,
     ) {
-        ProfileSettingsScreen { onBackButton() }
+        ProfileSettingsScreen(onBackButton = {onBackButton()},
+            onLogin = {onLogin()})
     }
 }

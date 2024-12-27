@@ -18,6 +18,7 @@ import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -64,24 +65,32 @@ class ProfileScreenViewModel @Inject constructor(
 
     private fun signIn(credential: AuthCredential) {
         viewModelScope.launch(Dispatchers.IO) {
-            val result = authenticationRepository.signInWithCredential(credential)
-            val userEmail = result.getOrNull()?.email
-            val creationDateMillis = result.getOrNull()?.metadata?.creationTimestamp.toString()
+            try {
+                val result = authenticationRepository.signInWithCredential(credential)
+                val userEmail = result.getOrNull()?.email
+                val creationDateMillis = result.getOrNull()?.metadata?.creationTimestamp.toString()
 
-            if (result.isSuccess) {
-                val userInfo = firebaseDatabaseRepository.getUserInfo()
-                val userHasRecords =
-                    (userInfo != null && userInfo.id != "")
-                if (userHasRecords) {
-                    syncFirebaseWithLocalDB(userInfo!!)
+                if (result.isSuccess) {
+                    val userInfo = firebaseDatabaseRepository.getUserInfo()
+                    val userHasRecords =
+                        (userInfo != null && userInfo.id != "")
+                    if (userHasRecords) {
+                        syncFirebaseWithLocalDB(userInfo!!)
+                    } else {
+                        saveUserToDB(UserType.AUTHORIZED, creationDateMillis, userEmail)
+                        this.cancel()
+                    }
                 } else {
-                    saveUserToDB(UserType.AUTHORIZED, creationDateMillis, userEmail)
+                    emitSideEffect(ProfileScreenContract.Effect.ShowToast("Something went wrong..."))
                 }
-            } else {
-                emitSideEffect(ProfileScreenContract.Effect.ShowToast("Something went wrong..."))
+                getUserInfo()
+                Log.e("SIGN_IN", "SUCCESS")
+
+            }catch (e:Exception){
+                Log.e("SIGN_IN_ERROR", e.message.toString())
+            }finally {
+                updateUiState { copy(showLoginDialog = false) }
             }
-            getUserInfo()
-            updateUiState{copy(showLoginDialog = false)}
         }
     }
 
@@ -121,6 +130,7 @@ class ProfileScreenViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             databaseRepository.addUser(user)
             saveAppSettingsToDb()
+            emitSideEffect(ProfileScreenContract.Effect.GoToRegistration)
         }
     }
 
@@ -143,7 +153,7 @@ class ProfileScreenViewModel @Inject constructor(
                 databaseRepository.clearLocalDB()
                 sharedPreferencesRepository.setDefaultData()
                 authenticationRepository.logOut()
-                emitSideEffect(ProfileScreenContract.Effect.GoToOnboarding)
+                emitSideEffect(ProfileScreenContract.Effect.GoToLogin)
             }catch (e: Exception){
                 Log.e("CLEAR DB", "ERROR: ${e.message}")
             }
@@ -175,7 +185,6 @@ class ProfileScreenViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             val userInfo = databaseRepository.getUser()
             val appSettings = databaseRepository.getAppSettings()
-            Log.e("AppSettings", appSettings.toString())
             val currentThemeCode = sharedPreferencesRepository.getAppTheme()
             val themeMode = when (currentThemeCode) {
                  AppCompatDelegate.MODE_NIGHT_NO ->AppTheme.LIGHT

@@ -11,7 +11,9 @@ interface ProfileSettingsContract {
         val currentName: String = "",
         val isGoogleConnected: Boolean = false,
         val isFacebookConnected: Boolean = false,
-        val buttonEnabled: Boolean = false
+        val buttonEnabled: Boolean = false,
+        val showDeleteAccountBottomSheet: Boolean = false,
+        val showClearDataBottomSheet: Boolean = false
     )
 
     sealed interface Event{
@@ -20,14 +22,17 @@ interface ProfileSettingsContract {
         data object SaveName: Event
         data object UnlinkGoogle: Event
         data object UnlinkFacebook: Event
-        data object ClearLocalData: Event
+        data object ClearData: Event
         data object DeleteAccount: Event
+        data class ChangeDeleteAccountBottomSheetVisibility(val visible: Boolean): Event
+        data class ChangeClearDataBottomSheetVisibility(val visible: Boolean): Event
 
     }
 
     sealed interface Effect{
         data class ShowToast(val message: String): Effect
         data object CloseScreen : Effect
+        data object GoToLogin : Effect
 
     }
 }

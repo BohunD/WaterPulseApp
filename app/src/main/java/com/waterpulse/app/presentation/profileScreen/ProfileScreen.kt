@@ -64,6 +64,7 @@ fun ProfileScreen(
     onSetupDailyGoal: () -> Unit,
     onProfileSettingsScreen: () -> Unit,
     onLogout: () -> Unit,
+    onRegistration: ()->Unit
 ) {
     val viewModel: ProfileScreenViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
@@ -74,7 +75,7 @@ fun ProfileScreen(
     val activity = context as? ComponentActivity
     effect.collectInLaunchedEffect {
         when (it) {
-            ProfileScreenContract.Effect.GoToOnboarding -> {
+            ProfileScreenContract.Effect.GoToLogin -> {
                 onLogout()
             }
 
@@ -84,6 +85,11 @@ fun ProfileScreen(
                     it.message,
                     Toast.LENGTH_LONG
                 ).show()
+            }
+
+            ProfileScreenContract.Effect.GoToRegistration -> {
+                Log.e("ON_REGISTRATION","")
+                onRegistration()
             }
         }
     }

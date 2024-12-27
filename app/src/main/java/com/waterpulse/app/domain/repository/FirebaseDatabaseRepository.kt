@@ -22,10 +22,14 @@ interface FirebaseDatabaseRepository {
 
     suspend fun deleteRecord(record: Record)
 
+    suspend fun deleteAllRecords()
+
     suspend fun getAppSettings(): AppSettings?
 
     suspend fun saveAppSettings(appSettings: AppSettings)
 
     suspend fun updateAppSettings(appSettings: AppSettings)
+
+    suspend fun deleteAllUserData()
 
 }

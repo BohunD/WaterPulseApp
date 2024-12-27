@@ -43,6 +43,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.auth.FacebookAuthHelper
 import com.waterpulse.app.auth.GoogleAuthHelper
+import com.waterpulse.app.presentation.common.ConfirmDeleteModalBottomSheet
+import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsContract.Event
 import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsContract
 import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsViewModel
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
@@ -52,6 +54,7 @@ import com.waterpulse.app.ui.mvi.use
 @Composable
 fun ProfileSettingsScreen(
     onBackButton: () -> Unit,
+    onLogin:()->Unit
 ) {
     val viewModel: ProfileSettingsViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
@@ -67,6 +70,10 @@ fun ProfileSettingsScreen(
 
             ProfileSettingsContract.Effect.CloseScreen -> {
                 onBackButton()
+            }
+
+            ProfileSettingsContract.Effect.GoToLogin -> {
+                onLogin()
             }
         }
     }
@@ -89,7 +96,7 @@ fun ProfileSettingsScreen(
                     shape = RoundedCornerShape(16.dp)
                 )
                 .clickable {
-                    event(ProfileSettingsContract.Event.SaveName)
+                    event(Event.SaveName)
                 },
             contentAlignment = Alignment.Center
         ) {
@@ -115,7 +122,7 @@ fun ProfileSettingsScreen(
         val themeRelatedMainColor = colorResource(R.color.ThemeRelatedMain)
         TextField(
             value = state.currentName,
-            onValueChange = { event(ProfileSettingsContract.Event.SetName(it)) },
+            onValueChange = { event(Event.SetName(it)) },
             modifier = Modifier.fillMaxWidth(),
             colors = TextFieldDefaults.colors().copy(
                 focusedIndicatorColor = Color.Transparent,
@@ -177,13 +184,13 @@ fun ProfileSettingsScreen(
                 isConnected = state.isGoogleConnected
             ) {
                 if(state.isGoogleConnected){
-                    event(ProfileSettingsContract.Event.UnlinkGoogle)
+                    event(Event.UnlinkGoogle)
                 }else {
                     if (activity != null) {
                         GoogleAuthHelper().signIn(activity) { credential, throwable ->
                             if (credential != null) {
                                 event.invoke(
-                                    ProfileSettingsContract.Event.LinkWithCredentials(
+                                    Event.LinkWithCredentials(
                                         credential
                                     )
                                 )
@@ -206,13 +213,13 @@ fun ProfileSettingsScreen(
                 isConnected = state.isFacebookConnected
             ) {
                 if(state.isFacebookConnected){
-                    event(ProfileSettingsContract.Event.UnlinkFacebook)
+                    event(Event.UnlinkFacebook)
                 }else {
                     if (activity != null) {
                         FacebookAuthHelper().signIn(activity) { credential, throwable ->
                             if (credential != null) {
                                 event.invoke(
-                                    ProfileSettingsContract.Event.LinkWithCredentials(
+                                    Event.LinkWithCredentials(
                                         credential
                                     )
                                 )
@@ -227,9 +234,30 @@ fun ProfileSettingsScreen(
         }
 
         Spacer(modifier = Modifier.weight(144f))
-        DangerZone(onClearData = {}, onDeleteAccount = {})
+        DangerZone(onClearData = {
+            event(Event.ChangeClearDataBottomSheetVisibility(true))
+        },
+            onDeleteAccount = {
+                event(Event.ChangeDeleteAccountBottomSheetVisibility(true))
+            })
         Spacer(modifier = Modifier.weight(43f))
 
+    }
+
+    if(state.showClearDataBottomSheet){
+        ConfirmDeleteModalBottomSheet(
+            header = stringResource(R.string.clear_all_records),
+            buttonText = stringResource(R.string.clear),
+            onRemove = { event(Event.ClearData) },
+            onDismiss = { event(Event.ChangeClearDataBottomSheetVisibility(false)) })
+    }
+
+    if(state.showDeleteAccountBottomSheet){
+        ConfirmDeleteModalBottomSheet(
+            header = stringResource(R.string.delete_account),
+            buttonText = stringResource(R.string.delete),
+            onRemove = { event(Event.DeleteAccount) },
+            onDismiss = { event(Event.ChangeDeleteAccountBottomSheetVisibility(false)) })
     }
 
 }
@@ -269,7 +297,7 @@ private fun AuthorizationConnectionButton(
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(8.dp))
-                .background(if (isConnected) Color.Transparent else colorResource(R.color.ThemeRelatedBG))
+                .background(if (isConnected) Color.Transparent else colorResource(R.color.ThemeRelatedGrayOnWhite))
                 .padding(horizontal = if (isConnected) 0.dp else 8.dp, vertical = 6.dp),
             contentAlignment = Alignment.Center
         ) {

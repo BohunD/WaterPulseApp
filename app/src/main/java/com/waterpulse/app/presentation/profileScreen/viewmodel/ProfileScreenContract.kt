@@ -33,7 +33,8 @@ interface ProfileScreenContract {
     }
 
     sealed interface Effect{
-        data object GoToOnboarding:Effect
+        data object GoToLogin:Effect
+        data object GoToRegistration:Effect
         data class ShowToast(val message: String) :Effect
     }
 }

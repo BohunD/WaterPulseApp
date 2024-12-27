@@ -27,6 +27,7 @@ interface DatabaseRepository {
 
     suspend fun getRecordsForYear(date: LocalDateTime): List<Record>
 
+    suspend fun deleteAllRecords()
 
 
     suspend fun addUser(entity: User)

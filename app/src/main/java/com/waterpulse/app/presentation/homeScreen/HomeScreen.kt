@@ -54,13 +54,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
+import com.waterpulse.app.presentation.common.ConfirmDeleteModalBottomSheet
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract.Event
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenViewModel
 import com.waterpulse.app.presentation.homeScreen.views.DailyGoalAchievedDialog
 import com.waterpulse.app.presentation.homeScreen.views.HistorySectionWithContent
 import com.waterpulse.app.presentation.homeScreen.views.IntakeCarousel
-import com.waterpulse.app.presentation.homeScreen.views.RemoveRecordModalBottomSheet
 import com.waterpulse.app.presentation.homeScreen.views.StatisticsChart
 import com.waterpulse.app.presentation.homeScreen.views.TodayIntakeCircle
 import com.waterpulse.app.presentation.homeScreen.views.TotalDrankSection
@@ -146,7 +146,10 @@ fun HomeScreen() {
 
     }
     if (state.showRemoveRecordBottomSheet) {
-        RemoveRecordModalBottomSheet(onRemove = { event(Event.DeleteRecord) },
+        ConfirmDeleteModalBottomSheet(
+            header = stringResource(R.string.record_options),
+            buttonText = stringResource(R.string.remove),
+            onRemove = { event(Event.DeleteRecord) },
             onDismiss = { event(Event.HideRecordOptions) })
     }
 
@@ -208,7 +211,7 @@ fun ButtonsRow(
                 .size(64.dp)
                 .clip(CircleShape)
                 .background(
-                    if (isDefaultVolumeSelected) colorResource(R.color.ThemeRelatedContent)
+                    if (isDefaultVolumeSelected) colorResource(R.color.black)
                     else colorResource(R.color.IconLightBlue)
                 )
                 .clickable { onLockButtonClicked() },
@@ -388,5 +391,10 @@ private fun extractDayAndMonth(date: LocalDateTime?): String {
 }
 
 fun formatToShortNumber(value: Int, decimalNums: Int): Float {
-    return "%.${decimalNums}f".format(value / 1000f).toFloat()
+    return try {
+        "%.${decimalNums}f".format(value / 1000f).toFloat()
+    }catch (e:Exception){
+        e.printStackTrace()
+        0f
+    }
 }

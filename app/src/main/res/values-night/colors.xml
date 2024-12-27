@@ -11,7 +11,7 @@
     <color name="splashBG">#0c1220</color>
     <color name="PrimaryColorPrimaryBG">#331675FF</color>
     <color name="PrimaryColorPrimary">#1675FF</color>
-    <color name="ThemeRelatedBG">#242628</color>
+    <color name="ThemeRelatedBG">#000000</color>
     <color name="ThemeRelatedMain">#1B1B1C</color>
     <color name="ThemeRelatedContent">#FFFFFF</color>
     <color name="ThemeRelatedSecondary">#898C8E</color>
@@ -25,6 +25,7 @@
     <color name="CalculateDailyGoalBGBottom">#0d2141</color>
     <color name="RecommendedGoalBlueBG">#0D2141</color>
     <color name="NeurtalsAlphaD50">#80FFFFFF</color>
+    <color name="ThemeRelatedGrayOnWhite">#242628</color>
 
     <color name="CircleGradientColor1">#44497B</color>
     <color name="CircleGradientColor2">#7e808d</color>

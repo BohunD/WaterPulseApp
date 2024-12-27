@@ -16,4 +16,7 @@ interface AppSettingsDao {
 
     @Update
     suspend fun update(entity: AppSettingsEntity)
+
+    @Query("DELETE FROM app_settings")
+    fun clearAppSettingsTable()
 }

@@ -1,0 +1,211 @@
+package com.waterpulse.app.presentation.profileScreen.viewmodel
+
+import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.google.firebase.auth.AuthCredential
+import com.waterpulse.app.domain.models.AppSettings
+import com.waterpulse.app.domain.models.AppTheme
+import com.waterpulse.app.domain.models.SubscriptionType
+import com.waterpulse.app.domain.models.User
+import com.waterpulse.app.domain.models.UserType
+import com.waterpulse.app.domain.repository.AuthenticationRepository
+import com.waterpulse.app.domain.repository.DatabaseRepository
+import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
+import com.waterpulse.app.domain.repository.SharedPreferencesRepository
+import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
+import com.waterpulse.app.ui.mvi.mvi
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+
+@HiltViewModel
+class ProfileScreenViewModel @Inject constructor(
+    private val databaseRepository: DatabaseRepository,
+    private val authenticationRepository: AuthenticationRepository,
+    private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
+    private val sharedPreferencesRepository: SharedPreferencesRepository,
+) : ViewModel(),
+    UnidirectionalViewModel<ProfileScreenContract.State, ProfileScreenContract.Event, ProfileScreenContract.Effect> by mvi(
+        ProfileScreenContract.State(),
+    ) {
+
+    override fun event(event: ProfileScreenContract.Event) = when (event) {
+        ProfileScreenContract.Event.GetInfoFromDb -> {
+            getUserInfo()
+        }
+
+        is ProfileScreenContract.Event.EnableNotifications -> {
+            enableNotifications(event.enabled)
+        }
+
+        is ProfileScreenContract.Event.ChangeAppTheme -> {
+            changeAppTheme(event.appTheme)
+        }
+
+        is ProfileScreenContract.Event.ChangeAppThemeDialogVisibility -> {
+            updateUiState { copy(showAppThemeDialog = event.visible) }
+        }
+
+        ProfileScreenContract.Event.ClearLocalData ->{ clearLocalDb() }
+        is ProfileScreenContract.Event.ChangeLoginDialogVisibility -> {
+            updateUiState {
+                copy(showLoginDialog = event.visible)
+            }
+        }
+
+        is ProfileScreenContract.Event.SignIn -> {
+            signIn(event.credential)
+        }
+    }
+
+    private fun signIn(credential: AuthCredential) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val result = authenticationRepository.signInWithCredential(credential)
+                val userEmail = result.getOrNull()?.email
+                val creationDateMillis = result.getOrNull()?.metadata?.creationTimestamp.toString()
+
+                if (result.isSuccess) {
+                    val userInfo = firebaseDatabaseRepository.getUserInfo()
+                    val userHasRecords =
+                        (userInfo != null && userInfo.id != "")
+                    if (userHasRecords) {
+                        syncFirebaseWithLocalDB(userInfo!!)
+                    } else {
+                        saveUserToDB(UserType.AUTHORIZED, creationDateMillis, userEmail)
+                        this.cancel()
+                    }
+                } else {
+                    emitSideEffect(ProfileScreenContract.Effect.ShowToast("Something went wrong..."))
+                }
+                getUserInfo()
+                Log.e("SIGN_IN", "SUCCESS")
+
+            }catch (e:Exception){
+                Log.e("SIGN_IN_ERROR", e.message.toString())
+            }finally {
+                updateUiState { copy(showLoginDialog = false) }
+            }
+        }
+    }
+
+    private suspend fun syncFirebaseWithLocalDB(user: User) {
+        try {
+            val appSettings = firebaseDatabaseRepository.getAppSettings()
+            val firebaseRecords = firebaseDatabaseRepository.getRecords()
+            firebaseRecords.forEach { record ->
+                databaseRepository.addRecord(record)
+            }
+            databaseRepository.addUser(user)
+            appSettings?.let { databaseRepository.addAppSettings(it) }?: saveAppSettingsToDb()
+
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+    private fun saveUserToDB(
+        userType: UserType,
+        accountCreatedDateTime: String? = null,
+        userEmail: String? = null,
+    ) {
+        val user = User(
+            id = "1",
+            username = "",
+            photoUrl = "",
+            dailyGoal = 0,
+            email = userEmail ?: "",
+            age = 0,
+            weight = 0,
+            userType = userType,
+            subscriptionType = SubscriptionType.FREE,
+            accountCreatedDateTime = accountCreatedDateTime ?: "",
+            accountUpdatedDateTime = "",
+        )
+
+        viewModelScope.launch(Dispatchers.IO) {
+            databaseRepository.addUser(user)
+            saveAppSettingsToDb()
+            emitSideEffect(ProfileScreenContract.Effect.GoToRegistration)
+        }
+    }
+
+    private suspend fun saveAppSettingsToDb(){
+        val appSettings = AppSettings(
+            id = 1,
+            notificationsEnabled = true,
+            notificationsIntervalsMillis = listOf(),
+            notificationsStart = "",
+            notificationsEnd = "",
+            customNotificationMessage = "",
+            customSoundUri = "",
+        )
+        databaseRepository.addAppSettings(appSettings)
+    }
+
+    private fun clearLocalDb(){
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                databaseRepository.clearLocalDB()
+                sharedPreferencesRepository.setDefaultData()
+                authenticationRepository.logOut()
+                emitSideEffect(ProfileScreenContract.Effect.GoToLogin)
+            }catch (e: Exception){
+                Log.e("CLEAR DB", "ERROR: ${e.message}")
+            }
+
+        }
+    }
+
+    private fun enableNotifications(enabled: Boolean){
+        updateUiState { copy(notificationsEnabled = enabled) }
+        viewModelScope.launch {
+            state.value.currentAppSettings?.let {
+                databaseRepository.addAppSettings(it.copy(notificationsEnabled = enabled))
+            }
+        }
+    }
+
+    private fun changeAppTheme(newTheme: AppTheme) {
+        val mode = when (newTheme) {
+            AppTheme.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
+            AppTheme.DARK -> AppCompatDelegate.MODE_NIGHT_YES
+            AppTheme.AUTO -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+        }
+        sharedPreferencesRepository.saveAppTheme(mode)
+        updateUiState { copy(currentTheme = newTheme) }
+        AppCompatDelegate.setDefaultNightMode(mode)
+    }
+
+    private fun getUserInfo() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val userInfo = databaseRepository.getUser()
+            val appSettings = databaseRepository.getAppSettings()
+            val currentThemeCode = sharedPreferencesRepository.getAppTheme()
+            val themeMode = when (currentThemeCode) {
+                 AppCompatDelegate.MODE_NIGHT_NO ->AppTheme.LIGHT
+                 AppCompatDelegate.MODE_NIGHT_YES -> AppTheme.DARK
+                 AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM -> AppTheme.AUTO
+                else -> {AppTheme.AUTO}
+            }
+            withContext(Dispatchers.IO) {
+                updateUiState {
+                    copy(
+                        loggedIn = userInfo?.userType == UserType.AUTHORIZED, isLoading = false,
+                        user = userInfo,
+                        currentTheme = themeMode,
+                        currentAppSettings = appSettings ,
+                        notificationsEnabled = appSettings?.notificationsEnabled ?: true
+                    )
+                }
+            }
+
+        }
+    }
+
+
+}

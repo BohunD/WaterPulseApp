@@ -41,4 +41,7 @@ interface RecordDao {
 
     @Query("SELECT * FROM record WHERE strftime('%Y', dateTime) = :year")
     suspend fun getRecordsForYear(year: String): List<RecordEntity>
+
+    @Query("DELETE FROM record")
+    fun clearRecordTable()
 }

@@ -1,6 +1,7 @@
 package com.waterpulse.app.di
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.room.Room
 import com.google.firebase.auth.FirebaseAuth
 import com.waterpulse.app.data.db.AppDatabase
@@ -57,6 +58,19 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideSharedPreferencesRepository(@ApplicationContext context: Context): SharedPreferencesRepository =
-        SharedPreferencesRepositoryImpl(context)
+    fun provideSharedPreferencesRepository(
+        sharedPreferences: SharedPreferences
+    ): SharedPreferencesRepository {
+        return SharedPreferencesRepositoryImpl(sharedPreferences)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSharedPreferences(@ApplicationContext context: Context): SharedPreferences {
+        return context.getSharedPreferences(
+            "water_pulse_shared_preferences",
+            Context.MODE_PRIVATE
+        )
+    }
+
 }

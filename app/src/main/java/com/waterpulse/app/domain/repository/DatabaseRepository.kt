@@ -27,6 +27,7 @@ interface DatabaseRepository {
 
     suspend fun getRecordsForYear(date: LocalDateTime): List<Record>
 
+    suspend fun deleteAllRecords()
 
 
     suspend fun addUser(entity: User)
@@ -41,5 +42,7 @@ interface DatabaseRepository {
     suspend fun getAppSettings(): AppSettings?
 
     suspend fun updateAppSettings(settings: AppSettings)
+
+    suspend fun clearLocalDB()
 
 }

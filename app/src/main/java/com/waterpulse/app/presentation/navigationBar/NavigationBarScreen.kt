@@ -33,8 +33,10 @@ import com.waterpulse.app.R
 import com.waterpulse.app.presentation.homeScreen.HOME_SCREEN_ROUTE
 import com.waterpulse.app.presentation.homeScreen.homeScreen
 import com.waterpulse.app.presentation.homeScreen.navigateToHomeScreen
+import com.waterpulse.app.presentation.profileScreen.PROFILE_SCREEN_ROUTE
 import com.waterpulse.app.presentation.profileScreen.navigateToProfileScreen
 import com.waterpulse.app.presentation.profileScreen.profileScreen
+import com.waterpulse.app.presentation.reminderScreen.REMINDER_SCREEN_ROUTE
 import com.waterpulse.app.presentation.reminderScreen.navigateToReminderScreen
 import com.waterpulse.app.presentation.reminderScreen.reminderScreen
 
@@ -63,20 +65,36 @@ sealed class BottomNavItem(
 }
 
 @Composable
-fun NavigationBarScreen() {
+fun NavigationBarScreen(
+    startRoute: String,
+    onSetupDailyGoal: () -> Unit,
+    onProfileScreen: () -> Unit,
+    onLogOut: () -> Unit,
+    onRegistration: () -> Unit,
+) {
     val navController = rememberNavController()
     Box(modifier = Modifier.fillMaxSize()) {
-        NavHost(navController = navController, startDestination = HOME_SCREEN_ROUTE) {
+        NavHost(navController = navController, startDestination = startRoute) {
             homeScreen()
             reminderScreen()
-            profileScreen()
+            profileScreen(onSetupDailyGoal, onProfileScreen, onLogOut, onRegistration)
         }
         BottomNavigation(
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 40.dp),
             navItems = BottomNavItem.items,
-            onHomeScreen = { navController.navigateToHomeScreen() },
-            onReminderScreen = { navController.navigateToReminderScreen() },
-            onProfileScreen = { navController.navigateToProfileScreen() }
+            currentRoute = startRoute,
+            onHomeScreen = {
+                navController.navigateToHomeScreen()
+            },
+            onReminderScreen = {
+                navController.navigateToReminderScreen()
+
+            },
+            onProfileScreen = {
+                navController.navigateToProfileScreen()
+            }
         )
     }
 
@@ -87,19 +105,32 @@ fun NavigationBarScreen() {
 fun BottomNavigation(
     modifier: Modifier,
     navItems: List<BottomNavItem>,
+    currentRoute: String,
     onHomeScreen: () -> Unit,
     onReminderScreen: () -> Unit,
     onProfileScreen: () -> Unit,
 ) {
     var selectedTabIndex by rememberSaveable {
-        mutableIntStateOf(0)
+        mutableIntStateOf(
+            value = when (currentRoute) {
+                HOME_SCREEN_ROUTE -> 0
+                REMINDER_SCREEN_ROUTE -> 1
+                PROFILE_SCREEN_ROUTE -> 2
+                else -> 0
+            }
+        )
     }
 
     Box(
         modifier = modifier
             .fillMaxWidth(0.6f)
             .height(60.dp)
-            .shadow(elevation = 14.dp, ambientColor = Color.Black, spotColor = Color.Black, shape = RoundedCornerShape(56.dp))
+            .shadow(
+                elevation = 14.dp,
+                ambientColor = Color.Black,
+                spotColor = Color.Black,
+                shape = RoundedCornerShape(56.dp)
+            )
             .clip(RoundedCornerShape(56.dp))
             .background(colorResource(R.color.NavBarBorder))
             .padding(4.dp)
@@ -136,8 +167,7 @@ fun BottomNavigation(
                                 is BottomNavItem.ReminderScreen -> onReminderScreen()
                                 is BottomNavItem.ProfileScreen -> onProfileScreen()
                             }
-                        }
-                    ,
+                        },
                 )
 
             }

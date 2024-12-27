@@ -3,8 +3,10 @@ package com.waterpulse.app.data.repository
 import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
+import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.Record
+import com.waterpulse.app.domain.models.toMap
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
 import kotlinx.coroutines.tasks.await
 
@@ -33,6 +35,28 @@ class FirebaseDatabaseRepositoryImpl : FirebaseDatabaseRepository {
             throw Exception("Failed to save user info: ${e.message}")
         }
     }
+
+    override suspend fun updateUser(user: User) {
+        try {
+            val currentUser = auth.currentUser
+            if (currentUser != null) {
+                val uid = currentUser.uid
+                if (uid == user.id) {
+                    val userRef = database.child(USERS).child(uid).child(INFO)
+
+                    userRef.setValue(user).await()
+                } else {
+                    throw Exception("Provided user ID does not match the current user ID")
+                }
+            } else {
+                throw Exception("User is not authenticated")
+            }
+        } catch (e: Exception) {
+            throw Exception("Failed to update user: ${e.message}")
+        }
+    }
+
+
 
     override suspend fun saveRecord(record: Record) {
         Log.d("FIREBASE_SAVE_RECORD", "")
@@ -135,6 +159,86 @@ class FirebaseDatabaseRepositoryImpl : FirebaseDatabaseRepository {
             throw Exception("Failed to delete record: ${e.message}")
         }
     }
+
+    override suspend fun deleteAllRecords() {
+        try {
+            val currentUser = auth.currentUser
+            if (currentUser != null) {
+                val uid = currentUser.uid
+                val recordsRef = database.child(USERS).child(uid).child(RECORDS)
+
+                recordsRef.removeValue().await()
+            } else {
+                throw Exception("User is not authenticated")
+            }
+        } catch (e: Exception) {
+            throw Exception("Failed to delete all records: ${e.message}")
+        }
+    }
+
+    override suspend fun deleteAllUserData() {
+        try {
+            val currentUser = auth.currentUser
+            if (currentUser != null) {
+                val uid = currentUser.uid
+                val userRef = database.child(USERS).child(uid)
+
+                userRef.removeValue().await()
+            } else {
+                throw Exception("User is not authenticated")
+            }
+        } catch (e: Exception) {
+            throw Exception("Failed to delete user data: ${e.message}")
+        }
+    }
+
+
+    override suspend fun getAppSettings(): AppSettings? {
+        return try {
+            val currentUser = auth.currentUser
+            if (currentUser != null) {
+                val uid = currentUser.uid
+                val appSettingsRef = database.child(USERS).child(uid).child("appSettings")
+                val settingsSnapshot = appSettingsRef.get().await()
+                settingsSnapshot.getValue(AppSettings::class.java)
+            } else {
+                throw Exception("User is not authenticated")
+            }
+        } catch (e: Exception) {
+            throw Exception("Failed to retrieve app settings: ${e.message}")
+        }
+    }
+
+    override suspend fun saveAppSettings(appSettings: AppSettings) {
+        try {
+            val currentUser = auth.currentUser
+            if (currentUser != null) {
+                val uid = currentUser.uid
+                val appSettingsRef = database.child(USERS).child(uid).child("appSettings")
+                appSettingsRef.setValue(appSettings).await()
+            } else {
+                throw Exception("User is not authenticated")
+            }
+        } catch (e: Exception) {
+            throw Exception("Failed to save app settings: ${e.message}")
+        }
+    }
+
+    override suspend fun updateAppSettings(appSettings: AppSettings) {
+        try {
+            val currentUser = auth.currentUser
+            if (currentUser != null) {
+                val uid = currentUser.uid
+                val appSettingsRef = database.child(USERS).child(uid).child("appSettings")
+                appSettingsRef.updateChildren(appSettings.toMap()).await()
+            } else {
+                throw Exception("User is not authenticated")
+            }
+        } catch (e: Exception) {
+            throw Exception("Failed to update app settings: ${e.message}")
+        }
+    }
+
 
 
     override fun isUserLoggedIn(): Boolean {

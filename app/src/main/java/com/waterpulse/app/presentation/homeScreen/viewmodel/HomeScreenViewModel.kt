@@ -141,7 +141,7 @@ class HomeScreenViewModel @Inject constructor(
     private suspend fun getWeeklyDrank(): Int {
         val (startOfWeek, endOfWeek) = getWeekRange(today)
         val records =
-            databaseRepository.getRecordsForWeek(startOfWeek.toString(), endOfWeek.toString())
+            databaseRepository.getRecordsForWeek(startOfWeek.toString(), endOfWeek.plusDays(1).toString())
         return records.sumOf { it.volume }
     }
 

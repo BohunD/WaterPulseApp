@@ -57,7 +57,7 @@ fun LoginBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                .lightGradientBackground(blueParts = 2)
+                .lightGradientBackground(whiteParts = 3)
                 .padding(start = 16.dp, end = 16.dp)
         ) {
             Spacer(modifier = Modifier.height(25.dp))

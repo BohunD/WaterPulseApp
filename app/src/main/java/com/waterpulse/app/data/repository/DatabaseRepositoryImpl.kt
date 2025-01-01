@@ -1,8 +1,11 @@
 package com.waterpulse.app.data.repository
 
+import android.util.Log
+import com.google.gson.Gson
 import com.waterpulse.app.data.db.AppDatabase
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.Record
+import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.toModel
 import com.waterpulse.app.domain.models.toEntity
@@ -97,5 +100,40 @@ class DatabaseRepositoryImpl(
             e.printStackTrace()
         }
     }
+
+    override suspend fun saveSound(sound: Sound) {
+        Log.e("SAVE_SOUND1", sound.toString())
+
+        try {
+            val appSettings = database.appSettingsDao().getAllAppSettings()?.get(0)
+            if (appSettings != null) {
+                val gson = Gson()
+                val soundJson = gson.toJson(sound)
+                database.appSettingsDao().insert(appSettings.copy(customSoundJson = soundJson))
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    override suspend fun getSound(): Sound? {
+        return try {
+            val appSettings = database.appSettingsDao().getAllAppSettings()?.get(0)
+            Log.e("GET_SOUND1", appSettings.toString())
+
+            if (appSettings?.customSoundJson != null) {
+                Log.e("GET_SOUND11", appSettings.customSoundJson)
+                val gson = Gson()
+                gson.fromJson(appSettings.customSoundJson, Sound::class.java)
+            } else {
+                null
+            }
+        } catch (e: Exception) {
+            Log.e("ERROR_GET_SOUND", e.message.toString())
+            e.printStackTrace()
+            null
+        }
+    }
+
 
 }

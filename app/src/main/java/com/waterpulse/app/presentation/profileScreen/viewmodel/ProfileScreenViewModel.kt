@@ -138,10 +138,10 @@ class ProfileScreenViewModel @Inject constructor(
         val appSettings = AppSettings(
             id = 1,
             notificationsEnabled = true,
-            notificationsIntervalsMillis = listOf(),
+            notificationsIntervalMillis = 0L,
             notificationsStart = "",
             notificationsEnd = "",
-            customNotificationMessage = "",
+            customNotificationMessage = "Its time to drink water",
             customSoundUri = "",
         )
         databaseRepository.addAppSettings(appSettings)

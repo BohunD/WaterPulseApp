@@ -104,12 +104,12 @@ fun ProfileSettingsScreen(
                 painter = painterResource(R.drawable.ic_arrow_back_settings),
                 contentDescription = null,
                 tint = colorResource(R.color.ThemeRelatedContent),
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(20.dp)
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "Profile Settings",
+            text = stringResource(R.string.profile_settings),
             style = TextStyle(
                 fontSize = 40.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),

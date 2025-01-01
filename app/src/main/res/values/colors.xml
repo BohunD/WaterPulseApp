@@ -54,6 +54,11 @@
     <color name="BlackGradient2">#000000</color>
     <color name="GreenSuccess">#30DB5B</color>
     <color name="ThemeRelatedGrayOnWhite">#EFEFF3</color>
+    <color name="ProBorder">#FFB854</color>
+    <color name="ProBg1">#26FFE259</color>
+    <color name="ProBg2">#25FFA751</color>
+    <color name="ProText1">#FFE259</color>
+    <color name="ProText2">#FFA751</color>
 
 
 </resources>

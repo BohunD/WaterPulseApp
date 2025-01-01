@@ -5,7 +5,7 @@ import com.waterpulse.app.data.db.appSettings.AppSettingsEntity
 data class AppSettings(
     val id: Int,
     val notificationsEnabled: Boolean,
-    val notificationsIntervalsMillis: List<Long>,
+    val notificationsIntervalMillis: Long,
     val notificationsStart: String,
     val notificationsEnd: String,
     val customNotificationMessage: String,
@@ -16,11 +16,11 @@ fun AppSettingsEntity.toModel(): AppSettings {
     return AppSettings(
         id = id,
         notificationsEnabled = notificationsEnabled,
-        notificationsIntervalsMillis = notificationsIntervalsMillis,
+        notificationsIntervalMillis = notificationsIntervalMillis,
         notificationsStart = notificationsStart,
         notificationsEnd = notificationsEnd,
         customNotificationMessage = customNotificationMessage,
-        customSoundUri = customSoundUri
+        customSoundUri = customSoundJson
     )
 }
 
@@ -28,11 +28,11 @@ fun AppSettings.toEntity(): AppSettingsEntity {
     return AppSettingsEntity(
         id = id,
         notificationsEnabled = notificationsEnabled,
-        notificationsIntervalsMillis = notificationsIntervalsMillis,
+        notificationsIntervalMillis = notificationsIntervalMillis,
         notificationsStart = notificationsStart,
         notificationsEnd = notificationsEnd,
         customNotificationMessage = customNotificationMessage,
-        customSoundUri = customSoundUri
+        customSoundJson = customSoundUri
     )
 }
 
@@ -40,7 +40,7 @@ fun AppSettings.toMap(): Map<String, Any> {
     return mapOf(
         "id" to id,
         "notificationsEnabled" to notificationsEnabled,
-        "notificationsIntervalsMillis" to notificationsIntervalsMillis,
+        "notificationsIntervalMillis" to notificationsIntervalMillis,
         "notificationsStart" to notificationsStart,
         "notificationsEnd" to notificationsEnd,
         "customNotificationMessage" to customNotificationMessage,

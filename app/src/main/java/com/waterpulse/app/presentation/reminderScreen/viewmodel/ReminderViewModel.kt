@@ -1,0 +1,228 @@
+package com.waterpulse.app.presentation.reminderScreen.viewmodel
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.google.gson.Gson
+import com.waterpulse.app.domain.models.Sound
+import com.waterpulse.app.domain.repository.DatabaseRepository
+import com.waterpulse.app.domain.repository.ReminderRepository
+import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
+import com.waterpulse.app.ui.mvi.mvi
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+
+const val EMPTY_TIME = "--:--"
+
+@HiltViewModel
+class ReminderViewModel @Inject constructor(
+    private val databaseRepository: DatabaseRepository,
+    private val reminderRepository: ReminderRepository,
+) : ViewModel(),
+    UnidirectionalViewModel<ReminderContract.State, ReminderContract.Event, ReminderContract.Effect> by mvi(
+        ReminderContract.State(),
+    ) {
+
+    override fun event(event: ReminderContract.Event) = when (event) {
+        is ReminderContract.Event.EnableNotifications -> {
+            enableNotifications(event.enabled)
+        }
+
+        ReminderContract.Event.GetInfoFromDb -> {
+            getData()
+        }
+
+        is ReminderContract.Event.SelectEndTime -> {
+            saveEndTime(event.time)
+        }
+
+        is ReminderContract.Event.SelectInterval -> {
+            saveInterval(event.interval)
+        }
+
+        is ReminderContract.Event.SelectStartTime -> {
+            saveStartTime(event.time)
+        }
+
+        is ReminderContract.Event.ChangeEndTimeMenuExpanded -> {
+            updateUiState {
+                copy(isEndTimeMenuExpanded = !state.value.isEndTimeMenuExpanded)
+            }
+        }
+
+        is ReminderContract.Event.ChangeIntervalMenuExpanded -> {
+            updateUiState {
+                copy(isIntervalMenuExpanded = !state.value.isIntervalMenuExpanded)
+            }
+        }
+
+        is ReminderContract.Event.ChangeStartTimeMenuExpanded -> {
+            updateUiState {
+                copy(isStartTimeMenuExpanded = !state.value.isStartTimeMenuExpanded)
+            }
+        }
+
+        is ReminderContract.Event.ChangeEditMessageDialogVisibility -> {
+            updateUiState {
+                copy(showEditMessageDialog = event.visible)
+            }
+        }
+
+        is ReminderContract.Event.EditMessage -> {
+            updateUiState { copy(tempMessage = event.message) }
+        }
+
+        ReminderContract.Event.SaveMessage -> {
+            saveMessage()
+        }
+
+        ReminderContract.Event.ResetTempMessage -> {
+            updateUiState { copy(tempMessage = state.value.currentMessage) }
+        }
+
+        is ReminderContract.Event.SetIsPlaying -> {
+            updateUiState { copy(isPlaying = event.playing) }
+        }
+    }
+
+    private fun getData() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val appSettings = databaseRepository.getAppSettings()
+            val selectedSound = databaseRepository.getSound() ?: Sound("Default")
+            val gson = Gson()
+            val soundJson = gson.toJson(selectedSound)
+            withContext(Dispatchers.Main) {
+                updateUiState {
+                    copy(
+                        currentAppSettings = appSettings?.copy(customSoundUri = soundJson),
+                        currentMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "Its time to drink water",
+                        tempMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "Its time to drink water",
+                        notificationsEnabled = appSettings?.notificationsEnabled ?: true,
+                        selectedStartTime = if (appSettings?.notificationsStart != null && appSettings.notificationsStart.isNotEmpty()) appSettings.notificationsStart else EMPTY_TIME,
+                        selectedEndTime = if (appSettings?.notificationsEnd != null && appSettings.notificationsEnd.isNotEmpty()) appSettings.notificationsEnd else EMPTY_TIME,
+                        selectedInterval = appSettings?.notificationsIntervalMillis?.let {
+                            millisToHours(
+                                it
+                            )
+                        } ?: 0f,
+                        selectedSound = selectedSound
+                    )
+                }
+            }
+            if(state.value.notificationsEnabled)
+                resetNotifications()
+        }
+    }
+
+    private fun saveMessage() {
+        viewModelScope.launch(Dispatchers.IO) {
+            withContext(Dispatchers.Main) {
+                updateUiState {
+                    copy(
+                        currentMessage = state.value.tempMessage,
+                        currentAppSettings = state.value.currentAppSettings?.copy(
+                            customNotificationMessage = state.value.tempMessage
+                        )
+                    )
+                }
+            }
+
+            state.value.currentAppSettings?.let { databaseRepository.addAppSettings(it) }
+
+            getData()
+        }
+    }
+
+    private fun enableNotifications(enabled: Boolean) {
+        updateUiState { copy(notificationsEnabled = enabled) }
+        viewModelScope.launch {
+            state.value.currentAppSettings?.let {
+                databaseRepository.addAppSettings(it.copy(notificationsEnabled = enabled))
+            }
+            if (enabled)
+                resetNotifications()
+            else
+                reminderRepository.cancelNotifications()
+        }
+    }
+
+    private fun resetNotifications() {
+        reminderRepository.cancelNotifications()
+        val selectedSound = state.value.selectedSound
+        val soundUri =
+            if (selectedSound?.uri != null && selectedSound.uri.isNotEmpty()) selectedSound.uri else if (selectedSound?.resId != null) selectedSound.resId.toString() else ""
+
+        state.value.currentAppSettings?.let {
+
+            with(it) {
+                if (notificationsStart.isNotEmpty() && notificationsEnd.isNotEmpty() && notificationsIntervalMillis != 0L) {
+                    reminderRepository.scheduleNotifications(
+                        startTime = notificationsStart,
+                        endTime = notificationsEnd,
+                        intervalMillis = notificationsIntervalMillis,
+                        customMessage = customNotificationMessage,
+                        soundUri = soundUri,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun saveStartTime(time: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            withContext(Dispatchers.Main) {
+                updateUiState {
+                    copy(
+                        selectedStartTime = time,
+                        currentAppSettings = state.value.currentAppSettings?.copy(notificationsStart = time)
+                    )
+                }
+            }
+            state.value.currentAppSettings?.let { databaseRepository.addAppSettings(it) }
+            resetNotifications()
+        }
+    }
+
+    private fun saveEndTime(time: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            withContext(Dispatchers.Main) {
+                updateUiState {
+                    copy(
+                        selectedEndTime = time,
+                        currentAppSettings = state.value.currentAppSettings?.copy(notificationsEnd = time)
+                    )
+                }
+            }
+            state.value.currentAppSettings?.let { databaseRepository.addAppSettings(it) }
+            resetNotifications()
+        }
+    }
+
+    private fun saveInterval(interval: Float) {
+        viewModelScope.launch(Dispatchers.IO) {
+            withContext(Dispatchers.Main) {
+                updateUiState {
+                    copy(
+                        selectedInterval = interval,
+                        currentAppSettings = state.value.currentAppSettings?.copy(
+                            notificationsIntervalMillis = hoursToMillis(interval)
+                        )
+                    )
+                }
+            }
+            state.value.currentAppSettings?.let { databaseRepository.addAppSettings(it) }
+            resetNotifications()
+        }
+    }
+
+    private fun hoursToMillis(hours: Float): Long {
+        return (hours * 60 * 60 * 1000).toLong()
+    }
+
+    private fun millisToHours(millis: Long): Float {
+        return millis / (60 * 60 * 1000).toFloat()
+    }
+}

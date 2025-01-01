@@ -191,7 +191,6 @@ fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height((value.second / maxValue * (164-textHeight) + textHeight).dp)
-                        //.height((value.second / maxValue * 160 + 20).dp)
                         .clip(RoundedCornerShape(8.dp))
                         .then(
                             if (goalAchieved) {

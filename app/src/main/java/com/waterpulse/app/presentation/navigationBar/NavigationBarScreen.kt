@@ -71,12 +71,13 @@ fun NavigationBarScreen(
     onProfileScreen: () -> Unit,
     onLogOut: () -> Unit,
     onRegistration: () -> Unit,
+    onSounds: ()->Unit,
 ) {
     val navController = rememberNavController()
     Box(modifier = Modifier.fillMaxSize()) {
         NavHost(navController = navController, startDestination = startRoute) {
             homeScreen()
-            reminderScreen()
+            reminderScreen(onSounds)
             profileScreen(onSetupDailyGoal, onProfileScreen, onLogOut, onRegistration)
         }
         BottomNavigation(

@@ -23,6 +23,8 @@ import com.waterpulse.app.presentation.registration.enterWeight.enterWeightScree
 import com.waterpulse.app.presentation.registration.enterWeight.navigateToEnterWeight
 import com.waterpulse.app.presentation.registration.setupDailyGoal.navigateToSetupDailyGoal
 import com.waterpulse.app.presentation.registration.setupDailyGoal.setupDailyGoalScreen
+import com.waterpulse.app.presentation.reminderScreen.soundsScreen.navigateToSoundsScreen
+import com.waterpulse.app.presentation.reminderScreen.soundsScreen.soundsScreen
 
 @Composable
 fun MainNavigation(
@@ -82,12 +84,16 @@ fun MainNavigation(
             },
             onRegistration = {
                 navController.navigateToEnterName()
+            },
+            onSounds = {
+                navController.navigateToSoundsScreen()
             }
         )
-        profileSettingsScreen (onBackButton = {
+        profileSettingsScreen(onBackButton = {
             navController.popBackStack(NAVIGATION_BAR_ROUTE, true)
             navController.navigateToNavigationBar(startRoute = PROFILE_SCREEN_ROUTE)
         },
-            onLogin = {navController.navigateToLogin()})
+            onLogin = { navController.navigateToLogin() })
+        soundsScreen(onBackPressed = {navController.popBackStack()})
     }
 }

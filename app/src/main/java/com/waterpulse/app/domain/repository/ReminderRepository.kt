@@ -1,0 +1,14 @@
+package com.waterpulse.app.domain.repository
+
+
+interface ReminderRepository {
+    fun scheduleNotifications(
+        startTime: String,
+        endTime: String,
+        intervalMillis: Long,
+        customMessage: String,
+        soundUri: String,
+    )
+
+    fun cancelNotifications()
+}

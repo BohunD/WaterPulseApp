@@ -2,6 +2,7 @@ package com.waterpulse.app.presentation.onboarding.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.UserType
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
@@ -42,6 +43,9 @@ class OnboardingViewModel @Inject constructor(
 
                 if (isLoggedIn) {
                     syncFirebaseRecordsWithLocalDatabase()
+                }else{
+                    if( databaseRepository.getAppSettings() == null)
+                        saveAppSettingsToDb()
                 }
 
                 updateUiState{copy(isGuestOrLoggedIn = isLoggedIn || isGuest)}
@@ -52,11 +56,31 @@ class OnboardingViewModel @Inject constructor(
         }
     }
 
+    private suspend fun saveAppSettingsToDb(){
+        val appSettings = AppSettings(
+            id = 1,
+            notificationsEnabled = true,
+            notificationsIntervalMillis = 0L,
+            notificationsStart = "",
+            notificationsEnd = "",
+            customNotificationMessage = "Its time to drink water",
+            selectedSoundJson = "",
+            customSoundsJsonList = ""
+        )
+
+        databaseRepository.addAppSettings(appSettings)
+
+    }
+
+
     private suspend fun syncFirebaseRecordsWithLocalDatabase() {
         try {
             updateUiState{copy(isLoading = true)}
             val firebaseRecords = firebaseRepository.getRecords()
             val user = firebaseRepository.getUserInfo()
+            val settings = firebaseRepository.getAppSettings()
+            if(settings==null && databaseRepository.getAppSettings() == null)
+                saveAppSettingsToDb()
             firebaseRecords.forEach { record ->
                 databaseRepository.addRecord(record)
             }

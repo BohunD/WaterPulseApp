@@ -1,6 +1,5 @@
 package com.waterpulse.app.presentation.registration.setupDailyGoal
 
-import android.util.Log
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
@@ -27,7 +26,6 @@ fun NavGraphBuilder.setupDailyGoalScreen(
     ) { backStackEntry ->
         val isCalculated = backStackEntry.arguments?.getBoolean(IS_CALCULATED) ?: false
         val fromProfile = backStackEntry.arguments?.getBoolean(FROM_PROFILE) ?: false
-        Log.e("ON_PROFILE_FROM", fromProfile.toString())
         if (fromProfile) {
             SetupDailyGoalScreen(isCalculated, onProfile)
         } else {

@@ -9,11 +9,11 @@ const val REMINDER_SCREEN_ROUTE = "reminder_screen"
 fun NavController.navigateToReminderScreen() = navigate(REMINDER_SCREEN_ROUTE)
 
 fun NavGraphBuilder.reminderScreen(
-
+    onSounds: ()->Unit
 ) {
     composable(
         route = REMINDER_SCREEN_ROUTE,
     ) {
-        ReminderScreen()
+        ReminderScreen(onSounds)
     }
 }

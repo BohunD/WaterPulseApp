@@ -1,9 +1,9 @@
 package com.waterpulse.app.presentation.login.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.AuthCredential
-import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.UserType
@@ -75,22 +75,10 @@ class LoginViewModel @Inject constructor(
 
         viewModelScope.launch(Dispatchers.IO) {
             databaseRepository.addUser(user)
-            saveAppSettingsToDb()
         }
     }
 
-    private suspend fun saveAppSettingsToDb(){
-        val appSettings = AppSettings(
-            id = 1,
-            notificationsEnabled = true,
-            notificationsIntervalsMillis = listOf(),
-            notificationsStart = "",
-            notificationsEnd = "",
-            customNotificationMessage = "",
-            customSoundUri = "",
-        )
-        databaseRepository.addAppSettings(appSettings)
-    }
+
 
     private suspend fun syncFirebaseWithLocalDB(user: User) {
         try {
@@ -100,7 +88,11 @@ class LoginViewModel @Inject constructor(
                 databaseRepository.addRecord(record)
             }
             databaseRepository.addUser(user)
-            appSettings?.let { databaseRepository.addAppSettings(it) }?: saveAppSettingsToDb()
+            appSettings?.let {
+                databaseRepository.addAppSettings(it)
+                Log.d("CUSTOM_ADD_APP_SETTINGS","LOGIN SYNC")
+
+            }
 
         } catch (e: Exception) {
             e.printStackTrace()

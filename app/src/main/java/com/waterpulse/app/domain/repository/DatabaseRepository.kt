@@ -2,6 +2,7 @@ package com.waterpulse.app.domain.repository
 
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.Record
+import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.domain.models.User
 import java.time.LocalDateTime
 
@@ -44,5 +45,13 @@ interface DatabaseRepository {
     suspend fun updateAppSettings(settings: AppSettings)
 
     suspend fun clearLocalDB()
+
+    suspend fun saveSound(sound: Sound)
+
+    suspend fun getSound(): Sound?
+
+    suspend fun addCustomSoundToList(sound: Sound)
+
+    suspend fun getCustomSoundsList(): List<Sound>
 
 }

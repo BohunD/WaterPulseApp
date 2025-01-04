@@ -1,6 +1,5 @@
 package com.waterpulse.app.presentation.navigation
 
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -23,6 +22,8 @@ import com.waterpulse.app.presentation.registration.enterWeight.enterWeightScree
 import com.waterpulse.app.presentation.registration.enterWeight.navigateToEnterWeight
 import com.waterpulse.app.presentation.registration.setupDailyGoal.navigateToSetupDailyGoal
 import com.waterpulse.app.presentation.registration.setupDailyGoal.setupDailyGoalScreen
+import com.waterpulse.app.presentation.reminderScreen.soundsScreen.navigateToSoundsScreen
+import com.waterpulse.app.presentation.reminderScreen.soundsScreen.soundsScreen
 
 @Composable
 fun MainNavigation(
@@ -51,12 +52,9 @@ fun MainNavigation(
             })
         setupDailyGoalScreen(
             onNext = {
-                Log.e("NOT_ON_PROFILE", "")
-
                 navController.navigateToNavigationBar()
             },
             onProfile = {
-                Log.e("ON_PROFILE", "")
                 navController.popBackStack(NAVIGATION_BAR_ROUTE, true)
                 navController.navigateToNavigationBar(startRoute = PROFILE_SCREEN_ROUTE)
             })
@@ -82,12 +80,16 @@ fun MainNavigation(
             },
             onRegistration = {
                 navController.navigateToEnterName()
+            },
+            onSounds = {
+                navController.navigateToSoundsScreen()
             }
         )
-        profileSettingsScreen (onBackButton = {
+        profileSettingsScreen(onBackButton = {
             navController.popBackStack(NAVIGATION_BAR_ROUTE, true)
             navController.navigateToNavigationBar(startRoute = PROFILE_SCREEN_ROUTE)
         },
-            onLogin = {navController.navigateToLogin()})
+            onLogin = { navController.navigateToLogin() })
+        soundsScreen(onBackPressed = {navController.popBackStack()})
     }
 }

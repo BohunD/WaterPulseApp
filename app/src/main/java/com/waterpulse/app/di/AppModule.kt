@@ -5,13 +5,16 @@ import android.content.SharedPreferences
 import androidx.room.Room
 import com.google.firebase.auth.FirebaseAuth
 import com.waterpulse.app.data.db.AppDatabase
+import com.waterpulse.app.data.notification.BootReceiver
 import com.waterpulse.app.data.repository.AuthenticationRepositoryImpl
 import com.waterpulse.app.data.repository.DatabaseRepositoryImpl
 import com.waterpulse.app.data.repository.FirebaseDatabaseRepositoryImpl
+import com.waterpulse.app.data.repository.ReminderRepositoryImpl
 import com.waterpulse.app.data.repository.SharedPreferencesRepositoryImpl
 import com.waterpulse.app.domain.repository.AuthenticationRepository
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
+import com.waterpulse.app.domain.repository.ReminderRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import dagger.Module
 import dagger.Provides
@@ -31,7 +34,7 @@ object AppModule {
             context,
             AppDatabase::class.java,
             "water_pulse_database"
-        ).addMigrations(AppDatabase.MIGRATION_1_2)
+        ).addMigrations(AppDatabase.MIGRATION_3_4)
             .build()
     }
 
@@ -71,6 +74,20 @@ object AppModule {
             "water_pulse_shared_preferences",
             Context.MODE_PRIVATE
         )
+    }
+
+    @Provides
+    @Singleton
+    fun provideReminderRepository(@ApplicationContext context: Context): ReminderRepository {
+        return ReminderRepositoryImpl(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideBootReceiver(
+        databaseRepository: DatabaseRepository
+    ): BootReceiver {
+        return BootReceiver(databaseRepository)
     }
 
 }

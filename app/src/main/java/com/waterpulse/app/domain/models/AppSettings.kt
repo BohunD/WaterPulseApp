@@ -5,22 +5,24 @@ import com.waterpulse.app.data.db.appSettings.AppSettingsEntity
 data class AppSettings(
     val id: Int,
     val notificationsEnabled: Boolean,
-    val notificationsIntervalsMillis: List<Long>,
+    val notificationsIntervalMillis: Long,
     val notificationsStart: String,
     val notificationsEnd: String,
     val customNotificationMessage: String,
-    val customSoundUri: String
+    val selectedSoundJson: String,
+    val customSoundsJsonList: String
 )
 
 fun AppSettingsEntity.toModel(): AppSettings {
     return AppSettings(
         id = id,
         notificationsEnabled = notificationsEnabled,
-        notificationsIntervalsMillis = notificationsIntervalsMillis,
+        notificationsIntervalMillis = notificationsIntervalMillis,
         notificationsStart = notificationsStart,
         notificationsEnd = notificationsEnd,
         customNotificationMessage = customNotificationMessage,
-        customSoundUri = customSoundUri
+        selectedSoundJson = selectedSoundJson,
+        customSoundsJsonList = customSoundsJsonList
     )
 }
 
@@ -28,11 +30,12 @@ fun AppSettings.toEntity(): AppSettingsEntity {
     return AppSettingsEntity(
         id = id,
         notificationsEnabled = notificationsEnabled,
-        notificationsIntervalsMillis = notificationsIntervalsMillis,
+        notificationsIntervalMillis = notificationsIntervalMillis,
         notificationsStart = notificationsStart,
         notificationsEnd = notificationsEnd,
         customNotificationMessage = customNotificationMessage,
-        customSoundUri = customSoundUri
+        selectedSoundJson = selectedSoundJson,
+        customSoundsJsonList = customSoundsJsonList
     )
 }
 
@@ -40,11 +43,11 @@ fun AppSettings.toMap(): Map<String, Any> {
     return mapOf(
         "id" to id,
         "notificationsEnabled" to notificationsEnabled,
-        "notificationsIntervalsMillis" to notificationsIntervalsMillis,
+        "notificationsIntervalMillis" to notificationsIntervalMillis,
         "notificationsStart" to notificationsStart,
         "notificationsEnd" to notificationsEnd,
         "customNotificationMessage" to customNotificationMessage,
-        "customSoundUri" to customSoundUri
+        "customSoundUri" to selectedSoundJson
     )
 }
 

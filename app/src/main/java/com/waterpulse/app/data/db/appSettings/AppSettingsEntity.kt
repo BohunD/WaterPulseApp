@@ -8,9 +8,10 @@ data class AppSettingsEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     val notificationsEnabled: Boolean,
-    val notificationsIntervalsMillis: List<Long>,
+    val notificationsIntervalMillis: Long,
     val notificationsStart: String,
     val notificationsEnd: String,
-    val customNotificationMessage: String="",
-    val customSoundUri: String="",
+    val customNotificationMessage: String="Its time to drink water",
+    val selectedSoundJson: String="",
+    val customSoundsJsonList: String = "[]"
     )

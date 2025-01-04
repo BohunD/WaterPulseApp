@@ -14,7 +14,7 @@ class ReminderRepositoryImpl(private val context: Context)
         customMessage: String,
         soundUri: String,
     ) {
-        notificationScheduler.scheduleNextNotification(startTime,endTime,intervalMillis,customMessage,soundUri)
+        notificationScheduler.scheduleNextNotification(startTime,endTime,intervalMillis,customMessage,soundUri, true)
     }
 
     override fun cancelNotifications() {

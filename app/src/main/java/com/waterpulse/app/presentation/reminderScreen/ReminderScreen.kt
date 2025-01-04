@@ -20,6 +20,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,36 +60,45 @@ import com.waterpulse.app.ui.mvi.use
 fun ReminderScreen(
     onSounds: () -> Unit,
 ) {
-    val viewmodel = hiltViewModel<ReminderViewModel>()
-    val (state, event) = use(viewmodel)
+    val viewModel = hiltViewModel<ReminderViewModel>()
+    val (state, event) = use(viewModel)
+    val context = LocalContext.current
+
+    var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
+
     LaunchedEffect(Unit) {
         event(ReminderContract.Event.GetInfoFromDb)
     }
-    val context = LocalContext.current
-    var mediaPlayer: MediaPlayer? = null
 
     val playSound: () -> Unit = {
-        if(!state.isPlaying) {
+        if (mediaPlayer?.isPlaying == true) {
+            mediaPlayer?.pause()
+            event(ReminderContract.Event.SetIsPlaying(false))
+        } else {
             if (state.selectedSound?.name == "Default") {
                 playSystemSound(context) {
                     event(ReminderContract.Event.SetIsPlaying(false))
                 }
-            }
-            val sound = state.selectedSound
-            mediaPlayer = if (sound?.resId != null) {
-                MediaPlayer.create(context, sound.resId)
-            } else if (sound?.uri != null) {
-                MediaPlayer.create(context, Uri.parse(sound.uri))
-            } else null
+            } else {
+                mediaPlayer?.release()
 
-            mediaPlayer?.start()
-            event(ReminderContract.Event.SetIsPlaying(true))
+                mediaPlayer = if (state.selectedSound?.resId != null) {
+                    MediaPlayer.create(context, state.selectedSound.resId)
+                } else if (state.selectedSound?.uri != null) {
+                    MediaPlayer.create(context, Uri.parse(state.selectedSound.uri))
+                } else null
 
-            mediaPlayer?.setOnCompletionListener {
-                event(ReminderContract.Event.SetIsPlaying(false))
+                mediaPlayer?.apply {
+                    start()
+                    event(ReminderContract.Event.SetIsPlaying(true))
+                    setOnCompletionListener {
+                        event(ReminderContract.Event.SetIsPlaying(false))
+                    }
+                }
             }
         }
     }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -93,7 +106,6 @@ fun ReminderScreen(
             .background(colorResource(R.color.ThemeRelatedBG))
             .padding(horizontal = 16.dp)
     ) {
-
         Text(
             text = stringResource(R.string.reminder),
             style = TextStyle(
@@ -107,7 +119,6 @@ fun ReminderScreen(
         )
         Spacer(modifier = Modifier.height(20.dp))
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-
             if (!state.notificationsEnabled) {
                 AllowNotificationsBox(modifier = Modifier.padding(top = 25.dp))
             }
@@ -144,28 +155,28 @@ fun ReminderScreen(
                         )
                     })
             }
-
         }
         Spacer(modifier = Modifier.height(12.dp))
         ScheduleColumn(
             state, event
         )
         Spacer(modifier = Modifier.height(12.dp))
-        MessageBox(true, //TODO change to state.isProUser
-             state.currentMessage, isActive = state.notificationsEnabled) {
+        MessageBox(
+            true, // TODO change to state.isProUser
+            state.currentMessage, isActive = state.notificationsEnabled
+        ) {
             event(ReminderContract.Event.ChangeEditMessageDialogVisibility(true))
         }
         if (state.notificationsEnabled) {
             Spacer(modifier = Modifier.height(12.dp))
             NotificationSoundBox(
-                isPro = true, //TODO change to state.isProUser
+                isPro = true, // TODO change to state.isProUser
                 currentSound = state.selectedSound ?: Sound("Default"),
                 isPlaying = state.isPlaying,
-                onPlay = {playSound()},
+                onPlay = { playSound() },
                 onChangeSound = { onSounds() })
         }
         Spacer(modifier = Modifier.height(159.dp))
-
     }
 
     if (state.showEditMessageDialog) {
@@ -183,6 +194,7 @@ fun ReminderScreen(
         )
     }
 }
+
 
 @Composable
 fun AllowNotificationsBox(modifier: Modifier) {

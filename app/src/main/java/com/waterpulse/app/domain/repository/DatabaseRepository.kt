@@ -50,4 +50,8 @@ interface DatabaseRepository {
 
     suspend fun getSound(): Sound?
 
+    suspend fun addCustomSoundToList(sound: Sound)
+
+    suspend fun getCustomSoundsList(): List<Sound>
+
 }

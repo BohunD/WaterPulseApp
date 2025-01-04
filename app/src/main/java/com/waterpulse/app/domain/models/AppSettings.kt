@@ -9,7 +9,8 @@ data class AppSettings(
     val notificationsStart: String,
     val notificationsEnd: String,
     val customNotificationMessage: String,
-    val customSoundUri: String
+    val selectedSoundJson: String,
+    val customSoundsJsonList: String
 )
 
 fun AppSettingsEntity.toModel(): AppSettings {
@@ -20,7 +21,8 @@ fun AppSettingsEntity.toModel(): AppSettings {
         notificationsStart = notificationsStart,
         notificationsEnd = notificationsEnd,
         customNotificationMessage = customNotificationMessage,
-        customSoundUri = customSoundJson
+        selectedSoundJson = selectedSoundJson,
+        customSoundsJsonList = customSoundsJsonList
     )
 }
 
@@ -32,7 +34,8 @@ fun AppSettings.toEntity(): AppSettingsEntity {
         notificationsStart = notificationsStart,
         notificationsEnd = notificationsEnd,
         customNotificationMessage = customNotificationMessage,
-        customSoundJson = customSoundUri
+        selectedSoundJson = selectedSoundJson,
+        customSoundsJsonList = customSoundsJsonList
     )
 }
 
@@ -44,7 +47,7 @@ fun AppSettings.toMap(): Map<String, Any> {
         "notificationsStart" to notificationsStart,
         "notificationsEnd" to notificationsEnd,
         "customNotificationMessage" to customNotificationMessage,
-        "customSoundUri" to customSoundUri
+        "customSoundUri" to selectedSoundJson
     )
 }
 

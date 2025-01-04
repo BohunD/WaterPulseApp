@@ -1,6 +1,5 @@
 package com.waterpulse.app.presentation.reminderScreen.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
@@ -97,7 +96,7 @@ class ReminderViewModel @Inject constructor(
             withContext(Dispatchers.Main) {
                 updateUiState {
                     copy(
-                        currentAppSettings = appSettings?.copy(customSoundUri = soundJson),
+                        currentAppSettings = appSettings?.copy(selectedSoundJson = soundJson),
                         currentMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "Its time to drink water",
                         tempMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "Its time to drink water",
                         notificationsEnabled = appSettings?.notificationsEnabled ?: true,
@@ -131,7 +130,6 @@ class ReminderViewModel @Inject constructor(
             }
 
             state.value.currentAppSettings?.let { databaseRepository.addAppSettings(it) }
-
             getData()
         }
     }
@@ -154,7 +152,6 @@ class ReminderViewModel @Inject constructor(
         val selectedSound = state.value.selectedSound
         val soundUri =
             if (selectedSound?.uri != null && selectedSound.uri.isNotEmpty()) selectedSound.uri else if (selectedSound?.resId != null) selectedSound.resId.toString() else ""
-
         state.value.currentAppSettings?.let {
 
             with(it) {

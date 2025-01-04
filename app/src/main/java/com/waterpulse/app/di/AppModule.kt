@@ -34,7 +34,7 @@ object AppModule {
             context,
             AppDatabase::class.java,
             "water_pulse_database"
-        ).addMigrations(AppDatabase.MIGRATION_1_2)
+        ).addMigrations(AppDatabase.MIGRATION_3_4)
             .build()
     }
 

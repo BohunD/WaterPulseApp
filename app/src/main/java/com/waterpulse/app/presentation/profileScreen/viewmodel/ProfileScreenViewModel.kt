@@ -102,7 +102,7 @@ class ProfileScreenViewModel @Inject constructor(
                 databaseRepository.addRecord(record)
             }
             databaseRepository.addUser(user)
-            appSettings?.let { databaseRepository.addAppSettings(it) }?: saveAppSettingsToDb()
+            appSettings?.let { databaseRepository.addAppSettings(it) }?: clearAppSettings()
 
         } catch (e: Exception) {
             e.printStackTrace()
@@ -129,12 +129,12 @@ class ProfileScreenViewModel @Inject constructor(
 
         viewModelScope.launch(Dispatchers.IO) {
             databaseRepository.addUser(user)
-            saveAppSettingsToDb()
+            clearAppSettings()
             emitSideEffect(ProfileScreenContract.Effect.GoToRegistration)
         }
     }
 
-    private suspend fun saveAppSettingsToDb(){
+    private suspend fun clearAppSettings(){
         val appSettings = AppSettings(
             id = 1,
             notificationsEnabled = true,
@@ -142,8 +142,10 @@ class ProfileScreenViewModel @Inject constructor(
             notificationsStart = "",
             notificationsEnd = "",
             customNotificationMessage = "Its time to drink water",
-            customSoundUri = "",
+            selectedSoundJson = "",
+            customSoundsJsonList = ""
         )
+
         databaseRepository.addAppSettings(appSettings)
     }
 

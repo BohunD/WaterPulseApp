@@ -43,9 +43,11 @@ class OnboardingViewModel @Inject constructor(
 
                 if (isLoggedIn) {
                     syncFirebaseRecordsWithLocalDatabase()
+                }else{
+                    if( databaseRepository.getAppSettings() == null)
+                        saveAppSettingsToDb()
                 }
-                val appSettings = databaseRepository.getAppSettings()
-                appSettings?.let { databaseRepository.addAppSettings(it) }?: saveAppSettingsToDb()
+
                 updateUiState{copy(isGuestOrLoggedIn = isLoggedIn || isGuest)}
 
             }catch (e:Exception){
@@ -62,8 +64,10 @@ class OnboardingViewModel @Inject constructor(
             notificationsStart = "",
             notificationsEnd = "",
             customNotificationMessage = "Its time to drink water",
-            customSoundUri = "",
+            selectedSoundJson = "",
+            customSoundsJsonList = ""
         )
+
         databaseRepository.addAppSettings(appSettings)
 
     }
@@ -74,6 +78,9 @@ class OnboardingViewModel @Inject constructor(
             updateUiState{copy(isLoading = true)}
             val firebaseRecords = firebaseRepository.getRecords()
             val user = firebaseRepository.getUserInfo()
+            val settings = firebaseRepository.getAppSettings()
+            if(settings==null && databaseRepository.getAppSettings() == null)
+                saveAppSettingsToDb()
             firebaseRecords.forEach { record ->
                 databaseRepository.addRecord(record)
             }

@@ -88,7 +88,6 @@ fun ProfileScreen(
             }
 
             ProfileScreenContract.Effect.GoToRegistration -> {
-                Log.e("ON_REGISTRATION","")
                 onRegistration()
             }
         }

@@ -1,6 +1,5 @@
 package com.waterpulse.app.presentation.navigation
 
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -53,12 +52,9 @@ fun MainNavigation(
             })
         setupDailyGoalScreen(
             onNext = {
-                Log.e("NOT_ON_PROFILE", "")
-
                 navController.navigateToNavigationBar()
             },
             onProfile = {
-                Log.e("ON_PROFILE", "")
                 navController.popBackStack(NAVIGATION_BAR_ROUTE, true)
                 navController.navigateToNavigationBar(startRoute = PROFILE_SCREEN_ROUTE)
             })

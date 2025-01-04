@@ -1,13 +1,20 @@
 package com.waterpulse.app.presentation.reminderScreen.soundsScreen
 
 import android.content.Context
+import android.content.Intent
 import android.media.MediaPlayer
 import android.media.Ringtone
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.provider.OpenableColumns
 import android.util.Log
+import android.widget.Toast
+import androidx.activity.compose.ManagedActivityResultLauncher
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,6 +37,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +51,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -64,8 +74,47 @@ val defaultSounds = listOf(
 fun SoundsScreen(onBackPressed: () -> Unit) {
     val viewModel = hiltViewModel<SoundsScreenViewModel>()
     val (state, event, effect) = use(viewModel)
-    var mediaPlayer: MediaPlayer? = null
+    LaunchedEffect(Unit) {
+        event(SoundsScreenContract.Event.GetData)
+    }
+    val mediaPlayer = remember { MediaPlayer() }
     val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val uri = result.data?.data
+        if (uri != null) {
+            context.contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+
+            val fileSize = context.contentResolver.query(uri, null, null, null, null)
+                ?.use { cursor ->
+                    val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+                    if (sizeIndex != -1 && cursor.moveToFirst()) {
+                        cursor.getLong(sizeIndex)
+                    } else {
+                        null
+                    }
+                } ?: -1L
+
+            if (fileSize in 1 until 5 * 1024 * 1024) {
+                val name = context.contentResolver.query(uri, null, null, null, null)
+                    ?.use { cursor ->
+                        val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                        cursor.moveToFirst()
+                        cursor.getString(nameIndex)
+                    } ?: "Custom Sound"
+
+                event(SoundsScreenContract.Event.UploadCustomSound(name, uri))
+            } else {
+                Toast.makeText(context, "The file must be less than 5 MB", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -115,37 +164,18 @@ fun SoundsScreen(onBackPressed: () -> Unit) {
                     colorResource(R.color.ThemeRelatedMain)
                 )
         ) {
+
             defaultSounds.forEachIndexed { index, sound ->
                 SoundRow(
                     name = sound.name,
                     isSelected = state.selectedSound.name == sound.name,
-                    isPlaying = state.playingSoundIndex == index,
+                    isPlaying = state.playingSoundName == sound.name && state.playingSoundIndex == index,
                     onPlay = {
-                        if (sound.name == "Default") {
-                            playSystemSound(context) {
-                                event(SoundsScreenContract.Event.SetPlayingSoundIndex(-1))
-                            }
-                        }
-                        if(state.playingSoundIndex==-1) {
-                            mediaPlayer?.stop()
-                            mediaPlayer?.release()
-
-                            mediaPlayer = if (sound.resId != null) {
-                                MediaPlayer.create(context, sound.resId)
-                            } else if (sound.uri != null) {
-                                MediaPlayer.create(context, Uri.parse(sound.uri))
-                            } else null
-
-                            mediaPlayer?.start()
-                            event(SoundsScreenContract.Event.SetPlayingSoundIndex(index))
-
-                            mediaPlayer?.setOnCompletionListener {
-                                event(SoundsScreenContract.Event.SetPlayingSoundIndex(-1))
-                            }
-                        }
+                        onPlayDefaultSound(sound, context, event, mediaPlayer, index)
                     },
                     onSelect = { event(SoundsScreenContract.Event.SelectSound(sound)) }
                 )
+
                 if (index != defaultSounds.size - 1) {
                     HorizontalDivider(
                         color = colorResource(R.color.ThemeRelatedLines),
@@ -157,13 +187,183 @@ fun SoundsScreen(onBackPressed: () -> Unit) {
                 }
             }
         }
+
+        Spacer(modifier = Modifier.height(22.dp))
+        Text(
+            text = stringResource(R.string.custom_added),
+            style = TextStyle(
+                fontSize = 20.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(700),
+                color = colorResource(R.color.ThemeRelatedContent),
+            )
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(
+                    colorResource(R.color.ThemeRelatedMain)
+                )
+        ) {
+            if (state.customSoundsList.isNotEmpty()) {
+                state.customSoundsList.forEachIndexed { index, sound ->
+                    SoundRow(
+                        name = sound.name,
+                        isSelected = state.selectedSound.name == sound.name,
+                        isPlaying = state.playingSoundIndex == index,
+                        onPlay = {
+                            onPlayCustomSound(sound, context, event, mediaPlayer, index)
+                        },
+                        onSelect = { event(SoundsScreenContract.Event.SelectSound(sound)) }
+                    )
+
+                    HorizontalDivider(
+                        color = colorResource(R.color.ThemeRelatedLines),
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .fillMaxWidth(),
+                        thickness = 1.dp
+                    )
+
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable {
+                        uploadSound(launcher)
+                    }
+                    .background(colorResource(R.color.ThemeRelatedMain))
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_upload), contentDescription = "Upload",
+                    Modifier
+                        .padding(1.dp)
+                        .width(24.dp)
+                        .height(24.dp), tint = Color.Unspecified
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = stringResource(R.string.upload_new),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(700),
+                        color = colorResource(R.color.PrimaryColorPrimary),
+                    )
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(50.dp))
     }
     DisposableEffect(Unit) {
         onDispose {
-            mediaPlayer?.release()
-            mediaPlayer = null
+            mediaPlayer.release()
         }
     }
+
+}
+
+private fun onPlayCustomSound(
+    sound: Sound,
+    context: Context,
+    event: (SoundsScreenContract.Event) -> Unit,
+    mediaPlayer: MediaPlayer,
+    index: Int,
+) {
+    if (sound.name == context.getString(R.string._default)) {
+        playSystemSound(context) {
+            event(SoundsScreenContract.Event.SetPlayingSoundIndex(-1, ""))
+        }
+        return
+    }
+    try {
+        if (mediaPlayer.isPlaying) {
+            mediaPlayer.pause()
+            event(SoundsScreenContract.Event.SetPlayingSoundIndex(-1,""))
+        }else {
+            mediaPlayer.reset()
+
+            if (sound.uri != null) {
+                mediaPlayer.reset()
+                Log.d("MediaPlayerDebug", "Playing URI: ${sound.uri}")
+
+                try {
+                    context.contentResolver.openInputStream(Uri.parse(sound.uri))?.use {
+                        Log.d("MediaPlayerDebug", "URI is accessible")
+                    } ?: Log.e("MediaPlayerDebug", "URI is not accessible")
+                    mediaPlayer.apply {
+                        setDataSource(context, Uri.parse(sound.uri))
+                        prepare()
+                    }
+                    mediaPlayer.start()
+                    event(SoundsScreenContract.Event.SetPlayingSoundIndex(index, sound.name))
+
+                    mediaPlayer.setOnCompletionListener {
+                        event(SoundsScreenContract.Event.SetPlayingSoundIndex(-1, sound.name))
+                    }
+                } catch (e: Exception) {
+                    Log.e("MediaPlayerError", "Error: ${e.message}")
+                }
+            }
+        }
+    } catch (e: Exception) {
+        Log.e("MediaPlayerError", "Error: ${e.message}")
+    }
+}
+
+private fun onPlayDefaultSound(
+    sound: Sound,
+    context: Context,
+    event: (SoundsScreenContract.Event) -> Unit,
+    mediaPlayer: MediaPlayer,
+    index: Int,
+) {
+    if (sound.name == context.getString(R.string._default)) {
+        playSystemSound(context) {
+            event(SoundsScreenContract.Event.SetPlayingSoundIndex(-1, ""))
+        }
+        return
+    }
+    try {
+        if (mediaPlayer.isPlaying) {
+            mediaPlayer.stop()
+        }
+        mediaPlayer.reset()
+        if (sound.resId != null) {
+            val afd = context.resources.openRawResourceFd(sound.resId)
+            mediaPlayer.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+            afd.close()
+        } else if (sound.uri != null) {
+            mediaPlayer.setDataSource(context, Uri.parse(sound.uri))
+        }
+
+        mediaPlayer.prepare()
+        mediaPlayer.start()
+        event(SoundsScreenContract.Event.SetPlayingSoundIndex(index, sound.name))
+
+        mediaPlayer.setOnCompletionListener {
+            event(SoundsScreenContract.Event.SetPlayingSoundIndex(-1, ""))
+        }
+    } catch (e: Exception) {
+        Log.e("MediaPlayerError", "Error: ${e.message}")
+    }
+}
+
+fun uploadSound(launcher: ManagedActivityResultLauncher<Intent, ActivityResult>) {
+    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+        addCategory(Intent.CATEGORY_OPENABLE)
+        type = "audio/*"
+        flags =
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+    }
+    launcher.launch(intent)
 
 }
 
@@ -219,7 +419,9 @@ private fun SoundRow(
                 fontFamily = FontFamily(Font(R.font.nunito)),
                 fontWeight = FontWeight(700),
                 color = colorResource(R.color.ThemeRelatedContent),
-            )
+            ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
         Spacer(modifier = Modifier.width(12.dp))
         Box(

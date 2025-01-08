@@ -17,7 +17,8 @@ interface ProfileScreenContract {
         val currentAppSettings: AppSettings?=null,
         val notificationsEnabled: Boolean = true,
         val currentAppVersion: String = "1.0.0",
-        val showAppThemeDialog: Boolean = false
+        val showAppThemeDialog: Boolean = false,
+        val showLogoutDialog: Boolean = false,
     )
 
     sealed interface Event{
@@ -26,6 +27,7 @@ interface ProfileScreenContract {
         data class ChangeAppTheme(val appTheme: AppTheme): Event
         data class ChangeAppThemeDialogVisibility(val visible: Boolean): Event
         data class ChangeLoginDialogVisibility(val visible: Boolean): Event
+        data class ChangeLogoutDialogVisibility(val visible: Boolean): Event
         data object ClearLocalData: Event
         data class SignIn(val credential: AuthCredential): Event
 

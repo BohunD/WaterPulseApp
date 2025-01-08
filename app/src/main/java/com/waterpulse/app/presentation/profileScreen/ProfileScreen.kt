@@ -55,6 +55,7 @@ import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenView
 import com.waterpulse.app.presentation.profileScreen.views.AppInfoColumn
 import com.waterpulse.app.presentation.profileScreen.views.AppSettingsColumn
 import com.waterpulse.app.presentation.profileScreen.views.LoginBottomSheet
+import com.waterpulse.app.presentation.profileScreen.views.LogoutDialog
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
@@ -76,7 +77,7 @@ fun ProfileScreen(
     effect.collectInLaunchedEffect {
         when (it) {
             ProfileScreenContract.Effect.GoToLogin -> {
-                onLogout()
+                event(ProfileScreenContract.Event.ChangeLogoutDialogVisibility(false))
             }
 
             is ProfileScreenContract.Effect.ShowToast -> {
@@ -135,12 +136,21 @@ fun ProfileScreen(
                 rightIconTintId = R.color.ThemeRelatedTertiary,
                 showRightIcon = false
             ) {
-                event(ProfileScreenContract.Event.ClearLocalData)
-
+                event(ProfileScreenContract.Event.ChangeLogoutDialogVisibility(true))
             }
         }
 
         Spacer(modifier = Modifier.height(100.dp))
+    }
+
+    if(state.showLogoutDialog){
+        LogoutDialog(
+            onDismiss = {event(ProfileScreenContract.Event.ChangeLogoutDialogVisibility(false))},
+            onLogout = {
+                onLogout()
+                event(ProfileScreenContract.Event.ClearLocalData)
+            }
+        )
     }
 
     if (state.showLoginDialog) {

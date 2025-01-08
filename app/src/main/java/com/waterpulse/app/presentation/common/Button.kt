@@ -40,6 +40,7 @@ fun RoundedButton(
     iconHeight: Dp? = null,
     iconWidth: Dp? = null,
     iconPaddingStart: Dp? = null,
+    textStyle: TextStyle? = null,
     onClick: () -> Unit,
 ) {
     Box(
@@ -68,7 +69,7 @@ fun RoundedButton(
         }
         Text(
             text = text,
-            style = TextStyle(
+            style = textStyle?: TextStyle(
                 fontSize = 18.sp,
                 lineHeight = 24.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),

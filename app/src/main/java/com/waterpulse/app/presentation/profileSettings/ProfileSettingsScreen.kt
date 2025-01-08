@@ -47,6 +47,8 @@ import com.waterpulse.app.presentation.common.EditMessageDialog
 import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsContract
 import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsContract.Event
 import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsViewModel
+import com.waterpulse.app.presentation.profileSettings.views.DeleteAccountDialog
+import com.waterpulse.app.presentation.profileSettings.views.StartFromBeginningDialog
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
 
@@ -254,20 +256,21 @@ fun ProfileSettingsScreen(
             onDismiss = { event(Event.DismissUsernameDialog) }
         )
     }
+
     if (state.showClearDataBottomSheet) {
-        ConfirmDeleteModalBottomSheet(
-            header = stringResource(R.string.clear_all_records),
-            buttonText = stringResource(R.string.clear),
-            onRemove = { event(Event.ClearData) },
-            onDismiss = { event(Event.ChangeClearDataBottomSheetVisibility(false)) })
+        StartFromBeginningDialog(onDismiss = {
+            event(
+                Event.ChangeClearDataBottomSheetVisibility(
+                    false
+                )
+            )
+        }, onConfirm = { event(Event.ClearData) })
     }
 
     if (state.showDeleteAccountBottomSheet) {
-        ConfirmDeleteModalBottomSheet(
-            header = stringResource(R.string.delete_account),
-            buttonText = stringResource(R.string.delete),
-            onRemove = { event(Event.DeleteAccount) },
-            onDismiss = { event(Event.ChangeDeleteAccountBottomSheetVisibility(false)) })
+        DeleteAccountDialog(onDismiss = { event(Event.ChangeDeleteAccountBottomSheetVisibility(false))  },
+            onConfirm = { event(Event.DeleteAccount) })
+
     }
 
 }

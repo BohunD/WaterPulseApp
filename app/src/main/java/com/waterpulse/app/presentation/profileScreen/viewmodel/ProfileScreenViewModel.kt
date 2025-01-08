@@ -61,6 +61,12 @@ class ProfileScreenViewModel @Inject constructor(
         is ProfileScreenContract.Event.SignIn -> {
             signIn(event.credential)
         }
+
+        is ProfileScreenContract.Event.ChangeLogoutDialogVisibility -> {
+            updateUiState {
+                copy(showLogoutDialog = event.visible)
+            }
+        }
     }
 
     private fun signIn(credential: AuthCredential) {

@@ -1,0 +1,12 @@
+package com.waterpulse.app.data.notification
+
+import com.waterpulse.app.domain.repository.SharedPreferencesRepository
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface NotificationReceiverEntryPoint {
+    fun sharedPreferencesRepository(): SharedPreferencesRepository
+}

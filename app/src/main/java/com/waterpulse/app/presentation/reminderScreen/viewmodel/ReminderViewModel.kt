@@ -111,8 +111,6 @@ class ReminderViewModel @Inject constructor(
                     )
                 }
             }
-            if(state.value.notificationsEnabled)
-                resetNotifications()
         }
     }
 

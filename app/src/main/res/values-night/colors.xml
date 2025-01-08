@@ -32,4 +32,9 @@
     <color name="CircleGradientColor3">#3A5F67</color>
     <color name="NavBarBorder">#CB45494C</color>
 
+    <color name="WaterIntakeTodayFirstWave1">#063267</color>
+    <color name="WaterIntakeTodayFirstWave2">#1361B6</color>
+    <color name="WaterIntakeTodaySecondWave1">#21253B</color>
+    <color name="WaterIntakeTodaySecondWave2">#32374B</color>
+
 </resources>

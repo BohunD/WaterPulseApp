@@ -13,7 +13,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class BootReceiver @Inject constructor(val databaseRepository: DatabaseRepository) :
+class BootReceiver @Inject constructor(
+    val databaseRepository: DatabaseRepository,
+) :
     BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -23,8 +25,10 @@ class BootReceiver @Inject constructor(val databaseRepository: DatabaseRepositor
             CoroutineScope(Dispatchers.IO).launch {
                 val settings = repository.getAppSettings()
                 val gson = Gson()
-                val sound = gson.fromJson(settings?.selectedSoundJson, Sound::class.java)?: Sound("Default")
-                val soundUri = if(sound.resId!=null) sound.resId.toString() else if(!sound.uri.isNullOrEmpty()) sound.uri else ""
+                val sound = gson.fromJson(settings?.selectedSoundJson, Sound::class.java)
+                    ?: Sound("Default")
+                val soundUri =
+                    if (sound.resId != null) sound.resId.toString() else if (!sound.uri.isNullOrEmpty()) sound.uri else ""
                 settings?.let {
                     scheduler.scheduleNextNotification(
                         it.notificationsStart,

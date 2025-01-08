@@ -30,10 +30,14 @@ class LoginViewModel @Inject constructor(
     override fun event(event: LoginContract.Event) = when (event) {
         is LoginContract.Event.LogInWithCredential -> signIn(credential = event.credential)
         LoginContract.Event.CompleteAsGuest -> saveUserToDB(UserType.GUEST)
+        is LoginContract.Event.SetIsLoading -> {
+            updateUiState { copy(isLoading = event.isLoading) }
+        }
     }
 
     private fun signIn(credential: AuthCredential) {
         viewModelScope.launch(Dispatchers.IO) {
+            updateUiState { copy(isLoading = true) }
             val result = authenticationRepository.signInWithCredential(credential)
             val userEmail = result.getOrNull()?.email
             val creationDateMillis = result.getOrNull()?.metadata?.creationTimestamp.toString()
@@ -44,12 +48,14 @@ class LoginViewModel @Inject constructor(
                     (userInfo != null && userInfo.id != "")
                 if (userHasRecords) {
                     syncFirebaseWithLocalDB(userInfo!!)
+                    emitSideEffect(LoginContract.Effect.OpenHomeScreen)
                 } else {
                     saveUserToDB(UserType.AUTHORIZED, creationDateMillis, userEmail)
+                    emitSideEffect(LoginContract.Effect.OpenNextScreen)
                 }
-                emitSideEffect(LoginContract.Effect.OpenNextScreen)
             } else {
                 emitSideEffect(LoginContract.Effect.ShowToast("Something went wrong..."))
+                updateUiState { copy(isLoading = false) }
             }
         }
     }

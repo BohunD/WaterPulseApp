@@ -12,7 +12,9 @@ import android.net.Uri
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import com.waterpulse.app.presentation.mainActivity.MainActivity
+import javax.inject.Inject
 
 const val MESSAGE = "MESSAGE"
 const val SOUND_URI = "SOUND_URI"

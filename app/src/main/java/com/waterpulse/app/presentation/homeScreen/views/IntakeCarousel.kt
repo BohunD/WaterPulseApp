@@ -1,5 +1,7 @@
 package com.waterpulse.app.presentation.homeScreen.views
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -8,6 +10,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.colorResource
@@ -17,6 +21,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
+import kotlinx.coroutines.launch
 
 @Composable
 fun IntakeCarousel(defaultIntake: Int, onSelectIntake: (Int) -> Unit) {
@@ -27,11 +32,11 @@ fun IntakeCarousel(defaultIntake: Int, onSelectIntake: (Int) -> Unit) {
         initialPage = defaultPage,
         pageCount = { intakeValues.size }
     )
-
+    val coroutineScope = rememberCoroutineScope()
     HorizontalPager(
         state = pagerState,
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = (LocalConfiguration.current.screenWidthDp * 0.34).dp)
+        contentPadding = PaddingValues(horizontal = (LocalConfiguration.current.screenWidthDp * 0.37).dp)
     ) { page ->
         val isSelected = pagerState.currentPage == page
 
@@ -46,13 +51,20 @@ fun IntakeCarousel(defaultIntake: Int, onSelectIntake: (Int) -> Unit) {
         val fontColor = if (isSelected) colorResource(R.color.white) else colorResource(R.color.NeurtalsAlphaL30)
 
         Text(
-            text = intakeValues[page].toString() + stringResource(R.string.ml),
+            text =  stringResource(R.string.value_ml_lower, intakeValues[page].toString()),
             fontSize = fontSize,
             fontFamily = FontFamily(font),
             color = fontColor,
             modifier = Modifier
-                .padding(horizontal = 20.dp)
-                .fillMaxWidth()
+                .padding(start = 10.dp)
+                .clickable(
+                interactionSource = remember{MutableInteractionSource()},
+                indication = null
+            ) {
+            coroutineScope.launch {
+                pagerState.animateScrollToPage(page)
+            }
+        }
         )
     }
 

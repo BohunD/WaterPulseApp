@@ -74,6 +74,7 @@
     <string name="all">All</string>
     <string name="share_with_friends">Share with friends</string>
     <string name="value_ml">%1$s mL</string>
+    <string name="value_ml_lower">%1$s ml</string>
     <string name="share_your_achievements_with_friends">Share your achievements with friends</string>
     <string name="great">Great!</string>
     <string name="_50_of_dail_goal_achieved">50% of Dail\n Goal Achieved</string>
@@ -134,4 +135,6 @@
     <string name="custom_added">Custom added</string>
     <string name="upload_new">Upload New</string>
     <string name="_default">Default</string>
+    <string name="full_name">Full name</string>
+    <string name="reminder_options">Reminder options</string>
 </resources>

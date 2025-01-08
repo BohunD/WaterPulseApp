@@ -1,6 +1,7 @@
 package com.waterpulse.app.presentation.homeScreen
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,9 +32,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,7 +44,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -53,6 +59,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.ConfirmDeleteModalBottomSheet
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract
@@ -80,14 +89,29 @@ fun HomeScreen() {
     LaunchedEffect(Unit) {
         event(Event.GetInfoFromDB)
     }
-
-    if(state.showHalfGoalAchieved == true){
-        DailyGoalAchievedDialog(isFull = false, onDismiss = {event(Event.SetHalfGoalAchievedVisibility(false))}) { }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                event(Event.UpdateNextReminder)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+    if (state.showHalfGoalAchieved == true) {
+        DailyGoalAchievedDialog(
+            isFull = false,
+            onDismiss = { event(Event.SetHalfGoalAchievedVisibility(false)) }) { }
     }
 
-    if(state.showFullGoalAchieved == true){
+    if (state.showFullGoalAchieved == true) {
 
-        DailyGoalAchievedDialog(isFull = true, onDismiss = {event(Event.SetFullGoalAchievedVisibility(false))}) { }
+        DailyGoalAchievedDialog(
+            isFull = true,
+            onDismiss = { event(Event.SetFullGoalAchievedVisibility(false)) }) { }
     }
 
     val screenHeight = LocalConfiguration.current.screenHeightDp
@@ -97,10 +121,45 @@ fun HomeScreen() {
         skipHiddenState = true
     )
     val scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheetState)
+    var bottomSheetHeight by remember { mutableStateOf(0.dp) }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .gradientBackground(gradientBgColors, angle = 270f),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        TodayIntakeCircle(state.currentIntake, state.goalIntake, state.animationPercentage)
+        Spacer(modifier = Modifier.height(20.dp))
+        var selectedIntake by remember { mutableIntStateOf(0) }
+        IntakeCarousel(state.defaultIntakeVolume) {
+            selectedIntake = it
+        }
+        Spacer(modifier = Modifier.size(20.dp))
+        val localDensity = LocalDensity.current
 
+        ButtonsRow(
+            showBackBtn = !state.backButtonLocked,
+            isDefaultVolumeSelected = state.defaultIntakeVolume == selectedIntake,
+            onBackBtnClicked = { event(Event.ClickBack) },
+            onPlusBtnClicked = { event(Event.AddWaterIntake(selectedIntake)) },
+            onLockButtonClicked = { event(Event.LockDefaultWaterIntake(selectedIntake)) })
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .onPlaced {
+                    bottomSheetHeight = with(localDensity) {
+                        (it.size.height)
+                            .toDp()
+                            .minus(40.dp)
+                    }
+                    Log.e("HEIGHT", with(localDensity) { it.size.height.toDp() }.value.toString())
+                },
+        )
+    }
     BottomSheetScaffold(
         scaffoldState = scaffoldState,
-        sheetPeekHeight = peekHeight,
+        sheetPeekHeight = if (bottomSheetHeight.value > 0f) bottomSheetHeight else peekHeight,
         sheetContent = {
             BottomSheetContent(
                 state = state,
@@ -123,26 +182,7 @@ fun HomeScreen() {
             }
         },
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .gradientBackground(gradientBgColors, angle = 270f),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            TodayIntakeCircle(state.currentIntake, state.goalIntake, state.animationPercentage)
-            Spacer(modifier = Modifier.height(20.dp))
-            var selectedIntake by remember { mutableIntStateOf(0) }
-            IntakeCarousel(state.defaultIntakeVolume) {
-                selectedIntake = it
-            }
-            Spacer(modifier = Modifier.size(20.dp))
-            ButtonsRow(
-                showBackBtn = !state.backButtonLocked,
-                isDefaultVolumeSelected = state.defaultIntakeVolume == selectedIntake,
-                onBackBtnClicked = { event(Event.ClickBack) },
-                onPlusBtnClicked = { event(Event.AddWaterIntake(selectedIntake)) },
-                onLockButtonClicked = { event(Event.LockDefaultWaterIntake(selectedIntake)) })
-        }
+
 
     }
     if (state.showRemoveRecordBottomSheet) {
@@ -152,7 +192,13 @@ fun HomeScreen() {
             onRemove = { event(Event.DeleteRecord) },
             onDismiss = { event(Event.HideRecordOptions) })
     }
-
+    if (state.showRemoveReminderBottomSheet) {
+        ConfirmDeleteModalBottomSheet(
+            header = stringResource(R.string.reminder_options),
+            buttonText = stringResource(R.string.remove),
+            onRemove = { event(Event.CancelNextReminder) },
+            onDismiss = { event(Event.ShowRemoveReminderBottomSheet(false)) })
+    }
 }
 
 
@@ -201,6 +247,9 @@ fun ButtonsRow(
             Icon(
                 painter = painterResource(R.drawable.ic_plus),
                 contentDescription = null,
+                modifier = Modifier
+                    .padding(1.dp)
+                    .size(32.dp),
                 tint = Color.Unspecified
             )
         }
@@ -249,7 +298,7 @@ private fun BottomSheetContent(
             } else {
                 HistorySectionWithContent(state, onDotsClicked = {
                     event(Event.ShowRecordOptions(it))
-                })
+                }, onReminderDotsClicked = {event(Event.ShowRemoveReminderBottomSheet(true))})
             }
         }
 
@@ -294,14 +343,14 @@ private fun BottomSheetContent(
 
         Spacer(modifier = Modifier.size(8.dp))
         StatisticsFrameRounded(headerText = stringResource(R.string.total_drank)) {
-            if(state.dbHasRecords){
+            if (state.dbHasRecords) {
                 TotalDrankSection(state.totalDrank, state.selectedPeriod,
                     onSelectPeriod = {
                         event(Event.GetTotalDrank(it))
                     },
                     onShareWithFriends = {}
                 )
-            }else {
+            } else {
                 FrameContentWithoutData(
                     R.drawable.no_statistics_of_total_drank,
                     stringResource(R.string.you_have_no_statistics_of_water_intake_yet)
@@ -393,7 +442,7 @@ private fun extractDayAndMonth(date: LocalDateTime?): String {
 fun formatToShortNumber(value: Int, decimalNums: Int): Float {
     return try {
         "%.${decimalNums}f".format(value / 1000f).toFloat()
-    }catch (e:Exception){
+    } catch (e: Exception) {
         e.printStackTrace()
         0f
     }

@@ -195,7 +195,7 @@ private fun RowWithDropdownMenu(
                 text = headerText,
                 style = TextStyle(
                     fontSize = 16.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontFamily = FontFamily(Font(R.font.nunito_bold)),
                     fontWeight = FontWeight(700),
                     color = headerTextColor,
                 )

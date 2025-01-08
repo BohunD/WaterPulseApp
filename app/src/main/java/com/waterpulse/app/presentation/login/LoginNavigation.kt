@@ -10,6 +10,7 @@ fun NavController.navigateToLogin() = navigate(LOGIN_ROUTE)
 
 fun NavGraphBuilder.loginScreen(
     onContinueWithGoogle: ()->Unit,
+    onHomeScreen: ()->Unit,
     onExploreAsGuest: ()->Unit,
     onTermsAndConditions: ()->Unit,
     onPrivacyPolicy: ()->Unit
@@ -19,6 +20,7 @@ fun NavGraphBuilder.loginScreen(
     ) {
         LoginScreen(
             onContinueWithGoogle,
+            onHomeScreen,
             onExploreAsGuest,
             onTermsAndConditions,
             onPrivacyPolicy

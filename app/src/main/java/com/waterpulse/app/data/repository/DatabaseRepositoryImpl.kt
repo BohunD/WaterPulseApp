@@ -1,5 +1,6 @@
 package com.waterpulse.app.data.repository
 
+import android.util.Log
 import com.google.gson.Gson
 import com.waterpulse.app.data.db.AppDatabase
 import com.waterpulse.app.domain.models.AppSettings
@@ -75,6 +76,7 @@ class DatabaseRepositoryImpl(
     }
 
     override suspend fun updateUser(user: User) {
+        Log.e("UPDATE_USER", user.username)
         database.userDao().update(user.toEntity())
     }
 

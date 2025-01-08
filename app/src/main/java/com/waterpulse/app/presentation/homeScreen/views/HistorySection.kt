@@ -40,6 +40,7 @@ import java.time.format.DateTimeFormatter
 fun HistorySectionWithContent(
     state: HomeScreenContract.State,
     onDotsClicked: (Record) -> Unit,
+    onReminderDotsClicked: ()->Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Spacer(modifier = Modifier.height(18.dp))
@@ -49,8 +50,10 @@ fun HistorySectionWithContent(
             HistoryReminderRow(
                 R.drawable.ic_alarm_black,
                 text = stringResource(R.string.next_reminder),
-                time = "06:00 PM",
-            ) {}//TODO change for real reminder
+                time = state.nextReminderTime,
+            ) {
+                onReminderDotsClicked()
+            }//TODO change for real reminder
         state.todayIntakesList.forEachIndexed { index, record ->
             if (index <= 3) {
                 if (index != 0 || reminderExists)

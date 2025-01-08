@@ -9,13 +9,23 @@ const val ONBOARDING_ROUTE = "onboarding"
 fun NavController.navigateToOnboarding() = navigate(ONBOARDING_ROUTE)
 
 fun NavGraphBuilder.onboardingScreen(
-    onGetPro: ()->Unit,
-    onSkip: ()->Unit,
-    onNavigationBarScreen: ()->Unit
+    onGetPro: () -> Unit,
+    onSkip: () -> Unit,
+    onNavigationBarScreen: () -> Unit,
+    onEnterNameScreen: () -> Unit, onEnterAgeScreen: () -> Unit,
+    onEnterWeightScreen: () -> Unit, onEnterDailyGoalScreen: () -> Unit,
 ) {
     composable(
         route = ONBOARDING_ROUTE,
     ) {
-        OnboardingScreen(onGetPro, onSkip, onNavigationBarScreen)
+        OnboardingScreen(
+            onGetPro,
+            onSkip,
+            onNavigationBarScreen,
+            onEnterNameScreen,
+            onEnterAgeScreen,
+            onEnterWeightScreen,
+            onEnterDailyGoalScreen
+        )
     }
 }

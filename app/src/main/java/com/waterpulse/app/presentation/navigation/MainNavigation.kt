@@ -32,9 +32,20 @@ fun MainNavigation(
 ) {
     NavHost(navController = navController, startDestination = startDestination) {
         onboardingScreen(onGetPro = {}, onSkip = { navController.navigateToLogin() },
-            onNavigationBarScreen = { navController.navigateToNavigationBar() })
+            onNavigationBarScreen = { navController.navigateToNavigationBar() },
+            onEnterNameScreen = { navController.navigateToEnterName() },
+            onEnterAgeScreen = { navController.navigateToEnterAge() },
+            onEnterWeightScreen = { navController.navigateToEnterWeight() },
+            onEnterDailyGoalScreen = {
+                navController.navigateToSetupDailyGoal(
+                    isCalculated = false,
+                    fromProfile = false
+                )
+            })
         loginScreen(
-            onContinueWithGoogle = { navController.navigateToEnterName() },
+            onContinueWithGoogle = {
+                navController.navigateToEnterName() },
+            onHomeScreen = { navController.navigateToNavigationBar() },
             onExploreAsGuest = { navController.navigateToEnterName() },
             onTermsAndConditions = {},
             onPrivacyPolicy = {}
@@ -90,6 +101,6 @@ fun MainNavigation(
             navController.navigateToNavigationBar(startRoute = PROFILE_SCREEN_ROUTE)
         },
             onLogin = { navController.navigateToLogin() })
-        soundsScreen(onBackPressed = {navController.popBackStack()})
+        soundsScreen(onBackPressed = { navController.popBackStack() })
     }
 }

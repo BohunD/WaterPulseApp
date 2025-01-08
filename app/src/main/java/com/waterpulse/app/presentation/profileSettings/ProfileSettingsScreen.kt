@@ -17,19 +17,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -39,13 +37,15 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.auth.FacebookAuthHelper
 import com.waterpulse.app.auth.GoogleAuthHelper
 import com.waterpulse.app.presentation.common.ConfirmDeleteModalBottomSheet
-import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsContract.Event
+import com.waterpulse.app.presentation.common.EditMessageDialog
 import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsContract
+import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsContract.Event
 import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsViewModel
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
@@ -54,7 +54,7 @@ import com.waterpulse.app.ui.mvi.use
 @Composable
 fun ProfileSettingsScreen(
     onBackButton: () -> Unit,
-    onLogin:()->Unit
+    onLogin: () -> Unit,
 ) {
     val viewModel: ProfileSettingsViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
@@ -68,14 +68,15 @@ fun ProfileSettingsScreen(
                 Toast.LENGTH_LONG
             ).show()
 
-            ProfileSettingsContract.Effect.CloseScreen -> {
-                onBackButton()
-            }
-
             ProfileSettingsContract.Effect.GoToLogin -> {
                 onLogin()
             }
         }
+    }
+    val statusBarHeight = with(LocalDensity.current) {
+        WindowInsetsCompat.toWindowInsetsCompat(
+            androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+        ).systemWindowInsetTop.toDp()
     }
     Column(
         modifier = Modifier
@@ -86,7 +87,7 @@ fun ProfileSettingsScreen(
     ) {
         Box(
             modifier = Modifier
-                .padding(top = 68.dp)
+                .padding(top = 22.dp.plus(statusBarHeight))
                 .size(48.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(colorResource(R.color.MainBG))
@@ -96,7 +97,7 @@ fun ProfileSettingsScreen(
                     shape = RoundedCornerShape(16.dp)
                 )
                 .clickable {
-                    event(Event.SaveName)
+                    onBackButton()
                 },
             contentAlignment = Alignment.Center
         ) {
@@ -104,7 +105,9 @@ fun ProfileSettingsScreen(
                 painter = painterResource(R.drawable.ic_arrow_back_settings),
                 contentDescription = null,
                 tint = colorResource(R.color.ThemeRelatedContent),
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier
+                    .padding(1.dp)
+                    .size(24.dp)
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
@@ -120,32 +123,27 @@ fun ProfileSettingsScreen(
         Spacer(modifier = Modifier.weight(16f))
         val themeRelatedContentColor = colorResource(R.color.ThemeRelatedContent)
         val themeRelatedMainColor = colorResource(R.color.ThemeRelatedMain)
-        TextField(
-            value = state.currentName,
-            onValueChange = { event(Event.SetName(it)) },
-            modifier = Modifier.fillMaxWidth(),
-            colors = TextFieldDefaults.colors().copy(
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                focusedTextColor = themeRelatedContentColor,
-                unfocusedTextColor = themeRelatedContentColor,
-                focusedContainerColor = themeRelatedMainColor,
-                unfocusedContainerColor = themeRelatedMainColor,
-                cursorColor = themeRelatedContentColor,
-                textSelectionColors = TextSelectionColors(
-                    handleColor = themeRelatedContentColor,
-                    backgroundColor = colorResource(R.color.NeurtalsAlphaD50)
-                )
-            ),
-            textStyle = TextStyle(
-                fontSize = 16.sp,
-                fontFamily = FontFamily(Font(R.font.nunito)),
-                fontWeight = FontWeight(600),
-                color = themeRelatedContentColor,
-            ),
-            shape = RoundedCornerShape(16.dp)
-
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(themeRelatedMainColor)
+                .clickable {
+                    event(Event.ChangeUsernameDialogVisibility(true))
+                }
+                .padding(16.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Text(
+                text = state.currentName,
+                style = TextStyle(
+                    fontSize = 16.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(600),
+                    color = themeRelatedContentColor,
+                ),
+            )
+        }
         Spacer(modifier = Modifier.weight(8f))
         Text(
             text = stringResource(R.string.enter_your_full_name),
@@ -183,9 +181,9 @@ fun ProfileSettingsScreen(
                 text = stringResource(R.string.google),
                 isConnected = state.isGoogleConnected
             ) {
-                if(state.isGoogleConnected){
+                if (state.isGoogleConnected) {
                     event(Event.UnlinkGoogle)
-                }else {
+                } else {
                     if (activity != null) {
                         GoogleAuthHelper().signIn(activity) { credential, throwable ->
                             if (credential != null) {
@@ -212,9 +210,9 @@ fun ProfileSettingsScreen(
                 text = stringResource(R.string.facebook),
                 isConnected = state.isFacebookConnected
             ) {
-                if(state.isFacebookConnected){
+                if (state.isFacebookConnected) {
                     event(Event.UnlinkFacebook)
-                }else {
+                } else {
                     if (activity != null) {
                         FacebookAuthHelper().signIn(activity) { credential, throwable ->
                             if (credential != null) {
@@ -243,8 +241,20 @@ fun ProfileSettingsScreen(
         Spacer(modifier = Modifier.weight(43f))
 
     }
-
-    if(state.showClearDataBottomSheet){
+    if (state.showChangeUsernameDialog) {
+        EditMessageDialog(
+            header = stringResource(R.string.full_name),
+            currentMessage = state.tempName,
+            onChangeMessage = { event(Event.SetName(it)) },
+            buttonEnabled = state.changeUserNameSaveButtonEnabled,
+            onSave = {
+                event(Event.SaveName)
+                event(Event.ChangeUsernameDialogVisibility(false))
+            },
+            onDismiss = { event(Event.DismissUsernameDialog) }
+        )
+    }
+    if (state.showClearDataBottomSheet) {
         ConfirmDeleteModalBottomSheet(
             header = stringResource(R.string.clear_all_records),
             buttonText = stringResource(R.string.clear),
@@ -252,7 +262,7 @@ fun ProfileSettingsScreen(
             onDismiss = { event(Event.ChangeClearDataBottomSheetVisibility(false)) })
     }
 
-    if(state.showDeleteAccountBottomSheet){
+    if (state.showDeleteAccountBottomSheet) {
         ConfirmDeleteModalBottomSheet(
             header = stringResource(R.string.delete_account),
             buttonText = stringResource(R.string.delete),

@@ -11,5 +11,9 @@ interface SharedPreferencesRepository {
 
     fun getAppTheme(): Int
 
+    fun saveNextReminder(reminder: Long)
+
+    fun getNextReminder(): Long
+
     fun setDefaultData()
 }

@@ -13,11 +13,13 @@ interface LoginContract {
     sealed interface Event{
         data class LogInWithCredential(val credential: AuthCredential): Event
         data object CompleteAsGuest: Event
+        data class SetIsLoading(val isLoading: Boolean): Event
 
     }
 
     sealed interface Effect{
         data class ShowToast(val message: String) : Effect
         data object OpenNextScreen : Effect
+        data object OpenHomeScreen : Effect
     }
 }

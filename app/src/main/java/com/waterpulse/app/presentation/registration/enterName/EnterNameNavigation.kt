@@ -6,7 +6,10 @@ import androidx.navigation.compose.composable
 
 const val ENTER_NAME_ROUTE = "enter_name"
 
-fun NavController.navigateToEnterName() = navigate(ENTER_NAME_ROUTE)
+fun NavController.navigateToEnterName() = navigate(ENTER_NAME_ROUTE){
+    popUpTo(0) { inclusive = true }
+    launchSingleTop = true
+}
 
 fun NavGraphBuilder.enterNameScreen(
     onNext: ()->Unit

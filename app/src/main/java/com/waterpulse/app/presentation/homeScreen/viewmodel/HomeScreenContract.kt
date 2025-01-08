@@ -17,6 +17,7 @@ interface HomeScreenContract {
         val todayIntakesList: List<Record> = mutableListOf(),
         val selectedRecordToDelete: Record? = null,
         val showRemoveRecordBottomSheet: Boolean = false,
+        val showRemoveReminderBottomSheet: Boolean = false,
         val weekStatisticsList: MutableList<Pair<String, Int>> = mutableListOf(),
         val averageWeekVolume: Int = 0,
         val currentStatisticsDay: LocalDateTime? = null,
@@ -27,13 +28,14 @@ interface HomeScreenContract {
         val selectedPeriod: String = DAILY,
         val showHalfGoalAchieved: Boolean? = null,
         val showFullGoalAchieved: Boolean? = null ,
-        val nextReminder: String = "", //TODO add reminder after creating reminder screen
+        val nextReminderTime: String = "", //TODO add reminder after creating reminder screen
     )
 
     sealed interface Event {
         data class AddWaterIntake(val intake: Int) : Event
         data class LockDefaultWaterIntake(val intake: Int) : Event
         data class ShowRecordOptions(val record: Record) : Event
+        data class ShowRemoveReminderBottomSheet(val visible:Boolean) : Event
         data class GetTotalDrank(val period: String) : Event
         data class SetHalfGoalAchievedVisibility(val visible: Boolean) : Event
         data class SetFullGoalAchievedVisibility(val visible: Boolean) : Event
@@ -44,6 +46,8 @@ interface HomeScreenContract {
         data object ShowPreviousWeekStatistics : Event
         data object ShowNextWeekStatistics : Event
         data object ChangeDataStoredDeeplyVisibility : Event
+        data object CancelNextReminder: Event
+        data object UpdateNextReminder: Event
 
     }
 

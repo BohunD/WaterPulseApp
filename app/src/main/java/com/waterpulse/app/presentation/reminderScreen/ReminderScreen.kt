@@ -45,11 +45,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.presentation.common.CustomSwitchButton
+import com.waterpulse.app.presentation.common.EditMessageDialog
 import com.waterpulse.app.presentation.profileScreen.ProfileButton
 import com.waterpulse.app.presentation.reminderScreen.soundsScreen.playSystemSound
 import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderContract
 import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderViewModel
-import com.waterpulse.app.presentation.reminderScreen.views.EditMessageDialog
 import com.waterpulse.app.presentation.reminderScreen.views.MessageBox
 import com.waterpulse.app.presentation.reminderScreen.views.NotificationSoundBox
 import com.waterpulse.app.presentation.reminderScreen.views.ScheduleColumn
@@ -181,7 +181,9 @@ fun ReminderScreen(
 
     if (state.showEditMessageDialog) {
         EditMessageDialog(
+            header = stringResource(R.string.message),
             currentMessage = state.tempMessage,
+            buttonEnabled = true,
             onDismiss = {
                 event(ReminderContract.Event.ResetTempMessage)
                 event(ReminderContract.Event.ChangeEditMessageDialogVisibility(false))

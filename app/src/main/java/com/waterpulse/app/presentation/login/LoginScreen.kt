@@ -5,10 +5,8 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -42,6 +39,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.auth.FacebookAuthHelper
 import com.waterpulse.app.auth.GoogleAuthHelper
+import com.waterpulse.app.presentation.common.Loader
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.login.viewmodel.LoginContract
 import com.waterpulse.app.presentation.login.viewmodel.LoginViewModel
@@ -53,6 +51,7 @@ import com.waterpulse.app.ui.mvi.use
 @Composable
 fun LoginScreen(
     onContinueWithGoogle: () -> Unit,
+    onHomeScreen: ()->Unit,
     onExploreAsGuest: () -> Unit,
     onTermsAndConditions: () -> Unit,
     onPrivacyPolicy: () -> Unit,
@@ -69,6 +68,7 @@ fun LoginScreen(
             ).show()
 
             LoginContract.Effect.OpenNextScreen -> onContinueWithGoogle()
+            LoginContract.Effect.OpenHomeScreen -> onHomeScreen()
         }
     }
     Column(
@@ -128,13 +128,7 @@ fun LoginScreen(
         BottomText(onTermsAndConditions, onPrivacyPolicy)
     }
     if (state.isLoading) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(colorResource(R.color.MainBG).copy(alpha = 0.8f))
-        ) {
-            CircularProgressIndicator(color = colorResource(R.color.ThemeRelatedContent))
-        }
+        Loader()
     }
 }
 

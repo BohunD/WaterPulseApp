@@ -3,10 +3,12 @@ package com.waterpulse.app.data.repository
 import android.content.Context
 import com.waterpulse.app.data.notification.NotificationScheduler
 import com.waterpulse.app.domain.repository.ReminderRepository
+import javax.inject.Inject
 
-class ReminderRepositoryImpl(private val context: Context)
+class ReminderRepositoryImpl @Inject constructor(private val context: Context,
+    private val notificationScheduler : NotificationScheduler)
     : ReminderRepository {
-    private val notificationScheduler = NotificationScheduler(context)
+
     override fun scheduleNotifications(
         startTime: String,
         endTime: String,

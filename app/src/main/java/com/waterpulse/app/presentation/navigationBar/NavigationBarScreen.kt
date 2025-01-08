@@ -151,25 +151,26 @@ fun BottomNavigation(
                 } else {
                     bottomNavItem.inactiveImageId
                 }
-
+                Box(modifier = Modifier.weight(1f).clickable(
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() }
+                ) {
+                    selectedTabIndex = index
+                    when (bottomNavItem) {
+                        is BottomNavItem.HomeScreen -> onHomeScreen()
+                        is BottomNavItem.ReminderScreen -> onReminderScreen()
+                        is BottomNavItem.ProfileScreen -> onProfileScreen()
+                    }
+                }, contentAlignment = Alignment.Center){
                 Icon(
                     painter = painterResource(id = iconId),
                     contentDescription = null,
                     tint = Color.Unspecified,
                     modifier = Modifier
                         .size(28.dp)
-                        .clickable(
-                            indication = null,
-                            interactionSource = remember { MutableInteractionSource() }
-                        ) {
-                            selectedTabIndex = index
-                            when (bottomNavItem) {
-                                is BottomNavItem.HomeScreen -> onHomeScreen()
-                                is BottomNavItem.ReminderScreen -> onReminderScreen()
-                                is BottomNavItem.ProfileScreen -> onProfileScreen()
-                            }
-                        },
+
                 )
+                    }
 
             }
         }

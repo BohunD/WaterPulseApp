@@ -91,7 +91,7 @@ fun TotalDrankSection(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .padding(vertical = 25.dp)
+                .padding(top = 25.dp, bottom = 40.dp)
                 .clip(RoundedCornerShape(46.dp))
                 .background(colorResource(R.color.ThemeRelatedWhiteOnWhite))
                 .border(

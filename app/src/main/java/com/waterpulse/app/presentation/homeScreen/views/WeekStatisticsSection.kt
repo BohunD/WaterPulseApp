@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -84,8 +85,10 @@ fun StatisticsChart(
                 tint = colorResource(R.color.ThemeRelatedContent),
                 modifier = Modifier
                     .padding(start = 16.dp)
-                    .size(24.dp)
+                    .size(36.dp)
+                    .clip(CircleShape)
                     .clickable { onBackBtnClicked() }
+                    .padding(6.dp)
             )
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -115,14 +118,22 @@ fun StatisticsChart(
 
             Icon(painter = painterResource(R.drawable.ic_arrow_next_gray),
                 contentDescription = null,
-                tint = if (nextButtonEnabled) colorResource(R.color.ThemeRelatedContent) else colorResource(R.color.ThemeRelatedTertiary),
+                tint = if (nextButtonEnabled) colorResource(R.color.ThemeRelatedContent) else colorResource(
+                    R.color.ThemeRelatedTertiary
+                ),
                 modifier = Modifier
                     .padding(end = 16.dp)
-                    .size(24.dp)
-                    .clickable {
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .then(
                         if (nextButtonEnabled)
-                            onNextBtnClicked()
-                    }
+                            Modifier.clickable {
+                                onNextBtnClicked()
+                            }
+                        else Modifier
+                    )
+                    .padding(6.dp)
+
             )
         }
 
@@ -150,7 +161,6 @@ fun StatisticsChart(
         }
     }
 }
-
 
 
 @Composable
@@ -190,7 +200,7 @@ fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height((value.second / maxValue * (164-textHeight) + textHeight).dp)
+                        .height((value.second / maxValue * (164 - textHeight) + textHeight).dp)
                         .clip(RoundedCornerShape(8.dp))
                         .then(
                             if (goalAchieved) {

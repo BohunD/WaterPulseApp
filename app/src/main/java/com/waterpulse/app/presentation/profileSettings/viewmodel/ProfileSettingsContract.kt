@@ -9,11 +9,13 @@ interface ProfileSettingsContract {
     @Immutable
     data class State(
         val currentName: String = "",
+        val tempName: String = "",
         val isGoogleConnected: Boolean = false,
         val isFacebookConnected: Boolean = false,
-        val buttonEnabled: Boolean = false,
         val showDeleteAccountBottomSheet: Boolean = false,
-        val showClearDataBottomSheet: Boolean = false
+        val showClearDataBottomSheet: Boolean = false,
+        val showChangeUsernameDialog: Boolean = false,
+        val changeUserNameSaveButtonEnabled: Boolean = true
     )
 
     sealed interface Event{
@@ -26,12 +28,13 @@ interface ProfileSettingsContract {
         data object DeleteAccount: Event
         data class ChangeDeleteAccountBottomSheetVisibility(val visible: Boolean): Event
         data class ChangeClearDataBottomSheetVisibility(val visible: Boolean): Event
+        data class ChangeUsernameDialogVisibility(val visible: Boolean): Event
+        data object DismissUsernameDialog: Event
 
     }
 
     sealed interface Effect{
         data class ShowToast(val message: String): Effect
-        data object CloseScreen : Effect
         data object GoToLogin : Effect
 
     }

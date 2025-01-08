@@ -3,7 +3,6 @@ package com.waterpulse.app.presentation.onboarding
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -24,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -41,35 +39,48 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
+import com.waterpulse.app.presentation.common.Loader
 import com.waterpulse.app.presentation.common.RoundedButton
-import com.waterpulse.app.presentation.common.WavesBox
 import com.waterpulse.app.presentation.onboarding.util.Constants
 import com.waterpulse.app.presentation.onboarding.util.OnboardingPagerItem
 import com.waterpulse.app.presentation.onboarding.viewmodel.OnBoardingContract
 import com.waterpulse.app.presentation.onboarding.viewmodel.OnboardingViewModel
 import com.waterpulse.app.presentation.onboarding.views.PagerIndicator
+import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 
 @Composable
-fun OnboardingScreen(onGetPro: () -> Unit, onSkip: () -> Unit, onNavigationBarScreen: () -> Unit) {
+fun OnboardingScreen(
+    onGetPro: () -> Unit, onSkip: () -> Unit, onNavigationBarScreen: () -> Unit,
+    onEnterNameScreen: () -> Unit, onEnterAgeScreen: () -> Unit,
+    onEnterWeightScreen: () -> Unit, onEnterDailyGoalScreen: () -> Unit,
+) {
     val context = LocalContext.current
     val list = Constants.getOnboardingItems(context)
     val viewModel: OnboardingViewModel = hiltViewModel()
-    val (state, event) = use(viewModel)
+    val (state, event, effect) = use(viewModel)
+
     LaunchedEffect(Unit) {
         event(OnBoardingContract.Event.CheckIfUserIsGuestOrLoggedIn)
     }
-
+    effect.collectInLaunchedEffect {
+        when (it) {
+            OnBoardingContract.Effect.OpenEnterAgeScreen -> onEnterAgeScreen()
+            OnBoardingContract.Effect.OpenEnterDailyGoalScreen -> onEnterDailyGoalScreen()
+            OnBoardingContract.Effect.OpenEnterNameScreen -> onEnterNameScreen()
+            OnBoardingContract.Effect.OpenEnterWeightScreen -> onEnterWeightScreen()
+            OnBoardingContract.Effect.OpenHomeScreen -> onNavigationBarScreen()
+        }
+    }
     LaunchedEffect(state.isGuestOrLoggedIn) {
-        if(state.isGuestOrLoggedIn!=null) {
-            if (state.isGuestOrLoggedIn)
-                onNavigationBarScreen()
+        if (state.isGuestOrLoggedIn != null) {
             delay(500)
             event(OnBoardingContract.Event.HideLoader)
         }
     }
+
     OnboardingContent(list, onGetPro, onSkip)
     if (state.isLoading) {
         Loader()
@@ -230,18 +241,3 @@ internal fun OnboardingButtonsBox(
     }
 }
 
-@Composable
-private fun Loader() {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(colorResource(R.color.ThemeRelatedBG)),
-        contentAlignment = Alignment.Center
-    ) {
-        WavesBox(
-            circleSize = 252.dp, heightPercentage = 0.5f,
-            firstWaveColor = colorResource(R.color.GoalCalculatingWave1),
-            secondWaveColor = colorResource(R.color.GoalCalculatingWave2)
-        )
-    }
-}

@@ -116,7 +116,7 @@ private fun TodayIntakeCircleContent(currentIntake: String, dayGoalIntake: Strin
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = currentIntake + stringResource(R.string.ml),
+                text = currentIntake + " " +stringResource(R.string.ml),
                 style = TextStyle(
                     fontSize = 40.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -127,7 +127,7 @@ private fun TodayIntakeCircleContent(currentIntake: String, dayGoalIntake: Strin
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = stringResource(R.string.slash) + dayGoalIntake + stringResource(R.string.ml),
+                text = stringResource(R.string.slash) + dayGoalIntake + " " + stringResource(R.string.ml),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),

@@ -1,0 +1,35 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="36"
+    android:viewportHeight="36">
+  <path
+      android:pathData="M12,0L24,0A12,12 0,0 1,36 12L36,24A12,12 0,0 1,24 36L12,36A12,12 0,0 1,0 24L0,12A12,12 0,0 1,12 0z">
+    <aapt:attr name="android:fillColor">
+      <gradient 
+          android:startX="0"
+          android:startY="18"
+          android:endX="36"
+          android:endY="18"
+          android:type="linear">
+        <item android:offset="0" android:color="#FFFFE259"/>
+        <item android:offset="1" android:color="#FFFFA751"/>
+      </gradient>
+    </aapt:attr>
+  </path>
+  <path
+      android:pathData="M19.666,12.167C19.666,12.609 19.494,13.01 19.214,13.309L21.4,16.042C21.462,16.119 21.568,16.142 21.656,16.098L23.865,14.993C23.844,14.888 23.833,14.778 23.833,14.667C23.833,13.746 24.579,13 25.5,13C26.42,13 27.166,13.746 27.166,14.667C27.166,15.46 26.612,16.124 25.87,16.292L24.366,24.31C24.237,25 23.635,25.5 22.933,25.5H13.066C12.365,25.5 11.762,25 11.633,24.31L10.13,16.292C9.387,16.124 8.833,15.46 8.833,14.667C8.833,13.746 9.579,13 10.5,13C11.42,13 12.166,13.746 12.166,14.667C12.166,14.778 12.155,14.888 12.134,14.993L14.343,16.098C14.431,16.142 14.538,16.119 14.599,16.042L16.786,13.309C16.505,13.01 16.333,12.609 16.333,12.167C16.333,11.246 17.079,10.5 18,10.5C18.92,10.5 19.666,11.246 19.666,12.167ZM18,22.167C18.92,22.167 19.666,21.42 19.666,20.5C19.666,19.58 18.92,18.833 18,18.833C17.079,18.833 16.333,19.58 16.333,20.5C16.333,21.42 17.079,22.167 18,22.167Z">
+    <aapt:attr name="android:fillColor">
+      <gradient 
+          android:startX="8.833"
+          android:startY="18"
+          android:endX="27.166"
+          android:endY="18"
+          android:type="linear">
+        <item android:offset="0" android:color="#FF152331"/>
+        <item android:offset="1" android:color="#FF000000"/>
+      </gradient>
+    </aapt:attr>
+  </path>
+</vector>

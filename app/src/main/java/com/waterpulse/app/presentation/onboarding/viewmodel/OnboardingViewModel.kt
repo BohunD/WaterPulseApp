@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.onboarding.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waterpulse.app.domain.models.AppSettings
@@ -16,19 +17,19 @@ import javax.inject.Inject
 class OnboardingViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
     private val firebaseRepository: FirebaseDatabaseRepository,
-    ) :
+) :
     ViewModel(),
     UnidirectionalViewModel<OnBoardingContract.State, OnBoardingContract.Event, OnBoardingContract.Effect> by mvi(
         OnBoardingContract.State(),
     ) {
 
-    override fun event(event: OnBoardingContract.Event) = when(event) {
+    override fun event(event: OnBoardingContract.Event) = when (event) {
         OnBoardingContract.Event.CheckIfUserIsGuestOrLoggedIn -> {
             checkIfUserIsGuestOrLoggedIn()
         }
 
         OnBoardingContract.Event.HideLoader -> {
-            updateUiState { copy(isLoading =false) }
+            updateUiState { copy(isLoading = false) }
         }
     }
 
@@ -36,27 +37,50 @@ class OnboardingViewModel @Inject constructor(
         viewModelScope.launch {
             try {
 
-                updateUiState{copy(isLoading = true)}
+                updateUiState { copy(isLoading = true) }
                 val isLoggedIn = firebaseRepository.isUserLoggedIn()
                 val user = databaseRepository.getUser()
                 val isGuest = user?.userType == UserType.GUEST
 
                 if (isLoggedIn) {
                     syncFirebaseRecordsWithLocalDatabase()
-                }else{
-                    if( databaseRepository.getAppSettings() == null)
+                } else {
+                    if (databaseRepository.getAppSettings() == null)
                         saveAppSettingsToDb()
                 }
+                Log.e("CHECK", "user!=null: ${user != null}||isLoggedIn: ${isLoggedIn}")
+                if (user != null || isLoggedIn)
+                    checkUserHasAllData()
 
-                updateUiState{copy(isGuestOrLoggedIn = isLoggedIn || isGuest)}
+                updateUiState { copy(isGuestOrLoggedIn = isLoggedIn || isGuest) }
 
-            }catch (e:Exception){
+            } catch (e: Exception) {
                 e.printStackTrace()
             }
         }
     }
 
-    private suspend fun saveAppSettingsToDb(){
+    private fun checkUserHasAllData() {
+        viewModelScope.launch {
+            if (databaseRepository.getUser()?.username.isNullOrEmpty()) {
+                emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterNameScreen)
+                Log.e("SIDE EFFECT1", "openEnterName")
+            } else if (databaseRepository.getUser()?.age == null || databaseRepository.getUser()?.age == 0) {
+                emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterAgeScreen)
+                Log.e("SIDE EFFECT2", "openEnterAge")
+            } else if (databaseRepository.getUser()?.weight == null || databaseRepository.getUser()?.weight == 0) {
+                emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterWeightScreen)
+                Log.e("SIDE EFFECT3", "openEnterWeight")
+            } else if (databaseRepository.getUser()?.dailyGoal == null || databaseRepository.getUser()?.dailyGoal == 0) {
+                emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterDailyGoalScreen)
+                Log.e("SIDE EFFECT4", "openEnterDailyGoal")
+            } else {
+                emitSideEffect(effect = OnBoardingContract.Effect.OpenHomeScreen)
+            }
+        }
+    }
+
+    private suspend fun saveAppSettingsToDb() {
         val appSettings = AppSettings(
             id = 1,
             notificationsEnabled = true,
@@ -75,11 +99,11 @@ class OnboardingViewModel @Inject constructor(
 
     private suspend fun syncFirebaseRecordsWithLocalDatabase() {
         try {
-            updateUiState{copy(isLoading = true)}
+            updateUiState { copy(isLoading = true) }
             val firebaseRecords = firebaseRepository.getRecords()
             val user = firebaseRepository.getUserInfo()
             val settings = firebaseRepository.getAppSettings()
-            if(settings==null && databaseRepository.getAppSettings() == null)
+            if (settings == null && databaseRepository.getAppSettings() == null)
                 saveAppSettingsToDb()
             firebaseRecords.forEach { record ->
                 databaseRepository.addRecord(record)

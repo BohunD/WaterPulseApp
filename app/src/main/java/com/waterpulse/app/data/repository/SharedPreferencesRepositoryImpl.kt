@@ -1,13 +1,17 @@
 package com.waterpulse.app.data.repository
 
 import android.content.SharedPreferences
+import android.util.Log
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
+import javax.inject.Inject
+import javax.inject.Singleton
 
-
-class SharedPreferencesRepositoryImpl(private val sharedPreferences: SharedPreferences): SharedPreferencesRepository {
+@Singleton
+class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPreferences: SharedPreferences): SharedPreferencesRepository {
     companion object {
         private const val DEFAULT_WATER_VOLUME_KEY = "default_water_volume"
         private const val APP_THEME_KEY = "app_theme_key"
+        private const val NEXT_REMINDER_KEY = "next_reminder_key"
         private const val APP_THEME_AUTO = -1
     }
 
@@ -31,6 +35,22 @@ class SharedPreferencesRepositoryImpl(private val sharedPreferences: SharedPrefe
             themeName
         } catch (e: IllegalArgumentException) {
             APP_THEME_AUTO
+        }
+    }
+
+    override fun saveNextReminder(reminder: Long) {
+        sharedPreferences.edit().putLong(NEXT_REMINDER_KEY, reminder).apply()
+        Log.d("SAVE_SHARED", reminder.toString())
+    }
+
+    override fun getNextReminder(): Long {
+        val reminder = sharedPreferences.getLong(NEXT_REMINDER_KEY, 0)
+        return try {
+            Log.d("GET_SHARED", reminder.toString())
+            reminder
+        } catch (e: IllegalArgumentException) {
+            Log.d("GET_SHARED_CATCh", e.message.toString())
+            0
         }
     }
 

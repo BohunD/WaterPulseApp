@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.waterpulse.app.data.notification.NotificationScheduler
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
@@ -18,12 +19,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.temporal.TemporalAdjusters
+import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
 
@@ -44,6 +47,7 @@ class HomeScreenViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
     private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
     private val sharedPreferencesRepository: SharedPreferencesRepository,
+    private val notificationScheduler: NotificationScheduler,
 ) : ViewModel(),
     UnidirectionalViewModel<HomeScreenContract.State, HomeScreenContract.Event, HomeScreenContract.Effect> by mvi(
         HomeScreenContract.State(),
@@ -104,6 +108,18 @@ class HomeScreenViewModel @Inject constructor(
         is HomeScreenContract.Event.SetHalfGoalAchievedVisibility -> {
             updateUiState { copy(showHalfGoalAchieved = event.visible) }
         }
+
+        HomeScreenContract.Event.CancelNextReminder -> {
+            cancelAndRescheduleReminder()
+        }
+
+        is HomeScreenContract.Event.ShowRemoveReminderBottomSheet -> {
+            updateUiState { copy(showRemoveReminderBottomSheet = event.visible) }
+        }
+
+        HomeScreenContract.Event.UpdateNextReminder -> {
+            updateNextReminder()
+        }
     }
 
     init {
@@ -133,6 +149,37 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
+    private fun cancelAndRescheduleReminder(
+    ) {
+        viewModelScope.launch {
+            val appSettings = databaseRepository.getAppSettings()
+            val startTime = appSettings?.notificationsStart ?: ""
+            val endTime = appSettings?.notificationsEnd ?: ""
+            val interval = appSettings?.notificationsIntervalMillis ?: 0L
+            val customMessage = appSettings?.customNotificationMessage ?: ""
+            val soundUri = appSettings?.selectedSoundJson ?: ""
+            notificationScheduler.cancelAndRescheduleNotification(
+                startTime = startTime,
+                endTime = endTime,
+                intervalMillis = interval,
+                customMessage = customMessage,
+                soundUri = soundUri
+            )
+            updateUiState {
+                copy(nextReminderTime = convertMillisToTimeString(sharedPreferencesRepository.getNextReminder()))
+            }
+        }
+
+
+    }
+
+    private fun convertMillisToTimeString(millis: Long): String {
+        val date = Date(millis)
+        val format = SimpleDateFormat("hh:mm a", Locale.getDefault())
+        return format.format(date)
+    }
+
+
     private suspend fun getDailyDrank(): Int {
         val records = databaseRepository.getRecordsForDay(today)
         return records.sumOf { it.volume }
@@ -141,7 +188,10 @@ class HomeScreenViewModel @Inject constructor(
     private suspend fun getWeeklyDrank(): Int {
         val (startOfWeek, endOfWeek) = getWeekRange(today)
         val records =
-            databaseRepository.getRecordsForWeek(startOfWeek.toString(), endOfWeek.plusDays(1).toString())
+            databaseRepository.getRecordsForWeek(
+                startOfWeek.toString(),
+                endOfWeek.plusDays(1).toString()
+            )
         return records.sumOf { it.volume }
     }
 
@@ -160,6 +210,93 @@ class HomeScreenViewModel @Inject constructor(
         return records?.sumOf { it.volume } ?: 0
     }
 
+    private fun getInfoFromDB() {
+        Log.d("GET_FROM_DB","")
+        viewModelScope.launch {
+            val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
+            val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
+
+            try {
+                val user = userDeferred.await()
+                val allRecords = recordsDeferred.await()
+
+                val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+
+                val todayRecords = allRecords?.filter { record ->
+                    try {
+                        val recordDate = LocalDateTime.parse(record.dateTime, formatter)
+                        recordDate.year == today.year &&
+                                recordDate.month == today.month &&
+                                recordDate.dayOfMonth == today.dayOfMonth
+                    } catch (e: DateTimeParseException) {
+                        e.printStackTrace()
+                        false
+                    }
+                }?.sortedByDescending { record ->
+                    LocalDateTime.parse(record.dateTime, formatter)
+                }
+
+                todayRecords?.let { records ->
+                    updateUiState {
+                        copy(
+                            todayIntakesList = records
+                        )
+                    }
+                }
+
+                val currentIntake = todayRecords?.sumOf { it.volume } ?: 0
+                val dailyGoal = user?.dailyGoal ?: 0
+
+                var currentPercentage = if (dailyGoal > 0) {
+                    currentIntake.toFloat() / dailyGoal.toFloat()
+                } else {
+                    0f
+                }
+
+                if (currentPercentage >= 1f) {
+                    currentPercentage = 1f
+                }
+                val dbHasRecords = databaseRepository.hasRecords()
+                updateUiState { copy(dbHasRecords = dbHasRecords) }
+
+                if (todayRecords?.isNotEmpty() == true) {
+                    updateUiState {
+                        copy(
+                            goalIntake = formatNumberWithSpaces(dailyGoal.toString()),
+                            currentIntake = formatNumberWithSpaces(currentIntake.toString()),
+                            animationPercentage = currentPercentage,
+                            backButtonLocked = state.value.currentSessionSavedIntakes.isEmpty(),
+                        )
+                    }
+                } else {
+                    updateUiState {
+                        copy(
+                            goalIntake = dailyGoal.toString(),
+                            currentIntake = "0",
+                            animationPercentage = 0f,
+                        )
+                    }
+                }
+                if (state.value.currentIntake.isNotEmpty() && state.value.goalIntake.isNotEmpty())
+                    manageGoalDialogVisibility()
+                getRecordsForWeek(today)
+                getTotalDrank(state.value.selectedPeriod)
+
+                updateNextReminder()
+
+
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    private fun updateNextReminder() {
+        val nextReminder = sharedPreferencesRepository.getNextReminder()
+        updateUiState {
+            copy(nextReminderTime = convertMillisToTimeString(nextReminder))
+        }
+    }
 
     private fun showPreviousWeekStatistics() {
         state.value.currentStatisticsDay?.let { currentDay ->
@@ -206,7 +343,10 @@ class HomeScreenViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val records =
-                    databaseRepository.getRecordsForWeek(firstDay.toString(), lastDay.plusDays(1).toString())
+                    databaseRepository.getRecordsForWeek(
+                        firstDay.toString(),
+                        lastDay.plusDays(1).toString()
+                    )
 
                 val daysOfWeek = listOf("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su")
 
@@ -299,85 +439,9 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
-    private fun getInfoFromDB() {
-        viewModelScope.launch {
-            val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
-            val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
-
-            try {
-                val user = userDeferred.await()
-                val allRecords = recordsDeferred.await()
-
-                val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-
-                val todayRecords = allRecords?.filter { record ->
-                    try {
-                        val recordDate = LocalDateTime.parse(record.dateTime, formatter)
-                        recordDate.year == today.year &&
-                                recordDate.month == today.month &&
-                                recordDate.dayOfMonth == today.dayOfMonth
-                    } catch (e: DateTimeParseException) {
-                        e.printStackTrace()
-                        false
-                    }
-                }?.sortedByDescending { record ->
-                    LocalDateTime.parse(record.dateTime, formatter)
-                }
-
-                todayRecords?.let { records ->
-                    updateUiState {
-                        copy(
-                            todayIntakesList = records
-                        )
-                    }
-                }
-
-                val currentIntake = todayRecords?.sumOf { it.volume } ?: 0
-                val dailyGoal = user?.dailyGoal ?: 0
-
-                var currentPercentage = if (dailyGoal > 0) {
-                    currentIntake.toFloat() / dailyGoal.toFloat()
-                } else {
-                    0f
-                }
-
-                if (currentPercentage >= 1f) {
-                    currentPercentage = 1f
-                }
-                val dbHasRecords = databaseRepository.hasRecords()
-                updateUiState { copy(dbHasRecords = dbHasRecords) }
-
-                if (todayRecords?.isNotEmpty() == true) {
-                    updateUiState {
-                        copy(
-                            goalIntake = formatNumberWithSpaces(dailyGoal.toString()),
-                            currentIntake = formatNumberWithSpaces(currentIntake.toString()),
-                            animationPercentage = currentPercentage,
-                            backButtonLocked = state.value.currentSessionSavedIntakes.isEmpty(),
-                        )
-                    }
-                } else {
-                    updateUiState {
-                        copy(
-                            goalIntake = dailyGoal.toString(),
-                            currentIntake = "0",
-                            animationPercentage = 0f,
-                        )
-                    }
-                }
-                if(state.value.currentIntake.isNotEmpty() && state.value.goalIntake.isNotEmpty())
-                    manageGoalDialogVisibility()
-                getRecordsForWeek(today)
-                getTotalDrank(state.value.selectedPeriod)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
-
-    }
 
     private fun manageGoalDialogVisibility() {
-        if( state.value.showFullGoalAchieved == null) {
+        if (state.value.showFullGoalAchieved == null) {
             if (state.value.currentIntake.replace(" ", "")
                     .toInt() >= (state.value.goalIntake.replace(" ", "")
                     .toInt())

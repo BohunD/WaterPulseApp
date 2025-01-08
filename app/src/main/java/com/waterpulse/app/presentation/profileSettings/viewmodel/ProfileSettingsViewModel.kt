@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.profileSettings.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.AuthCredential
@@ -32,12 +33,15 @@ class ProfileSettingsViewModel @Inject constructor(
         ProfileSettingsContract.Event.ClearData -> {
             clearData()
         }
+
         ProfileSettingsContract.Event.DeleteAccount -> {
             deleteAccount()
         }
+
         is ProfileSettingsContract.Event.SetName -> {
-            updateUiState { copy(currentName = event.name) }
+            updateUiState { copy(tempName = event.name, changeUserNameSaveButtonEnabled = event.name.length>=2) }
         }
+
         ProfileSettingsContract.Event.SaveName -> {
             saveName()
         }
@@ -49,6 +53,7 @@ class ProfileSettingsViewModel @Inject constructor(
         ProfileSettingsContract.Event.UnlinkFacebook -> {
             unlinkFacebook()
         }
+
         ProfileSettingsContract.Event.UnlinkGoogle -> {
             unlinkGoogle()
         }
@@ -56,8 +61,27 @@ class ProfileSettingsViewModel @Inject constructor(
         is ProfileSettingsContract.Event.ChangeClearDataBottomSheetVisibility -> {
             updateUiState { copy(showClearDataBottomSheet = event.visible) }
         }
+
         is ProfileSettingsContract.Event.ChangeDeleteAccountBottomSheetVisibility -> {
             updateUiState { copy(showDeleteAccountBottomSheet = event.visible) }
+        }
+
+        is ProfileSettingsContract.Event.ChangeUsernameDialogVisibility -> {
+            updateUiState {
+                copy(
+                    showChangeUsernameDialog = event.visible,
+                )
+            }
+
+        }
+
+        ProfileSettingsContract.Event.DismissUsernameDialog -> {
+            updateUiState {
+                copy(
+                    showChangeUsernameDialog = false,
+                    tempName = state.value.currentName
+                )
+            }
         }
     }
 
@@ -66,40 +90,40 @@ class ProfileSettingsViewModel @Inject constructor(
         checkProviders()
     }
 
-    private fun clearData(){
+    private fun clearData() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 databaseRepository.deleteAllRecords()
                 firebaseDatabaseRepository.deleteAllRecords()
-            }catch (e:Exception){
+            } catch (e: Exception) {
                 e.printStackTrace()
             }
         }
     }
 
-    private fun linkWithCredentials(credential: AuthCredential){
+    private fun linkWithCredentials(credential: AuthCredential) {
         viewModelScope.launch(Dispatchers.IO) {
             authenticationRepository.linkWithCredential(credential)
             checkProviders()
         }
     }
 
-    private fun unlinkFacebook(){
+    private fun unlinkFacebook() {
         viewModelScope.launch(Dispatchers.IO) {
             if (authenticationRepository.isGoogleConnected() && authenticationRepository.isFacebookConnected()) {
                 authenticationRepository.unlink(FacebookAuthProvider.PROVIDER_ID)
-            } else  if(authenticationRepository.isFacebookConnected() && !authenticationRepository.isGoogleConnected()){
+            } else if (authenticationRepository.isFacebookConnected() && !authenticationRepository.isGoogleConnected()) {
                 emitSideEffect(ProfileSettingsContract.Effect.ShowToast("Can not unlink. You need to have more than 1 connected provider"))
             }
             checkProviders()
         }
     }
 
-    private fun unlinkGoogle(){
+    private fun unlinkGoogle() {
         viewModelScope.launch(Dispatchers.IO) {
             if (authenticationRepository.isFacebookConnected() && authenticationRepository.isGoogleConnected()) {
                 authenticationRepository.unlink(GoogleAuthProvider.PROVIDER_ID)
-            } else if(!authenticationRepository.isFacebookConnected() && authenticationRepository.isGoogleConnected()){
+            } else if (!authenticationRepository.isFacebookConnected() && authenticationRepository.isGoogleConnected()) {
                 emitSideEffect(ProfileSettingsContract.Effect.ShowToast("Can not unlink. You need to have more than 1 connected provider"))
             }
             checkProviders()
@@ -109,19 +133,24 @@ class ProfileSettingsViewModel @Inject constructor(
     private fun saveName() {
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
+            Log.e("SAVE_NAME", user.toString())
             user?.let {
-                databaseRepository.updateUser(it.copy(username = state.value.currentName))
-                firebaseDatabaseRepository.saveUserInfo(it)
+                databaseRepository.updateUser(it.copy(username = state.value.tempName))
+                firebaseDatabaseRepository.saveUserInfo(it.copy(username = state.value.tempName))
             }
-            emitSideEffect(ProfileSettingsContract.Effect.CloseScreen)
+            Log.e("SAVE_NAME2", user.toString())
+
+            getName()
         }
     }
 
-    private fun getName(){
+
+    private fun getName() {
         viewModelScope.launch(Dispatchers.IO) {
             val currentName = databaseRepository.getUser()?.username
+            Log.e("CURRENT_NAME", currentName.toString())
             currentName?.let {
-                updateUiState{copy(currentName = currentName)}
+                updateUiState { copy(currentName = currentName, tempName = currentName) }
             }
         }
     }
@@ -135,7 +164,7 @@ class ProfileSettingsViewModel @Inject constructor(
         }
     }
 
-    private fun deleteAccount(){
+    private fun deleteAccount() {
         viewModelScope.launch {
             firebaseDatabaseRepository.deleteAllUserData()
             databaseRepository.clearLocalDB()
@@ -144,7 +173,6 @@ class ProfileSettingsViewModel @Inject constructor(
             emitSideEffect(ProfileSettingsContract.Effect.GoToLogin)
         }
     }
-
 
 
 }

@@ -17,6 +17,10 @@ interface OnBoardingContract {
     }
 
     sealed interface Effect{
-
+        data object OpenHomeScreen: Effect
+        data object OpenEnterNameScreen: Effect
+        data object OpenEnterAgeScreen: Effect
+        data object OpenEnterWeightScreen: Effect
+        data object OpenEnterDailyGoalScreen: Effect
     }
 }

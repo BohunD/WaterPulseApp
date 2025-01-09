@@ -2,6 +2,7 @@ package com.waterpulse.app.presentation.homeScreen
 
 import android.annotation.SuppressLint
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -44,9 +45,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -74,6 +75,7 @@ import com.waterpulse.app.presentation.homeScreen.views.StatisticsChart
 import com.waterpulse.app.presentation.homeScreen.views.TodayIntakeCircle
 import com.waterpulse.app.presentation.homeScreen.views.TotalDrankSection
 import com.waterpulse.app.presentation.util.gradientBackground
+import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
 import java.time.LocalDateTime
 
@@ -81,8 +83,15 @@ import java.time.LocalDateTime
 @Composable
 fun HomeScreen() {
     val viewModel: HomeScreenViewModel = hiltViewModel()
-    val (state, event) = use(viewModel)
-
+    val (state, event, effect) = use(viewModel)
+    val context = LocalContext.current
+    effect.collectInLaunchedEffect {
+        when (it) {
+            is HomeScreenContract.Effect.ShowToast -> {
+                Toast.makeText(context, it.text, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
     val gradientBgColors =
         listOf(colorResource(R.color.GradientFullBlue1), colorResource(R.color.GradientFullBlue2))
 

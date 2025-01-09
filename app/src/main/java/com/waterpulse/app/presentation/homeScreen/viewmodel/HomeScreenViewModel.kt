@@ -23,6 +23,7 @@ import java.text.SimpleDateFormat
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.temporal.TemporalAdjusters
@@ -469,7 +470,19 @@ class HomeScreenViewModel @Inject constructor(
         val currentDateTime = LocalDateTime.now()
         val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
         val formattedDateTime = currentDateTime.format(formatter)
+
         viewModelScope.launch(Dispatchers.IO) {
+            val nextReminderTimeMillis = sharedPreferencesRepository.getNextReminder()
+            val currentInterval = databaseRepository.getAppSettings()?.notificationsIntervalMillis
+            val now = LocalDateTime.now()
+            val nowMillis = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            val cancelRule = currentInterval?.div(4)
+            cancelRule?.let{
+                if(nextReminderTimeMillis-nowMillis<=cancelRule) {
+                    cancelAndRescheduleReminder()
+                    emitSideEffect(HomeScreenContract.Effect.ShowToast("The next reminder has been canceled. Water intake recorded"))
+                }
+            }
             val record = Record(
                 id = 0, volume = intake, dateTime = formattedDateTime
             )

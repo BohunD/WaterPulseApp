@@ -65,7 +65,8 @@ fun ProfileScreen(
     onSetupDailyGoal: () -> Unit,
     onProfileSettingsScreen: () -> Unit,
     onLogout: () -> Unit,
-    onRegistration: ()->Unit
+    onRegistration: ()->Unit,
+    onGetPro:()->Unit
 ) {
     val viewModel: ProfileScreenViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
@@ -108,7 +109,7 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.size(16.dp))
             if (state.user.subscriptionType != SubscriptionType.PAID) {
                GetProButton {
-
+                    onGetPro()
                 }
             }
         } else {

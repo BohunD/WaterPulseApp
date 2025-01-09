@@ -14,11 +14,12 @@ fun NavController.navigateToNavigationBar(startRoute: String = HOME_SCREEN_ROUTE
     navigate("navigation_bar/$startRoute")
 
 fun NavGraphBuilder.navigationBarScreen(
-    onSetupDailyGoal: ()->Unit,
-    onProfileSettingsScreen: ()->Unit,
-    onLogOut:()->Unit,
-    onRegistration: ()->Unit,
-    onSounds: ()->Unit,
+    onSetupDailyGoal: () -> Unit,
+    onProfileSettingsScreen: () -> Unit,
+    onLogOut: () -> Unit,
+    onRegistration: () -> Unit,
+    onSounds: () -> Unit,
+    onGetPro: () -> Unit,
 ) {
     composable(
         route = NAVIGATION_BAR_ROUTE,
@@ -27,6 +28,14 @@ fun NavGraphBuilder.navigationBarScreen(
         )
     ) {
         val startRoute = it.arguments?.getString(START_ROUTE) ?: HOME_SCREEN_ROUTE
-        NavigationBarScreen(startRoute, onSetupDailyGoal, onProfileSettingsScreen, onLogOut, onRegistration, onSounds)
+        NavigationBarScreen(
+            startRoute,
+            onSetupDailyGoal,
+            onProfileSettingsScreen,
+            onLogOut,
+            onRegistration,
+            onSounds,
+            onGetPro
+        )
     }
 }

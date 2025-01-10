@@ -1,6 +1,7 @@
 [versions]
 agp = "8.7.3"
 appcompatVersion = "1.7.0"
+billingKtx = "7.1.1"
 coreSplashscreen = "1.0.1"
 credentials = "1.3.0"
 facebookAndroidSdk = "17.0.2"
@@ -31,6 +32,7 @@ pagingRuntimeKtx = "3.3.4"
 roomRuntime = "2.6.1"
 googleid = "1.1.1"
 datastoreCoreAndroid = "1.1.1"
+runtimeLivedata = "1.7.6"
 
 
 
@@ -44,6 +46,7 @@ androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref =
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "roomRuntime" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "roomRuntime" }
 appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompatVersion" }
+billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "billingKtx" }
 dagger-hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hiltCompiler" }
 facebook-android-sdk = { module = "com.facebook.android:facebook-android-sdk", version.ref = "facebookAndroidSdk" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
@@ -77,6 +80,7 @@ hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref
 googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleid" }
 androidx-datastore-core-android = { group = "androidx.datastore", name = "datastore-core-android", version.ref = "datastoreCoreAndroid" }
 lottie-compose = { module = "com.airbnb.android:lottie-compose", version.ref = "lottieCompose" }
+androidx-runtime-livedata = { group = "androidx.compose.runtime", name = "runtime-livedata", version.ref = "runtimeLivedata" }
 
 
 [plugins]

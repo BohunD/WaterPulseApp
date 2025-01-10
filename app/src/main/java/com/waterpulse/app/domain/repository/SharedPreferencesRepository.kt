@@ -16,4 +16,8 @@ interface SharedPreferencesRepository {
     fun getNextReminder(): Long
 
     fun setDefaultData()
+
+    fun setIsPurchased(purchased: Boolean)
+
+    fun getIsPurchased(): Boolean
 }

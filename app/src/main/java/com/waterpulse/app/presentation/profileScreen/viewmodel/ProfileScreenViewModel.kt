@@ -143,7 +143,7 @@ class ProfileScreenViewModel @Inject constructor(
     private suspend fun clearAppSettings(){
         val appSettings = AppSettings(
             id = 1,
-            notificationsEnabled = true,
+            notificationsEnabled = false,
             notificationsIntervalMillis = 0L,
             notificationsStart = "",
             notificationsEnd = "",

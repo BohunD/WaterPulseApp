@@ -1,5 +1,11 @@
 package com.waterpulse.app.presentation.onboarding
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +43,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.Loader
@@ -65,6 +72,19 @@ fun OnboardingScreen(
     LaunchedEffect(Unit) {
         event(OnBoardingContract.Event.CheckIfUserIsGuestOrLoggedIn)
     }
+    val requestPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = { isGranted ->
+            if (isGranted) {
+                event(OnBoardingContract.Event.EnableNotifications(true))
+            } else {
+                event(OnBoardingContract.Event.EnableNotifications(false))
+                Toast.makeText(context, "Permission denied for notifications", Toast.LENGTH_SHORT)
+                    .show()
+            }
+            event(OnBoardingContract.Event.CheckIfUserHasAllData)
+        }
+    )
     effect.collectInLaunchedEffect {
         when (it) {
             OnBoardingContract.Effect.OpenEnterAgeScreen -> onEnterAgeScreen()
@@ -72,14 +92,33 @@ fun OnboardingScreen(
             OnBoardingContract.Effect.OpenEnterNameScreen -> onEnterNameScreen()
             OnBoardingContract.Effect.OpenEnterWeightScreen -> onEnterWeightScreen()
             OnBoardingContract.Effect.OpenHomeScreen -> onNavigationBarScreen()
+            OnBoardingContract.Effect.RequestPermission -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val permission = Manifest.permission.POST_NOTIFICATIONS
+                    if (ContextCompat.checkSelfPermission(
+                            context,
+                            permission
+                        ) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        requestPermissionLauncher.launch(permission)
+                    }else{
+                        event(OnBoardingContract.Event.CheckIfUserHasAllData)
+
+                    }
+                }else{
+                    event(OnBoardingContract.Event.CheckIfUserHasAllData)
+                }
+            }
         }
     }
-    LaunchedEffect(state.isGuestOrLoggedIn) {
-        if (state.isGuestOrLoggedIn != null) {
+    LaunchedEffect(state.permissionChecked) {
+        if (state.isGuestOrLoggedIn != null&& state.permissionChecked) {
             delay(500)
             event(OnBoardingContract.Event.HideLoader)
         }
     }
+
+
 
     OnboardingContent(list, onGetPro, onSkip)
     if (state.isLoading) {

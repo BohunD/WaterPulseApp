@@ -31,6 +31,18 @@ class OnboardingViewModel @Inject constructor(
         OnBoardingContract.Event.HideLoader -> {
             updateUiState { copy(isLoading = false) }
         }
+
+        is OnBoardingContract.Event.EnableNotifications -> enableNotifications(event.enabled)
+        OnBoardingContract.Event.CheckIfUserHasAllData -> {
+            checkUserHasAllData()
+        }
+    }
+
+    private fun enableNotifications(enabled: Boolean) {
+        viewModelScope.launch {
+            val appSettings = databaseRepository.getAppSettings()
+            appSettings?.let { databaseRepository.addAppSettings(it.copy(notificationsEnabled = enabled)) }
+        }
     }
 
     private fun checkIfUserIsGuestOrLoggedIn() {
@@ -49,10 +61,15 @@ class OnboardingViewModel @Inject constructor(
                         saveAppSettingsToDb()
                 }
                 Log.e("CHECK", "user!=null: ${user != null}||isLoggedIn: ${isLoggedIn}")
-                if (user != null || isLoggedIn)
-                    checkUserHasAllData()
-
-                updateUiState { copy(isGuestOrLoggedIn = isLoggedIn || isGuest) }
+                if (user != null || isLoggedIn) {
+                    val notificationsEnabled = databaseRepository.getAppSettings()?.notificationsEnabled
+                    if(notificationsEnabled == true)
+                        emitSideEffect(OnBoardingContract.Effect.RequestPermission)
+                    else{
+                        checkUserHasAllData()
+                    }
+                }
+                updateUiState { copy(isGuestOrLoggedIn = isLoggedIn || isGuest, notificationsEnabled = notificationsEnabled) }
 
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -61,6 +78,9 @@ class OnboardingViewModel @Inject constructor(
     }
 
     private fun checkUserHasAllData() {
+        updateUiState {
+            copy(permissionChecked =  true)
+        }
         viewModelScope.launch {
             if (databaseRepository.getUser()?.username.isNullOrEmpty()) {
                 emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterNameScreen)
@@ -83,7 +103,7 @@ class OnboardingViewModel @Inject constructor(
     private suspend fun saveAppSettingsToDb() {
         val appSettings = AppSettings(
             id = 1,
-            notificationsEnabled = true,
+            notificationsEnabled = false,
             notificationsIntervalMillis = 0L,
             notificationsStart = "",
             notificationsEnd = "",

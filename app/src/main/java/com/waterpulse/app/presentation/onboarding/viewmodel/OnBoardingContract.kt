@@ -8,11 +8,15 @@ interface OnBoardingContract {
     data class State(
         val isGuestOrLoggedIn: Boolean? = null,
         val isLoading: Boolean = true,
+        val notificationsEnabled: Boolean = false,
+        val permissionChecked: Boolean = false,
     )
 
     sealed interface Event {
         data object CheckIfUserIsGuestOrLoggedIn : Event
         data object HideLoader : Event
+        data object CheckIfUserHasAllData : Event
+        data class EnableNotifications(val enabled: Boolean) : Event
 
     }
 
@@ -22,5 +26,6 @@ interface OnBoardingContract {
         data object OpenEnterAgeScreen: Effect
         data object OpenEnterWeightScreen: Effect
         data object OpenEnterDailyGoalScreen: Effect
+        data object RequestPermission: Effect
     }
 }

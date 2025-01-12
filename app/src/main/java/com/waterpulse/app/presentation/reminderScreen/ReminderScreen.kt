@@ -1,7 +1,13 @@
 package com.waterpulse.app.presentation.reminderScreen
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.net.Uri
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -41,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Sound
@@ -56,6 +63,7 @@ import com.waterpulse.app.presentation.reminderScreen.views.ScheduleColumn
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.use
 
+
 @Composable
 fun ReminderScreen(
     onSounds: () -> Unit,
@@ -69,6 +77,16 @@ fun ReminderScreen(
     LaunchedEffect(Unit) {
         event(ReminderContract.Event.GetInfoFromDb)
     }
+    val requestPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = { isGranted ->
+            if (isGranted) {
+                event(ReminderContract.Event.EnableNotifications(true))
+            } else {
+                Toast.makeText(context, "Permission denied for notifications", Toast.LENGTH_SHORT).show()
+            }
+        }
+    )
 
     val playSound: () -> Unit = {
         if (mediaPlayer?.isPlaying == true) {
@@ -150,9 +168,21 @@ fun ReminderScreen(
                     isChecked = state.notificationsEnabled,
                     thumbColor = Color.White,
                     onCheckedChange = { isChecked ->
-                        event(
-                            ReminderContract.Event.EnableNotifications(isChecked)
-                        )
+                        if (isChecked) {
+
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                val permission = Manifest.permission.POST_NOTIFICATIONS
+                                if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
+                                    event(ReminderContract.Event.EnableNotifications(true))
+                                } else {
+                                    requestPermissionLauncher.launch(permission)
+                                }
+                            } else {
+                                event(ReminderContract.Event.EnableNotifications(true))
+                            }
+                        } else {
+                            event(ReminderContract.Event.EnableNotifications(false))
+                        }
                     })
             }
         }
@@ -196,6 +226,7 @@ fun ReminderScreen(
         )
     }
 }
+
 
 
 @Composable

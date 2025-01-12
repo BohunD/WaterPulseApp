@@ -12,6 +12,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val DEFAULT_WATER_VOLUME_KEY = "default_water_volume"
         private const val APP_THEME_KEY = "app_theme_key"
         private const val NEXT_REMINDER_KEY = "next_reminder_key"
+        private const val IS_PURCHASED_KEY = "is_purchased_key"
         private const val GOAL_ACHIEVED_DATE_KEY = "goal_achieved_key"
         private const val HALF_GOAL_ACHIEVED_DATE_KEY = "half_goal_achieved_key"
         private const val APP_THEME_AUTO = -1
@@ -91,6 +92,19 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         saveDefaultWaterVolume(150)
         saveAppTheme(APP_THEME_AUTO)
     }
+
+    override fun setIsPurchased(purchased: Boolean) {
+        sharedPreferences.edit().putBoolean(IS_PURCHASED_KEY, purchased).apply()
+    }
+
+    override fun getIsPurchased(): Boolean {
+        val isPurchased = sharedPreferences.getBoolean(IS_PURCHASED_KEY, false)
+        return try {
+            isPurchased
+        } catch (e: IllegalArgumentException) {
+            Log.d("GET_SHARED_CATCh", e.message.toString())
+            false
+        }    }
 
 
 }

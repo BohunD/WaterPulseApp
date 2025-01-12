@@ -1,0 +1,489 @@
+package com.waterpulse.app.presentation.joinPro
+
+import android.app.Activity
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowInsetsCompat
+import com.waterpulse.app.R
+import com.waterpulse.app.presentation.util.gradientBackground
+
+@Composable
+fun JoinProScreen(
+    onClose: () -> Unit,
+    onStart: ()->Unit,
+) {
+/*    val activity = LocalContext.current as? Activity
+    val viewModel: JoinProViewModel = hiltViewModel()*/
+
+    val activity = LocalContext.current as? Activity
+    val chooseSubscription = remember(activity) { activity?.let { ChooseSubscription(it) } }
+
+    // Initialize billing client
+    LaunchedEffect(chooseSubscription) {
+        chooseSubscription?.billingSetup()
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colorResource(R.color.ThemeRelatedBG)),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+
+        Image(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .clip(RoundedCornerShape(bottomEnd = 24.dp, bottomStart = 24.dp)),
+            painter = painterResource(R.drawable.join_pro_gradient),
+            contentDescription = null,
+            contentScale = ContentScale.FillBounds
+
+        )
+        Spacer(modifier = Modifier.weight(3f))
+    }
+    val statusBarHeight = with(LocalDensity.current) {
+        WindowInsetsCompat.toWindowInsetsCompat(
+            LocalView.current.rootView.rootWindowInsets
+        ).systemWindowInsetTop.toDp()
+    }
+    val bottomBarHeight = with(LocalDensity.current) {
+        WindowInsetsCompat.toWindowInsetsCompat(
+            LocalView.current.rootView.rootWindowInsets
+        ).systemWindowInsetBottom.toDp()
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(modifier = Modifier.weight(10f))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = statusBarHeight)
+        ) {
+            Box(
+                modifier = Modifier
+                    .padding(end = 20.dp)
+                    .align(Alignment.TopEnd)
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(colorResource(R.color.NeurtalsAlphaL30))
+                    .clickable {
+                        onClose()
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_dismiss), contentDescription = "close",
+                    tint = Color.White, modifier = Modifier
+                        .size(20.dp)
+                )
+            }
+        }
+        Spacer(Modifier.weight(4f))
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.join),
+                style = TextStyle(
+                    fontSize = 40.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(600),
+                    color = colorResource(R.color.white),
+                    textAlign = TextAlign.Center,
+                )
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(16.dp))
+                    .gradientBackground(
+                        listOf(
+                            colorResource(R.color.YellowGradientEnd),
+                            colorResource(R.color.YellowGradientStart),
+                        ), angle = 180f
+                    )
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_crown), tint = Color.Unspecified,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.pro_lower),
+                    style = TextStyle(
+                        fontSize = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(800),
+                        color = Color.Black,
+                        textAlign = TextAlign.Center,
+                    )
+                )
+            }
+        }
+        Spacer(Modifier.weight(51f))
+        LazyRow {
+            item {
+                Spacer(modifier = Modifier.width(11.dp))
+            }
+            item {
+                BenefitItem(
+                    R.drawable.ic_no_annoying_adverting,
+                    stringResource(R.string.no_annoying_adverting)
+                )
+            }
+            item {
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+            item {
+                BenefitItem(
+                    R.drawable.ic_custom_messages,
+                    stringResource(R.string.custom_messages)
+                )
+            }
+            item {
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+            item {
+                BenefitItem(
+                    R.drawable.ic_custom_messages,
+                    stringResource(R.string.custom_messages)
+                )
+            }
+            item {
+                Spacer(modifier = Modifier.width(11.dp))
+            }
+        }
+        Spacer(modifier = Modifier.weight(19f))
+        Text(
+            text = stringResource(R.string.select_your_plan),
+            style = TextStyle(
+                fontSize = 24.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(800),
+                color = colorResource(R.color.ThemeRelatedContent),
+            )
+        )
+        Spacer(modifier = Modifier.weight(16f))
+        PlanItem(
+            header = stringResource(R.string.monthly),
+            mainText = stringResource(R.string._1_99),
+            mainTextSecond = stringResource(R.string.month),
+            mainTextSecondSize = 16.sp,
+            secondaryText = stringResource(R.string.then_2_99_per_month_cancel_anytime)
+        ) {
+            chooseSubscription?.querySubscriptionPlans("monthly_plan_id")
+        }
+        Spacer(modifier = Modifier.weight(8f))
+        PlanItem(
+            header = stringResource(R.string._6_months),
+            headerLabel = stringResource(R.string._1_month_free),
+            mainText = stringResource(R.string._9_99),
+            mainTextSecond = stringResource(R.string.month),
+            mainTextSecondSize = 16.sp,
+            secondaryText = stringResource(R.string.then_9_99_per_6_months_cancel_anytime),
+        ) {
+            chooseSubscription?.querySubscriptionPlans("6_months_plan_id")
+        }
+        Spacer(modifier = Modifier.weight(8f))
+        PlanItem(
+            header = stringResource(R.string.lifetime),
+            mainText = stringResource(R.string._29_99),
+            mainTextSecond = stringResource(R.string._39_99),
+            isMainTextSecondCrossed = true,
+            mainTextSecondSize = 14.sp,
+            secondaryText = stringResource(R.string.one_time_payment),
+        ) {
+            chooseSubscription?.querySubscriptionPlans("lifetime_plan_id")
+        }
+        Spacer(Modifier.weight(22f))
+        Box(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(32.dp))
+                .background(
+                    colorResource(R.color.PrimaryColorPrimary)
+                )
+                .clickable {
+                    onStart()
+                }
+                .padding(vertical = 16.dp)
+            ,
+            contentAlignment = Alignment.Center
+        ) {
+            Row() {
+                Text(
+                    text = stringResource(R.string.start_3_days),
+                    style = TextStyle(
+                        fontSize = 18.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(400),
+                        color = Color.White,
+                    )
+                )
+                Text(
+                    text = stringResource(R.string.free),
+                    style = TextStyle(
+                        fontSize = 18.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(600),
+                        color = Color.White,
+                    )
+                )
+                Text(
+                    text = stringResource(R.string.trial),
+                    style = TextStyle(
+                        fontSize = 18.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(400),
+                        color = Color.White,
+                    )
+                )
+
+
+            }
+
+        }
+
+        Spacer(Modifier.weight(16f))
+        Text(
+            text = stringResource(R.string.then_1_99_per_month_cancel_anytime),
+            style = TextStyle(
+                fontSize = 12.sp,
+                lineHeight = 24.sp,
+                fontFamily = FontFamily(Font(R.font.raleway)),
+                fontWeight = FontWeight(500),
+                color = colorResource(R.color.ThemeRelatedSecondary),
+            )
+        )
+        Spacer(Modifier.weight(28f))
+        Row(
+            modifier = Modifier.padding(horizontal = 40.dp).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.terms_of_use),
+                modifier = Modifier.weight(1f).height(24.dp).clickable {  }.wrapContentHeight(align = Alignment.CenterVertically),
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    lineHeight = 24.sp,
+                    fontFamily = FontFamily(Font(R.font.raleway)),
+                    fontWeight = FontWeight(500),
+                    color = colorResource(R.color.ThemeRelatedSecondary),
+                    textAlign = TextAlign.Center,
+                )
+            )
+            VerticalDivider(
+                thickness = 1.dp,
+                color = colorResource(R.color.ThemeRelatedLines),
+                modifier = Modifier.height(24.dp)
+            )
+            Text(
+                text = stringResource(R.string.privacy_policy),
+                modifier = Modifier.weight(1f).height(24.dp).clickable {  }.wrapContentHeight(align = Alignment.CenterVertically),
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    lineHeight = 24.sp,
+                    fontFamily = FontFamily(Font(R.font.raleway)),
+                    fontWeight = FontWeight(500),
+                    color = colorResource(R.color.ThemeRelatedSecondary),
+                    textAlign = TextAlign.Center,
+                )
+            )
+            VerticalDivider(
+                thickness = 1.dp,
+                color = colorResource(R.color.ThemeRelatedLines),
+                modifier = Modifier.height(24.dp)
+            )
+            Text(
+                text = stringResource(R.string.restore),
+                modifier = Modifier.weight(1f).height(24.dp).clickable {  }.wrapContentHeight(align = Alignment.CenterVertically),
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    lineHeight = 24.sp,
+                    fontFamily = FontFamily(Font(R.font.raleway)),
+                    fontWeight = FontWeight(500),
+                    color = colorResource(R.color.ThemeRelatedSecondary),
+                    textAlign = TextAlign.Center,
+                ),
+            )
+
+        }
+        Spacer(Modifier.weight(19f))
+        Spacer(Modifier.height(bottomBarHeight))
+    }
+}
+
+
+@Composable
+fun PlanItem(
+    header: String,
+    headerLabel: String = "",
+    mainText: String,
+    mainTextSecond: String,
+    mainTextSecondSize: TextUnit,
+    isMainTextSecondCrossed: Boolean = false,
+    secondaryText: String,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(
+                colorResource(R.color.ThemeRelatedMain)
+            )
+            .clickable { onClick() }
+            .padding(start = 16.dp, end = 41.dp, top = 16.dp, bottom = 16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = header,
+                style = TextStyle(
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(800),
+                    color = colorResource(R.color.ThemeRelatedContent),
+                )
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            if (headerLabel.isNotEmpty()) {
+                Box(
+                    Modifier
+                        .clip(RoundedCornerShape(27.dp))
+                        .background(colorResource(R.color.PrimaryColorPrimary))
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = headerLabel,
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            fontFamily = FontFamily(Font(R.font.raleway)),
+                            fontWeight = FontWeight(500),
+                            color = colorResource(R.color.white)
+                        )
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+            Text(
+                text = mainText,
+                style = TextStyle(
+                    fontSize = 24.sp,
+                    fontFamily = FontFamily(Font(R.font.roboto)),
+                    fontWeight = FontWeight(700),
+                    color = colorResource(R.color.ThemeRelatedContent),
+                )
+            )
+            Spacer(Modifier.width(4.dp))
+            Text(
+                text = mainTextSecond,
+                modifier = Modifier.padding(2.dp),
+                style = TextStyle(
+                    fontSize = mainTextSecondSize,
+                    fontFamily = FontFamily(Font(R.font.roboto)),
+                    fontWeight = FontWeight(800),
+                    color = colorResource(R.color.ThemeRelatedContent),
+                    textDecoration = if (isMainTextSecondCrossed) TextDecoration.LineThrough else TextDecoration.None,
+                )
+            )
+            Spacer(Modifier.weight(1f))
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_back_settings),
+                contentDescription = null,
+                tint = colorResource(R.color.ThemeRelatedContent),
+                modifier = Modifier
+                    .size(24.dp)
+                    .rotate(180f)
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = secondaryText,
+            style = TextStyle(
+                fontSize = 14.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(500),
+                color = colorResource(R.color.ThemeRelatedSecondary),
+            )
+        )
+    }
+}
+
+@Composable
+fun BenefitItem(iconId: Int, text: String) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(colorResource(R.color.ThemeRelatedMain))
+            .padding(top = 14.dp, bottom = 14.dp, start = 16.dp, end = 20.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(iconId), contentDescription = null,
+            modifier = Modifier.size(40.dp), tint = Color.Unspecified
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            text = text,
+            style = TextStyle(
+                fontSize = 16.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(800),
+                color = colorResource(R.color.ThemeRelatedContent),
+            )
+        )
+    }
+}

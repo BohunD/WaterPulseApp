@@ -3,6 +3,8 @@ package com.waterpulse.app.presentation.navigation
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import com.waterpulse.app.presentation.joinPro.joinProScreen
+import com.waterpulse.app.presentation.joinPro.navigateToJoinProScreen
 import com.waterpulse.app.presentation.login.loginScreen
 import com.waterpulse.app.presentation.login.navigateToLogin
 import com.waterpulse.app.presentation.navigationBar.NAVIGATION_BAR_ROUTE
@@ -94,7 +96,8 @@ fun MainNavigation(
             },
             onSounds = {
                 navController.navigateToSoundsScreen()
-            }
+            },
+            onGetPro = {navController.navigateToJoinProScreen()}
         )
         profileSettingsScreen(onBackButton = {
             navController.popBackStack(NAVIGATION_BAR_ROUTE, true)
@@ -102,5 +105,6 @@ fun MainNavigation(
         },
             onLogin = { navController.navigateToLogin() })
         soundsScreen(onBackPressed = { navController.popBackStack() })
+        joinProScreen (onClose = {navController.popBackStack()}, onStart = {navController.popBackStack()} )
     }
 }

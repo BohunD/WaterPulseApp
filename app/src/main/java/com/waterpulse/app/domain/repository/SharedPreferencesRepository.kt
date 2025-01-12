@@ -24,4 +24,8 @@ interface SharedPreferencesRepository {
     fun getHalfGoalAchievedDate(): String
 
     fun setDefaultData()
+
+    fun setIsPurchased(purchased: Boolean)
+
+    fun getIsPurchased(): Boolean
 }

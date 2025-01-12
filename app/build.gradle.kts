@@ -61,6 +61,7 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.googleid)
     implementation(libs.androidx.datastore.core.android)
+    implementation(libs.androidx.runtime.livedata)
     ksp (libs.dagger.hilt.compiler)
 
     //firebase
@@ -80,8 +81,6 @@ dependencies {
 
     implementation (libs.facebook.android.sdk)
 
-
-
     implementation (libs.androidx.paging.runtime.ktx)
     implementation (libs.androidx.core.splashscreen)
 
@@ -90,6 +89,9 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.room.ktx)
+
+    implementation (libs.billing.ktx)
+
 
 
 

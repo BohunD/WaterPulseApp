@@ -61,6 +61,11 @@
     <color name="ProText1">#FFE259</color>
     <color name="ProText2">#FFA751</color>
     <color name="BlueBorderDialogs">#91BEFF</color>
+    <color name="BlueJoinProGradient1">#6BC2F8</color>
+    <color name="BlueJoinProGradient2">#36A7EB</color>
+    <color name="BlueJoinProGradient3">#1B5CFF</color>
+    <color name="BlueJoinProGradient4">#2357D9</color>
+    <color name="BlueJoinProGradient5">#53B3F4</color>
 
 
 </resources>

@@ -12,9 +12,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.waterpulse.app.R
-import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import com.waterpulse.app.presentation.mainActivity.MainActivity
-import javax.inject.Inject
 
 const val MESSAGE = "MESSAGE"
 const val SOUND_URI = "SOUND_URI"
@@ -98,38 +96,66 @@ class NotificationReceiver : BroadcastReceiver() {
 
             val mediaPlayer = when {
                 soundUri.isNullOrEmpty() -> {
-                    MediaPlayer.create(
-                        context,
-                        RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                    )
+                    try {
+                        MediaPlayer().apply {
+                            val defaultUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                            setDataSource(context, defaultUri)
+                            setAudioAttributes(
+                                android.media.AudioAttributes.Builder()
+                                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                                    .build()
+                            )
+                            prepare()
+                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Error initializing MediaPlayer with default URI: ${e.message}")
+                        null
+                    }
                 }
 
                 soundUri.toIntOrNull() != null -> {
-                    val soundResId = soundUri.toInt()
-                    MediaPlayer.create(context, soundResId)
+                    try {
+                        val soundResId = soundUri.toInt()
+                        MediaPlayer().apply {
+                            val resourceUri = Uri.parse("android.resource://${context.packageName}/$soundResId")
+                            setDataSource(context, resourceUri)
+                            setAudioAttributes(
+                                android.media.AudioAttributes.Builder()
+                                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                                    .build()
+                            )
+                            prepare()
+                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Error initializing MediaPlayer with resource URI: ${e.message}")
+                        null
+                    }
                 }
 
                 else -> {
                     try {
-                        val descriptor = context.contentResolver.openAssetFileDescriptor(
-                            Uri.parse(soundUri),
-                            "r"
-                        )
                         MediaPlayer().apply {
+                            val descriptor = context.contentResolver.openAssetFileDescriptor(Uri.parse(soundUri), "r")
                             descriptor?.let {
                                 setDataSource(it.fileDescriptor, it.startOffset, it.length)
+                                setAudioAttributes(
+                                    android.media.AudioAttributes.Builder()
+                                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                        .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                                        .build()
+                                )
                                 prepare()
                             }
                         }
                     } catch (e: Exception) {
-                        Log.e(
-                            TAG,
-                            "Error initializing MediaPlayer for URI: $soundUri, error: ${e.message}"
-                        )
+                        Log.e(TAG, "Error initializing MediaPlayer for URI: $soundUri, error: ${e.message}")
                         null
                     }
                 }
             }
+
 
             mediaPlayer?.let {
                 try {

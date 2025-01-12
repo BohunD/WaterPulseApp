@@ -12,6 +12,8 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val DEFAULT_WATER_VOLUME_KEY = "default_water_volume"
         private const val APP_THEME_KEY = "app_theme_key"
         private const val NEXT_REMINDER_KEY = "next_reminder_key"
+        private const val GOAL_ACHIEVED_DATE_KEY = "goal_achieved_key"
+        private const val HALF_GOAL_ACHIEVED_DATE_KEY = "half_goal_achieved_key"
         private const val APP_THEME_AUTO = -1
     }
 
@@ -51,6 +53,37 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         } catch (e: IllegalArgumentException) {
             Log.d("GET_SHARED_CATCh", e.message.toString())
             0
+        }
+    }
+
+    override fun saveGoalAchievedDate(date: String) {
+        sharedPreferences.edit().putString(GOAL_ACHIEVED_DATE_KEY, date).apply()
+        Log.d("SAVE_FULL", date)
+
+    }
+
+    override fun getGoalAchievedDate(): String {
+        val date = sharedPreferences.getString(GOAL_ACHIEVED_DATE_KEY, "")?: ""
+        return try {
+            Log.d("GET_FULL", date)
+            date
+        } catch (e: IllegalArgumentException) {
+            ""
+        }
+    }
+
+    override fun saveHalfGoalAchievedDate(date: String) {
+        sharedPreferences.edit().putString(HALF_GOAL_ACHIEVED_DATE_KEY, date).apply()
+        Log.d("SAVE_HALF", date)
+    }
+
+    override fun getHalfGoalAchievedDate(): String {
+        val date = sharedPreferences.getString(HALF_GOAL_ACHIEVED_DATE_KEY, "")?: ""
+        return try {
+            Log.d("GET_HALF", date)
+            date
+        } catch (e: IllegalArgumentException) {
+            ""
         }
     }
 

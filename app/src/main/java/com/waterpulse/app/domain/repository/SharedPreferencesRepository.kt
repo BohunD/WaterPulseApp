@@ -15,5 +15,13 @@ interface SharedPreferencesRepository {
 
     fun getNextReminder(): Long
 
+    fun saveGoalAchievedDate(date: String)
+
+    fun getGoalAchievedDate(): String
+
+    fun saveHalfGoalAchievedDate(date: String)
+
+    fun getHalfGoalAchievedDate(): String
+
     fun setDefaultData()
 }

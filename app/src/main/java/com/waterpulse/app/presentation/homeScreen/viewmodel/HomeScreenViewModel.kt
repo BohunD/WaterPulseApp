@@ -21,6 +21,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
@@ -159,15 +160,18 @@ class HomeScreenViewModel @Inject constructor(
             val interval = appSettings?.notificationsIntervalMillis ?: 0L
             val customMessage = appSettings?.customNotificationMessage ?: ""
             val soundUri = appSettings?.selectedSoundJson ?: ""
-            notificationScheduler.cancelAndRescheduleNotification(
-                startTime = startTime,
-                endTime = endTime,
-                intervalMillis = interval,
-                customMessage = customMessage,
-                soundUri = soundUri
-            )
-            updateUiState {
-                copy(nextReminderTime = convertMillisToTimeString(sharedPreferencesRepository.getNextReminder()))
+            if (interval != 0L && endTime.isNotEmpty() && startTime.isNotEmpty()) {
+                notificationScheduler.cancelAndRescheduleNotification(
+                    startTime = startTime,
+                    endTime = endTime,
+                    intervalMillis = interval,
+                    customMessage = customMessage,
+                    soundUri = soundUri
+                )
+                updateUiState {
+                    copy(nextReminderTime = convertMillisToTimeString(sharedPreferencesRepository.getNextReminder()))
+                }
+                emitSideEffect(HomeScreenContract.Effect.ShowToast("The next reminder has been canceled. Water intake recorded"))
             }
         }
 
@@ -212,7 +216,7 @@ class HomeScreenViewModel @Inject constructor(
     }
 
     private fun getInfoFromDB() {
-        Log.d("GET_FROM_DB","")
+        Log.d("GET_FROM_DB", "")
         viewModelScope.launch {
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
@@ -442,17 +446,21 @@ class HomeScreenViewModel @Inject constructor(
 
 
     private fun manageGoalDialogVisibility() {
+        val todayDate = LocalDate.now().toString()
         if (state.value.showFullGoalAchieved == null) {
-            if (state.value.currentIntake.replace(" ", "")
+            if ((state.value.currentIntake.replace(" ", "")
                     .toInt() >= (state.value.goalIntake.replace(" ", "")
-                    .toInt())
+                    .toInt()) && todayDate != sharedPreferencesRepository.getGoalAchievedDate())
             ) {
                 updateUiState { copy(showFullGoalAchieved = true) }
-            } else if (state.value.currentIntake.replace(" ", "")
+                sharedPreferencesRepository.saveGoalAchievedDate(todayDate)
+            } else if ((state.value.currentIntake.replace(" ", "")
                     .toInt() >= (state.value.goalIntake.replace(" ", "")
-                    .toInt() / 2) && state.value.showHalfGoalAchieved == null
+                    .toInt() / 2) && state.value.showHalfGoalAchieved == null)
+                && todayDate != sharedPreferencesRepository.getHalfGoalAchievedDate()
             ) {
                 updateUiState { copy(showHalfGoalAchieved = true) }
+                sharedPreferencesRepository.saveHalfGoalAchievedDate(todayDate)
             }
         }
     }
@@ -477,10 +485,9 @@ class HomeScreenViewModel @Inject constructor(
             val now = LocalDateTime.now()
             val nowMillis = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
             val cancelRule = currentInterval?.div(4)
-            cancelRule?.let{
-                if(nextReminderTimeMillis-nowMillis<=cancelRule) {
+            cancelRule?.let {
+                if (nextReminderTimeMillis - nowMillis <= cancelRule) {
                     cancelAndRescheduleReminder()
-                    emitSideEffect(HomeScreenContract.Effect.ShowToast("The next reminder has been canceled. Water intake recorded"))
                 }
             }
             val record = Record(

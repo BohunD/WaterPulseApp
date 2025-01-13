@@ -84,6 +84,7 @@ fun EditMessageDialog(
                     modifier = Modifier.padding(start = 3.dp),
                     value = currentMessage,
                     onValueChange = { onChangeMessage(it) },
+                    singleLine = true,
                     colors = TextFieldDefaults.colors().copy(
                         focusedContainerColor = colorResource(R.color.ThemeRelatedMain),
                         unfocusedContainerColor = colorResource(R.color.ThemeRelatedMain),

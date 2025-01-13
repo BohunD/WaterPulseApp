@@ -5,7 +5,9 @@ import android.content.SharedPreferences
 import androidx.room.Room
 import com.google.firebase.auth.FirebaseAuth
 import com.waterpulse.app.data.db.AppDatabase
+import com.waterpulse.app.data.notification.AddWaterReceiver
 import com.waterpulse.app.data.notification.BootReceiver
+import com.waterpulse.app.data.notification.NotificationReceiver
 import com.waterpulse.app.data.notification.NotificationScheduler
 import com.waterpulse.app.data.repository.AuthenticationRepositoryImpl
 import com.waterpulse.app.data.repository.DatabaseRepositoryImpl

@@ -175,4 +175,11 @@
     <string name="then_1_99_per_month_cancel_anytime">then $1.99 per month. Cancel anytime</string>
     <string name="restore">Restore</string>
     <string name="terms_of_use">Terms of use</string>
+    <string name="your_today_s_water_intake_progress">Your water intake\nprogress today:</string>
+    <string name="add_water_intake">+ Add water intake</string>
+    <string name="_1500_ml_left_5">1500 mL left </string>
+    <string name="glass_of_water">"glass of water"</string>
+    <string name="tilda">~</string>
+    <string name="time_to_hydrate">Time to hydrate!</string>
+    <string name="keep_your_body_refreshed">Keep your body refreshed.</string>
 </resources>

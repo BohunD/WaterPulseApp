@@ -19,6 +19,7 @@ class DatabaseRepositoryImpl(
 
     override suspend fun addRecord(entity: Record) {
         database.recordDao().insert(entity.toEntity())
+        Log.e("RECORD", "added: $entity")
     }
 
     override suspend fun getAllRecords(): List<Record>? {

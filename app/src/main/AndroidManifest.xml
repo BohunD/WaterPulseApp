@@ -50,6 +50,9 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <receiver
+            android:name=".data.notification.AddWaterReceiver"
+            android:exported="true" />
         <receiver android:name=".data.notification.NotificationDismissReceiver" android:exported="false"/>
         <provider
             android:name="androidx.core.content.FileProvider"

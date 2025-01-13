@@ -1,8 +1,10 @@
 package com.waterpulse.app.presentation.reminderScreen.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
+import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.ReminderRepository
@@ -90,6 +92,22 @@ class ReminderViewModel @Inject constructor(
     private fun getData() {
         viewModelScope.launch(Dispatchers.IO) {
             val appSettings = databaseRepository.getAppSettings()
+            if(appSettings == null){
+                Log.e("APP_SETTINGS", "null")
+                databaseRepository.addAppSettings(AppSettings(
+                    id = 0,
+                    notificationsEnabled = false,
+                    notificationsIntervalMillis = 0L,
+                    notificationsStart = "",
+                    notificationsEnd = "",
+                    customNotificationMessage = "",
+                    selectedSoundJson = "",
+                    customSoundsJsonList = "",
+                ))
+            }else{
+                Log.e("APP_SETTINGS", "not null")
+
+            }
             val selectedSound = databaseRepository.getSound() ?: Sound("Default")
             val gson = Gson()
             val soundJson = gson.toJson(selectedSound)

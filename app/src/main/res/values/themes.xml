@@ -14,4 +14,7 @@
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.WaterPulse</item>
     </style>
+    <style name="Widget">
+    </style>
+
 </resources>

@@ -20,6 +20,8 @@ fun NavGraphBuilder.navigationBarScreen(
     onRegistration: () -> Unit,
     onSounds: () -> Unit,
     onGetPro: () -> Unit,
+    onAboutApp: ()->Unit
+
 ) {
     composable(
         route = NAVIGATION_BAR_ROUTE,
@@ -35,7 +37,8 @@ fun NavGraphBuilder.navigationBarScreen(
             onLogOut,
             onRegistration,
             onSounds,
-            onGetPro
+            onGetPro,
+            onAboutApp
         )
     }
 }

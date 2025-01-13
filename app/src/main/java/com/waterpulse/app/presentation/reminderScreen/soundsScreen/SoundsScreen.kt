@@ -44,7 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -55,10 +54,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Sound
+import com.waterpulse.app.presentation.common.ButtonBack
 import com.waterpulse.app.presentation.reminderScreen.soundsScreen.viewmodel.SoundsScreenContract
 import com.waterpulse.app.presentation.reminderScreen.soundsScreen.viewmodel.SoundsScreenViewModel
 import com.waterpulse.app.ui.mvi.use
@@ -116,9 +115,6 @@ fun SoundsScreen(onBackPressed: () -> Unit) {
         }
     }
 
-    val statusBarHeight = with (LocalDensity.current){WindowInsetsCompat.toWindowInsetsCompat(
-        androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
-    ).systemWindowInsetTop.toDp()}
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -126,31 +122,7 @@ fun SoundsScreen(onBackPressed: () -> Unit) {
             .background(colorResource(R.color.ThemeRelatedBG))
             .padding(horizontal = 16.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .padding(top = 22.dp.plus(statusBarHeight))
-                .size(48.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(colorResource(R.color.MainBG))
-                .border(
-                    width = 1.5.dp,
-                    color = colorResource(R.color.ThemeRelatedLines),
-                    shape = RoundedCornerShape(16.dp)
-                )
-                .clickable {
-                    onBackPressed()
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_arrow_back_settings),
-                contentDescription = null,
-                tint = colorResource(R.color.ThemeRelatedContent),
-                modifier = Modifier.padding(1.dp)
-                    .width(24.dp)
-                    .height(24.dp)
-            )
-        }
+        ButtonBack { onBackPressed() }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = stringResource(R.string.sounds),

@@ -66,7 +66,8 @@ fun ProfileScreen(
     onProfileSettingsScreen: () -> Unit,
     onLogout: () -> Unit,
     onRegistration: ()->Unit,
-    onGetPro:()->Unit
+    onGetPro:()->Unit,
+    onAboutApp: ()->Unit
 ) {
     val viewModel: ProfileScreenViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
@@ -121,7 +122,7 @@ fun ProfileScreen(
         Spacer(modifier = Modifier.height(10.dp))
         AppSettingsColumn(state, event) { onSetupDailyGoal() }
         Spacer(modifier = Modifier.height(10.dp))
-        AppInfoColumn(state, event)
+        AppInfoColumn(state, event, onAboutApp)
         Spacer(modifier = Modifier.height(10.dp))
         if (state.loggedIn == true) {
             ProfileButton(

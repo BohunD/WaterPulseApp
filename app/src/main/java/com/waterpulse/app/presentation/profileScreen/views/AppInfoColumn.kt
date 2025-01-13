@@ -21,6 +21,7 @@ import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenCont
 internal fun AppInfoColumn(
     state: ProfileScreenContract.State,
     event: (ProfileScreenContract.Event) -> Unit,
+    onAboutApp: ()->Unit
 ) {
     Column(
         modifier = Modifier
@@ -40,7 +41,9 @@ internal fun AppInfoColumn(
             rightText = stringResource(R.string.ver, state.currentAppVersion),
             showRightIcon = true,
             rightIconTintId = R.color.ThemeRelatedTertiary,
-        ) { }
+        ) {
+            onAboutApp()
+        }
         HorizontalDivider(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
@@ -66,7 +69,7 @@ internal fun AppInfoColumn(
             thickness = 1.5.dp
         )
 
-        ProfileButton(
+        /*ProfileButton(
             containerColorId = R.color.ThemeRelatedMain,
             textColorId = R.color.ThemeRelatedContent,
             leftIconId = R.drawable.ic_profile_support_us,
@@ -74,6 +77,6 @@ internal fun AppInfoColumn(
             text = stringResource(R.string.support_us),
             showRightIcon = true,
             rightIconTintId = R.color.ThemeRelatedTertiary,
-        ) { }
+        ) { }*/
     }
 }

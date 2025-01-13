@@ -3,6 +3,8 @@ package com.waterpulse.app.presentation.navigation
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import com.waterpulse.app.presentation.aboutApp.aboutAppScreen
+import com.waterpulse.app.presentation.aboutApp.navigateToAboutAppScreen
 import com.waterpulse.app.presentation.joinPro.joinProScreen
 import com.waterpulse.app.presentation.joinPro.navigateToJoinProScreen
 import com.waterpulse.app.presentation.login.loginScreen
@@ -46,7 +48,8 @@ fun MainNavigation(
             })
         loginScreen(
             onContinueWithGoogle = {
-                navController.navigateToEnterName() },
+                navController.navigateToEnterName()
+            },
             onHomeScreen = { navController.navigateToNavigationBar() },
             onExploreAsGuest = { navController.navigateToEnterName() },
             onTermsAndConditions = {},
@@ -97,14 +100,18 @@ fun MainNavigation(
             onSounds = {
                 navController.navigateToSoundsScreen()
             },
-            onGetPro = {navController.navigateToJoinProScreen()}
+            onGetPro = { navController.navigateToJoinProScreen() },
+            onAboutApp = { navController.navigateToAboutAppScreen() }
         )
+        aboutAppScreen { navController.popBackStack() }
         profileSettingsScreen(onBackButton = {
             navController.popBackStack(NAVIGATION_BAR_ROUTE, true)
             navController.navigateToNavigationBar(startRoute = PROFILE_SCREEN_ROUTE)
         },
             onLogin = { navController.navigateToLogin() })
         soundsScreen(onBackPressed = { navController.popBackStack() })
-        joinProScreen (onClose = {navController.popBackStack()}, onStart = {navController.popBackStack()} )
+        joinProScreen(
+            onClose = { navController.popBackStack() },
+            onStart = { navController.popBackStack() })
     }
 }

@@ -122,7 +122,7 @@
                     android:fontFamily="@font/lato"
                     android:layout_gravity="center"
                     android:textFontWeight="600"
-                    android:textColor="@color/black"
+                    android:textColor="@color/ThemeRelatedContent"
                     android:textSize="13sp" />
                 <ImageView
                     android:layout_width="15dp"
@@ -140,7 +140,7 @@
                     android:layout_gravity="center"
                     android:fontFamily="@font/lato"
                     android:textFontWeight="600"
-                    android:textColor="@color/black"
+                    android:textColor="@color/ThemeRelatedContent"
                     android:textSize="13sp" />
                 <TextView
                     android:id="@+id/glasses_number"
@@ -150,14 +150,14 @@
                     android:text="5"
                     android:fontFamily="@font/lato"
                     android:textFontWeight="600"
-                    android:textColor="@color/black"
+                    android:textColor="@color/ThemeRelatedContent"
                     android:textSize="13sp" />
                 <TextView
-                    android:id="@+id/tv_glass_of_water"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:paddingStart="5dp"
                     android:layout_gravity="center"
+                    android:text="@string/glass_of_water"
                     android:fontFamily="@font/lato"
                     android:textFontWeight="500"
                     android:textColor="@color/Black50"

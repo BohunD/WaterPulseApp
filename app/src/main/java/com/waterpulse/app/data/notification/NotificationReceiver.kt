@@ -6,7 +6,6 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
 import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
@@ -117,7 +116,7 @@ class NotificationReceiver : BroadcastReceiver {
                         "Daily Goal: $dailyGoal, Current Volume: $currentIntake, Percentage: $percentage%"
                     )
                     val mlLeft = dailyGoal?.minus(currentIntake)
-                    val mlLeftStr = if (mlLeft != null && mlLeft > 0) mlLeft.toString() else ""
+                    val mlLeftStr = if (mlLeft != null && mlLeft > 0) mlLeft.toString() else "0"
                     val glassesLeft = if (mlLeft != null && mlLeft > 0) (mlLeft / defaultVolume).toString() else "0"
                     val customLayout =
                         RemoteViews(context.packageName, R.layout.notification_custom_layout)

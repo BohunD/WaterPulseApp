@@ -14,10 +14,11 @@ fun NavGraphBuilder.profileScreen(
     onLogOut: ()->Unit,
     onRegistration: ()->Unit,
     onGetPro: ()->Unit,
+    onAboutApp: ()->Unit
 ) {
     composable(
         route = PROFILE_SCREEN_ROUTE,
     ) {
-        ProfileScreen(onSetupDailyGoal, onProfileSettingsScreen, onLogOut, onRegistration, onGetPro)
+        ProfileScreen(onSetupDailyGoal, onProfileSettingsScreen, onLogOut, onRegistration, onGetPro, onAboutApp)
     }
 }

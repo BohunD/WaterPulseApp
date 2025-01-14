@@ -6,12 +6,7 @@
     android:gravity="center_vertical"
     android:layout_height="wrap_content">
 
-    <ImageView
-        android:layout_width="25dp"
-        android:layout_height="25dp"
-        android:src="@drawable/notification_logo"
-        android:contentDescription=""
-        />
+
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -31,7 +26,7 @@
             android:layout_marginTop="5dp"
             android:text="@string/keep_your_body_refreshed"
             android:textColor="@color/ThemeRelatedContent"
-            android:textSize="10sp"
+            android:textSize="12sp"
             />
     </LinearLayout>
     <TextView
@@ -45,7 +40,7 @@
         android:text="Open"
         android:background="@drawable/rounded_btn_blue_bg"
         android:textColor="@color/white"
-        android:textSize="10sp"
+        android:textSize="12sp"
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
 

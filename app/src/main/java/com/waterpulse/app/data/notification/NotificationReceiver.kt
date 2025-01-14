@@ -45,13 +45,17 @@ class NotificationReceiver : BroadcastReceiver {
 
     @Inject
     lateinit var databaseRepository: DatabaseRepository
+
     @Inject
     lateinit var sharedPreferencesRepository: SharedPreferencesRepository
 
     constructor()
 
     @Inject
-    constructor(databaseRepository: DatabaseRepository, sharedPreferencesRepository: SharedPreferencesRepository) {
+    constructor(
+        databaseRepository: DatabaseRepository,
+        sharedPreferencesRepository: SharedPreferencesRepository,
+    ) {
         this@NotificationReceiver.databaseRepository = databaseRepository
         this@NotificationReceiver.sharedPreferencesRepository = sharedPreferencesRepository
     }
@@ -117,7 +121,8 @@ class NotificationReceiver : BroadcastReceiver {
                     )
                     val mlLeft = dailyGoal?.minus(currentIntake)
                     val mlLeftStr = if (mlLeft != null && mlLeft > 0) mlLeft.toString() else "0"
-                    val glassesLeft = if (mlLeft != null && mlLeft > 0) (mlLeft / defaultVolume).toString() else "0"
+                    val glassesLeft =
+                        if (mlLeft != null && mlLeft > 0) (mlLeft / defaultVolume).toString() else "0"
                     val customLayout =
                         RemoteViews(context.packageName, R.layout.notification_custom_layout)
                     val customSmallLayout =
@@ -139,14 +144,24 @@ class NotificationReceiver : BroadcastReceiver {
                         putExtra(NOTIFICATION_ID, 1)
                     }
 
-                    val addWaterPendingIntent = PendingIntent.getBroadcast(
+                    /* val addWaterPendingIntent = PendingIntent.getBroadcast(
+                         context,
+                         0,
+                         addWaterIntent,
+                         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                     )
+ */
+                    val openAppIntent = Intent(context, MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    }
+                    val openAppPendingIntent = PendingIntent.getActivity(
                         context,
                         0,
-                        addWaterIntent,
-                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                        openAppIntent,
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT
                     )
 
-                    customLayout.setOnClickPendingIntent(R.id.btn_add_intake, addWaterPendingIntent)
+                    //customLayout.setOnClickPendingIntent(R.id.btn_add_intake, openAppPendingIntent)
 
 
                     if (isWithinRange) {
@@ -160,15 +175,6 @@ class NotificationReceiver : BroadcastReceiver {
                         )
                         notificationManager.createNotificationChannel(channel)
 
-                        val openAppIntent = Intent(context, MainActivity::class.java).apply {
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                        }
-                        val openAppPendingIntent = PendingIntent.getActivity(
-                            context,
-                            0,
-                            openAppIntent,
-                            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT
-                        )
 
                         val dismissIntent = Intent(context, NotificationDismissReceiver::class.java)
                         val dismissPendingIntent = PendingIntent.getBroadcast(

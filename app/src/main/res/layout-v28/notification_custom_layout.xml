@@ -5,15 +5,23 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     >
+    <ImageView
+        android:layout_width="25dp"
+        android:layout_height="25dp"
+        android:layout_marginTop="10dp"
+        android:src="@drawable/notification_logo"
+        android:contentDescription=""
+        />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="15dp"
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
         <FrameLayout
-            android:layout_width="60dp"
+            android:layout_width="50dp"
+            android:layout_marginStart="15dp"
             android:layout_height="match_parent">
 
             <ImageView
@@ -33,7 +41,7 @@
                 android:text="55%"
                 android:textFontWeight="600"
                 android:fontFamily="@font/roboto"
-                android:textSize="18sp"
+                android:textSize="16sp"
                 android:textColor="@color/white"
                 android:gravity="center" />
         </FrameLayout>
@@ -60,7 +68,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/your_today_s_water_intake_progress"
                     android:textColor="@color/ThemeRelatedContent"
-                    android:textSize="16sp" />
+                    android:textSize="14sp" />
 
                 <TextView
                     android:text=""
@@ -77,11 +85,11 @@
                         android:id="@+id/tv_current_intake"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="1000 mL"
                         android:fontFamily="@font/lato"
+                        android:text="1000 mL"
                         android:textColor="@color/ThemeRelatedContent"
                         android:textFontWeight="600"
-                        android:textSize="18sp" />
+                        android:textSize="14sp" />
 
                     <TextView
                         android:id="@+id/tv_daily_goal"
@@ -92,7 +100,7 @@
                         android:textFontWeight="600"
                         android:textAlignment="textEnd"
                         android:textColor="@color/Black50"
-                        android:textSize="12sp" />
+                        android:textSize="10sp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -123,7 +131,7 @@
                     android:layout_gravity="center"
                     android:textFontWeight="600"
                     android:textColor="@color/ThemeRelatedContent"
-                    android:textSize="13sp" />
+                    android:textSize="11sp" />
                 <ImageView
                     android:layout_width="15dp"
                     android:layout_height="15dp"
@@ -141,7 +149,7 @@
                     android:fontFamily="@font/lato"
                     android:textFontWeight="600"
                     android:textColor="@color/ThemeRelatedContent"
-                    android:textSize="13sp" />
+                    android:textSize="11sp" />
                 <TextView
                     android:id="@+id/glasses_number"
                     android:layout_width="wrap_content"
@@ -151,7 +159,7 @@
                     android:fontFamily="@font/lato"
                     android:textFontWeight="600"
                     android:textColor="@color/ThemeRelatedContent"
-                    android:textSize="13sp" />
+                    android:textSize="11sp" />
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -161,7 +169,7 @@
                     android:fontFamily="@font/lato"
                     android:textFontWeight="500"
                     android:textColor="@color/Black50"
-                    android:textSize="13sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

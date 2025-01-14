@@ -75,7 +75,7 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
         } else {
             val localStartTime = LocalTime.parse(startTime)
 
-            val startMillis = now.with(localStartTime)
+            val startMillis = now.plusDays(1).with(localStartTime)
                 .atZone(ZoneId.systemDefault())
                 .toInstant()
                 .toEpochMilli()

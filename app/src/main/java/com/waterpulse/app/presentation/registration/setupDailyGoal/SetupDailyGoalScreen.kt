@@ -75,7 +75,7 @@ fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
             )
         )
         Text(
-            text = stringResource(R.string.this_amount_we_will_use_to_motivate_you_and_count_success),
+            text = stringResource(R.string.we_ll_use_this_to_help_you_stay_motivated_and_hydrated),
             style = TextStyle(
                 fontSize = 16.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),

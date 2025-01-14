@@ -28,7 +28,8 @@ interface HomeScreenContract {
         val selectedPeriod: String = DAILY,
         val showHalfGoalAchieved: Boolean? = null,
         val showFullGoalAchieved: Boolean? = null ,
-        val nextReminderTime: String = "", //TODO add reminder after creating reminder screen
+        val nextReminderTime: String = "",
+        val showNextReminder: Boolean = false
     )
 
     sealed interface Event {

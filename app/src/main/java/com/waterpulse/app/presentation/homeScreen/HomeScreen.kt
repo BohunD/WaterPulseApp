@@ -299,7 +299,7 @@ private fun BottomSheetContent(
             .verticalScroll(rememberScrollState()),
     ) {
         StatisticsFrameRounded(stringResource(R.string.history_reminders)) {
-            if (state.todayIntakesList.isEmpty()) {
+            if (state.todayIntakesList.isEmpty() && !state.showNextReminder) {
                 FrameContentWithoutData(
                     R.drawable.no_history_of_water_intake,
                     stringResource(R.string.you_have_no_history_of_water_intake_today)

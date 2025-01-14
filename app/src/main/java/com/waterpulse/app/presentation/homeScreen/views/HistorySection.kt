@@ -45,18 +45,17 @@ fun HistorySectionWithContent(
     Column(modifier = Modifier.fillMaxWidth()) {
         Spacer(modifier = Modifier.height(18.dp))
 
-        val reminderExists = true
-        if (reminderExists)
+        if (state.showNextReminder )
             HistoryReminderRow(
                 R.drawable.ic_alarm_black,
                 text = stringResource(R.string.next_reminder),
                 time = state.nextReminderTime,
             ) {
                 onReminderDotsClicked()
-            }//TODO change for real reminder
+            }
         state.todayIntakesList.forEachIndexed { index, record ->
             if (index <= 3) {
-                if (index != 0 || reminderExists)
+                if (index != 0 || state.showNextReminder)
                     DashedVerticalLine()
                 HistoryReminderRow(
                     iconId = R.drawable.ic_drop,

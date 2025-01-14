@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -44,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.Loader
@@ -111,7 +113,7 @@ fun OnboardingScreen(
             }
         }
     }
-    LaunchedEffect(state.permissionChecked) {
+    LaunchedEffect(key1 = state.permissionChecked, key2 = state.isGuestOrLoggedIn) {
         if (state.isGuestOrLoggedIn != null&& state.permissionChecked) {
             delay(500)
             event(OnBoardingContract.Event.HideLoader)
@@ -131,12 +133,16 @@ fun OnboardingContent(list: List<OnboardingPagerItem>, onGetPro: () -> Unit, onS
     val pagerState = rememberPagerState(pageCount = { list.size })
     var currentIndex by remember { mutableIntStateOf(0) }
     var nextClicked by remember { mutableIntStateOf(0) }
-    Column(
+    val statusBarHeight = with (LocalDensity.current){
+        WindowInsetsCompat.toWindowInsetsCompat(
+            androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+        ).systemWindowInsetTop.toDp()}
 
+    Column(
         Modifier
             .fillMaxSize()
             .background(colorResource(R.color.MainBG))
-            .padding(top = 65.dp)
+            .padding(top = statusBarHeight+26.dp)
             .verticalScroll(rememberScrollState()),
 
         ) {
@@ -186,6 +192,7 @@ private fun OnboardingText(
         Text(
             text = list[currentIndex].headerText,
             fontSize = 32.sp,
+            lineHeight = 32.sp,
             color = colorResource(R.color.ThemeRelatedContent),
             fontFamily = FontFamily(Font(R.font.nunito_bold)),
             fontWeight = FontWeight(900),

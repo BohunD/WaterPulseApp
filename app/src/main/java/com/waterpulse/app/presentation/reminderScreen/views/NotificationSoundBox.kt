@@ -99,7 +99,7 @@ fun NotificationSoundBox(
         Spacer(modifier = Modifier.height(14.dp))
         if(!isPro) {
             Text(
-                text = stringResource(R.string.you_need_pro_account_to_create_custom_messages),
+                text = stringResource(R.string.custom_sounds_available_with_a_pro_account),
                 style = TextStyle(
                     fontSize = 14.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),

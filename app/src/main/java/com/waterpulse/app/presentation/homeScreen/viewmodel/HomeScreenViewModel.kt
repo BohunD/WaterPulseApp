@@ -216,7 +216,6 @@ class HomeScreenViewModel @Inject constructor(
     }
 
     private fun getInfoFromDB() {
-        Log.d("GET_FROM_DB", "")
         viewModelScope.launch {
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
@@ -297,9 +296,23 @@ class HomeScreenViewModel @Inject constructor(
     }
 
     private fun updateNextReminder() {
-        val nextReminder = sharedPreferencesRepository.getNextReminder()
-        updateUiState {
-            copy(nextReminderTime = convertMillisToTimeString(nextReminder))
+        viewModelScope.launch(Dispatchers.IO) {
+            val nextReminder = sharedPreferencesRepository.getNextReminder()
+            val notificationsEnabled =
+                databaseRepository.getAppSettings()?.notificationsEnabled == true
+            val intervalNotNull =
+                databaseRepository.getAppSettings()?.notificationsIntervalMillis != 0L
+            val startTimeNotNull =
+                databaseRepository.getAppSettings()?.notificationsStart?.isNotEmpty() == true
+            val endTimeNotNull =
+                databaseRepository.getAppSettings()?.notificationsEnd?.isNotEmpty() == true
+            Log.e("NEXT_REMINDER_HOME", "notificationsEnabled: $notificationsEnabled intervalNotNull: $intervalNotNull && startTimeNotNull: $startTimeNotNull && endTimeNotNull: $endTimeNotNull")
+            updateUiState {
+                copy(
+                    nextReminderTime = convertMillisToTimeString(nextReminder),
+                    showNextReminder = notificationsEnabled && intervalNotNull && startTimeNotNull && endTimeNotNull
+                )
+            }
         }
     }
 
@@ -485,6 +498,7 @@ class HomeScreenViewModel @Inject constructor(
             val now = LocalDateTime.now()
             val nowMillis = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
             val cancelRule = currentInterval?.div(4)
+            Log.d("HOME SCREEN", "nextReminderTimeMillis: $nextReminderTimeMillis, nowMillis: $nowMillis, cancelRule: $cancelRule")
             cancelRule?.let {
                 if (nextReminderTimeMillis - nowMillis <= cancelRule) {
                     cancelAndRescheduleReminder()

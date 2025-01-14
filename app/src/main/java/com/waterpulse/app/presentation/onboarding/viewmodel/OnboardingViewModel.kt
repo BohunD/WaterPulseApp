@@ -68,6 +68,9 @@ class OnboardingViewModel @Inject constructor(
                     else{
                         checkUserHasAllData()
                     }
+                }else{
+                    updateUiState { copy(permissionChecked = true) }
+
                 }
                 updateUiState { copy(isGuestOrLoggedIn = isLoggedIn || isGuest, notificationsEnabled = notificationsEnabled) }
 
@@ -82,20 +85,23 @@ class OnboardingViewModel @Inject constructor(
             copy(permissionChecked =  true)
         }
         viewModelScope.launch {
+            Log.e("LogOnboarding", "CHECK_USER_DATA")
             if (databaseRepository.getUser()?.username.isNullOrEmpty()) {
                 emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterNameScreen)
-                Log.e("SIDE EFFECT1", "openEnterName")
+                Log.e("LogOnboarding", "openEnterName")
             } else if (databaseRepository.getUser()?.age == null || databaseRepository.getUser()?.age == 0) {
                 emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterAgeScreen)
-                Log.e("SIDE EFFECT2", "openEnterAge")
+                Log.e("LogOnboarding", "openEnterAge")
             } else if (databaseRepository.getUser()?.weight == null || databaseRepository.getUser()?.weight == 0) {
                 emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterWeightScreen)
-                Log.e("SIDE EFFECT3", "openEnterWeight")
+                Log.e("LogOnboarding", "openEnterWeight")
             } else if (databaseRepository.getUser()?.dailyGoal == null || databaseRepository.getUser()?.dailyGoal == 0) {
                 emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterDailyGoalScreen)
-                Log.e("SIDE EFFECT4", "openEnterDailyGoal")
+                Log.e("LogOnboarding", "openEnterDailyGoal")
             } else {
                 emitSideEffect(effect = OnBoardingContract.Effect.OpenHomeScreen)
+                Log.e("LogOnboarding", "openHomeScreen")
+
             }
         }
     }

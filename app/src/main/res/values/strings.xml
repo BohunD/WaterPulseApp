@@ -188,5 +188,7 @@
     <string name="app_version">ver. 1.756</string>
     <string name="choose_an_email_client">"Choose an Email client : "</string>
     <string name="message_rfc822">message/rfc822</string>
+    <string name="it_is_extremely_important_for_us_to_know_your_opinion">It is extremely important for us to know your opinion</string>
+    <string name="we_are_working_to_make_waterpulse_better_please_share_your_impressions_of_using_the_application">We are working to make WaterPulse better. Please share your impressions of using the application.</string>
 
 </resources>

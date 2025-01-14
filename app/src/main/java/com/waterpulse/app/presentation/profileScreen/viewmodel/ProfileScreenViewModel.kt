@@ -67,6 +67,14 @@ class ProfileScreenViewModel @Inject constructor(
                 copy(showLogoutDialog = event.visible)
             }
         }
+
+        is ProfileScreenContract.Event.ChangeRateUsDialogVisibility -> {
+            updateUiState { copy(showRateUsDialog = event.visible) }
+        }
+
+        is ProfileScreenContract.Event.SelectRating -> {
+            updateUiState { copy(selectedRating = event.rating) }
+        }
     }
 
     private fun signIn(credential: AuthCredential) {

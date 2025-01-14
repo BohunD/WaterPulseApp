@@ -17,8 +17,10 @@ interface ProfileScreenContract {
         val currentAppSettings: AppSettings?=null,
         val notificationsEnabled: Boolean = true,
         val currentAppVersion: String = "1.0.0",
+        val selectedRating: Int = 0,
         val showAppThemeDialog: Boolean = false,
         val showLogoutDialog: Boolean = false,
+        val showRateUsDialog: Boolean = false,
     )
 
     sealed interface Event{
@@ -28,8 +30,10 @@ interface ProfileScreenContract {
         data class ChangeAppThemeDialogVisibility(val visible: Boolean): Event
         data class ChangeLoginDialogVisibility(val visible: Boolean): Event
         data class ChangeLogoutDialogVisibility(val visible: Boolean): Event
+        data class ChangeRateUsDialogVisibility(val visible: Boolean): Event
         data object ClearLocalData: Event
         data class SignIn(val credential: AuthCredential): Event
+        data class SelectRating(val rating: Int): Event
 
 
     }

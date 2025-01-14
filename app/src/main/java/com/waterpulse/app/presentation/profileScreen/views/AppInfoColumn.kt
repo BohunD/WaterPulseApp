@@ -60,7 +60,9 @@ internal fun AppInfoColumn(
             text = stringResource(R.string.rate_us),
             showRightIcon = true,
             rightIconTintId = R.color.ThemeRelatedTertiary,
-        ) { }
+        ) {
+            event(ProfileScreenContract.Event.ChangeRateUsDialogVisibility(true))
+        }
         HorizontalDivider(
             modifier = Modifier
                 .padding(horizontal = 16.dp)

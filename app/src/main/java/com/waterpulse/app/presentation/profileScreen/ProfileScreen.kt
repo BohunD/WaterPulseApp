@@ -56,6 +56,7 @@ import com.waterpulse.app.presentation.profileScreen.views.AppInfoColumn
 import com.waterpulse.app.presentation.profileScreen.views.AppSettingsColumn
 import com.waterpulse.app.presentation.profileScreen.views.LoginBottomSheet
 import com.waterpulse.app.presentation.profileScreen.views.LogoutDialog
+import com.waterpulse.app.presentation.profileScreen.views.RateUsDialog
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
@@ -65,9 +66,9 @@ fun ProfileScreen(
     onSetupDailyGoal: () -> Unit,
     onProfileSettingsScreen: () -> Unit,
     onLogout: () -> Unit,
-    onRegistration: ()->Unit,
-    onGetPro:()->Unit,
-    onAboutApp: ()->Unit
+    onRegistration: () -> Unit,
+    onGetPro: () -> Unit,
+    onAboutApp: () -> Unit,
 ) {
     val viewModel: ProfileScreenViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
@@ -109,7 +110,7 @@ fun ProfileScreen(
             ) { onProfileSettingsScreen() }
             Spacer(modifier = Modifier.size(16.dp))
             if (state.user.subscriptionType != SubscriptionType.PAID) {
-               GetProButton {
+                GetProButton {
                     onGetPro()
                 }
             }
@@ -145,14 +146,27 @@ fun ProfileScreen(
         Spacer(modifier = Modifier.height(100.dp))
     }
 
-    if(state.showLogoutDialog){
+    if (state.showLogoutDialog) {
         LogoutDialog(
-            onDismiss = {event(ProfileScreenContract.Event.ChangeLogoutDialogVisibility(false))},
+            onDismiss = { event(ProfileScreenContract.Event.ChangeLogoutDialogVisibility(false)) },
             onLogout = {
                 onLogout()
                 event(ProfileScreenContract.Event.ClearLocalData)
             }
         )
+    }
+
+    if (state.showRateUsDialog) {
+        RateUsDialog(
+            selectedRate = state.selectedRating,
+            onSelectRating = { event(ProfileScreenContract.Event.SelectRating(it)) },
+            onRate = {
+                event(ProfileScreenContract.Event.ChangeRateUsDialogVisibility(false))
+                //TODO implement logic
+            }
+            ) {
+            event(ProfileScreenContract.Event.ChangeRateUsDialogVisibility(false))
+        }
     }
 
     if (state.showLoginDialog) {
@@ -330,7 +344,8 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
             Spacer(modifier = Modifier.width(12.dp))
             Column(
                 modifier = Modifier.padding(
-                    top = if (isPro) 16.dp else 0.dp),
+                    top = if (isPro) 16.dp else 0.dp
+                ),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
@@ -356,10 +371,17 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            if(isPro){
+            if (isPro) {
                 Column(modifier = Modifier.height(50.dp)) {
-                    Icon(painter = painterResource(R.drawable.ic_pro_label), contentDescription = "pro",
-                        modifier = Modifier.padding(top = 6.dp,start = 4.dp).width(34.dp).height(20.dp), tint = Color.Unspecified)
+                    Icon(
+                        painter = painterResource(R.drawable.ic_pro_label),
+                        contentDescription = "pro",
+                        modifier = Modifier
+                            .padding(top = 6.dp, start = 4.dp)
+                            .width(34.dp)
+                            .height(20.dp),
+                        tint = Color.Unspecified
+                    )
                 }
             }
             Spacer(modifier = Modifier.weight(1f))
@@ -367,7 +389,8 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
             Box(
                 modifier = Modifier
                     .padding(
-                        top = if (isPro) 16.dp else 0.dp)
+                        top = if (isPro) 16.dp else 0.dp
+                    )
                     .size(50.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(

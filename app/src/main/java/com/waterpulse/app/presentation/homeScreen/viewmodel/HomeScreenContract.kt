@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.homeScreen.viewmodel
 
+import com.google.android.gms.ads.rewarded.RewardedAd
 import com.waterpulse.app.domain.models.Record
 import java.time.LocalDateTime
 import javax.annotation.concurrent.Immutable
@@ -29,7 +30,9 @@ interface HomeScreenContract {
         val showHalfGoalAchieved: Boolean? = null,
         val showFullGoalAchieved: Boolean? = null ,
         val nextReminderTime: String = "",
-        val showNextReminder: Boolean = false
+        val showNextReminder: Boolean = false,
+        val adLoaded: Boolean = false,
+        val rewardedAd: RewardedAd?=null
     )
 
     sealed interface Event {
@@ -46,9 +49,11 @@ interface HomeScreenContract {
         data object GetInfoFromDB : Event
         data object ShowPreviousWeekStatistics : Event
         data object ShowNextWeekStatistics : Event
-        data object ChangeDataStoredDeeplyVisibility : Event
+        data class ChangeDataStoredDeeplyVisibility(val visible: Boolean) : Event
         data object CancelNextReminder: Event
         data object UpdateNextReminder: Event
+        data class SetAdLoaded(val loaded: Boolean): Event
+        data class OnChangeRewardedAd(val ad: RewardedAd? ): Event
 
     }
 

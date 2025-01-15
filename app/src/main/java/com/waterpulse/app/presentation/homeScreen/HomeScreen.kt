@@ -336,17 +336,22 @@ private fun BottomSheetContent(
                 dailyGoal = state.goalIntake,
                 nextButtonEnabled = state.nextWeekBtnEnabled,
                 showDataStoredDeeply = state.showDataStoredDeeply,
+                rewardedAdLoaded = state.adLoaded,
+                rewardedAd = state.rewardedAd,
                 onBackBtnClicked = {
-                    event(Event.ChangeDataStoredDeeplyVisibility)
+                    event(Event.ChangeDataStoredDeeplyVisibility(!state.showDataStoredDeeply))
                 },
 
                 onNextBtnClicked = {
                     event(Event.ShowNextWeekStatistics)
+                    event(Event.ChangeDataStoredDeeplyVisibility(false))
                 },
                 onContinueFromDataStoredDeeply = {
                     event(Event.ShowPreviousWeekStatistics)
-                    event(Event.ChangeDataStoredDeeplyVisibility)
-                }
+                    event(Event.ChangeDataStoredDeeplyVisibility(false))
+                },
+                onRewardedAdLoaded = {event(Event.SetAdLoaded(it))},
+                onChangeRewardedAd = {event(Event.OnChangeRewardedAd(it))}
             )
         }
 

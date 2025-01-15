@@ -64,7 +64,7 @@
     <string name="record_options">Record Options</string>
     <string name="in_average_l">On average %1$sl</string>
     <string name="this_week">This week</string>
-    <string name="this_data_is_stored_deeply_on_our_servers">This data is securely stored on our servers</string>
+    <string name="this_data_is_stored_deeply_on_our_servers">This data is securely stored\non our servers</string>
     <string name="we_need_some_time_to_calculate_it">Please wait while we calculate your progress</string>
     <string name="_continue">"Continue"</string>
     <string name="daily">Daily</string>

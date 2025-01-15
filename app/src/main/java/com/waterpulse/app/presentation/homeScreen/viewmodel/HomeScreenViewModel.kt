@@ -95,8 +95,8 @@ class HomeScreenViewModel @Inject constructor(
             showPreviousWeekStatistics()
         }
 
-        HomeScreenContract.Event.ChangeDataStoredDeeplyVisibility -> {
-            updateUiState { copy(showDataStoredDeeply = !showDataStoredDeeply) }
+       is  HomeScreenContract.Event.ChangeDataStoredDeeplyVisibility -> {
+            updateUiState { copy(showDataStoredDeeply = event.visible) }
         }
 
         is HomeScreenContract.Event.GetTotalDrank -> {
@@ -121,6 +121,15 @@ class HomeScreenViewModel @Inject constructor(
 
         HomeScreenContract.Event.UpdateNextReminder -> {
             updateNextReminder()
+        }
+
+        is HomeScreenContract.Event.SetAdLoaded -> {
+            Log.d("ADVERT", "LOADED: ${event.loaded}")
+            updateUiState { copy(adLoaded = event.loaded) }
+        }
+
+        is HomeScreenContract.Event.OnChangeRewardedAd -> {
+            updateUiState { copy(rewardedAd = event.ad) }
         }
     }
 

@@ -35,7 +35,6 @@ internal fun TodayIntakeCircle( currentIntake: String, dailyGoal: String, percen
 
         Box(
             modifier = Modifier
-                .padding(top = 70.dp)
                 .size(275.dp)
                 .clip(CircleShape)
                 .background(colorResource(R.color.ThemeRelatedBG))

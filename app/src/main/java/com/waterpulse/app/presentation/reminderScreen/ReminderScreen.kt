@@ -1,6 +1,7 @@
 package com.waterpulse.app.presentation.reminderScreen
 
 import android.Manifest
+import android.app.Activity
 import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.net.Uri
@@ -51,6 +52,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Sound
+import com.waterpulse.app.presentation.ads.AdMobInterstitialAdHelper
 import com.waterpulse.app.presentation.common.CustomSwitchButton
 import com.waterpulse.app.presentation.common.EditMessageDialog
 import com.waterpulse.app.presentation.profileScreen.ProfileButton
@@ -71,7 +73,16 @@ fun ReminderScreen(
     val viewModel = hiltViewModel<ReminderViewModel>()
     val (state, event) = use(viewModel)
     val context = LocalContext.current
+    val adHelper = AdMobInterstitialAdHelper(context)
 
+    //TODO remove adHelper
+    LaunchedEffect(Unit) {
+        adHelper.loadAd("ca-app-pub-3940256099942544/1033173712") {
+            adHelper.showAd(context as Activity) {
+
+            }
+        }
+    }
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
 
     LaunchedEffect(Unit) {

@@ -1,7 +1,7 @@
 package com.waterpulse.app.presentation.homeScreen
 
 import android.annotation.SuppressLint
-import android.util.Log
+import android.widget.TextView
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -59,11 +59,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.google.android.gms.ads.nativead.AdChoicesView
+import com.google.android.gms.ads.nativead.NativeAd
+import com.google.android.gms.ads.nativead.NativeAdView
 import com.waterpulse.app.R
+import com.waterpulse.app.presentation.ads.AdMobNativeAdHelper
 import com.waterpulse.app.presentation.common.ConfirmDeleteModalBottomSheet
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract.Event
@@ -85,6 +91,14 @@ fun HomeScreen() {
     val viewModel: HomeScreenViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
     val context = LocalContext.current
+    val adHelper = AdMobNativeAdHelper(context)
+    var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
+
+    LaunchedEffect(Unit) {
+        adHelper.loadAd("ca-app-pub-3940256099942544/2247696110") { ad ->
+            nativeAd = ad
+        }
+    }
     effect.collectInLaunchedEffect {
         when (it) {
             is HomeScreenContract.Effect.ShowToast -> {
@@ -131,12 +145,37 @@ fun HomeScreen() {
     )
     val scaffoldState = rememberBottomSheetScaffoldState(bottomSheetState = sheetState)
     var bottomSheetHeight by remember { mutableStateOf(0.dp) }
+    val statusBarHeight = with(LocalDensity.current) {
+        WindowInsetsCompat.toWindowInsetsCompat(
+            androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+        ).systemWindowInsetTop.toDp()
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .gradientBackground(gradientBgColors, angle = 270f),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        val inflater = android.view.LayoutInflater.from(context)
+        val adView = inflater.inflate(R.layout.native_ad_layout, null) as NativeAdView
+        Spacer(Modifier.height(statusBarHeight))
+        nativeAd?.let {
+            AndroidView(factory = { context ->
+                adView.headlineView = adView.findViewById(R.id.ad_headline)
+                adView.mediaView = adView.findViewById(R.id.ad_media)
+
+                (adView.headlineView as TextView).text = nativeAd!!.headline
+                adView.mediaView?.setMediaContent(nativeAd!!.mediaContent)
+
+                val adChoicesView = AdChoicesView(context)
+                adView.setAdChoicesView(adChoicesView)
+
+                adView.setNativeAd(nativeAd!!)
+                adView
+            }, Modifier.fillMaxWidth())
+        }
+
+        Spacer(Modifier.height(25.dp))
         TodayIntakeCircle(state.currentIntake, state.goalIntake, state.animationPercentage)
         Spacer(modifier = Modifier.height(20.dp))
         var selectedIntake by remember { mutableIntStateOf(0) }
@@ -162,7 +201,6 @@ fun HomeScreen() {
                             .toDp()
                             .minus(40.dp)
                     }
-                    Log.e("HEIGHT", with(localDensity) { it.size.height.toDp() }.value.toString())
                 },
         )
     }
@@ -191,8 +229,6 @@ fun HomeScreen() {
             }
         },
     ) {
-
-
     }
     if (state.showRemoveRecordBottomSheet) {
         ConfirmDeleteModalBottomSheet(
@@ -307,7 +343,7 @@ private fun BottomSheetContent(
             } else {
                 HistorySectionWithContent(state, onDotsClicked = {
                     event(Event.ShowRecordOptions(it))
-                }, onReminderDotsClicked = {event(Event.ShowRemoveReminderBottomSheet(true))})
+                }, onReminderDotsClicked = { event(Event.ShowRemoveReminderBottomSheet(true)) })
             }
         }
 
@@ -350,8 +386,8 @@ private fun BottomSheetContent(
                     event(Event.ShowPreviousWeekStatistics)
                     event(Event.ChangeDataStoredDeeplyVisibility(false))
                 },
-                onRewardedAdLoaded = {event(Event.SetAdLoaded(it))},
-                onChangeRewardedAd = {event(Event.OnChangeRewardedAd(it))}
+                onRewardedAdLoaded = { event(Event.SetAdLoaded(it)) },
+                onChangeRewardedAd = { event(Event.OnChangeRewardedAd(it)) }
             )
         }
 

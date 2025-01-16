@@ -34,6 +34,7 @@ roomRuntime = "2.6.1"
 googleid = "1.1.1"
 datastoreCoreAndroid = "1.1.1"
 runtimeLivedata = "1.7.6"
+userMessagingPlatform = "3.1.0"
 
 
 
@@ -83,6 +84,7 @@ androidx-datastore-core-android = { group = "androidx.datastore", name = "datast
 lottie-compose = { module = "com.airbnb.android:lottie-compose", version.ref = "lottieCompose" }
 androidx-runtime-livedata = { group = "androidx.compose.runtime", name = "runtime-livedata", version.ref = "runtimeLivedata" }
 play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "playServicesAds" }
+user-messaging-platform = { module = "com.google.android.ump:user-messaging-platform", version.ref = "userMessagingPlatform" }
 
 
 [plugins]

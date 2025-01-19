@@ -3,18 +3,22 @@ package com.waterpulse.app.presentation.onboarding
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -29,19 +33,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -49,7 +59,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.Loader
-import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.onboarding.util.Constants
 import com.waterpulse.app.presentation.onboarding.util.OnboardingPagerItem
 import com.waterpulse.app.presentation.onboarding.viewmodel.OnBoardingContract
@@ -103,18 +112,18 @@ fun OnboardingScreen(
                         ) != PackageManager.PERMISSION_GRANTED
                     ) {
                         requestPermissionLauncher.launch(permission)
-                    }else{
+                    } else {
                         event(OnBoardingContract.Event.CheckIfUserHasAllData)
 
                     }
-                }else{
+                } else {
                     event(OnBoardingContract.Event.CheckIfUserHasAllData)
                 }
             }
         }
     }
     LaunchedEffect(key1 = state.permissionChecked, key2 = state.isGuestOrLoggedIn) {
-        if (state.isGuestOrLoggedIn != null&& state.permissionChecked) {
+        if (state.isGuestOrLoggedIn != null && state.permissionChecked) {
             delay(500)
             event(OnBoardingContract.Event.HideLoader)
         }
@@ -133,16 +142,32 @@ fun OnboardingContent(list: List<OnboardingPagerItem>, onGetPro: () -> Unit, onS
     val pagerState = rememberPagerState(pageCount = { list.size })
     var currentIndex by remember { mutableIntStateOf(0) }
     var nextClicked by remember { mutableIntStateOf(0) }
-    val statusBarHeight = with (LocalDensity.current){
+    val statusBarHeight = with(LocalDensity.current) {
         WindowInsetsCompat.toWindowInsetsCompat(
             androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
-        ).systemWindowInsetTop.toDp()}
+        ).systemWindowInsetTop.toDp()
+    }
+    val bottomBarHeight = with(LocalDensity.current) {
+        WindowInsetsCompat.toWindowInsetsCompat(
+            androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+        ).systemWindowInsetBottom.toDp()
+    }
+    val configuration = LocalContext.current.resources.configuration
+    val screenWidthPx = with(LocalDensity.current) { configuration.screenWidthDp.dp.toPx() }
+    val screenHeightPx = with(LocalDensity.current) { configuration.screenHeightDp.dp.toPx() }
+    val averageDimensionPx = (screenWidthPx + screenHeightPx) / 2
+    val headerFontSize = (averageDimensionPx * 0.052).toSp()
+    val bodyFontSize = (averageDimensionPx * 0.026).toSp()
+    val buttonFontSize = (averageDimensionPx * 0.026 * 18 / 16).toSp()
+    val buttonHeight =with(LocalDensity.current){
+        (screenHeightPx * 0.07).toInt().toDp()
+    }
 
     Column(
         Modifier
             .fillMaxSize()
             .background(colorResource(R.color.MainBG))
-            .padding(top = statusBarHeight+26.dp)
+            .padding(top = statusBarHeight + 26.dp)
             .verticalScroll(rememberScrollState()),
 
         ) {
@@ -152,21 +177,25 @@ fun OnboardingContent(list: List<OnboardingPagerItem>, onGetPro: () -> Unit, onS
         Column(modifier = Modifier.weight(2.6f)) {
             OnboardingPager(pagerState, list)
         }
+        Spacer(modifier = Modifier.weight(0.1f))
         Column(modifier = Modifier.weight(2f)) {
-            OnboardingText(pagerState, list, currentIndex)
+            OnboardingText(pagerState, list, currentIndex, headerFontSize, bodyFontSize)
             Spacer(
                 modifier = Modifier
                     .weight(1f)
                     .background(Color.Black)
             )
             OnboardingButtonsBox(
+                buttonHeight,
                 currentIndex,
                 list,
+                buttonFontSize,
                 onNextClicked = { nextClicked += 1 },
                 onGetPro,
                 onSkip
             )
         }
+        Spacer(Modifier.height(bottomBarHeight))
         LaunchedEffect(nextClicked) {
             if (nextClicked != 0)
                 pagerState.animateScrollToPage(currentIndex + 1)
@@ -179,35 +208,43 @@ private fun OnboardingText(
     pagerState: PagerState,
     list: List<OnboardingPagerItem>,
     currentIndex: Int,
+    headerFontSize: TextUnit,
+    bodyFontSize: TextUnit,
 ) {
+
+    Log.e("FONT_SIZE", "header: $headerFontSize, body: $bodyFontSize")
     Column(
         Modifier
             .padding(horizontal = 24.dp)
             .fillMaxWidth()
     ) {
         PagerIndicator(
-            modifier = Modifier.padding(top = 20.dp),
             pagerState = pagerState,
         )
         Text(
             text = list[currentIndex].headerText,
-            fontSize = 32.sp,
-            lineHeight = 32.sp,
+            fontSize = headerFontSize,
+            lineHeight = headerFontSize * 1.1,
             color = colorResource(R.color.ThemeRelatedContent),
             fontFamily = FontFamily(Font(R.font.nunito_bold)),
             fontWeight = FontWeight(900),
-            modifier = Modifier.padding(top = 10.dp)
+            modifier = Modifier.padding(top = 10.dp),
         )
         Text(
             text = list[currentIndex].bodyText,
             color = colorResource(R.color.ThemeRelatedContent),
-            fontSize = 16.sp,
-            lineHeight = 24.sp,
+            fontSize = bodyFontSize,
+            lineHeight = bodyFontSize * 1.5,
             fontFamily = FontFamily(Font(R.font.nunito)),
             fontWeight = FontWeight(600),
+            style = TextStyle( hyphens = Hyphens.Auto)
         )
     }
 }
+
+@Composable
+private fun Double.toSp(): TextUnit = (this / LocalDensity.current.density).sp
+
 
 @Composable
 private fun OnboardingPager(
@@ -222,6 +259,9 @@ private fun OnboardingPager(
         modifier = Modifier
             .fillMaxHeight()
             .fillMaxWidth()
+            .onGloballyPositioned {
+                Log.e("PAGER_HEIGHT", it.size.height.toString())
+            }
 
     ) { index ->
         val pageOffset = pagerState.currentPage - index + pagerState.currentPageOffsetFraction
@@ -244,46 +284,88 @@ private fun OnboardingPager(
 
 @Composable
 internal fun OnboardingButtonsBox(
+    buttonHeight: Dp,
     currentIndex: Int,
     list: List<OnboardingPagerItem>,
+    buttonFontSize: TextUnit,
     onNextClicked: () -> Unit,
     onGetPro: () -> Unit, onSkip: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Bottom
     ) {
-        if (currentIndex == list.size - 1) {
-            RoundedButton(
-                paddingValues = PaddingValues(start = 24.dp, top = 8.dp, end = 24.dp),
-                containerColorId = R.color.ThemeRelatedBG,
-                textColorId = R.color.ThemeRelatedContent,
-                text = stringResource(R.string.skip),
-            ) {
-                onSkip()
-            }
+        Log.e("HEIGHT", buttonHeight.value.toString())
 
-        }
-        RoundedButton(
-            paddingValues = PaddingValues(start = 24.dp, top = 8.dp, end = 24.dp, bottom = 40.dp),
-            containerColorId = R.color.PrimaryColorPrimary,
-            textColorId = R.color.white,
-            text =
-            if (currentIndex == list.size - 1) {
-                stringResource(R.string.get_pro)
-            } else {
-                stringResource(
-                    R.string.next
+        if (currentIndex == list.size - 1) {
+            Box(
+                modifier = Modifier
+                    .padding(PaddingValues(start = 24.dp, top = 8.dp, end = 24.dp))
+                    .fillMaxWidth()
+                    .height(buttonHeight)
+                    .clip(RoundedCornerShape(46.dp))
+                    .background(colorResource(R.color.ThemeRelatedBG))
+                    .clickable {                     onSkip()
+                    }
+                ,
+                contentAlignment = Alignment.Center
+            ) {
+
+                Text(
+                    text = stringResource(R.string.skip),
+                    style = TextStyle(
+                        fontSize = buttonFontSize,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(700),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                    ),
                 )
             }
-        )
-        {
-            if (currentIndex < list.size - 1) {
-                onNextClicked()
-            } else {
-                onGetPro()
-            }
         }
+
+        Box(
+            modifier = Modifier
+                .padding(PaddingValues(
+                    start = 24.dp,
+                    top = 8.dp,
+                    end = 24.dp,
+                    bottom = 40.dp
+                ),)
+                .fillMaxWidth()
+                .height(buttonHeight)
+                .clip(RoundedCornerShape(46.dp))
+                .background(colorResource(R.color.PrimaryColorPrimary))
+                .clickable {
+                    if (currentIndex < list.size - 1) {
+                        onNextClicked()
+                    } else {
+                        onGetPro()
+                    }
+                }
+                ,
+            contentAlignment = Alignment.Center
+        ) {
+
+            Text(
+                text = if (currentIndex == list.size - 1) {
+                    stringResource(R.string.get_pro)
+                } else {
+                    stringResource(
+                        R.string.next
+                    )
+                },
+                style = TextStyle(
+                    fontSize = buttonFontSize,
+                    lineHeight = 24.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(700),
+                    color = colorResource(R.color.white),
+                ),
+            )
+        }
+
+
+
 
     }
 }
-

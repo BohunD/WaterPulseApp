@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
@@ -34,6 +35,7 @@ fun RoundedButton(
     text: String,
     containerColorId: Int,
     textColorId: Int,
+    textSize: TextUnit = 18.sp,
     paddingValues: PaddingValues,
     buttonWidth: Dp? = null,
     iconId: Int? = null,
@@ -70,7 +72,7 @@ fun RoundedButton(
         Text(
             text = text,
             style = textStyle?: TextStyle(
-                fontSize = 18.sp,
+                fontSize = textSize,
                 lineHeight = 24.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
                 fontWeight = FontWeight(700),

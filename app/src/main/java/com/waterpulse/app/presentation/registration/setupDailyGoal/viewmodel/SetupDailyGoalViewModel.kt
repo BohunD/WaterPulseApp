@@ -1,6 +1,7 @@
 package com.waterpulse.app.presentation.registration.setupDailyGoal.viewmodel
 
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waterpulse.app.domain.models.UserType
@@ -13,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 private const val GOAL_STEP = 100
 
@@ -63,22 +65,31 @@ class SetupDailyGoalViewModel @Inject constructor(
         }
     }
 
-    private fun saveDailyGoal(goal: String?){
-        try {
-            viewModelScope.launch(Dispatchers.IO) {
-                val user = databaseRepository.getUser()
-                user?.let {
-                    val updatedUser =
-                        user.copy(dailyGoal = goal?.toInt() ?: state.value.currentDailyGoal.toInt())
-                    databaseRepository.addUser(updatedUser)
-                    if (updatedUser.userType == UserType.AUTHORIZED) {
-                        firebaseDatabaseRepository.saveUserInfo(userInfo = updatedUser)
+    private fun saveDailyGoal(goal: String?) {
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    val user = databaseRepository.getUser()
+                    user?.let {
+                        val updatedUser = user.copy(dailyGoal = goal?.toInt() ?: state.value.currentDailyGoal.toInt())
+                        databaseRepository.addUser(updatedUser)
+
+                        if (updatedUser.userType == UserType.AUTHORIZED) {
+                            try {
+                                firebaseDatabaseRepository.saveUserInfo(updatedUser)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
+                        }
                     }
                 }
-
+            } catch (e: CancellationException) {
+                Log.e("saveDailyGoal", "Coroutine was cancelled", e)
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
-        }catch (e:Exception){
-            e.printStackTrace()
         }
     }
 

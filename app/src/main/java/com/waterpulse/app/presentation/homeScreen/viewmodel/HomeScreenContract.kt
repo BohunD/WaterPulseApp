@@ -31,8 +31,10 @@ interface HomeScreenContract {
         val showFullGoalAchieved: Boolean? = null ,
         val nextReminderTime: String = "",
         val showNextReminder: Boolean = false,
+        val notificationsEnabled: Boolean = false,
         val adLoaded: Boolean = false,
-        val rewardedAd: RewardedAd?=null
+        val rewardedAd: RewardedAd?=null,
+        val availableWeeks: List<String> = listOf(),
     )
 
     sealed interface Event {
@@ -54,6 +56,7 @@ interface HomeScreenContract {
         data object UpdateNextReminder: Event
         data class SetAdLoaded(val loaded: Boolean): Event
         data class OnChangeRewardedAd(val ad: RewardedAd? ): Event
+        data class AddAvailableWeek(val week: String ): Event
 
     }
 

@@ -63,13 +63,13 @@ internal fun AppInfoColumn(
         ) {
             event(ProfileScreenContract.Event.ChangeRateUsDialogVisibility(true))
         }
-        HorizontalDivider(
+        /*HorizontalDivider(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
                 .fillMaxWidth(),
             color = colorResource(R.color.ThemeRelatedLines),
             thickness = 1.5.dp
-        )
+        )*/
 
         /*ProfileButton(
             containerColorId = R.color.ThemeRelatedMain,

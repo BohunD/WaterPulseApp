@@ -1,7 +1,6 @@
 package com.waterpulse.app.presentation.homeScreen.views
 
 import android.app.Activity
-import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,12 +43,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.OnUserEarnedRewardListener
-import com.google.android.gms.ads.rewarded.RewardedAd
-import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import com.waterpulse.app.R
+import com.waterpulse.app.presentation.ads.AdMobRewardedAdHelper
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.homeScreen.formatToShortNumber
 import com.waterpulse.app.presentation.util.gradientBackground
@@ -64,13 +60,17 @@ fun StatisticsChart(
     nextButtonEnabled: Boolean,
     showDataStoredDeeply: Boolean,
     rewardedAdLoaded: Boolean,
-    rewardedAd: RewardedAd?,
     onBackBtnClicked: () -> Unit,
     onNextBtnClicked: () -> Unit,
     onContinueFromDataStoredDeeply: () -> Unit,
     onRewardedAdLoaded: (Boolean)->Unit,
-    onChangeRewardedAd : (RewardedAd?)->Unit
+    addAvailableWeek: (String)->Unit
 ) {
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val activity = context as? Activity
+
+    val adHelper = remember { AdMobRewardedAdHelper(context) }
     Column(
         modifier = Modifier
             .padding(start = 16.dp, end = 16.dp, top = 16.dp)
@@ -102,7 +102,9 @@ fun StatisticsChart(
                     .padding(start = 16.dp)
                     .size(36.dp)
                     .clip(CircleShape)
-                    .clickable { onBackBtnClicked() }
+                    .clickable {
+                        onBackBtnClicked()
+                    }
                     .padding(6.dp)
             )
 
@@ -162,15 +164,18 @@ fun StatisticsChart(
             thickness = 1.5.dp,
             color = colorResource(R.color.ThemeRelatedLines)
         )
-        val context = LocalContext.current
-        val coroutineScope = rememberCoroutineScope()
-        Log.e("ADVERT11", "rewardedAd: $rewardedAd")
         LaunchedEffect(rewardedAdLoaded) {
-            if(!rewardedAdLoaded) {
-                loadRewardedAd(context, { onRewardedAdLoaded(it) }) {
-                    Log.i("ADVERT12", "OnLoaded: $it")
-                    onChangeRewardedAd(it)
+            if (!rewardedAdLoaded) {
+                adHelper.loadRewardedAd { success ->
+                    Log.d("ADVERT", "Rewarded Ad Loaded: $success")
+                    onRewardedAdLoaded(success)
+                    if(success){
+                        Log.e("WEEKS ADD", headerText)
+                        //addAvailableWeek(headerText)
+                    }
                 }
+            }else{
+                Log.e("WEEKS ADD2", headerText)
             }
         }
 
@@ -178,12 +183,22 @@ fun StatisticsChart(
         if (showDataStoredDeeply) {
             DataStoredDeeply(rewardedAdLoaded) {
                 coroutineScope.launch {
-                    showRewardedAd(context, rewardedAd, onChangeRewardedAd = {onChangeRewardedAd(it)}, onLoadAd = {onRewardedAdLoaded(it)}){
-                        onContinueFromDataStoredDeeply()
+                    activity?.let {
+                        Log.e("SHOW_PREV0","")
+
+                        adHelper.showRewardedAd(it) { success->
+                            Log.e("SHOW_PREV1","")
+                            if(success) {
+                                onContinueFromDataStoredDeeply()
+                            }
+                        }
                     }
                 }
             }
-        } else {
+        }  else {
+            LaunchedEffect(Unit) {
+                addAvailableWeek(headerText)
+            }
             Spacer(Modifier.height(10.dp))
             val dailyGoalInt = try {
                 dailyGoal.replace(" ", "").toInt()
@@ -194,43 +209,6 @@ fun StatisticsChart(
         }
     }
 }
-
-private fun loadRewardedAd(
-    context: Context,
-    onLoadAd: (Boolean)->Unit,
-    onChangeRewardedAd: (RewardedAd?)->Unit
-) {
-    val adRequest = AdRequest.Builder().build()
-    RewardedAd.load(
-        context,
-        "ca-app-pub-3940256099942544/5224354917",
-        adRequest,
-        object : RewardedAdLoadCallback() {
-            override fun onAdFailedToLoad(adError: LoadAdError) {
-                Log.d("ADVERT", adError.toString())
-                onChangeRewardedAd(null)
-
-            }
-
-            override fun onAdLoaded(ad: RewardedAd) {
-                Log.d("ADVERT", "Ad was loaded.")
-                onLoadAd(true)
-                onChangeRewardedAd(ad)
-            }
-        })
-}
-
-private fun showRewardedAd(context: Context, rewardedAd: RewardedAd?,
-                           onLoadAd: (Boolean) -> Unit,
-                           onChangeRewardedAd: (RewardedAd?)->Unit, onAdDismissed: ()->Unit){
-    rewardedAd?.show(context as Activity,  {
-        loadRewardedAd(context, {onLoadAd(it)}){onChangeRewardedAd(it)}
-        onAdDismissed()
-        onChangeRewardedAd(null)
-        onLoadAd(false)
-    })
-}
-
 @Composable
 fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
     val maxValue = statistics.maxOfOrNull { it.second } ?: 1f

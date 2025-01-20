@@ -95,7 +95,7 @@ class HomeScreenViewModel @Inject constructor(
             showPreviousWeekStatistics()
         }
 
-       is  HomeScreenContract.Event.ChangeDataStoredDeeplyVisibility -> {
+        is HomeScreenContract.Event.ChangeDataStoredDeeplyVisibility -> {
             updateUiState { copy(showDataStoredDeeply = event.visible) }
         }
 
@@ -131,6 +131,19 @@ class HomeScreenViewModel @Inject constructor(
         is HomeScreenContract.Event.OnChangeRewardedAd -> {
             updateUiState { copy(rewardedAd = event.ad) }
         }
+
+        is HomeScreenContract.Event.AddAvailableWeek -> {
+            val weeks = state.value.availableWeeks.toMutableList()
+            if(!weeks.contains(event.week)) {
+                weeks.add(event.week)
+                Log.e("WEEKS", weeks.toString())
+                updateUiState {
+                    copy(availableWeeks = weeks)
+                }
+            }else{
+
+            }
+        }
     }
 
     init {
@@ -162,28 +175,34 @@ class HomeScreenViewModel @Inject constructor(
 
     private fun cancelAndRescheduleReminder(
     ) {
-        viewModelScope.launch {
-            val appSettings = databaseRepository.getAppSettings()
-            val startTime = appSettings?.notificationsStart ?: ""
-            val endTime = appSettings?.notificationsEnd ?: ""
-            val interval = appSettings?.notificationsIntervalMillis ?: 0L
-            val customMessage = appSettings?.customNotificationMessage ?: ""
-            val soundUri = appSettings?.selectedSoundJson ?: ""
-            if (interval != 0L && endTime.isNotEmpty() && startTime.isNotEmpty()) {
-                notificationScheduler.cancelAndRescheduleNotification(
-                    startTime = startTime,
-                    endTime = endTime,
-                    intervalMillis = interval,
-                    customMessage = customMessage,
-                    soundUri = soundUri
-                )
-                updateUiState {
-                    copy(nextReminderTime = convertMillisToTimeString(sharedPreferencesRepository.getNextReminder()))
+        if(state.value.notificationsEnabled) {
+            viewModelScope.launch {
+                val appSettings = databaseRepository.getAppSettings()
+                val startTime = appSettings?.notificationsStart ?: ""
+                val endTime = appSettings?.notificationsEnd ?: ""
+                val interval = appSettings?.notificationsIntervalMillis ?: 0L
+                val customMessage = appSettings?.customNotificationMessage ?: ""
+                val soundUri = appSettings?.selectedSoundJson ?: ""
+                if (interval != 0L && endTime.isNotEmpty() && startTime.isNotEmpty()) {
+                    notificationScheduler.cancelAndRescheduleNotification(
+                        startTime = startTime,
+                        endTime = endTime,
+                        intervalMillis = interval,
+                        customMessage = customMessage,
+                        soundUri = soundUri
+                    )
+                    updateUiState {
+                        copy(
+                            nextReminderTime = convertMillisToTimeString(
+                                sharedPreferencesRepository.getNextReminder()
+                            )
+                        )
+                    }
+                    emitSideEffect(HomeScreenContract.Effect.ShowToast("The next reminder has been canceled. Water intake recorded"))
                 }
-                emitSideEffect(HomeScreenContract.Effect.ShowToast("The next reminder has been canceled. Water intake recorded"))
             }
-        }
 
+        }
 
     }
 
@@ -294,8 +313,12 @@ class HomeScreenViewModel @Inject constructor(
                     manageGoalDialogVisibility()
                 getRecordsForWeek(today)
                 getTotalDrank(state.value.selectedPeriod)
-
-                updateNextReminder()
+                val notificationsEnabled =
+                    databaseRepository.getAppSettings()?.notificationsEnabled == true
+                updateUiState { copy(notificationsEnabled = notificationsEnabled) }
+                if (notificationsEnabled) {
+                    updateNextReminder()
+                }
 
 
             } catch (e: Exception) {
@@ -307,25 +330,24 @@ class HomeScreenViewModel @Inject constructor(
     private fun updateNextReminder() {
         viewModelScope.launch(Dispatchers.IO) {
             val nextReminder = sharedPreferencesRepository.getNextReminder()
-            val notificationsEnabled =
-                databaseRepository.getAppSettings()?.notificationsEnabled == true
+
             val intervalNotNull =
                 databaseRepository.getAppSettings()?.notificationsIntervalMillis != 0L
             val startTimeNotNull =
                 databaseRepository.getAppSettings()?.notificationsStart?.isNotEmpty() == true
             val endTimeNotNull =
                 databaseRepository.getAppSettings()?.notificationsEnd?.isNotEmpty() == true
-            Log.e("NEXT_REMINDER_HOME", "notificationsEnabled: $notificationsEnabled intervalNotNull: $intervalNotNull && startTimeNotNull: $startTimeNotNull && endTimeNotNull: $endTimeNotNull")
             updateUiState {
                 copy(
                     nextReminderTime = convertMillisToTimeString(nextReminder),
-                    showNextReminder = notificationsEnabled && intervalNotNull && startTimeNotNull && endTimeNotNull
+                    showNextReminder = state.value.notificationsEnabled && intervalNotNull && startTimeNotNull && endTimeNotNull,
                 )
             }
         }
     }
 
     private fun showPreviousWeekStatistics() {
+        Log.e("SHOW_PREV","")
         state.value.currentStatisticsDay?.let { currentDay ->
             val previousWeekDay = currentDay.minusDays(7)
             getRecordsForWeek(previousWeekDay)
@@ -507,7 +529,10 @@ class HomeScreenViewModel @Inject constructor(
             val now = LocalDateTime.now()
             val nowMillis = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
             val cancelRule = currentInterval?.div(4)
-            Log.d("HOME SCREEN", "nextReminderTimeMillis: $nextReminderTimeMillis, nowMillis: $nowMillis, cancelRule: $cancelRule")
+            Log.d(
+                "HOME SCREEN",
+                "nextReminderTimeMillis: $nextReminderTimeMillis, nowMillis: $nowMillis, cancelRule: $cancelRule"
+            )
             cancelRule?.let {
                 if (nextReminderTimeMillis - nowMillis <= cancelRule) {
                     cancelAndRescheduleReminder()

@@ -357,11 +357,12 @@ private fun BottomSheetContent(
                 )
             }
         } else {
+            val headerText = if (!state.nextWeekBtnEnabled) {
+                stringResource(R.string.this_week)
+            } else extractDayAndMonth(state.startAndEndOfWeek?.first) +
+            "-" + extractDayAndMonth(state.startAndEndOfWeek?.second)
             StatisticsChart(
-                headerText = if (!state.nextWeekBtnEnabled) {
-                    stringResource(R.string.this_week)
-                } else extractDayAndMonth(state.startAndEndOfWeek?.first) +
-                        "-" + extractDayAndMonth(state.startAndEndOfWeek?.second),
+                headerText = headerText,
                 averageVolume = formatToShortNumber(state.averageWeekVolume, 2),
                 statistics = state.weekStatisticsList.map {
                     Pair(
@@ -373,9 +374,13 @@ private fun BottomSheetContent(
                 nextButtonEnabled = state.nextWeekBtnEnabled,
                 showDataStoredDeeply = state.showDataStoredDeeply,
                 rewardedAdLoaded = state.adLoaded,
-                rewardedAd = state.rewardedAd,
                 onBackBtnClicked = {
-                    event(Event.ChangeDataStoredDeeplyVisibility(!state.showDataStoredDeeply))
+                    if(state.availableWeeks.contains(headerText) && state.availableWeeks.indexOf(headerText) != state.availableWeeks.size-1){
+                        event(Event.ShowPreviousWeekStatistics)
+                        event(Event.ChangeDataStoredDeeplyVisibility(false))
+                    }else {
+                        event(Event.ChangeDataStoredDeeplyVisibility(!state.showDataStoredDeeply))
+                    }
                 },
 
                 onNextBtnClicked = {
@@ -387,7 +392,7 @@ private fun BottomSheetContent(
                     event(Event.ChangeDataStoredDeeplyVisibility(false))
                 },
                 onRewardedAdLoaded = { event(Event.SetAdLoaded(it)) },
-                onChangeRewardedAd = { event(Event.OnChangeRewardedAd(it)) }
+                addAvailableWeek = {event(Event.AddAvailableWeek(it))}
             )
         }
 

@@ -243,7 +243,7 @@ private fun OnboardingText(
 }
 
 @Composable
-private fun Double.toSp(): TextUnit = (this / LocalDensity.current.density).sp
+fun Double.toSp(): TextUnit = (this / LocalDensity.current.density).sp
 
 
 @Composable

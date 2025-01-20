@@ -43,12 +43,13 @@ fun RoundedButton(
     iconWidth: Dp? = null,
     iconPaddingStart: Dp? = null,
     textStyle: TextStyle? = null,
+    height: Dp = 56.dp,
     onClick: () -> Unit,
 ) {
     Box(
         modifier = Modifier
             .padding(paddingValues)
-            .height(56.dp)
+            .height(height)
             .clip(RoundedCornerShape(46.dp))
             .background(colorResource(containerColorId))
             .clickable { onClick() }

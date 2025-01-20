@@ -24,6 +24,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -33,8 +34,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.auth.FacebookAuthHelper
@@ -43,6 +47,7 @@ import com.waterpulse.app.presentation.common.Loader
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.login.viewmodel.LoginContract
 import com.waterpulse.app.presentation.login.viewmodel.LoginViewModel
+import com.waterpulse.app.presentation.onboarding.toSp
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
@@ -71,52 +76,81 @@ fun LoginScreen(
             LoginContract.Effect.OpenHomeScreen -> onHomeScreen()
         }
     }
+    val statusBarHeight = with(LocalDensity.current) {
+        WindowInsetsCompat.toWindowInsetsCompat(
+            androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+        ).systemWindowInsetTop.toDp()
+    }
+    val bottomBarHeight = with(LocalDensity.current) {
+        WindowInsetsCompat.toWindowInsetsCompat(
+            androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+        ).systemWindowInsetBottom.toDp()
+    }
+    val configuration = LocalContext.current.resources.configuration
+    val screenWidthPx = with(LocalDensity.current) { configuration.screenWidthDp.dp.toPx() }
+    val screenHeightPx = with(LocalDensity.current) { configuration.screenHeightDp.dp.toPx() }
+    val averageDimensionPx = (screenWidthPx + screenHeightPx) / 2
+    val headerFontSize = (averageDimensionPx * 0.081).toSp()
+    val bodyFontSize = (averageDimensionPx * 0.023).toSp()
+    val buttonFontSize = (averageDimensionPx * 0.026 * 18 / 16).toSp()
+    val buttonHeight =with(LocalDensity.current){
+        (screenHeightPx * 0.07).toInt().toDp()
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .lightGradientBackground()
-            .padding(start = 24.dp, end = 24.dp, top = 72.dp),
+            .padding(start = 24.dp, end = 24.dp),
 
         ) {
+        Spacer(Modifier.height(statusBarHeight))
+        Spacer(Modifier.weight(37f))
         Image(
             painter = painterResource(R.drawable.ic_logo), contentDescription = null,
             modifier = Modifier
                 .width(57.78048.dp)
                 .height(69.dp)
         )
+        Spacer(Modifier.weight(32f))
         Text(
             text = stringResource(R.string.login_to_continue), style = TextStyle(
-                fontSize = 50.sp,
+                fontSize = headerFontSize,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),
                 fontWeight = FontWeight(900),
                 color = colorResource(R.color.ThemeRelatedContent),
             ),
-            modifier = Modifier.padding(top = 32.dp)
 
         )
-        GoogleSignInButton(event)
-        FacebookSignInButton(event)
+        Spacer(Modifier.weight(22f))
+        GoogleSignInButton(event, buttonHeight, buttonFontSize)
+        Spacer(Modifier.weight(16f))
+        FacebookSignInButton(event, buttonHeight, buttonFontSize)
+        Spacer(Modifier.weight(24f))
         DashedLine()
+        Spacer(Modifier.weight(24f))
         RoundedButton(
             text = stringResource(R.string.explore_as_guest),
             iconId = R.drawable.ic_guest,
             containerColorId = R.color.ThemeRelatedBG,
             textColorId = R.color.ThemeRelatedContent,
-            paddingValues = PaddingValues(top = 24.dp),
+            paddingValues = PaddingValues(),
             iconHeight = 24.dp,
             iconWidth = 24.dp,
+            height = buttonHeight,
+            textSize = buttonFontSize,
             iconPaddingStart = 24.dp
         ) {
             onExploreAsGuest()
             event(LoginContract.Event.CompleteAsGuest)
         }
+        Spacer(Modifier.weight(12f))
+
         Text(
             text = stringResource(R.string.if_you_continue_as_a_guest_you_may_lose_your_progress),
             modifier = Modifier
-                .padding(top = 12.dp)
                 .fillMaxWidth(),
             style = TextStyle(
-                fontSize = 14.sp,
+                fontSize = bodyFontSize,
                 lineHeight = 16.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
                 fontWeight = FontWeight(500),
@@ -124,8 +158,9 @@ fun LoginScreen(
                 textAlign = TextAlign.Center,
             )
         )
-        Spacer(modifier = Modifier.weight(1f))
-        BottomText(onTermsAndConditions, onPrivacyPolicy)
+        Spacer(modifier = Modifier.weight(170f))
+        BottomText(bodyFontSize,onTermsAndConditions, onPrivacyPolicy)
+        Spacer(modifier = Modifier.height(bottomBarHeight))
     }
     if (state.isLoading) {
         Loader()
@@ -133,7 +168,7 @@ fun LoginScreen(
 }
 
 @Composable
-private fun FacebookSignInButton(event: (LoginContract.Event) -> Unit) {
+private fun FacebookSignInButton(event: (LoginContract.Event) -> Unit, buttonHeight: Dp, textSize: TextUnit){
     val context = LocalContext.current
     val activity = context as? ComponentActivity
     RoundedButton(
@@ -141,9 +176,11 @@ private fun FacebookSignInButton(event: (LoginContract.Event) -> Unit) {
         iconId = R.drawable.ic_facebook,
         containerColorId = R.color.BlueFacebookBtn,
         textColorId = R.color.white,
-        paddingValues = PaddingValues(top = 16.dp),
+        paddingValues = PaddingValues(),
         iconHeight = 22.dp,
         iconWidth = 12.dp,
+        textSize = textSize,
+        height = buttonHeight,
         iconPaddingStart = 30.dp
     ) {
         if (activity != null) {
@@ -161,6 +198,8 @@ private fun FacebookSignInButton(event: (LoginContract.Event) -> Unit) {
 @Composable
 private fun GoogleSignInButton(
     event: (LoginContract.Event) -> Unit,
+    buttonHeight: Dp,
+    textSize: TextUnit
 ) {
     val context = LocalContext.current
     val activity = context as? ComponentActivity
@@ -172,6 +211,8 @@ private fun GoogleSignInButton(
         paddingValues = PaddingValues(top = 22.dp),
         iconWidth = 20.dp,
         iconHeight = 20.5.dp,
+        height = buttonHeight,
+        textSize = textSize,
         iconPaddingStart = 26.dp
     ) {
         if (activity != null) {
@@ -187,17 +228,17 @@ private fun GoogleSignInButton(
 
 
 @Composable
-private fun BottomText(onTermsAndConditions: () -> Unit, onPrivacyPolicy: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        GrayTextBottom(stringResource(R.string.by_continuing_you_agree_with))
+private fun BottomText(textSize: TextUnit,onTermsAndConditions: () -> Unit, onPrivacyPolicy: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(bottom = 40.dp)) {
+        GrayTextBottom(stringResource(R.string.by_continuing_you_agree_with), textSize)
         Row(
             modifier = Modifier
-                .padding(bottom = 40.dp, top = 4.dp)
+                .padding( top = 4.dp)
                 .fillMaxWidth(), horizontalArrangement = Arrangement.Center
         ) {
-            UnderlinedText(stringResource(R.string.terms_conditions), onTermsAndConditions)
-            GrayTextBottom(stringResource(R.string.and))
-            UnderlinedText(stringResource(R.string.privacy_policy), onPrivacyPolicy)
+            UnderlinedText(stringResource(R.string.terms_conditions), textSize, onTermsAndConditions)
+            GrayTextBottom(stringResource(R.string.and),textSize)
+            UnderlinedText(stringResource(R.string.privacy_policy),textSize, onPrivacyPolicy)
         }
     }
 }
@@ -209,7 +250,6 @@ private fun DashedLine() {
     val lineColor = colorResource(R.color.ThemeRelatedLines)
     Canvas(
         Modifier
-            .padding(top = 24.dp)
             .fillMaxWidth()
     ) {
         drawLine(
@@ -223,12 +263,12 @@ private fun DashedLine() {
 }
 
 @Composable
-private fun GrayTextBottom(text: String) {
+private fun GrayTextBottom(text: String, textSize: TextUnit) {
     Text(
         text = text,
         modifier = Modifier,
         style = TextStyle(
-            fontSize = 14.sp,
+            fontSize = textSize,
             lineHeight = 24.sp,
             fontFamily = FontFamily(Font(R.font.nunito)),
             fontWeight = FontWeight(500),
@@ -240,11 +280,11 @@ private fun GrayTextBottom(text: String) {
 }
 
 @Composable
-private fun UnderlinedText(text: String, onClick: () -> Unit) {
+private fun UnderlinedText(text: String,textSize: TextUnit, onClick: () -> Unit) {
     Text(
         text = text,
         style = TextStyle(
-            fontSize = 14.sp,
+            fontSize = textSize,
             lineHeight = 24.sp,
             fontFamily = FontFamily(Font(R.font.nunito)),
             fontWeight = FontWeight(500),

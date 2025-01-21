@@ -14,7 +14,11 @@
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.WaterPulse</item>
     </style>
-    <style name="Widget">
+
+    <style name="RatingBar" parent="Widget.AppCompat.RatingBar.Small">
+        <item name="colorControlNormal">@color/white</item>
+        <item name="colorControlActivated">@color/Black50</item>
     </style>
+
 
 </resources>

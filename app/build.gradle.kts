@@ -78,6 +78,9 @@ dependencies {
 
     implementation (libs.user.messaging.platform)
 
+    implementation (libs.androidx.constraintlayout)
+
+
 
 
 

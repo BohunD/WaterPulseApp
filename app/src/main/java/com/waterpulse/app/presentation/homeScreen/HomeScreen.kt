@@ -1,6 +1,10 @@
 package com.waterpulse.app.presentation.homeScreen
 
 import android.annotation.SuppressLint
+import android.view.View
+import android.widget.Button
+import android.widget.ImageView
+import android.widget.RatingBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.compose.foundation.Image
@@ -158,21 +162,55 @@ fun HomeScreen() {
     ) {
         val inflater = android.view.LayoutInflater.from(context)
         val adView = inflater.inflate(R.layout.native_ad_layout, null) as NativeAdView
+
         Spacer(Modifier.height(statusBarHeight))
-        nativeAd?.let {
+
+        nativeAd?.let { ad ->
             AndroidView(factory = { context ->
                 adView.headlineView = adView.findViewById(R.id.ad_headline)
-                adView.mediaView = adView.findViewById(R.id.ad_media)
+                (adView.headlineView as TextView).text = ad.headline
 
-                (adView.headlineView as TextView).text = nativeAd!!.headline
-                adView.mediaView?.setMediaContent(nativeAd!!.mediaContent)
+                adView.mediaView = adView.findViewById(R.id.ad_media)
+                adView.mediaView?.setMediaContent(ad.mediaContent)
+
+                adView.iconView = adView.findViewById(R.id.ad_icon)
+                ad.icon?.let { icon ->
+                    (adView.iconView as ImageView).setImageDrawable(icon.drawable)
+                    adView.iconView?.visibility = View.VISIBLE
+                } ?: run {
+                    adView.iconView?.visibility = View.GONE
+                }
+
+                adView.bodyView = adView.findViewById(R.id.ad_body)
+                ad.body?.let {
+                    (adView.bodyView as TextView).text = it
+                    adView.bodyView?.visibility = View.VISIBLE
+                } ?: run {
+                    adView.bodyView?.visibility = View.GONE
+                }
+
+
+                adView.findViewById<RatingBar>(R.id.ad_stars)?.let { ratingBar ->
+                    if (ad.starRating != null) {
+                        ratingBar.rating = ad.starRating!!.toFloat()
+                        ratingBar.visibility = View.VISIBLE
+                    } else {
+                        ratingBar.visibility = View.GONE
+                    }
+                }
+
+                adView.callToActionView = adView.findViewById(R.id.btn_install)
+                adView.callToActionView?.let { button ->
+                    (button as Button).text = ad.callToAction
+                    button.visibility = View.VISIBLE
+                }
 
                 val adChoicesView = AdChoicesView(context)
                 adView.setAdChoicesView(adChoicesView)
 
-                adView.setNativeAd(nativeAd!!)
+                adView.setNativeAd(ad)
                 adView
-            }, Modifier.fillMaxWidth())
+            }, Modifier.fillMaxWidth(0.9f))
         }
 
         Spacer(Modifier.height(25.dp))

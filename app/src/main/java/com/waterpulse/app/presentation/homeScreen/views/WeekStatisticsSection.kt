@@ -22,7 +22,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,33 +45,32 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
-import com.waterpulse.app.presentation.ads.AdMobRewardedAdHelper
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.homeScreen.formatToShortNumber
+import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.util.gradientBackground
 import kotlinx.coroutines.launch
 
 
 @Composable
 fun StatisticsChart(
+    mainViewModel: MainActivityViewModel,
     headerText: String,
     averageVolume: Float,
     statistics: List<Pair<String, Float>>,
     dailyGoal: String,
     nextButtonEnabled: Boolean,
     showDataStoredDeeply: Boolean,
-    rewardedAdLoaded: Boolean,
     onBackBtnClicked: () -> Unit,
     onNextBtnClicked: () -> Unit,
     onContinueFromDataStoredDeeply: () -> Unit,
-    onRewardedAdLoaded: (Boolean)->Unit,
     addAvailableWeek: (String)->Unit
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val activity = context as? Activity
+    val isRewardedAdLoaded by mainViewModel.isRewardedAdLoaded.collectAsState()
 
-    val adHelper = remember { AdMobRewardedAdHelper(context) }
     Column(
         modifier = Modifier
             .padding(start = 16.dp, end = 16.dp, top = 16.dp)
@@ -164,31 +164,19 @@ fun StatisticsChart(
             thickness = 1.5.dp,
             color = colorResource(R.color.ThemeRelatedLines)
         )
-        LaunchedEffect(rewardedAdLoaded) {
-            if (!rewardedAdLoaded) {
-                adHelper.loadRewardedAd { success ->
-                    Log.d("ADVERT", "Rewarded Ad Loaded: $success")
-                    onRewardedAdLoaded(success)
-                    if(success){
-                        Log.e("WEEKS ADD", headerText)
-                        //addAvailableWeek(headerText)
-                    }
-                }
-            }else{
-                Log.e("WEEKS ADD2", headerText)
+        LaunchedEffect(isRewardedAdLoaded) {
+            if (!isRewardedAdLoaded) {
+                mainViewModel.loadRewardedAd()
             }
         }
 
 
         if (showDataStoredDeeply) {
-            DataStoredDeeply(rewardedAdLoaded) {
+            DataStoredDeeply(isRewardedAdLoaded) {
                 coroutineScope.launch {
                     activity?.let {
-                        Log.e("SHOW_PREV0","")
-
-                        adHelper.showRewardedAd(it) { success->
-                            Log.e("SHOW_PREV1","")
-                            if(success) {
+                        mainViewModel.showRewardedAd(it) { success ->
+                            if (success) {
                                 onContinueFromDataStoredDeeply()
                             }
                         }

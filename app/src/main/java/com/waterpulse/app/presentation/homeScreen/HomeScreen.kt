@@ -74,6 +74,7 @@ import com.waterpulse.app.presentation.homeScreen.views.IntakeCarousel
 import com.waterpulse.app.presentation.homeScreen.views.StatisticsChart
 import com.waterpulse.app.presentation.homeScreen.views.TodayIntakeCircle
 import com.waterpulse.app.presentation.homeScreen.views.TotalDrankSection
+import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
@@ -82,7 +83,9 @@ import java.time.LocalDateTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen() {
+fun HomeScreen(
+    mainViewModel: MainActivityViewModel = hiltViewModel()
+    ) {
     val viewModel: HomeScreenViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
     val context = LocalContext.current
@@ -182,6 +185,7 @@ fun HomeScreen() {
         sheetPeekHeight = if (bottomSheetHeight.value > 0f) bottomSheetHeight else peekHeight,
         sheetContent = {
             BottomSheetContent(
+                mainViewModel = mainViewModel,
                 state = state,
                 event = event,
             )
@@ -300,6 +304,7 @@ fun ButtonsRow(
 @Composable
 private fun BottomSheetContent(
     state: HomeScreenContract.State,
+    mainViewModel: MainActivityViewModel,
     event: (Event) -> Unit,
 ) {
     Column(
@@ -336,6 +341,7 @@ private fun BottomSheetContent(
             } else extractDayAndMonth(state.startAndEndOfWeek?.first) +
             "-" + extractDayAndMonth(state.startAndEndOfWeek?.second)
             StatisticsChart(
+                mainViewModel = mainViewModel,
                 headerText = headerText,
                 averageVolume = formatToShortNumber(state.averageWeekVolume, 2),
                 statistics = state.weekStatisticsList.map {
@@ -347,7 +353,6 @@ private fun BottomSheetContent(
                 dailyGoal = state.goalIntake,
                 nextButtonEnabled = state.nextWeekBtnEnabled,
                 showDataStoredDeeply = state.showDataStoredDeeply,
-                rewardedAdLoaded = state.adLoaded,
                 onBackBtnClicked = {
                     if(state.availableWeeks.contains(headerText) && state.availableWeeks.indexOf(headerText) != state.availableWeeks.size-1){
                         event(Event.ShowPreviousWeekStatistics)
@@ -365,7 +370,6 @@ private fun BottomSheetContent(
                     event(Event.ShowPreviousWeekStatistics)
                     event(Event.ChangeDataStoredDeeplyVisibility(false))
                 },
-                onRewardedAdLoaded = { event(Event.SetAdLoaded(it)) },
                 addAvailableWeek = {event(Event.AddAvailableWeek(it))}
             )
         }

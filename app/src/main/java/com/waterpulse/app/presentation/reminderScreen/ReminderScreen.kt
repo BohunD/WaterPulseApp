@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,9 +53,9 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Sound
-import com.waterpulse.app.presentation.ads.AdMobInterstitialAdHelper
 import com.waterpulse.app.presentation.common.CustomSwitchButton
 import com.waterpulse.app.presentation.common.EditMessageDialog
+import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.ProfileButton
 import com.waterpulse.app.presentation.reminderScreen.soundsScreen.playSystemSound
 import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderContract
@@ -68,21 +69,28 @@ import com.waterpulse.app.ui.mvi.use
 
 @Composable
 fun ReminderScreen(
+    mainViewModel: MainActivityViewModel = hiltViewModel(),
     onSounds: () -> Unit,
 ) {
     val viewModel = hiltViewModel<ReminderViewModel>()
     val (state, event) = use(viewModel)
     val context = LocalContext.current
-    val adHelper = AdMobInterstitialAdHelper(context)
+    val activity = context as? Activity
 
-    //TODO remove adHelper
-    LaunchedEffect(Unit) {
-        adHelper.loadAd("ca-app-pub-3940256099942544/1033173712") {
-            adHelper.showAd(context as Activity) {
+    val isInterstitialLoaded by mainViewModel.isInterstitialLoaded.collectAsState()
 
+    LaunchedEffect(isInterstitialLoaded) {
+        if (!isInterstitialLoaded) {
+            mainViewModel.loadInterstitialAd()
+        } else {
+            if (activity != null) {
+                mainViewModel.showInterstitialAd(activity) {
+
+                }
             }
         }
     }
+
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
 
     LaunchedEffect(Unit) {
@@ -94,7 +102,8 @@ fun ReminderScreen(
             if (isGranted) {
                 event(ReminderContract.Event.EnableNotifications(true))
             } else {
-                Toast.makeText(context, "Permission denied for notifications", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Permission denied for notifications", Toast.LENGTH_SHORT)
+                    .show()
             }
         }
     )
@@ -183,7 +192,11 @@ fun ReminderScreen(
 
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                 val permission = Manifest.permission.POST_NOTIFICATIONS
-                                if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
+                                if (ContextCompat.checkSelfPermission(
+                                        context,
+                                        permission
+                                    ) == PackageManager.PERMISSION_GRANTED
+                                ) {
                                     event(ReminderContract.Event.EnableNotifications(true))
                                 } else {
                                     requestPermissionLauncher.launch(permission)
@@ -237,7 +250,6 @@ fun ReminderScreen(
         )
     }
 }
-
 
 
 @Composable

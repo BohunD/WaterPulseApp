@@ -35,10 +35,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,8 +68,8 @@ import com.waterpulse.app.auth.FacebookAuthHelper
 import com.waterpulse.app.auth.GoogleAuthHelper
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.presentation.aboutApp.OpenEmailSender
-import com.waterpulse.app.presentation.ads.AdMobNativeAdHelper
 import com.waterpulse.app.presentation.common.RoundedButton
+import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenContract
 import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenViewModel
 import com.waterpulse.app.presentation.profileScreen.views.AppInfoColumn
@@ -85,6 +83,7 @@ import com.waterpulse.app.ui.mvi.use
 
 @Composable
 fun ProfileScreen(
+    mainViewModel: MainActivityViewModel = hiltViewModel(),
     onSetupDailyGoal: () -> Unit,
     onProfileSettingsScreen: () -> Unit,
     onLogout: () -> Unit,
@@ -98,14 +97,9 @@ fun ProfileScreen(
         event(ProfileScreenContract.Event.GetInfoFromDb)
     }
     val context = LocalContext.current
-    val adHelper = AdMobNativeAdHelper(context)
-    var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
+    val nativeAd by mainViewModel.nativeAd.collectAsState()
 
-    LaunchedEffect(Unit) {
-        adHelper.loadAd("ca-app-pub-3940256099942544/2247696110") { ad ->
-            nativeAd = ad
-        }
-    }
+
     val lifecycleOwner = LocalLifecycleOwner.current
 
     DisposableEffect(lifecycleOwner) {

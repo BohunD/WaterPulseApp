@@ -14,6 +14,6 @@ fun NavGraphBuilder.reminderScreen(
     composable(
         route = REMINDER_SCREEN_ROUTE,
     ) {
-        ReminderScreen(onSounds)
+        ReminderScreen(onSounds = onSounds)
     }
 }

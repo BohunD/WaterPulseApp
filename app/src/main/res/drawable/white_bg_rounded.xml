@@ -10,7 +10,7 @@
 
     <item android:top="-2dp" android:left="-2dp">
         <shape>
-            <solid android:color="@color/MainBG"/>
+            <solid android:color="@color/ThemeRelatedMain"/>
             <corners android:radius="16dp"/>
         </shape>
     </item>

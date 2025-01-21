@@ -21,6 +21,7 @@ interface ProfileScreenContract {
         val showAppThemeDialog: Boolean = false,
         val showLogoutDialog: Boolean = false,
         val showRateUsDialog: Boolean = false,
+        val showEmailSender: Boolean = false,
     )
 
     sealed interface Event{
@@ -34,6 +35,7 @@ interface ProfileScreenContract {
         data object ClearLocalData: Event
         data class SignIn(val credential: AuthCredential): Event
         data class SelectRating(val rating: Int): Event
+        data class SetEmailSenderVisibility(val visible: Boolean): Event
 
 
     }

@@ -4,7 +4,6 @@ package com.waterpulse.app.presentation.aboutApp
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -63,7 +62,6 @@ fun AboutAppScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 event(AboutAppContract.Event.SetEmailSenderVisibility(false))
-                Log.d("AboutAppScreen", "ON_RESUME triggered: visibility set to false")
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

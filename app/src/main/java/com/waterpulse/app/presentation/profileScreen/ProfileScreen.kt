@@ -1,6 +1,13 @@
 package com.waterpulse.app.presentation.profileScreen
 
+import android.content.Intent
+import android.net.Uri
 import android.util.Log
+import android.view.View
+import android.view.ViewGroup.OnHierarchyChangeListener
+import android.widget.ImageView
+import android.widget.RatingBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Image
@@ -9,6 +16,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,7 +33,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,11 +57,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.google.android.gms.ads.nativead.AdChoicesView
+import com.google.android.gms.ads.nativead.NativeAd
+import com.google.android.gms.ads.nativead.NativeAdView
 import com.waterpulse.app.R
 import com.waterpulse.app.auth.FacebookAuthHelper
 import com.waterpulse.app.auth.GoogleAuthHelper
 import com.waterpulse.app.domain.models.SubscriptionType
+import com.waterpulse.app.presentation.aboutApp.OpenEmailSender
+import com.waterpulse.app.presentation.ads.AdMobNativeAdHelper
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenContract
 import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenViewModel
@@ -76,6 +98,28 @@ fun ProfileScreen(
         event(ProfileScreenContract.Event.GetInfoFromDb)
     }
     val context = LocalContext.current
+    val adHelper = AdMobNativeAdHelper(context)
+    var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
+
+    LaunchedEffect(Unit) {
+        adHelper.loadAd("ca-app-pub-3940256099942544/2247696110") { ad ->
+            nativeAd = ad
+        }
+    }
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                event(ProfileScreenContract.Event.SetEmailSenderVisibility(false))
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
     val activity = context as? ComponentActivity
     effect.collectInLaunchedEffect {
         when (it) {
@@ -142,6 +186,14 @@ fun ProfileScreen(
                 event(ProfileScreenContract.Event.ChangeLogoutDialogVisibility(true))
             }
         }
+        val inflater = android.view.LayoutInflater.from(context)
+        val adView = inflater.inflate(R.layout.native_ad_layout, null) as NativeAdView
+        Spacer(modifier = Modifier.height(16.dp))
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            nativeAd?.let { ad ->
+                NativeAdView(adView, ad)
+            }
+        }
 
         Spacer(modifier = Modifier.height(100.dp))
     }
@@ -162,11 +214,20 @@ fun ProfileScreen(
             onSelectRating = { event(ProfileScreenContract.Event.SelectRating(it)) },
             onRate = {
                 event(ProfileScreenContract.Event.ChangeRateUsDialogVisibility(false))
-                //TODO implement logic
+                if(state.selectedRating<=3){
+                    event(ProfileScreenContract.Event.SetEmailSenderVisibility(true))
+                }else {
+                    val playStoreUrl = "https://play.google.com/store/apps/details?id=${context.packageName}"
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(playStoreUrl))
+                    context.startActivity(intent)
+                }
             }
             ) {
             event(ProfileScreenContract.Event.ChangeRateUsDialogVisibility(false))
         }
+    }
+    if (state.showEmailSender) {
+        OpenEmailSender(ctx = context)
     }
 
     if (state.showLoginDialog) {
@@ -195,6 +256,71 @@ fun ProfileScreen(
             }
         )
     }
+}
+
+
+@Composable
+private fun BoxScope.NativeAdView(
+    adView: NativeAdView,
+    ad: NativeAd,
+) {
+    AndroidView(
+        modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+        factory = { context ->
+            adView.headlineView = adView.findViewById(R.id.ad_headline)
+            (adView.headlineView as TextView).text = ad.headline
+
+            adView.mediaView = adView.findViewById(R.id.ad_media)
+            adView.mediaView?.setOnHierarchyChangeListener(object : OnHierarchyChangeListener {
+                override fun onChildViewAdded(parent: View, child: View) {
+                    if (child is ImageView) {
+                        child.adjustViewBounds = true
+                    }
+                }
+
+                override fun onChildViewRemoved(parent: View, child: View) {}
+            })
+            adView.mediaView?.setMediaContent(ad.mediaContent)
+
+            adView.iconView = adView.findViewById(R.id.ad_icon)
+            ad.icon?.let { icon ->
+                (adView.iconView as ImageView).setImageDrawable(icon.drawable)
+                adView.iconView?.visibility = View.VISIBLE
+            } ?: run {
+                adView.iconView?.visibility = View.GONE
+            }
+
+            adView.bodyView = adView.findViewById(R.id.ad_body)
+            ad.body?.let {
+                (adView.bodyView as TextView).text = it
+                adView.bodyView?.visibility = View.VISIBLE
+            } ?: run {
+                adView.bodyView?.visibility = View.GONE
+            }
+
+
+            adView.findViewById<RatingBar>(R.id.ad_stars)?.let { ratingBar ->
+                if (ad.starRating != null) {
+                    ratingBar.rating = ad.starRating!!.toFloat()
+                    ratingBar.visibility = View.VISIBLE
+                } else {
+                    ratingBar.visibility = View.GONE
+                }
+            }
+
+            adView.callToActionView = adView.findViewById(R.id.btn_install)
+            adView.callToActionView?.let { button ->
+                (button as TextView).text = ad.callToAction
+                button.visibility = View.VISIBLE
+            }
+
+            val adChoicesView = AdChoicesView(context)
+            adView.setAdChoicesView(adChoicesView)
+
+            adView.setNativeAd(ad)
+            adView
+        },
+    )
 }
 
 @Composable

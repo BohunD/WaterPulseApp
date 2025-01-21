@@ -75,6 +75,12 @@ class ProfileScreenViewModel @Inject constructor(
         is ProfileScreenContract.Event.SelectRating -> {
             updateUiState { copy(selectedRating = event.rating) }
         }
+
+        is ProfileScreenContract.Event.SetEmailSenderVisibility -> {
+            updateUiState {
+                copy(showEmailSender = event.visible)
+            }
+        }
     }
 
     private fun signIn(credential: AuthCredential) {

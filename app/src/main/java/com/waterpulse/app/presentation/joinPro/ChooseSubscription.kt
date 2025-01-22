@@ -1,3 +1,4 @@
+/*
 package com.waterpulse.app.presentation.joinPro
 import android.app.Activity
 import android.util.Log
@@ -220,4 +221,4 @@ class ChooseSubscription(
             }
         }
     }
-}
+}*/

@@ -69,7 +69,7 @@ import com.waterpulse.app.ui.mvi.use
 
 @Composable
 fun ReminderScreen(
-    mainViewModel: MainActivityViewModel = hiltViewModel(),
+    mainViewModel: MainActivityViewModel,
     onSounds: () -> Unit,
 ) {
     val viewModel = hiltViewModel<ReminderViewModel>()

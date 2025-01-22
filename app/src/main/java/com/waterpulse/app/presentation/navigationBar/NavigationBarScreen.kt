@@ -33,6 +33,7 @@ import com.waterpulse.app.R
 import com.waterpulse.app.presentation.homeScreen.HOME_SCREEN_ROUTE
 import com.waterpulse.app.presentation.homeScreen.homeScreen
 import com.waterpulse.app.presentation.homeScreen.navigateToHomeScreen
+import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.PROFILE_SCREEN_ROUTE
 import com.waterpulse.app.presentation.profileScreen.navigateToProfileScreen
 import com.waterpulse.app.presentation.profileScreen.profileScreen
@@ -66,6 +67,7 @@ sealed class BottomNavItem(
 
 @Composable
 fun NavigationBarScreen(
+    mainActivityViewModel: MainActivityViewModel,
     startRoute: String,
     onSetupDailyGoal: () -> Unit,
     onProfileScreen: () -> Unit,
@@ -78,9 +80,9 @@ fun NavigationBarScreen(
     val navController = rememberNavController()
     Box(modifier = Modifier.fillMaxSize()) {
         NavHost(navController = navController, startDestination = startRoute) {
-            homeScreen()
-            reminderScreen(onSounds)
-            profileScreen(onSetupDailyGoal, onProfileScreen, onLogOut, onRegistration, onGetPro, onAboutApp)
+            homeScreen(mainActivityViewModel = mainActivityViewModel)
+            reminderScreen(mainActivityViewModel,onSounds)
+            profileScreen( mainActivityViewModel, onSetupDailyGoal, onProfileScreen, onLogOut, onRegistration, onGetPro, onAboutApp)
         }
         BottomNavigation(
             modifier = Modifier

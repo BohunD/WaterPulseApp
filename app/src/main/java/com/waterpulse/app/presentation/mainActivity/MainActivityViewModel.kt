@@ -42,15 +42,16 @@ class MainActivityViewModel @Inject constructor(
     }
 
     private fun loadNativeAd() {
+        Log.d("LOAD_AD_NATIVE", "")
         nativeAdHelper.loadAd("ca-app-pub-3940256099942544/2247696110") { ad ->
             _nativeAd.value = ad
         }
     }
 
     fun loadInterstitialAd() {
+        Log.d("LOAD_AD_INTERSTITIAL", "")
         interstitialAdHelper.loadAd("ca-app-pub-3940256099942544/1033173712") { isLoaded ->
             _isInterstitialLoaded.value = isLoaded
-            Log.e("LOAD_INTERST", isLoaded.toString())
         }
     }
 
@@ -62,6 +63,7 @@ class MainActivityViewModel @Inject constructor(
     }
 
     fun loadRewardedAd() {
+        Log.d("LOAD_AD_REWARDED", "")
         rewardedAdHelper.loadRewardedAd { isLoaded ->
             _isRewardedAdLoaded.value = isLoaded
         }

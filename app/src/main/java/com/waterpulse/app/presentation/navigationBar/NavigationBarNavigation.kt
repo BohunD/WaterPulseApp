@@ -6,6 +6,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.waterpulse.app.presentation.homeScreen.HOME_SCREEN_ROUTE
+import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 
 const val NAVIGATION_BAR_ROUTE = "navigation_bar/{start_route}"
 const val START_ROUTE = "start_route"
@@ -14,6 +15,7 @@ fun NavController.navigateToNavigationBar(startRoute: String = HOME_SCREEN_ROUTE
     navigate("navigation_bar/$startRoute")
 
 fun NavGraphBuilder.navigationBarScreen(
+    mainActivityViewModel: MainActivityViewModel,
     onSetupDailyGoal: () -> Unit,
     onProfileSettingsScreen: () -> Unit,
     onLogOut: () -> Unit,
@@ -31,6 +33,7 @@ fun NavGraphBuilder.navigationBarScreen(
     ) {
         val startRoute = it.arguments?.getString(START_ROUTE) ?: HOME_SCREEN_ROUTE
         NavigationBarScreen(
+            mainActivityViewModel,
             startRoute,
             onSetupDailyGoal,
             onProfileSettingsScreen,

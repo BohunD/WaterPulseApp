@@ -84,7 +84,7 @@ import java.time.LocalDateTime
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    mainViewModel: MainActivityViewModel = hiltViewModel()
+    mainViewModel: MainActivityViewModel
     ) {
     val viewModel: HomeScreenViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)

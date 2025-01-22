@@ -83,7 +83,7 @@ import com.waterpulse.app.ui.mvi.use
 
 @Composable
 fun ProfileScreen(
-    mainViewModel: MainActivityViewModel = hiltViewModel(),
+    mainViewModel: MainActivityViewModel,
     onSetupDailyGoal: () -> Unit,
     onProfileSettingsScreen: () -> Unit,
     onLogout: () -> Unit,

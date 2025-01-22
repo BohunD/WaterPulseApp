@@ -9,6 +9,7 @@ import com.waterpulse.app.presentation.joinPro.joinProScreen
 import com.waterpulse.app.presentation.joinPro.navigateToJoinProScreen
 import com.waterpulse.app.presentation.login.loginScreen
 import com.waterpulse.app.presentation.login.navigateToLogin
+import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.navigationBar.NAVIGATION_BAR_ROUTE
 import com.waterpulse.app.presentation.navigationBar.navigateToNavigationBar
 import com.waterpulse.app.presentation.navigationBar.navigationBarScreen
@@ -33,6 +34,7 @@ import com.waterpulse.app.presentation.reminderScreen.soundsScreen.soundsScreen
 fun MainNavigation(
     navController: NavHostController,
     startDestination: String,
+    mainActivityViewModel: MainActivityViewModel
 ) {
     NavHost(navController = navController, startDestination = startDestination) {
         onboardingScreen(onGetPro = {}, onSkip = { navController.navigateToLogin() },
@@ -82,7 +84,9 @@ fun MainNavigation(
                     fromProfile = false
                 )
             })
-        navigationBarScreen(onSetupDailyGoal = {
+        navigationBarScreen(
+            mainActivityViewModel = mainActivityViewModel,
+            onSetupDailyGoal = {
             navController.navigateToSetupDailyGoal(
                 isCalculated = false,
                 fromProfile = true

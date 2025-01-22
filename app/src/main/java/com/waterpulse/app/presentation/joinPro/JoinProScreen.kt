@@ -1,6 +1,7 @@
 package com.waterpulse.app.presentation.joinPro
 
 import android.app.Activity
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -54,15 +55,14 @@ fun JoinProScreen(
     onClose: () -> Unit,
     onStart: ()->Unit,
 ) {
-/*    val activity = LocalContext.current as? Activity
-    val viewModel: JoinProViewModel = hiltViewModel()*/
 
     val activity = LocalContext.current as? Activity
-    val chooseSubscription = remember(activity) { activity?.let { ChooseSubscription(it) } }
+    val subscriptionManager = remember(activity) { activity?.let { SubscriptionManager(it) } }
 
-    // Initialize billing client
-    LaunchedEffect(chooseSubscription) {
-        chooseSubscription?.billingSetup()
+    LaunchedEffect(subscriptionManager) {
+        subscriptionManager?.startBillingConnection {
+            Log.d("JoinProScreen", "Billing client ready")
+        }
     }
     Column(
         modifier = Modifier
@@ -218,7 +218,7 @@ fun JoinProScreen(
             mainTextSecondSize = 16.sp,
             secondaryText = stringResource(R.string.then_2_99_per_month_cancel_anytime)
         ) {
-            chooseSubscription?.querySubscriptionPlans("monthly_plan_id")
+            subscriptionManager?.purchaseSubscription("monthly_plan_id")
         }
         Spacer(modifier = Modifier.weight(8f))
         PlanItem(
@@ -229,7 +229,7 @@ fun JoinProScreen(
             mainTextSecondSize = 16.sp,
             secondaryText = stringResource(R.string.then_9_99_per_6_months_cancel_anytime),
         ) {
-            chooseSubscription?.querySubscriptionPlans("6_months_plan_id")
+            subscriptionManager?.purchaseSubscription("6_months_plan_id")
         }
         Spacer(modifier = Modifier.weight(8f))
         PlanItem(
@@ -240,7 +240,7 @@ fun JoinProScreen(
             mainTextSecondSize = 14.sp,
             secondaryText = stringResource(R.string.one_time_payment),
         ) {
-            chooseSubscription?.querySubscriptionPlans("lifetime_plan_id")
+            subscriptionManager?.purchaseSubscription("lifetime_plan_id")
         }
         Spacer(Modifier.weight(22f))
         Box(

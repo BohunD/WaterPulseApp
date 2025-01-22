@@ -37,7 +37,6 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         consentManager = ConsentManager(this)
-        consentManager = ConsentManager(this)
         lifecycleScope.launch {
             try {
                 consentManager.setupConsent()
@@ -53,6 +52,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setActivityContent(){
         setContent {
+            val viewModel: MainActivityViewModel = hiltViewModel()
             val context = LocalContext.current
             (context as? Activity)?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
 
@@ -73,6 +73,7 @@ class MainActivity : AppCompatActivity() {
                 Box(modifier = Modifier.fillMaxSize()) {
                     val navController = rememberNavController()
                     MainNavigation(
+                        mainActivityViewModel = viewModel,
                         navController = navController,
                         startDestination = ONBOARDING_ROUTE
                     )

@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.registration.enterWeight
 
+import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,13 +40,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.login.lightGradientBackground
+import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.registration.enterAge.PlusMinusButton
 import com.waterpulse.app.presentation.registration.enterWeight.viewmodel.EnterWeightContract
 import com.waterpulse.app.presentation.registration.enterWeight.viewmodel.EnterWeightViewModel
 import com.waterpulse.app.ui.mvi.use
 
 @Composable
-fun EnterWeightScreen(onWatchAd: () -> Unit, onGetPro: () -> Unit, onEnterManually: () -> Unit) {
+fun EnterWeightScreen(mainActivityViewModel: MainActivityViewModel, onCalculatingScreen: (String) -> Unit, onGetPro: () -> Unit) {
     val viewModel: EnterWeightViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
     Column(
@@ -119,17 +122,22 @@ fun EnterWeightScreen(onWatchAd: () -> Unit, onGetPro: () -> Unit, onEnterManual
         }
 
     }
-
+    val context = LocalContext.current
+    val activity = context as Activity
     if (state.showDialog) {
         CalculateDailyGoalDialog(
             onDismiss = {
                 event(EnterWeightContract.Event.ChangeDialogVisibility(false))
                 event(EnterWeightContract.Event.SaveWeight)
             },
-            onWatchAdd = {
-                event(EnterWeightContract.Event.ChangeDialogVisibility(false))
-                event(EnterWeightContract.Event.SaveWeight)
-                onWatchAd()
+            onWatchAd = {
+                mainActivityViewModel.showRewardedAd(activity){
+                    if(it) {
+                        event(EnterWeightContract.Event.ChangeDialogVisibility(false))
+                        event(EnterWeightContract.Event.SaveWeight)
+                        onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
+                    }
+                }
             },
             onGetPro = {
                 event(EnterWeightContract.Event.ChangeDialogVisibility(false))
@@ -139,7 +147,7 @@ fun EnterWeightScreen(onWatchAd: () -> Unit, onGetPro: () -> Unit, onEnterManual
             onEnterManually = {
                 event(EnterWeightContract.Event.ChangeDialogVisibility(false))
                 event(EnterWeightContract.Event.SaveWeight)
-                onEnterManually()
+                onCalculatingScreen(context.getString(R.string.configuring_manual_goal_mode))
             }
         )
     }

@@ -10,6 +10,7 @@ interface OnBoardingContract {
         val isLoading: Boolean = true,
         val notificationsEnabled: Boolean = false,
         val permissionChecked: Boolean = false,
+        val welcomeAdShowed: Boolean = false,
     )
 
     sealed interface Event {
@@ -17,6 +18,7 @@ interface OnBoardingContract {
         data object HideLoader : Event
         data object CheckIfUserHasAllData : Event
         data class EnableNotifications(val enabled: Boolean) : Event
+        data class SetWelcomeAdShowed(val showed: Boolean) : Event
 
     }
 

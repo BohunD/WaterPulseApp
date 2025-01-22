@@ -195,5 +195,7 @@
     <string name="you_need_to_enable_notifications_in_settings">You need to enable notifications in settings</string>
     <string name="permission_required">Permission required</string>
     <string name="go_to_settings">Go to settings</string>
+    <string name="calculating_your_daily_goal">Calculating your daily goal...</string>
+    <string name="configuring_manual_goal_mode">Configuring manual goal mode...</string>
 
 </resources>

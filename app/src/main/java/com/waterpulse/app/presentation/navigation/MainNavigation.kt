@@ -37,7 +37,9 @@ fun MainNavigation(
     mainActivityViewModel: MainActivityViewModel
 ) {
     NavHost(navController = navController, startDestination = startDestination) {
-        onboardingScreen(onGetPro = {}, onSkip = { navController.navigateToLogin() },
+        onboardingScreen(
+            mainActivityViewModel = mainActivityViewModel,
+            onGetPro = {}, onSkip = { navController.navigateToLogin() },
             onNavigationBarScreen = { navController.navigateToNavigationBar() },
             onEnterNameScreen = { navController.navigateToEnterName() },
             onEnterAgeScreen = { navController.navigateToEnterAge() },
@@ -60,14 +62,15 @@ fun MainNavigation(
         enterNameScreen { navController.navigateToEnterAge() }
         enterAgeScreen { navController.navigateToEnterWeight() }
         enterWeightScreen(
-            onWatchAd = { navController.navigateToCalculatingGoal() },
+            mainActivityViewModel = mainActivityViewModel,
+            onWatchAd = { navController.navigateToCalculatingGoal(it) },
             onGetPro = {},
-            onEnterManually = {
+            /*onEnterManually = {
                 navController.navigateToSetupDailyGoal(
                     false,
                     fromProfile = false
                 )
-            })
+            }*/)
         setupDailyGoalScreen(
             onNext = {
                 navController.navigateToNavigationBar()
@@ -77,10 +80,11 @@ fun MainNavigation(
                 navController.navigateToNavigationBar(startRoute = PROFILE_SCREEN_ROUTE)
             })
         calculatingGoalScreen(
+            mainActivityViewModel = mainActivityViewModel,
             onCancel = { navController.popBackStack() },
-            onNext = {
+            onNext = { showRecommended ->
                 navController.navigateToSetupDailyGoal(
-                    isCalculated = true,
+                    isCalculated = showRecommended,
                     fromProfile = false
                 )
             })

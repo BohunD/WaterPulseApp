@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.registration.calculatingGoal
 
+import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -22,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -36,17 +39,20 @@ import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.common.WavesBox
 import com.waterpulse.app.presentation.login.lightGradientBackground
+import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 
 
 @Composable
-fun CalculatingGoalScreen(onNext: () -> Unit, onCancel: () -> Unit) {
+fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: String, onNext: (Boolean) -> Unit, onCancel: () -> Unit) {
     var targetPercentage by remember { mutableFloatStateOf(0f) }
     val animatedPercentage by androidx.compose.animation.core.animateFloatAsState(
         targetValue = targetPercentage,
         animationSpec = androidx.compose.animation.core.tween(durationMillis = 500),
         label = "animatedPercentage"
     )
-
+    val context = LocalContext.current
+    val activity = context as Activity
+    val interstitialAdLoaded by mainActivityViewModel.isInterstitialLoaded.collectAsState()
     LaunchedEffect(Unit) {
         val durationMillis = 10000
         val stepMillis = 100
@@ -56,8 +62,20 @@ fun CalculatingGoalScreen(onNext: () -> Unit, onCancel: () -> Unit) {
             kotlinx.coroutines.delay(stepMillis.toLong())
         }
         targetPercentage = 100f
-        onNext()
+        if(text == context.getString(R.string.configuring_manual_goal_mode)){
+            if(interstitialAdLoaded){
+                mainActivityViewModel.showInterstitialAd(activity){
+                    onNext(false)
+                }
+            }
+            else{
+                onNext(false)
+            }
+        }else{
+            onNext(true)
+        }
     }
+
     Column(
         modifier = Modifier
             .lightGradientBackground()
@@ -96,7 +114,7 @@ fun CalculatingGoalScreen(onNext: () -> Unit, onCancel: () -> Unit) {
             )
         )
         Text(
-            text = stringResource(R.string.calculating_daily_goal),
+            text = text,
             style = TextStyle(
                 fontSize = 20.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),

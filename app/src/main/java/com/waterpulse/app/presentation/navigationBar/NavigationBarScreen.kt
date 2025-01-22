@@ -81,7 +81,7 @@ fun NavigationBarScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         NavHost(navController = navController, startDestination = startRoute) {
             homeScreen(mainActivityViewModel = mainActivityViewModel)
-            reminderScreen(mainActivityViewModel,onSounds)
+            reminderScreen(/*mainActivityViewModel,*/onSounds)
             profileScreen( mainActivityViewModel, onSetupDailyGoal, onProfileScreen, onLogOut, onRegistration, onGetPro, onAboutApp)
         }
         BottomNavigation(

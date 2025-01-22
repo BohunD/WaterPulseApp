@@ -1,6 +1,7 @@
 package com.waterpulse.app.presentation.onboarding
 
 import android.Manifest
+import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
@@ -29,8 +30,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,6 +62,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.Loader
+import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.onboarding.util.Constants
 import com.waterpulse.app.presentation.onboarding.util.OnboardingPagerItem
 import com.waterpulse.app.presentation.onboarding.viewmodel.OnBoardingContract
@@ -71,11 +75,13 @@ import kotlin.math.abs
 
 @Composable
 fun OnboardingScreen(
+    mainActivityViewModel: MainActivityViewModel,
     onGetPro: () -> Unit, onSkip: () -> Unit, onNavigationBarScreen: () -> Unit,
     onEnterNameScreen: () -> Unit, onEnterAgeScreen: () -> Unit,
     onEnterWeightScreen: () -> Unit, onEnterDailyGoalScreen: () -> Unit,
 ) {
     val context = LocalContext.current
+    val activity = context as Activity
     val list = Constants.getOnboardingItems(context)
     val viewModel: OnboardingViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
@@ -96,45 +102,67 @@ fun OnboardingScreen(
             event(OnBoardingContract.Event.CheckIfUserHasAllData)
         }
     )
-    effect.collectInLaunchedEffect {
-        when (it) {
-            OnBoardingContract.Effect.OpenEnterAgeScreen -> onEnterAgeScreen()
-            OnBoardingContract.Effect.OpenEnterDailyGoalScreen -> onEnterDailyGoalScreen()
-            OnBoardingContract.Effect.OpenEnterNameScreen -> onEnterNameScreen()
-            OnBoardingContract.Effect.OpenEnterWeightScreen -> onEnterWeightScreen()
-            OnBoardingContract.Effect.OpenHomeScreen -> onNavigationBarScreen()
-            OnBoardingContract.Effect.RequestPermission -> {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    val permission = Manifest.permission.POST_NOTIFICATIONS
-                    if (ContextCompat.checkSelfPermission(
-                            context,
-                            permission
-                        ) != PackageManager.PERMISSION_GRANTED
-                    ) {
-                        requestPermissionLauncher.launch(permission)
-                    } else {
-                        event(OnBoardingContract.Event.CheckIfUserHasAllData)
-
-                    }
-                } else {
-                    event(OnBoardingContract.Event.CheckIfUserHasAllData)
-                }
+    var showContent by remember{ mutableStateOf(false) }
+    val interstitialLoaded = mainActivityViewModel.isInterstitialLoaded.collectAsState().value
+    LaunchedEffect(Unit, interstitialLoaded) {
+        if(interstitialLoaded && !state.welcomeAdShowed){
+            mainActivityViewModel.showInterstitialAd(activity){
+                showContent = true
+                event(OnBoardingContract.Event.SetWelcomeAdShowed(true))
             }
         }
     }
-    LaunchedEffect(key1 = state.permissionChecked, key2 = state.isGuestOrLoggedIn) {
-        if (state.isGuestOrLoggedIn != null && state.permissionChecked) {
-            delay(500)
-            event(OnBoardingContract.Event.HideLoader)
+    if(showContent) {
+        effect.collectInLaunchedEffect {
+            when (it) {
+                OnBoardingContract.Effect.OpenEnterAgeScreen -> onEnterAgeScreen()
+                OnBoardingContract.Effect.OpenEnterDailyGoalScreen -> onEnterDailyGoalScreen()
+                OnBoardingContract.Effect.OpenEnterNameScreen -> onEnterNameScreen()
+                OnBoardingContract.Effect.OpenEnterWeightScreen -> onEnterWeightScreen()
+                OnBoardingContract.Effect.OpenHomeScreen -> onNavigationBarScreen()
+                OnBoardingContract.Effect.RequestPermission -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        val permission = Manifest.permission.POST_NOTIFICATIONS
+                        if (ContextCompat.checkSelfPermission(
+                                context,
+                                permission
+                            ) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            requestPermissionLauncher.launch(permission)
+                        } else {
+                            event(OnBoardingContract.Event.CheckIfUserHasAllData)
+
+                        }
+                    } else {
+                        event(OnBoardingContract.Event.CheckIfUserHasAllData)
+                    }
+                }
+            }
         }
+        LaunchedEffect(key1 = state.permissionChecked, key2 = state.isGuestOrLoggedIn) {
+            if (state.isGuestOrLoggedIn != null && state.permissionChecked) {
+                delay(500)
+                event(OnBoardingContract.Event.HideLoader)
+            }
+        }
+
+
+
+        OnboardingContent(list, onGetPro, onSkip = {
+            Log.e("LOAD_ON_SKIP", interstitialLoaded.toString())
+            if(interstitialLoaded) {
+                mainActivityViewModel.showInterstitialAd(activity) {
+                    onSkip()
+                }
+            }else{
+                onSkip()
+            }
+        })
     }
+        if (state.isLoading) {
+            Loader()
+        }
 
-
-
-    OnboardingContent(list, onGetPro, onSkip)
-    if (state.isLoading) {
-        Loader()
-    }
 }
 
 @Composable

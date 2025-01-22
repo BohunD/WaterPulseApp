@@ -2,19 +2,31 @@ package com.waterpulse.app.presentation.registration.calculatingGoal
 
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavType
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 
-const val CALCULATING_GOAL_ROUTE = "calculating_goal"
 
-fun NavController.navigateToCalculatingGoal() = navigate(CALCULATING_GOAL_ROUTE)
+const val CALCULATING_GOAL_ROUTE = "calculating_goal/{text}"
+const val TEXT = "text"
+
+fun NavController.navigateToCalculatingGoal(text: String) = navigate(
+    "calculating_goal/$text"
+)
 
 fun NavGraphBuilder.calculatingGoalScreen(
-    onNext: ()->Unit,
+    mainActivityViewModel: MainActivityViewModel,
+    onNext: (Boolean)->Unit,
     onCancel: ()->Unit
 ) {
     composable(
         route = CALCULATING_GOAL_ROUTE,
-    ) {
-        CalculatingGoalScreen(onNext=onNext, onCancel = onCancel)
+        arguments = listOf(
+            navArgument(TEXT) { type = NavType.StringType },
+        ),
+    ) {backStackEntry->
+        val text = backStackEntry.arguments?.getString(TEXT) ?: ""
+        CalculatingGoalScreen(mainActivityViewModel = mainActivityViewModel, text = text, onNext=onNext, onCancel = onCancel)
     }
 }

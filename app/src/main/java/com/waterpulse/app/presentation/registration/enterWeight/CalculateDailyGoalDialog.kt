@@ -44,7 +44,7 @@ import com.waterpulse.app.presentation.util.gradientBackground
 @Composable
 internal fun CalculateDailyGoalDialog(
     onDismiss: ()->Unit,
-    onWatchAdd: ()->Unit,
+    onWatchAd: ()->Unit,
     onGetPro: ()-> Unit,
     onEnterManually: ()-> Unit
 ) {
@@ -89,7 +89,7 @@ internal fun CalculateDailyGoalDialog(
                             .clip(RoundedCornerShape(20.dp))
                             .align(Alignment.BottomCenter)
                     ) {
-                        DialogContent(onWatchAdd, onGetPro, onEnterManually)
+                        DialogContent(onWatchAd, onGetPro, onEnterManually)
                     }
                 }
             )

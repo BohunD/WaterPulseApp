@@ -52,12 +52,15 @@ class MainActivityViewModel @Inject constructor(
         Log.d("LOAD_AD_INTERSTITIAL", "")
         interstitialAdHelper.loadAd("ca-app-pub-3940256099942544/1033173712") { isLoaded ->
             _isInterstitialLoaded.value = isLoaded
+            Log.d("LOAD_AD_INTERSTITIAL_LOADED", isLoaded.toString())
+
         }
     }
 
     fun showInterstitialAd(activity: android.app.Activity, onAdClosed: () -> Unit) {
         interstitialAdHelper.showAd(activity) {
             onAdClosed()
+            _isInterstitialLoaded.value = false
             loadInterstitialAd()
         }
     }
@@ -70,7 +73,10 @@ class MainActivityViewModel @Inject constructor(
     }
 
     fun showRewardedAd(activity: android.app.Activity, onRewarded: (Boolean) -> Unit) {
+        Log.d("LOAD_SHOW_REWARDED", "")
         rewardedAdHelper.showRewardedAd(activity) { wasRewarded ->
+            Log.d("LOAD_SHOW_REWARDE2", "")
+
             onRewarded(wasRewarded)
             loadRewardedAd()
         }

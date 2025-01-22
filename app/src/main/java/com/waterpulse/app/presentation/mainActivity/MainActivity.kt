@@ -50,11 +50,12 @@ class MainActivity : AppCompatActivity() {
 
     }
 
-    private fun setActivityContent(){
+    private fun setActivityContent() {
         setContent {
             val viewModel: MainActivityViewModel = hiltViewModel()
             val context = LocalContext.current
-            (context as? Activity)?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            val activity = context as Activity
+            activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
 
             WaterPulseTheme {
                 val view = LocalView.current
@@ -78,7 +79,6 @@ class MainActivity : AppCompatActivity() {
                         startDestination = ONBOARDING_ROUTE
                     )
                 }
-
             }
         }
     }
@@ -86,14 +86,12 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         try {
-
-
             MediaPlayerSingleton.mediaPlayer?.apply {
                 stop()
                 release()
             }
 
-        }catch (e:Exception){
+        } catch (e: Exception) {
             e.printStackTrace()
         }
         MediaPlayerSingleton.mediaPlayer = null

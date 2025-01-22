@@ -44,22 +44,26 @@ class AdMobRewardedAdHelper(private val context: Context) {
         onRewarded: (Boolean) -> Unit
     ) {
         rewardedAd?.let { ad ->
-            ad.show(activity, OnUserEarnedRewardListener {
-                Log.d("AdMobHelper", "User earned reward.")
-                onRewarded(true)
-            })
+            var userEarnedReward = false
+
             ad.fullScreenContentCallback = object : com.google.android.gms.ads.FullScreenContentCallback() {
                 override fun onAdDismissedFullScreenContent() {
                     Log.d("AdMobHelper", "Ad was closed.")
                     rewardedAd = null
                     isAdLoaded = false
                     loadRewardedAd { isAdLoaded = it }
-                    onRewarded(false)
+                    onRewarded(userEarnedReward)
                 }
             }
+
+            ad.show(activity, OnUserEarnedRewardListener {
+                Log.d("AdMobHelper", "User earned reward.")
+                userEarnedReward = true
+            })
         } ?: run {
             Log.d("AdMobHelper", "Ad is not available.")
             onRewarded(false)
         }
     }
+
 }

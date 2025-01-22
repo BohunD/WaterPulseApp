@@ -36,6 +36,10 @@ class OnboardingViewModel @Inject constructor(
         OnBoardingContract.Event.CheckIfUserHasAllData -> {
             checkUserHasAllData()
         }
+
+        is OnBoardingContract.Event.SetWelcomeAdShowed -> {
+            updateUiState { copy(welcomeAdShowed = event.showed) }
+        }
     }
 
     private fun enableNotifications(enabled: Boolean) {

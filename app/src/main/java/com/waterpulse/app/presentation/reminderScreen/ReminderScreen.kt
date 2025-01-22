@@ -27,7 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,7 +54,6 @@ import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.presentation.common.CustomSwitchButton
 import com.waterpulse.app.presentation.common.EditMessageDialog
-import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.ProfileButton
 import com.waterpulse.app.presentation.reminderScreen.soundsScreen.playSystemSound
 import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderContract
@@ -69,17 +67,17 @@ import com.waterpulse.app.ui.mvi.use
 
 @Composable
 fun ReminderScreen(
-    mainViewModel: MainActivityViewModel,
+    //mainViewModel: MainActivityViewModel,
     onSounds: () -> Unit,
 ) {
     val viewModel = hiltViewModel<ReminderViewModel>()
     val (state, event) = use(viewModel)
     val context = LocalContext.current
-    val activity = context as? Activity
+    //val activity = context as? Activity
 
-    val isInterstitialLoaded by mainViewModel.isInterstitialLoaded.collectAsState()
+    //val isInterstitialLoaded by mainViewModel.isInterstitialLoaded.collectAsState()
 
-    LaunchedEffect(isInterstitialLoaded) {
+    /*LaunchedEffect(isInterstitialLoaded) {
         if (!isInterstitialLoaded) {
             mainViewModel.loadInterstitialAd()
         } else {
@@ -89,7 +87,7 @@ fun ReminderScreen(
                 }
             }
         }
-    }
+    }*/
 
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
 

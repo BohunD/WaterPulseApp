@@ -64,7 +64,7 @@ fun StatisticsChart(
     onBackBtnClicked: () -> Unit,
     onNextBtnClicked: () -> Unit,
     onContinueFromDataStoredDeeply: () -> Unit,
-    addAvailableWeek: (String)->Unit
+    addAvailableWeek: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -97,15 +97,24 @@ fun StatisticsChart(
         ) {
             Icon(painter = painterResource(R.drawable.ic_arrow_back_black),
                 contentDescription = null,
-                tint = colorResource(R.color.ThemeRelatedContent),
+                tint = if (showDataStoredDeeply) colorResource(R.color.ThemeRelatedTertiary) else colorResource(
+                    R.color.ThemeRelatedContent
+                ),
                 modifier = Modifier
                     .padding(start = 16.dp)
                     .size(36.dp)
                     .clip(CircleShape)
-                    .clickable {
-                        onBackBtnClicked()
-                    }
+                    .then(
+                        if(showDataStoredDeeply){
+                            Modifier
+                        }else{
+                            Modifier.clickable {
+                                onBackBtnClicked()
+                            }
+                        }
+                    )
                     .padding(6.dp)
+
             )
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -135,7 +144,7 @@ fun StatisticsChart(
 
             Icon(painter = painterResource(R.drawable.ic_arrow_next_gray),
                 contentDescription = null,
-                tint = if (nextButtonEnabled) colorResource(R.color.ThemeRelatedContent) else colorResource(
+                tint = if (nextButtonEnabled || showDataStoredDeeply) colorResource(R.color.ThemeRelatedContent) else colorResource(
                     R.color.ThemeRelatedTertiary
                 ),
                 modifier = Modifier
@@ -143,12 +152,15 @@ fun StatisticsChart(
                     .size(36.dp)
                     .clip(CircleShape)
                     .then(
-                        if (nextButtonEnabled)
+                        if (nextButtonEnabled) {
                             Modifier.clickable {
-
                                 onNextBtnClicked()
                             }
-                        else Modifier
+                        } else if (showDataStoredDeeply) {
+                            Modifier.clickable {
+                                onNextBtnClicked()
+                            }
+                        } else Modifier
                     )
                     .padding(6.dp)
 
@@ -183,7 +195,7 @@ fun StatisticsChart(
                     }
                 }
             }
-        }  else {
+        } else {
             LaunchedEffect(Unit) {
                 addAvailableWeek(headerText)
             }
@@ -197,6 +209,7 @@ fun StatisticsChart(
         }
     }
 }
+
 @Composable
 fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
     val maxValue = statistics.maxOfOrNull { it.second } ?: 1f
@@ -329,8 +342,8 @@ private fun DataStoredDeeply(btnEnabled: Boolean, onContinueClicked: () -> Unit)
         Spacer(Modifier.height(24.dp))
         RoundedButton(
             text = stringResource(R.string._continue),
-            containerColorId = if(btnEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
-            textColorId = if(btnEnabled)  R.color.white else R.color.ThemeRelatedSecondary,
+            containerColorId = if (btnEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
+            textColorId = if (btnEnabled) R.color.white else R.color.ThemeRelatedSecondary,
             paddingValues = PaddingValues(horizontal = 32.dp),
         ) {
             onContinueClicked()

@@ -114,9 +114,9 @@ class OnboardingViewModel @Inject constructor(
         val appSettings = AppSettings(
             id = 1,
             notificationsEnabled = false,
-            notificationsIntervalMillis = 0L,
-            notificationsStart = "",
-            notificationsEnd = "",
+            notificationsIntervalMillis = 3600000L,
+            notificationsStart = "08:00",
+            notificationsEnd = "22:00",
             customNotificationMessage = "Its time to drink water",
             selectedSoundJson = "",
             customSoundsJsonList = ""

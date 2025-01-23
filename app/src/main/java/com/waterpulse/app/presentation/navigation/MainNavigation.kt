@@ -1,8 +1,11 @@
 package com.waterpulse.app.presentation.navigation
 
+import android.util.Log
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import com.waterpulse.app.R
 import com.waterpulse.app.presentation.aboutApp.aboutAppScreen
 import com.waterpulse.app.presentation.aboutApp.navigateToAboutAppScreen
 import com.waterpulse.app.presentation.joinPro.joinProScreen
@@ -13,6 +16,8 @@ import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.navigationBar.NAVIGATION_BAR_ROUTE
 import com.waterpulse.app.presentation.navigationBar.navigateToNavigationBar
 import com.waterpulse.app.presentation.navigationBar.navigationBarScreen
+import com.waterpulse.app.presentation.onboarding.ONBOARDING_ROUTE
+import com.waterpulse.app.presentation.onboarding.navigateToOnboarding
 import com.waterpulse.app.presentation.onboarding.onboardingScreen
 import com.waterpulse.app.presentation.profileScreen.PROFILE_SCREEN_ROUTE
 import com.waterpulse.app.presentation.profileSettings.navigateToProfileSettingsScreen
@@ -23,6 +28,7 @@ import com.waterpulse.app.presentation.registration.enterAge.enterAgeScreen
 import com.waterpulse.app.presentation.registration.enterAge.navigateToEnterAge
 import com.waterpulse.app.presentation.registration.enterName.enterNameScreen
 import com.waterpulse.app.presentation.registration.enterName.navigateToEnterName
+import com.waterpulse.app.presentation.registration.enterWeight.ENTER_WEIGHT_ROUTE
 import com.waterpulse.app.presentation.registration.enterWeight.enterWeightScreen
 import com.waterpulse.app.presentation.registration.enterWeight.navigateToEnterWeight
 import com.waterpulse.app.presentation.registration.setupDailyGoal.navigateToSetupDailyGoal
@@ -34,12 +40,16 @@ import com.waterpulse.app.presentation.reminderScreen.soundsScreen.soundsScreen
 fun MainNavigation(
     navController: NavHostController,
     startDestination: String,
-    mainActivityViewModel: MainActivityViewModel
+    mainActivityViewModel: MainActivityViewModel,
 ) {
+    val context = LocalContext.current
     NavHost(navController = navController, startDestination = startDestination) {
         onboardingScreen(
             mainActivityViewModel = mainActivityViewModel,
-            onGetPro = {}, onSkip = { navController.navigateToLogin() },
+            onGetPro = {
+                Log.e("OnGetPro", ONBOARDING_ROUTE)
+                navController.navigateToJoinProScreen(ONBOARDING_ROUTE)
+            }, onSkip = { navController.navigateToLogin() },
             onNavigationBarScreen = { navController.navigateToNavigationBar() },
             onEnterNameScreen = { navController.navigateToEnterName() },
             onEnterAgeScreen = { navController.navigateToEnterAge() },
@@ -64,13 +74,14 @@ fun MainNavigation(
         enterWeightScreen(
             mainActivityViewModel = mainActivityViewModel,
             onWatchAd = { navController.navigateToCalculatingGoal(it) },
-            onGetPro = {},
+            onGetPro = {navController.navigateToJoinProScreen(ENTER_WEIGHT_ROUTE)},
             /*onEnterManually = {
                 navController.navigateToSetupDailyGoal(
                     false,
                     fromProfile = false
                 )
-            }*/)
+            }*/
+        )
         setupDailyGoalScreen(
             onNext = {
                 navController.navigateToNavigationBar()
@@ -91,11 +102,11 @@ fun MainNavigation(
         navigationBarScreen(
             mainActivityViewModel = mainActivityViewModel,
             onSetupDailyGoal = {
-            navController.navigateToSetupDailyGoal(
-                isCalculated = false,
-                fromProfile = true
-            )
-        },
+                navController.navigateToSetupDailyGoal(
+                    isCalculated = false,
+                    fromProfile = true
+                )
+            },
             onProfileSettingsScreen = {
                 navController.navigateToProfileSettingsScreen()
             },
@@ -108,7 +119,7 @@ fun MainNavigation(
             onSounds = {
                 navController.navigateToSoundsScreen()
             },
-            onGetPro = { navController.navigateToJoinProScreen() },
+            onGetPro = { navController.navigateToJoinProScreen(it) },
             onAboutApp = { navController.navigateToAboutAppScreen() }
         )
         aboutAppScreen { navController.popBackStack() }
@@ -120,6 +131,13 @@ fun MainNavigation(
         soundsScreen(onBackPressed = { navController.popBackStack() })
         joinProScreen(
             onClose = { navController.popBackStack() },
-            onStart = { navController.popBackStack() })
+            onStart = { navController.popBackStack() },
+            onSetupDailyGoal = { navController.navigateToCalculatingGoal(text = context.getString(R.string.calculating_your_daily_goal)) },
+            onLogin = {navController.navigateToLogin()},
+            onOnboarding = {
+                Log.e("cardIndex1", "")
+                navController.navigateToOnboarding(4)
+            }
+        )
     }
 }

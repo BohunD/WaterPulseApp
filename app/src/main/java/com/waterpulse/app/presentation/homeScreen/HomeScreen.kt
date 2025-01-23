@@ -363,7 +363,8 @@ private fun BottomSheetContent(
                 },
 
                 onNextBtnClicked = {
-                    event(Event.ShowNextWeekStatistics)
+                    if(!state.showDataStoredDeeply)
+                        event(Event.ShowNextWeekStatistics)
                     event(Event.ChangeDataStoredDeeplyVisibility(false))
                 },
                 onContinueFromDataStoredDeeply = {

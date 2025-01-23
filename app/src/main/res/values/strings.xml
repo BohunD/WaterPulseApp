@@ -154,7 +154,7 @@
     <string name="your_progress_and_tracking_statistics_will_be_reset_and_lost">Your progress and tracking statistics will be reset and lost.</string>
     <string name="you_will_no_longer_have_access_to_your_account_or_any_associated_data">You will no longer have access to your account or any associated data.</string>
     <string name="join">Join</string>
-    <string name="no_annoying_adverting">No annoying\ads</string>
+    <string name="no_annoying_adverting">No annoying\nads</string>
     <string name="custom_messages">Custom\nMessages</string>
     <string name="select_your_plan">Select your plan</string>
     <string name="monthly">Monthly</string>
@@ -185,7 +185,7 @@
     <string name="waterpulse_helps_you_stay_hydrated_and_healthy_by_tracking_your_daily_water_intake_with_personalized_reminders_and_easy_to_use_features_it_s_your_perfect_companion_for_maintaining_optimal_hydration_every_day">WaterPulse helps you stay hydrated and healthy by tracking your daily water intake. With personalized reminders and easy-to-use features, it’s your perfect companion for maintaining optimal hydration every day!</string>
     <string name="waterpulse_gmail_com">waterpulse@gmail.com</string>
     <string name="any_questions_contact_us_via_email">Any questions? Contact us via email</string>
-    <string name="app_version">ver. 1.756</string>
+    <string name="app_version">ver. 1.0.0</string>
     <string name="choose_an_email_client">"Choose an Email client : "</string>
     <string name="message_rfc822">message/rfc822</string>
     <string name="it_is_extremely_important_for_us_to_know_your_opinion">It is extremely important for us to know your opinion</string>
@@ -197,5 +197,9 @@
     <string name="go_to_settings">Go to settings</string>
     <string name="calculating_your_daily_goal">Calculating your daily goal...</string>
     <string name="configuring_manual_goal_mode">Configuring manual goal mode...</string>
+    <string name="daily_suggestions">Daily\nSuggestions</string>
+    <string name="add_from_messages">Add from\nMessages</string>
+    <string name="custom_sounds">Custom\nSounds</string>
+    <string name="instant_statistics">Instant\nStatistics</string>
 
 </resources>

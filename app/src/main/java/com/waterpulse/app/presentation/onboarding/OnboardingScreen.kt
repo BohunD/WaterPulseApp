@@ -42,7 +42,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
@@ -75,99 +74,115 @@ import kotlin.math.abs
 
 @Composable
 fun OnboardingScreen(
+    pageIndex: Int,
     mainActivityViewModel: MainActivityViewModel,
     onGetPro: () -> Unit, onSkip: () -> Unit, onNavigationBarScreen: () -> Unit,
     onEnterNameScreen: () -> Unit, onEnterAgeScreen: () -> Unit,
     onEnterWeightScreen: () -> Unit, onEnterDailyGoalScreen: () -> Unit,
 ) {
+    Log.e("PAGE_INDEX", pageIndex.toString())
+
     val context = LocalContext.current
     val activity = context as Activity
     val list = Constants.getOnboardingItems(context)
     val viewModel: OnboardingViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
+    if (pageIndex == 0) {
+        LaunchedEffect(Unit) {
+            event(OnBoardingContract.Event.CheckIfUserIsGuestOrLoggedIn)
+        }
+        val requestPermissionLauncher = rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestPermission(),
+            onResult = { isGranted ->
+                if (isGranted) {
+                    event(OnBoardingContract.Event.EnableNotifications(true))
+                } else {
+                    event(OnBoardingContract.Event.EnableNotifications(false))
+                    Toast.makeText(
+                        context,
+                        "Permission denied for notifications",
+                        Toast.LENGTH_SHORT
+                    )
+                        .show()
+                }
+                event(OnBoardingContract.Event.CheckIfUserHasAllData)
+            }
+        )
+        var showContent by remember { mutableStateOf(false) }
+        val interstitialLoaded = mainActivityViewModel.isInterstitialLoaded.collectAsState().value
+        LaunchedEffect(Unit, interstitialLoaded) {
+            if (interstitialLoaded && !state.welcomeAdShowed) {
+                mainActivityViewModel.showInterstitialAd(activity) {
+                    showContent = true
+                    event(OnBoardingContract.Event.SetWelcomeAdShowed(true))
+                }
+            }
+        }
+        if (showContent) {
+            effect.collectInLaunchedEffect {
+                when (it) {
+                    OnBoardingContract.Effect.OpenEnterAgeScreen -> onEnterAgeScreen()
+                    OnBoardingContract.Effect.OpenEnterDailyGoalScreen -> onEnterDailyGoalScreen()
+                    OnBoardingContract.Effect.OpenEnterNameScreen -> onEnterNameScreen()
+                    OnBoardingContract.Effect.OpenEnterWeightScreen -> onEnterWeightScreen()
+                    OnBoardingContract.Effect.OpenHomeScreen -> onNavigationBarScreen()
+                    OnBoardingContract.Effect.RequestPermission -> {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            val permission = Manifest.permission.POST_NOTIFICATIONS
+                            if (ContextCompat.checkSelfPermission(
+                                    context,
+                                    permission
+                                ) != PackageManager.PERMISSION_GRANTED
+                            ) {
+                                requestPermissionLauncher.launch(permission)
+                            } else {
+                                event(OnBoardingContract.Event.CheckIfUserHasAllData)
 
-    LaunchedEffect(Unit) {
-        event(OnBoardingContract.Event.CheckIfUserIsGuestOrLoggedIn)
-    }
-    val requestPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-        onResult = { isGranted ->
-            if (isGranted) {
-                event(OnBoardingContract.Event.EnableNotifications(true))
-            } else {
-                event(OnBoardingContract.Event.EnableNotifications(false))
-                Toast.makeText(context, "Permission denied for notifications", Toast.LENGTH_SHORT)
-                    .show()
-            }
-            event(OnBoardingContract.Event.CheckIfUserHasAllData)
-        }
-    )
-    var showContent by remember{ mutableStateOf(false) }
-    val interstitialLoaded = mainActivityViewModel.isInterstitialLoaded.collectAsState().value
-    LaunchedEffect(Unit, interstitialLoaded) {
-        if(interstitialLoaded && !state.welcomeAdShowed){
-            mainActivityViewModel.showInterstitialAd(activity){
-                showContent = true
-                event(OnBoardingContract.Event.SetWelcomeAdShowed(true))
-            }
-        }
-    }
-    if(showContent) {
-        effect.collectInLaunchedEffect {
-            when (it) {
-                OnBoardingContract.Effect.OpenEnterAgeScreen -> onEnterAgeScreen()
-                OnBoardingContract.Effect.OpenEnterDailyGoalScreen -> onEnterDailyGoalScreen()
-                OnBoardingContract.Effect.OpenEnterNameScreen -> onEnterNameScreen()
-                OnBoardingContract.Effect.OpenEnterWeightScreen -> onEnterWeightScreen()
-                OnBoardingContract.Effect.OpenHomeScreen -> onNavigationBarScreen()
-                OnBoardingContract.Effect.RequestPermission -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        val permission = Manifest.permission.POST_NOTIFICATIONS
-                        if (ContextCompat.checkSelfPermission(
-                                context,
-                                permission
-                            ) != PackageManager.PERMISSION_GRANTED
-                        ) {
-                            requestPermissionLauncher.launch(permission)
+                            }
                         } else {
                             event(OnBoardingContract.Event.CheckIfUserHasAllData)
-
                         }
-                    } else {
-                        event(OnBoardingContract.Event.CheckIfUserHasAllData)
                     }
                 }
             }
-        }
-        LaunchedEffect(key1 = state.permissionChecked, key2 = state.isGuestOrLoggedIn) {
-            if (state.isGuestOrLoggedIn != null && state.permissionChecked) {
-                delay(500)
-                event(OnBoardingContract.Event.HideLoader)
+            LaunchedEffect(key1 = state.permissionChecked, key2 = state.isGuestOrLoggedIn) {
+                if (state.isGuestOrLoggedIn != null && state.permissionChecked) {
+                    delay(500)
+                    event(OnBoardingContract.Event.HideLoader)
+                }
             }
         }
 
 
-
-        OnboardingContent(list, onGetPro, onSkip = {
-            Log.e("LOAD_ON_SKIP", interstitialLoaded.toString())
-            if(interstitialLoaded) {
+        OnboardingContent(pageIndex, list, onGetPro, onSkip = {
+            if (interstitialLoaded) {
                 mainActivityViewModel.showInterstitialAd(activity) {
                     onSkip()
                 }
-            }else{
+            } else {
                 onSkip()
             }
         })
-    }
+
         if (state.isLoading) {
             Loader()
-        }
 
+        }
+    } else {
+        OnboardingContent(pageIndex, list, onGetPro, onSkip = {
+            onSkip()
+        })
+    }
 }
 
 @Composable
-fun OnboardingContent(list: List<OnboardingPagerItem>, onGetPro: () -> Unit, onSkip: () -> Unit) {
-    val pagerState = rememberPagerState(pageCount = { list.size })
+fun OnboardingContent(
+    pageIndex: Int,
+    list: List<OnboardingPagerItem>,
+    onGetPro: () -> Unit,
+    onSkip: () -> Unit,
+) {
+    val pagerState = rememberPagerState(pageCount = { list.size }, initialPage = pageIndex)
     var currentIndex by remember { mutableIntStateOf(0) }
     var nextClicked by remember { mutableIntStateOf(0) }
     val statusBarHeight = with(LocalDensity.current) {
@@ -187,7 +202,7 @@ fun OnboardingContent(list: List<OnboardingPagerItem>, onGetPro: () -> Unit, onS
     val headerFontSize = (averageDimensionPx * 0.052).toSp()
     val bodyFontSize = (averageDimensionPx * 0.026).toSp()
     val buttonFontSize = (averageDimensionPx * 0.026 * 18 / 16).toSp()
-    val buttonHeight =with(LocalDensity.current){
+    val buttonHeight = with(LocalDensity.current) {
         (screenHeightPx * 0.07).toInt().toDp()
     }
 
@@ -240,7 +255,6 @@ private fun OnboardingText(
     bodyFontSize: TextUnit,
 ) {
 
-    Log.e("FONT_SIZE", "header: $headerFontSize, body: $bodyFontSize")
     Column(
         Modifier
             .padding(horizontal = 24.dp)
@@ -265,7 +279,7 @@ private fun OnboardingText(
             lineHeight = bodyFontSize * 1.5,
             fontFamily = FontFamily(Font(R.font.nunito)),
             fontWeight = FontWeight(600),
-            style = TextStyle( hyphens = Hyphens.Auto)
+            style = TextStyle(hyphens = Hyphens.Auto)
         )
     }
 }
@@ -287,9 +301,6 @@ private fun OnboardingPager(
         modifier = Modifier
             .fillMaxHeight()
             .fillMaxWidth()
-            .onGloballyPositioned {
-                Log.e("PAGER_HEIGHT", it.size.height.toString())
-            }
 
     ) { index ->
         val pageOffset = pagerState.currentPage - index + pagerState.currentPageOffsetFraction
@@ -332,9 +343,9 @@ internal fun OnboardingButtonsBox(
                     .height(buttonHeight)
                     .clip(RoundedCornerShape(46.dp))
                     .background(colorResource(R.color.ThemeRelatedBG))
-                    .clickable {                     onSkip()
-                    }
-                ,
+                    .clickable {
+                        onSkip()
+                    },
                 contentAlignment = Alignment.Center
             ) {
 
@@ -353,24 +364,27 @@ internal fun OnboardingButtonsBox(
 
         Box(
             modifier = Modifier
-                .padding(PaddingValues(
-                    start = 24.dp,
-                    top = 8.dp,
-                    end = 24.dp,
-                    bottom = 40.dp
-                ),)
+                .padding(
+                    PaddingValues(
+                        start = 24.dp,
+                        top = 8.dp,
+                        end = 24.dp,
+                        bottom = 40.dp
+                    ),
+                )
                 .fillMaxWidth()
                 .height(buttonHeight)
                 .clip(RoundedCornerShape(46.dp))
                 .background(colorResource(R.color.PrimaryColorPrimary))
                 .clickable {
+
                     if (currentIndex < list.size - 1) {
                         onNextClicked()
+
                     } else {
                         onGetPro()
                     }
-                }
-                ,
+                },
             contentAlignment = Alignment.Center
         ) {
 
@@ -391,8 +405,6 @@ internal fun OnboardingButtonsBox(
                 ),
             )
         }
-
-
 
 
     }

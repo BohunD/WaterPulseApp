@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -48,17 +49,48 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import com.waterpulse.app.R
+import com.waterpulse.app.presentation.onboarding.ONBOARDING_ROUTE
+import com.waterpulse.app.presentation.registration.enterWeight.ENTER_WEIGHT_ROUTE
 import com.waterpulse.app.presentation.util.gradientBackground
 
 @Composable
 fun JoinProScreen(
+    previousRoute: String,
     onClose: () -> Unit,
-    onStart: ()->Unit,
-) {
+    onStart: () -> Unit,
+    onCalculateGoal: () -> Unit,
+    onLogin: () -> Unit,
+    onOnboarding: () -> Unit,
 
+    ) {
     val activity = LocalContext.current as? Activity
     val subscriptionManager = remember(activity) { activity?.let { SubscriptionManager(it) } }
-
+    val featuresList = listOf(
+        Pair(
+            R.drawable.ic_no_annoying_adverting,
+            stringResource(R.string.no_annoying_adverting)
+        ),
+        Pair(
+            R.drawable.ic_custom_messages,
+            stringResource(R.string.custom_messages)
+        ),
+        Pair(
+            R.drawable.ic_custom_messages,
+            stringResource(R.string.daily_suggestions)
+        ),
+        Pair(
+            R.drawable.ic_custom_messages,
+            stringResource(R.string.instant_statistics)
+        ),
+        Pair(
+            R.drawable.ic_custom_messages,
+            stringResource(R.string.custom_sounds)
+        ),
+        Pair(
+            R.drawable.ic_custom_messages,
+            stringResource(R.string.add_from_messages)
+        )
+    )
     LaunchedEffect(subscriptionManager) {
         subscriptionManager?.startBillingConnection {
             Log.d("JoinProScreen", "Billing client ready")
@@ -112,7 +144,12 @@ fun JoinProScreen(
                     .clip(CircleShape)
                     .background(colorResource(R.color.NeurtalsAlphaL30))
                     .clickable {
-                        onClose()
+                        Log.e("cardIndex CLICK", previousRoute)
+                        when (previousRoute) {
+                            ONBOARDING_ROUTE -> onOnboarding()
+                            else -> onClose()
+                        }
+
                     },
                 contentAlignment = Alignment.Center
             ) {
@@ -168,37 +205,20 @@ fun JoinProScreen(
             }
         }
         Spacer(Modifier.weight(51f))
-        LazyRow {
+        val lazyListState = rememberLazyListState(
+            0,
+        )
+        LazyRow(state = lazyListState) {
             item {
-                Spacer(modifier = Modifier.width(11.dp))
+                Spacer(modifier = Modifier.width(3.dp))
             }
-            item {
+            items(Int.MAX_VALUE / 2) {
                 BenefitItem(
-                    R.drawable.ic_no_annoying_adverting,
-                    stringResource(R.string.no_annoying_adverting)
+                    featuresList[it % featuresList.size].first,
+                    featuresList[it % featuresList.size].second
                 )
             }
-            item {
-                Spacer(modifier = Modifier.width(8.dp))
-            }
-            item {
-                BenefitItem(
-                    R.drawable.ic_custom_messages,
-                    stringResource(R.string.custom_messages)
-                )
-            }
-            item {
-                Spacer(modifier = Modifier.width(8.dp))
-            }
-            item {
-                BenefitItem(
-                    R.drawable.ic_custom_messages,
-                    stringResource(R.string.custom_messages)
-                )
-            }
-            item {
-                Spacer(modifier = Modifier.width(11.dp))
-            }
+
         }
         Spacer(modifier = Modifier.weight(19f))
         Text(
@@ -252,10 +272,13 @@ fun JoinProScreen(
                     colorResource(R.color.PrimaryColorPrimary)
                 )
                 .clickable {
-                    onStart()
+                    when (previousRoute) {
+                        ONBOARDING_ROUTE -> onLogin()
+                        ENTER_WEIGHT_ROUTE -> onCalculateGoal()
+                        else -> onStart()
+                    }
                 }
-                .padding(vertical = 16.dp)
-            ,
+                .padding(vertical = 16.dp),
             contentAlignment = Alignment.Center
         ) {
             Row() {
@@ -308,12 +331,18 @@ fun JoinProScreen(
         )
         Spacer(Modifier.weight(28f))
         Row(
-            modifier = Modifier.padding(horizontal = 40.dp).fillMaxWidth(),
+            modifier = Modifier
+                .padding(horizontal = 40.dp)
+                .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = stringResource(R.string.terms_of_use),
-                modifier = Modifier.weight(1f).height(24.dp).clickable {  }.wrapContentHeight(align = Alignment.CenterVertically),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(24.dp)
+                    .clickable { }
+                    .wrapContentHeight(align = Alignment.CenterVertically),
                 style = TextStyle(
                     fontSize = 12.sp,
                     lineHeight = 24.sp,
@@ -330,7 +359,11 @@ fun JoinProScreen(
             )
             Text(
                 text = stringResource(R.string.privacy_policy),
-                modifier = Modifier.weight(1f).height(24.dp).clickable {  }.wrapContentHeight(align = Alignment.CenterVertically),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(24.dp)
+                    .clickable { }
+                    .wrapContentHeight(align = Alignment.CenterVertically),
                 style = TextStyle(
                     fontSize = 12.sp,
                     lineHeight = 24.sp,
@@ -347,7 +380,11 @@ fun JoinProScreen(
             )
             Text(
                 text = stringResource(R.string.restore),
-                modifier = Modifier.weight(1f).height(24.dp).clickable {  }.wrapContentHeight(align = Alignment.CenterVertically),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(24.dp)
+                    .clickable { }
+                    .wrapContentHeight(align = Alignment.CenterVertically),
                 style = TextStyle(
                     fontSize = 12.sp,
                     lineHeight = 24.sp,
@@ -466,6 +503,7 @@ fun PlanItem(
 fun BenefitItem(iconId: Int, text: String) {
     Row(
         modifier = Modifier
+            .padding(horizontal = 4.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(colorResource(R.color.ThemeRelatedMain))
             .padding(top = 14.dp, bottom = 14.dp, start = 16.dp, end = 20.dp),

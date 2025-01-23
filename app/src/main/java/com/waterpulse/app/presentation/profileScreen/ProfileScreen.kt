@@ -12,7 +12,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -147,17 +146,20 @@ fun ProfileScreen(
                 state.user.subscriptionType == SubscriptionType.PAID
             ) { onProfileSettingsScreen() }
             Spacer(modifier = Modifier.size(16.dp))
-            if (state.user.subscriptionType != SubscriptionType.PAID) {
-                GetProButton {
-                    onGetPro()
-                }
-            }
+
         } else {
             GuestHeader {
                 event(ProfileScreenContract.Event.ChangeLoginDialogVisibility(true))
             }
         }
-
+        if(state.loggedIn == false) {
+            Spacer(modifier = Modifier.size(16.dp))
+        }
+        if (state.user?.subscriptionType != SubscriptionType.PAID) {
+            GetProButton {
+                onGetPro()
+            }
+        }
         Spacer(modifier = Modifier.height(10.dp))
         AppSettingsColumn(state, event) { onSetupDailyGoal() }
         Spacer(modifier = Modifier.height(10.dp))
@@ -329,11 +331,6 @@ private fun GetProButton(onClick: () -> Unit) {
                     colorResource(R.color.BlackGradient2),
                 ),
                 angle = 0f
-            )
-            .border(
-                width = 1.5.dp,
-                color = colorResource(R.color.ThemeRelatedLines),
-                shape = RoundedCornerShape(16.dp)
             ),
         containerColorId = R.color.Transparent,
         textColorId = R.color.white,

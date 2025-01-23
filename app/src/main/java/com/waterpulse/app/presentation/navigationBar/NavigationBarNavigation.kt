@@ -21,7 +21,7 @@ fun NavGraphBuilder.navigationBarScreen(
     onLogOut: () -> Unit,
     onRegistration: () -> Unit,
     onSounds: () -> Unit,
-    onGetPro: () -> Unit,
+    onGetPro: (String) -> Unit,
     onAboutApp: ()->Unit
 
 ) {

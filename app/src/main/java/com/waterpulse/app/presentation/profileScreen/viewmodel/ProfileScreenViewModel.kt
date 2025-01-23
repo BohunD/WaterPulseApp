@@ -116,13 +116,11 @@ class ProfileScreenViewModel @Inject constructor(
 
     private suspend fun syncFirebaseWithLocalDB(user: User) {
         try {
-            val appSettings = firebaseDatabaseRepository.getAppSettings()
             val firebaseRecords = firebaseDatabaseRepository.getRecords()
             firebaseRecords.forEach { record ->
                 databaseRepository.addRecord(record)
             }
             databaseRepository.addUser(user)
-            appSettings?.let { databaseRepository.addAppSettings(it) }?: clearAppSettings()
 
         } catch (e: Exception) {
             e.printStackTrace()
@@ -149,7 +147,6 @@ class ProfileScreenViewModel @Inject constructor(
 
         viewModelScope.launch(Dispatchers.IO) {
             databaseRepository.addUser(user)
-            clearAppSettings()
             emitSideEffect(ProfileScreenContract.Effect.GoToRegistration)
         }
     }
@@ -158,9 +155,9 @@ class ProfileScreenViewModel @Inject constructor(
         val appSettings = AppSettings(
             id = 1,
             notificationsEnabled = false,
-            notificationsIntervalMillis = 0L,
-            notificationsStart = "",
-            notificationsEnd = "",
+            notificationsIntervalMillis = 3600000L,
+            notificationsStart = "08:00",
+            notificationsEnd = "22:00",
             customNotificationMessage = "Its time to drink water",
             selectedSoundJson = "",
             customSoundsJsonList = ""
@@ -174,6 +171,7 @@ class ProfileScreenViewModel @Inject constructor(
             try {
                 databaseRepository.clearLocalDB()
                 sharedPreferencesRepository.setDefaultData()
+                clearAppSettings()
                 authenticationRepository.logOut()
                 emitSideEffect(ProfileScreenContract.Effect.GoToLogin)
             }catch (e: Exception){

@@ -73,16 +73,28 @@ fun NavigationBarScreen(
     onProfileScreen: () -> Unit,
     onLogOut: () -> Unit,
     onRegistration: () -> Unit,
-    onSounds: ()->Unit,
-    onGetPro: ()->Unit,
-    onAboutApp: ()->Unit
+    onSounds: () -> Unit,
+    onGetPro: (String) -> Unit,
+    onAboutApp: () -> Unit,
 ) {
     val navController = rememberNavController()
     Box(modifier = Modifier.fillMaxSize()) {
         NavHost(navController = navController, startDestination = startRoute) {
             homeScreen(mainActivityViewModel = mainActivityViewModel)
             reminderScreen(/*mainActivityViewModel,*/onSounds)
-            profileScreen( mainActivityViewModel, onSetupDailyGoal, onProfileScreen, onLogOut, onRegistration, onGetPro, onAboutApp)
+            profileScreen(
+                mainActivityViewModel,
+                onSetupDailyGoal,
+                onProfileScreen,
+                onLogOut,
+                onRegistration,
+                onGetPro = {
+                    onGetPro(
+                        PROFILE_SCREEN_ROUTE
+                    )
+                },
+                onAboutApp
+            )
         }
         BottomNavigation(
             modifier = Modifier
@@ -155,26 +167,29 @@ fun BottomNavigation(
                 } else {
                     bottomNavItem.inactiveImageId
                 }
-                Box(modifier = Modifier.weight(1f).clickable(
-                    indication = null,
-                    interactionSource = remember { MutableInteractionSource() }
+                Box(modifier = Modifier
+                    .weight(1f)
+                    .clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() }
+                    ) {
+                        selectedTabIndex = index
+                        when (bottomNavItem) {
+                            is BottomNavItem.HomeScreen -> onHomeScreen()
+                            is BottomNavItem.ReminderScreen -> onReminderScreen()
+                            is BottomNavItem.ProfileScreen -> onProfileScreen()
+                        }
+                    }, contentAlignment = Alignment.Center
                 ) {
-                    selectedTabIndex = index
-                    when (bottomNavItem) {
-                        is BottomNavItem.HomeScreen -> onHomeScreen()
-                        is BottomNavItem.ReminderScreen -> onReminderScreen()
-                        is BottomNavItem.ProfileScreen -> onProfileScreen()
-                    }
-                }, contentAlignment = Alignment.Center){
-                Icon(
-                    painter = painterResource(id = iconId),
-                    contentDescription = null,
-                    tint = Color.Unspecified,
-                    modifier = Modifier
-                        .size(28.dp)
+                    Icon(
+                        painter = painterResource(id = iconId),
+                        contentDescription = null,
+                        tint = Color.Unspecified,
+                        modifier = Modifier
+                            .size(28.dp)
 
-                )
-                    }
+                    )
+                }
 
             }
         }

@@ -1,7 +1,6 @@
 package com.waterpulse.app.presentation.reminderScreen
 
 import android.Manifest
-import android.app.Activity
 import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.net.Uri
@@ -214,7 +213,7 @@ fun ReminderScreen(
         )
         Spacer(modifier = Modifier.height(12.dp))
         MessageBox(
-            true, // TODO change to state.isProUser
+            state.isProUser,
             state.currentMessage, isActive = state.notificationsEnabled
         ) {
             event(ReminderContract.Event.ChangeEditMessageDialogVisibility(true))
@@ -222,7 +221,7 @@ fun ReminderScreen(
         if (state.notificationsEnabled) {
             Spacer(modifier = Modifier.height(12.dp))
             NotificationSoundBox(
-                isPro = true, // TODO change to state.isProUser
+                isPro = state.isProUser,
                 currentSound = state.selectedSound ?: Sound("Default"),
                 isPlaying = state.isPlaying,
                 onPlay = { playSound() },

@@ -14,6 +14,7 @@ import android.util.Log
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import com.waterpulse.app.presentation.mainActivity.MainActivity
@@ -73,7 +74,7 @@ class NotificationReceiver : BroadcastReceiver {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val userInfo = databaseRepository.getUser()
-
+                val isProUser = userInfo?.subscriptionType == SubscriptionType.PAID
                 val dailyGoal = userInfo?.dailyGoal
 
                 val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
@@ -114,22 +115,25 @@ class NotificationReceiver : BroadcastReceiver {
                     val mlLeftStr = if (mlLeft != null && mlLeft > 0) mlLeft.toString() else "0"
                     val glassesLeft =
                         if (mlLeft != null && mlLeft > 0) (mlLeft / defaultVolume).toString() else "0"
-                    val customLayout =
-                        RemoteViews(context.packageName, R.layout.notification_custom_layout)
+                    var customLayout: RemoteViews?=null
                     val customSmallLayout =
                         RemoteViews(context.packageName, R.layout.notification_small_layout)
-                    customLayout.setTextViewText(
-                        R.id.water_percentage_text,
-                        "${percentage.toInt()}%"
-                    )
-                    customLayout.setTextViewText(R.id.tv_daily_goal, "/${dailyGoal} mL")
-                    customLayout.setTextViewText(R.id.tv_current_intake, "${currentIntake} mL")
-                    customLayout.setTextViewText(R.id.tv_ml_left, "$mlLeftStr mL left")
-                    customLayout.setTextViewText(R.id.glasses_number, " $glassesLeft")
-                    customLayout.setImageViewResource(
-                        R.id.iv_progress,
-                        getProgressImage(percentage)
-                    )
+                    if(isProUser) {
+                        customLayout =
+                            RemoteViews(context.packageName, R.layout.notification_custom_layout)
+                        customLayout.setTextViewText(
+                            R.id.water_percentage_text,
+                            "${percentage.toInt()}%"
+                        )
+                        customLayout.setTextViewText(R.id.tv_daily_goal, "/${dailyGoal} mL")
+                        customLayout.setTextViewText(R.id.tv_current_intake, "${currentIntake} mL")
+                        customLayout.setTextViewText(R.id.tv_ml_left, "$mlLeftStr mL left")
+                        customLayout.setTextViewText(R.id.glasses_number, " $glassesLeft")
+                        customLayout.setImageViewResource(
+                            R.id.iv_progress,
+                            getProgressImage(percentage)
+                        )
+                    }
                     /*val addWaterIntent = Intent(context, AddWaterReceiver::class.java).apply {
                         putExtra(WATER_VOLUME, defaultVolume)
                         putExtra(NOTIFICATION_ID, 1)
@@ -183,7 +187,7 @@ class NotificationReceiver : BroadcastReceiver {
     private fun prepareNotification(
         context: Context,
         customSmallLayout: RemoteViews,
-        customLayout: RemoteViews,
+        customLayout: RemoteViews?,
         openAppPendingIntent: PendingIntent?,
         soundUri: String?,
     ) {

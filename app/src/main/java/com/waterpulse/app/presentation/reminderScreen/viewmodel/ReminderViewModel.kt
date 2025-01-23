@@ -94,15 +94,15 @@ class ReminderViewModel @Inject constructor(
             val appSettings = databaseRepository.getAppSettings()
             if(appSettings == null){
                 Log.e("APP_SETTINGS", "null")
-                databaseRepository.addAppSettings(AppSettings(
-                    id = 0,
-                    notificationsEnabled = false,
-                    notificationsIntervalMillis = 0L,
-                    notificationsStart = "",
-                    notificationsEnd = "",
-                    customNotificationMessage = "",
-                    selectedSoundJson = "",
-                    customSoundsJsonList = "",
+                databaseRepository.addAppSettings( AppSettings(
+                        id = 1,
+                notificationsEnabled = false,
+                notificationsIntervalMillis = 3600000L,
+                notificationsStart = "08:00",
+                notificationsEnd = "22:00",
+                customNotificationMessage = "Its time to drink water",
+                selectedSoundJson = "",
+                customSoundsJsonList = ""
                 ))
             }else{
                 Log.e("APP_SETTINGS", "not null")
@@ -118,13 +118,13 @@ class ReminderViewModel @Inject constructor(
                         currentMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "Its time to drink water",
                         tempMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "Its time to drink water",
                         notificationsEnabled = appSettings?.notificationsEnabled ?: true,
-                        selectedStartTime = if (appSettings?.notificationsStart != null && appSettings.notificationsStart.isNotEmpty()) appSettings.notificationsStart else EMPTY_TIME,
-                        selectedEndTime = if (appSettings?.notificationsEnd != null && appSettings.notificationsEnd.isNotEmpty()) appSettings.notificationsEnd else EMPTY_TIME,
+                        selectedStartTime = if (appSettings?.notificationsStart != null && appSettings.notificationsStart.isNotEmpty()) appSettings.notificationsStart else "08:00",
+                        selectedEndTime = if (appSettings?.notificationsEnd != null && appSettings.notificationsEnd.isNotEmpty()) appSettings.notificationsEnd else "22:00",
                         selectedInterval = appSettings?.notificationsIntervalMillis?.let {
                             millisToHours(
                                 it
                             )
-                        } ?: 0f,
+                        } ?: 3600000f,
                         selectedSound = selectedSound
                     )
                 }

@@ -98,11 +98,11 @@ fun MainNavigation(
             mainActivityViewModel = mainActivityViewModel,
             onCancel = { navController.popBackStack() },
             onNext = { showRecommended ->
+                navController.popBackStack(CALCULATING_GOAL_ROUTE, true)
                 navController.navigateToSetupDailyGoal(
                     isCalculated = showRecommended,
                     fromProfile = false
                 )
-                navController.popBackStack(CALCULATING_GOAL_ROUTE, true)
 
             })
         navigationBarScreen(

@@ -42,8 +42,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.auth.FacebookAuthHelper
 import com.waterpulse.app.auth.GoogleAuthHelper
-import com.waterpulse.app.presentation.common.ConfirmDeleteModalBottomSheet
 import com.waterpulse.app.presentation.common.EditMessageDialog
+import com.waterpulse.app.presentation.common.LoadingAnimation
 import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsContract
 import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsContract.Event
 import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsViewModel
@@ -271,6 +271,9 @@ fun ProfileSettingsScreen(
         DeleteAccountDialog(onDismiss = { event(Event.ChangeDeleteAccountBottomSheetVisibility(false))  },
             onConfirm = { event(Event.DeleteAccount) })
 
+    }
+    if(state.isLoading){
+        LoadingAnimation()
     }
 
 }

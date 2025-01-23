@@ -22,6 +22,7 @@ import com.waterpulse.app.presentation.onboarding.onboardingScreen
 import com.waterpulse.app.presentation.profileScreen.PROFILE_SCREEN_ROUTE
 import com.waterpulse.app.presentation.profileSettings.navigateToProfileSettingsScreen
 import com.waterpulse.app.presentation.profileSettings.profileSettingsScreen
+import com.waterpulse.app.presentation.registration.calculatingGoal.CALCULATING_GOAL_ROUTE
 import com.waterpulse.app.presentation.registration.calculatingGoal.calculatingGoalScreen
 import com.waterpulse.app.presentation.registration.calculatingGoal.navigateToCalculatingGoal
 import com.waterpulse.app.presentation.registration.enterAge.enterAgeScreen
@@ -49,7 +50,10 @@ fun MainNavigation(
             onGetPro = {
                 Log.e("OnGetPro", ONBOARDING_ROUTE)
                 navController.navigateToJoinProScreen(ONBOARDING_ROUTE)
-            }, onSkip = { navController.navigateToLogin() },
+            }, onSkip = {
+                navController.navigateToLogin()
+                navController.popBackStack(ONBOARDING_ROUTE, true)
+            },
             onNavigationBarScreen = { navController.navigateToNavigationBar() },
             onEnterNameScreen = { navController.navigateToEnterName() },
             onEnterAgeScreen = { navController.navigateToEnterAge() },
@@ -98,6 +102,8 @@ fun MainNavigation(
                     isCalculated = showRecommended,
                     fromProfile = false
                 )
+                navController.popBackStack(CALCULATING_GOAL_ROUTE, true)
+
             })
         navigationBarScreen(
             mainActivityViewModel = mainActivityViewModel,
@@ -120,7 +126,8 @@ fun MainNavigation(
                 navController.navigateToSoundsScreen()
             },
             onGetPro = { navController.navigateToJoinProScreen(it) },
-            onAboutApp = { navController.navigateToAboutAppScreen() }
+            onAboutApp = { navController.navigateToAboutAppScreen() },
+            onCalculateDailyGoal = {navController.navigateToCalculatingGoal(it)}
         )
         aboutAppScreen { navController.popBackStack() }
         profileSettingsScreen(onBackButton = {

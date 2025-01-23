@@ -15,7 +15,8 @@ interface ProfileSettingsContract {
         val showDeleteAccountBottomSheet: Boolean = false,
         val showClearDataBottomSheet: Boolean = false,
         val showChangeUsernameDialog: Boolean = false,
-        val changeUserNameSaveButtonEnabled: Boolean = true
+        val changeUserNameSaveButtonEnabled: Boolean = true,
+        val isLoading: Boolean = true
     )
 
     sealed interface Event{

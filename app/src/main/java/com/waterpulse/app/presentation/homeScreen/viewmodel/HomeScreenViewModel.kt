@@ -136,12 +136,21 @@ class HomeScreenViewModel @Inject constructor(
             val weeks = state.value.availableWeeks.toMutableList()
             if(!weeks.contains(event.week)) {
                 weeks.add(event.week)
-                Log.e("WEEKS", weeks.toString())
                 updateUiState {
                     copy(availableWeeks = weeks)
                 }
             }else{
+            }
+        }
 
+        is HomeScreenContract.Event.AddAvailableDrankPeriod -> {
+            val periods = state.value.availableDrankPeriods.toMutableList()
+            if(!periods.contains(event.period)) {
+                periods.add(event.period)
+                updateUiState {
+                    copy(availableDrankPeriods = periods)
+                }
+            }else{
             }
         }
     }

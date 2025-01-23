@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.joinPro
 
+import androidx.activity.compose.BackHandler
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
@@ -26,6 +27,9 @@ fun NavGraphBuilder.joinProScreen(
         arguments = listOf(navArgument(PREVIOUS_ROUTE) { type = NavType.StringType })
     ) { backStackEntry ->
         val previousRoute = backStackEntry.arguments?.getString(PREVIOUS_ROUTE) ?: ""
+        BackHandler {
+
+        }
         JoinProScreen(
             previousRoute,
             onClose = { onClose() },

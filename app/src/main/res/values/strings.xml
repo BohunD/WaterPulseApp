@@ -201,5 +201,7 @@
     <string name="add_from_messages">Add from\nMessages</string>
     <string name="custom_sounds">Custom\nSounds</string>
     <string name="instant_statistics">Instant\nStatistics</string>
+    <string name="calculating_statistics">Calculating statistics...</string>
+    <string name="loading">Loading...</string>
 
 </resources>

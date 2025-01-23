@@ -12,7 +12,7 @@ const val FROM_PROFILE = "from_profile"
 
 
 fun NavController.navigateToSetupDailyGoal(isCalculated: Boolean, fromProfile: Boolean) =
-    navigate("setup_daily_goal/$isCalculated/$fromProfile")
+    navigate("setup_daily_goal/$isCalculated/$fromProfile"){}
 
 fun NavGraphBuilder.setupDailyGoalScreen(
     onNext: () -> Unit,

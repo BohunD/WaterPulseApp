@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.profileScreen
 
+import androidx.activity.compose.BackHandler
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -17,10 +18,14 @@ fun NavGraphBuilder.profileScreen(
     onRegistration: () -> Unit,
     onGetPro: () -> Unit,
     onAboutApp: () -> Unit,
+    onHomeScreen: ()->Unit
 ) {
     composable(
         route = PROFILE_SCREEN_ROUTE,
     ) {
+        BackHandler {
+            onHomeScreen()
+        }
         ProfileScreen(
             mainViewModel = mainActivityViewModel,
             onSetupDailyGoal = onSetupDailyGoal,

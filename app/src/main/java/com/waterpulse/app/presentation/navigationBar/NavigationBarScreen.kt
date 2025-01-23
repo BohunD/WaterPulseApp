@@ -76,12 +76,25 @@ fun NavigationBarScreen(
     onSounds: () -> Unit,
     onGetPro: (String) -> Unit,
     onAboutApp: () -> Unit,
+    onCalculateGoal: (String)->Unit,
 ) {
+    var selectedTabIndex by rememberSaveable {
+        mutableIntStateOf(
+            value = when (startRoute) {
+                HOME_SCREEN_ROUTE -> 0
+                REMINDER_SCREEN_ROUTE -> 1
+                PROFILE_SCREEN_ROUTE -> 2
+                else -> 0
+            }
+        )
+    }
     val navController = rememberNavController()
     Box(modifier = Modifier.fillMaxSize()) {
         NavHost(navController = navController, startDestination = startRoute) {
-            homeScreen(mainActivityViewModel = mainActivityViewModel)
-            reminderScreen(/*mainActivityViewModel,*/onSounds)
+            homeScreen(mainActivityViewModel = mainActivityViewModel, onProgressScreen = {onCalculateGoal(it)})
+            reminderScreen(onSounds, onHomeScreen = {
+                navController.navigateToHomeScreen()
+            selectedTabIndex = 0})
             profileScreen(
                 mainActivityViewModel,
                 onSetupDailyGoal,
@@ -93,15 +106,20 @@ fun NavigationBarScreen(
                         PROFILE_SCREEN_ROUTE
                     )
                 },
-                onAboutApp
+                onAboutApp,
+                onHomeScreen = {
+                    navController.navigateToHomeScreen()
+                    selectedTabIndex = 0
+                }
             )
         }
+
         BottomNavigation(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 40.dp),
             navItems = BottomNavItem.items,
-            currentRoute = startRoute,
+            selectedTabIndex = selectedTabIndex,
             onHomeScreen = {
                 navController.navigateToHomeScreen()
             },
@@ -111,7 +129,8 @@ fun NavigationBarScreen(
             },
             onProfileScreen = {
                 navController.navigateToProfileScreen()
-            }
+            },
+            onChangeTabIndex = {selectedTabIndex = it}
         )
     }
 
@@ -122,21 +141,13 @@ fun NavigationBarScreen(
 fun BottomNavigation(
     modifier: Modifier,
     navItems: List<BottomNavItem>,
-    currentRoute: String,
+    selectedTabIndex: Int,
     onHomeScreen: () -> Unit,
     onReminderScreen: () -> Unit,
     onProfileScreen: () -> Unit,
+    onChangeTabIndex: (Int)->Unit,
 ) {
-    var selectedTabIndex by rememberSaveable {
-        mutableIntStateOf(
-            value = when (currentRoute) {
-                HOME_SCREEN_ROUTE -> 0
-                REMINDER_SCREEN_ROUTE -> 1
-                PROFILE_SCREEN_ROUTE -> 2
-                else -> 0
-            }
-        )
-    }
+
 
     Box(
         modifier = modifier
@@ -173,7 +184,7 @@ fun BottomNavigation(
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() }
                     ) {
-                        selectedTabIndex = index
+                        onChangeTabIndex(index)
                         when (bottomNavItem) {
                             is BottomNavItem.HomeScreen -> onHomeScreen()
                             is BottomNavItem.ReminderScreen -> onReminderScreen()

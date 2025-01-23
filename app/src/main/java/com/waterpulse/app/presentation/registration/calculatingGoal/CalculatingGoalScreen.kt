@@ -62,10 +62,14 @@ fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: St
             kotlinx.coroutines.delay(stepMillis.toLong())
         }
         targetPercentage = 100f
-        if(text == context.getString(R.string.configuring_manual_goal_mode)){
+        if(text == context.getString(R.string.configuring_manual_goal_mode) || text==context.getString(R.string.calculating_statistics)){
             if(interstitialAdLoaded){
                 mainActivityViewModel.showInterstitialAd(activity){
-                    onNext(false)
+                    if(text == context.getString(R.string.configuring_manual_goal_mode)) {
+                        onNext(false)
+                    }else{
+                        onCancel()
+                    }
                 }
             }
             else{
@@ -124,14 +128,15 @@ fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: St
             )
         )
         Spacer(modifier = Modifier.weight(198f))
-
-        RoundedButton(
-            text = stringResource(R.string.cancel),
-            containerColorId = R.color.ThemeRelatedBG,
-            textColorId = R.color.ThemeRelatedContent,
-            paddingValues = PaddingValues(horizontal = 24.dp),
-        ) {
-            onCancel()
+        if(text!= stringResource(R.string.calculating_statistics)) {
+            RoundedButton(
+                text = stringResource(R.string.cancel),
+                containerColorId = R.color.ThemeRelatedBG,
+                textColorId = R.color.ThemeRelatedContent,
+                paddingValues = PaddingValues(horizontal = 24.dp),
+            ) {
+                onCancel()
+            }
         }
         Spacer(modifier = Modifier.weight(40f))
     }

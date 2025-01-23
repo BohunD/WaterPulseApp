@@ -85,6 +85,9 @@ class ProfileScreenViewModel @Inject constructor(
 
     private fun signIn(credential: AuthCredential) {
         viewModelScope.launch(Dispatchers.IO) {
+            withContext(Dispatchers.Main){
+                updateUiState { copy(isLoading = true) }
+            }
             try {
                 val result = authenticationRepository.signInWithCredential(credential)
                 val userEmail = result.getOrNull()?.email
@@ -109,7 +112,7 @@ class ProfileScreenViewModel @Inject constructor(
             }catch (e:Exception){
                 Log.e("SIGN_IN_ERROR", e.message.toString())
             }finally {
-                updateUiState { copy(showLoginDialog = false) }
+                updateUiState { copy(showLoginDialog = false, isLoading = false) }
             }
         }
     }
@@ -215,7 +218,7 @@ class ProfileScreenViewModel @Inject constructor(
             withContext(Dispatchers.IO) {
                 updateUiState {
                     copy(
-                        loggedIn = userInfo?.userType == UserType.AUTHORIZED, isLoading = false,
+                        loggedIn = userInfo?.userType == UserType.AUTHORIZED,
                         user = userInfo,
                         currentTheme = themeMode,
                         currentAppSettings = appSettings ,

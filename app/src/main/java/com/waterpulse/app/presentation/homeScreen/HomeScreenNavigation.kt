@@ -1,5 +1,8 @@
 package com.waterpulse.app.presentation.homeScreen
 
+import android.app.Activity
+import androidx.activity.compose.BackHandler
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -10,11 +13,17 @@ const val HOME_SCREEN_ROUTE = "home_screen"
 fun NavController.navigateToHomeScreen() = navigate(HOME_SCREEN_ROUTE)
 
 fun NavGraphBuilder.homeScreen(
-    mainActivityViewModel: MainActivityViewModel
+    mainActivityViewModel: MainActivityViewModel,
+    onProgressScreen: (String)->Unit,
 ) {
     composable(
         route = HOME_SCREEN_ROUTE,
     ) {
-        HomeScreen(mainActivityViewModel)
+        val activity = LocalContext.current as? Activity
+
+        BackHandler {
+            activity?.finish()
+        }
+        HomeScreen(mainActivityViewModel, onProgressScreen)
     }
 }

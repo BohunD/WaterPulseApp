@@ -38,6 +38,7 @@ class LoginViewModel @Inject constructor(
     private fun signIn(credential: AuthCredential) {
         viewModelScope.launch(Dispatchers.IO) {
             updateUiState { copy(isLoading = true) }
+            Log.d("IS_LOADING", "true")
             val result = authenticationRepository.signInWithCredential(credential)
             val userEmail = result.getOrNull()?.email
             val creationDateMillis = result.getOrNull()?.metadata?.creationTimestamp.toString()
@@ -53,9 +54,14 @@ class LoginViewModel @Inject constructor(
                     saveUserToDB(UserType.AUTHORIZED, creationDateMillis, userEmail)
                     emitSideEffect(LoginContract.Effect.OpenNextScreen)
                 }
+                updateUiState { copy(isLoading = false) }
+                Log.d("IS_LOADING", "isSuccess")
+
             } else {
                 emitSideEffect(LoginContract.Effect.ShowToast("Something went wrong..."))
                 updateUiState { copy(isLoading = false) }
+                Log.d("IS_LOADING", "false")
+
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.registration.calculatingGoal
 
+import androidx.activity.compose.BackHandler
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
@@ -27,6 +28,9 @@ fun NavGraphBuilder.calculatingGoalScreen(
         ),
     ) {backStackEntry->
         val text = backStackEntry.arguments?.getString(TEXT) ?: ""
+        BackHandler(true) {
+
+        }
         CalculatingGoalScreen(mainActivityViewModel = mainActivityViewModel, text = text, onNext=onNext, onCancel = onCancel)
     }
 }

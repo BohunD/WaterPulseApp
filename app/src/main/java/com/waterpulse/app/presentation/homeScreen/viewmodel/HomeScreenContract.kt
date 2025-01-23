@@ -35,6 +35,7 @@ interface HomeScreenContract {
         val adLoaded: Boolean = false,
         val rewardedAd: RewardedAd?=null,
         val availableWeeks: List<String> = listOf(),
+        val availableDrankPeriods: List<String> = listOf()
     )
 
     sealed interface Event {
@@ -57,6 +58,7 @@ interface HomeScreenContract {
         data class SetAdLoaded(val loaded: Boolean): Event
         data class OnChangeRewardedAd(val ad: RewardedAd? ): Event
         data class AddAvailableWeek(val week: String ): Event
+        data class AddAvailableDrankPeriod(val period: String ): Event
 
     }
 

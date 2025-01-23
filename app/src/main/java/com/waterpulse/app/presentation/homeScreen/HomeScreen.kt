@@ -84,7 +84,8 @@ import java.time.LocalDateTime
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    mainViewModel: MainActivityViewModel
+    mainViewModel: MainActivityViewModel,
+    onProgressScreen: (String) -> Unit
     ) {
     val viewModel: HomeScreenViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
@@ -188,6 +189,9 @@ fun HomeScreen(
                 mainViewModel = mainViewModel,
                 state = state,
                 event = event,
+                onProgressScreen = {
+                    onProgressScreen(context.getString(R.string.calculating_statistics))
+                }
             )
         },
         sheetContainerColor = colorResource(R.color.MainBG),
@@ -306,7 +310,9 @@ private fun BottomSheetContent(
     state: HomeScreenContract.State,
     mainViewModel: MainActivityViewModel,
     event: (Event) -> Unit,
+    onProgressScreen: (String)-> Unit
 ) {
+    val context = LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -380,6 +386,11 @@ private fun BottomSheetContent(
             if (state.dbHasRecords) {
                 TotalDrankSection(state.totalDrank, state.selectedPeriod,
                     onSelectPeriod = {
+                        if(!state.availableDrankPeriods.contains(it)){
+                        if(it == context.getString(R.string.yearly) || it == context.getString(R.string.all)){
+                            onProgressScreen(it)
+                            event(Event.AddAvailableDrankPeriod(it))
+                        }}
                         event(Event.GetTotalDrank(it))
                     },
                     onShareWithFriends = {}

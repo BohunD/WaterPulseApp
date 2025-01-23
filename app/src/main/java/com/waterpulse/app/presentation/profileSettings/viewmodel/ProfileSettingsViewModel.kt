@@ -15,6 +15,7 @@ import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -39,7 +40,12 @@ class ProfileSettingsViewModel @Inject constructor(
         }
 
         is ProfileSettingsContract.Event.SetName -> {
-            updateUiState { copy(tempName = event.name, changeUserNameSaveButtonEnabled = event.name.length>=2) }
+            updateUiState {
+                copy(
+                    tempName = event.name,
+                    changeUserNameSaveButtonEnabled = event.name.length >= 2
+                )
+            }
         }
 
         ProfileSettingsContract.Event.SaveName -> {
@@ -103,13 +109,20 @@ class ProfileSettingsViewModel @Inject constructor(
 
     private fun linkWithCredentials(credential: AuthCredential) {
         viewModelScope.launch(Dispatchers.IO) {
-            authenticationRepository.linkWithCredential(credential)
-            checkProviders()
+            withContext(Dispatchers.Main) {
+                updateUiState { copy(isLoading = true) }
+            }
+                authenticationRepository.linkWithCredential(credential)
+                checkProviders()
+
         }
     }
 
     private fun unlinkFacebook() {
         viewModelScope.launch(Dispatchers.IO) {
+            withContext(Dispatchers.Main){
+                updateUiState { copy(isLoading = true) }
+            }
             if (authenticationRepository.isGoogleConnected() && authenticationRepository.isFacebookConnected()) {
                 authenticationRepository.unlink(FacebookAuthProvider.PROVIDER_ID)
             } else if (authenticationRepository.isFacebookConnected() && !authenticationRepository.isGoogleConnected()) {
@@ -121,6 +134,9 @@ class ProfileSettingsViewModel @Inject constructor(
 
     private fun unlinkGoogle() {
         viewModelScope.launch(Dispatchers.IO) {
+            withContext(Dispatchers.Main){
+                updateUiState { copy(isLoading = true) }
+            }
             if (authenticationRepository.isFacebookConnected() && authenticationRepository.isGoogleConnected()) {
                 authenticationRepository.unlink(GoogleAuthProvider.PROVIDER_ID)
             } else if (!authenticationRepository.isFacebookConnected() && authenticationRepository.isGoogleConnected()) {
@@ -159,7 +175,8 @@ class ProfileSettingsViewModel @Inject constructor(
         updateUiState {
             copy(
                 isGoogleConnected = authenticationRepository.isGoogleConnected(),
-                isFacebookConnected = authenticationRepository.isFacebookConnected()
+                isFacebookConnected = authenticationRepository.isFacebookConnected(),
+                isLoading = false
             )
         }
     }

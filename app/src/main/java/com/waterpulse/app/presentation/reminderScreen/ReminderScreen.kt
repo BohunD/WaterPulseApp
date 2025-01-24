@@ -66,27 +66,12 @@ import com.waterpulse.app.ui.mvi.use
 
 @Composable
 fun ReminderScreen(
-    //mainViewModel: MainActivityViewModel,
     onSounds: () -> Unit,
 ) {
     val viewModel = hiltViewModel<ReminderViewModel>()
     val (state, event) = use(viewModel)
     val context = LocalContext.current
-    //val activity = context as? Activity
 
-    //val isInterstitialLoaded by mainViewModel.isInterstitialLoaded.collectAsState()
-
-    /*LaunchedEffect(isInterstitialLoaded) {
-        if (!isInterstitialLoaded) {
-            mainViewModel.loadInterstitialAd()
-        } else {
-            if (activity != null) {
-                mainViewModel.showInterstitialAd(activity) {
-
-                }
-            }
-        }
-    }*/
 
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
 

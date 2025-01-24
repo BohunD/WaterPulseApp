@@ -1,5 +1,6 @@
 package com.waterpulse.app.data.notification
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -7,9 +8,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
-import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
+import android.os.Build
 import android.util.Log
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
@@ -39,9 +40,9 @@ const val IS_WITHIN_RANGE = "IS_WITHIN_RANGE"
 const val NOTIFICATION_ID = "NOTIFICATION_ID"
 const val WATER_VOLUME = "WATER_VOLUME"
 
-object MediaPlayerSingleton {
+/*object MediaPlayerSingleton {
     var mediaPlayer: MediaPlayer? = null
-}
+}*/
 
 class NotificationReceiver : BroadcastReceiver {
 
@@ -191,18 +192,16 @@ class NotificationReceiver : BroadcastReceiver {
         openAppPendingIntent: PendingIntent?,
         soundUri: String?,
     ) {
+        Log.e("SOUND_URI", getSoundUri(soundUri, context).toString())
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        val channel = NotificationChannel(
-            REMINDER_CHANNEL,
-            "Water Reminder",
-            NotificationManager.IMPORTANCE_HIGH
-        )
-        notificationManager.createNotificationChannel(channel)
-
+        val uniqueChannelId = "REMINDER_CHANNEL_${System.currentTimeMillis()}"
+        createNotificationChannel(context, uniqueChannelId, soundUri)
 
         val dismissIntent = Intent(context, NotificationDismissReceiver::class.java)
+        dismissIntent.putExtra("NOTIFICATION_ID", NOTIFICATION_ID)
+        dismissIntent.putExtra("CHANNEL_ID", uniqueChannelId)
         val dismissPendingIntent = PendingIntent.getBroadcast(
             context,
             0,
@@ -210,61 +209,57 @@ class NotificationReceiver : BroadcastReceiver {
             PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(context, REMINDER_CHANNEL)
+        val notification = NotificationCompat.Builder(context, uniqueChannelId)
             .setSmallIcon(R.drawable.notification_logo, 1)
             .setContentTitle("")
             .setContentText("")
+            //.setSound(getSoundUri(soundUri, context))
             .setCustomContentView(customSmallLayout)
             .setCustomBigContentView(customLayout)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
-            .setSilent(true)
+            //.setSilent(true)
             .setContentIntent(openAppPendingIntent)
             .setDeleteIntent(dismissPendingIntent)
             .build()
 
-        notificationManager.notify(1, notification)
-
-        val mediaPlayer = initMediaPlayer(soundUri, context)
-
-
-        mediaPlayer?.let {
-            try {
-                MediaPlayerSingleton.mediaPlayer = it
-                it.setOnCompletionListener { player -> player.release() }
-                it.start()
-                Log.d(TAG, "Playing sound using MediaPlayer")
-            } catch (e: Exception) {
-                Log.e(TAG, "Error playing sound: ${e.message}")
-                it.release()
-            }
-        } ?: Log.e(TAG, "MediaPlayer initialization failed")
+        notificationManager.notify(System.currentTimeMillis().toInt(), notification)
     }
 
-    private fun initMediaPlayer(
+    private fun createNotificationChannel(context: Context, channelId: String, soundUri: String?) {
+        val notificationManager =
+            context.getSystemService(NotificationManager::class.java)
+
+        val importance = NotificationManager.IMPORTANCE_HIGH
+        val audioAttributes = AudioAttributes.Builder()
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .build()
+
+        val channel = NotificationChannel(channelId, "Water Reminder", importance).apply {
+            description = "Reminder notification channel"
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            setBypassDnd(true)
+            setSound(getSoundUri(soundUri, context), audioAttributes)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                setAllowBubbles(true)
+            }
+        }
+
+        notificationManager.createNotificationChannel(channel)
+    }
+
+
+    private fun getSoundUri(
         soundUri: String?,
-        context: Context,
-    ): MediaPlayer? {
-        val mediaPlayer = when {
+        context: Context
+    ): Uri? {
+        return when {
             soundUri.isNullOrEmpty() -> {
                 try {
-                    MediaPlayer().apply {
-                        val defaultUri =
-                            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                        setDataSource(context, defaultUri)
-                        setAudioAttributes(
-                            AudioAttributes.Builder()
-                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                                .build()
-                        )
-                        prepare()
-                    }
+                    RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
                 } catch (e: Exception) {
-                    Log.e(
-                        TAG,
-                        "Error initializing MediaPlayer with default URI: ${e.message}"
-                    )
+                    Log.e(TAG, "Error getting default notification URI: ${e.message}")
                     null
                 }
             }
@@ -272,60 +267,27 @@ class NotificationReceiver : BroadcastReceiver {
             soundUri.toIntOrNull() != null -> {
                 try {
                     val soundResId = soundUri.toInt()
-                    MediaPlayer().apply {
-                        val resourceUri =
-                            Uri.parse("android.resource://${context.packageName}/$soundResId")
-                        setDataSource(context, resourceUri)
-                        setAudioAttributes(
-                            AudioAttributes.Builder()
-                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                                .build()
-                        )
-                        prepare()
-                    }
+                    Uri.parse("android.resource://${context.packageName}/$soundResId")
                 } catch (e: Exception) {
-                    Log.e(
-                        TAG,
-                        "Error initializing MediaPlayer with resource URI: ${e.message}"
-                    )
+                    Log.e(TAG, "Error getting resource URI: ${e.message}")
                     null
                 }
             }
 
             else -> {
                 try {
-                    MediaPlayer().apply {
-                        val descriptor =
-                            context.contentResolver.openAssetFileDescriptor(
-                                Uri.parse(soundUri), "r"
-                            )
-                        descriptor?.let {
-                            setDataSource(
-                                it.fileDescriptor,
-                                it.startOffset,
-                                it.length
-                            )
-                            setAudioAttributes(
-                                AudioAttributes.Builder()
-                                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-                                    .build()
-                            )
-                            prepare()
-                        }
-                    }
+                    val uri = Uri.parse(soundUri)
+                    val descriptor = context.contentResolver.openAssetFileDescriptor(uri, "r")
+                    descriptor?.close()  // Просто проверяем, существует ли файл
+                    uri
                 } catch (e: Exception) {
-                    Log.e(
-                        TAG,
-                        "Error initializing MediaPlayer for URI: $soundUri, error: ${e.message}"
-                    )
+                    Log.e(TAG, "Error getting custom URI: $soundUri, error: ${e.message}")
                     null
                 }
             }
         }
-        return mediaPlayer
     }
+
 
 
     private fun getProgressImage(progress: Float): Int {

@@ -18,7 +18,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
-import com.waterpulse.app.data.notification.MediaPlayerSingleton
 import com.waterpulse.app.presentation.ads.ConsentManager
 import com.waterpulse.app.presentation.navigation.MainNavigation
 import com.waterpulse.app.presentation.onboarding.ONBOARDING_ROUTE_WITH_PARAM
@@ -83,7 +82,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        try {
+        /*try {
             MediaPlayerSingleton.mediaPlayer?.apply {
                 stop()
                 release()
@@ -92,7 +91,7 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        MediaPlayerSingleton.mediaPlayer = null
+        MediaPlayerSingleton.mediaPlayer = null*/
 
     }
 

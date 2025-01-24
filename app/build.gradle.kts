@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
     id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
+
 
 }
 
@@ -94,6 +96,9 @@ dependencies {
     implementation (libs.androidx.core.splashscreen)
 
     implementation (libs.appcompat)
+
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.google.firebase.analytics)
 
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)

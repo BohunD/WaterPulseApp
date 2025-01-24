@@ -67,6 +67,7 @@ import com.waterpulse.app.auth.FacebookAuthHelper
 import com.waterpulse.app.auth.GoogleAuthHelper
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.presentation.aboutApp.OpenEmailSender
+import com.waterpulse.app.presentation.common.LoadingAnimation
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenContract
@@ -251,6 +252,9 @@ fun ProfileScreen(
                 }
             }
         )
+    }
+    if(state.isLoading){
+        LoadingAnimation()
     }
 
 }

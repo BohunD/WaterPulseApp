@@ -100,6 +100,7 @@ fun LoginBottomSheet(
                 iconPaddingStart = 26.dp
             ) {
                 onContinueWithGoogle()
+                onDismiss()
             }
 
             RoundedButton(
@@ -113,6 +114,7 @@ fun LoginBottomSheet(
                 iconPaddingStart = 30.dp
             ) {
                 onContinueWithFacebook()
+                onDismiss()
             }
 
         }

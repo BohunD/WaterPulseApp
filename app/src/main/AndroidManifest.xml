@@ -58,6 +58,7 @@
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
         </receiver>
+
         <receiver
             android:name=".data.notification.AddWaterReceiver"
             android:exported="true" />

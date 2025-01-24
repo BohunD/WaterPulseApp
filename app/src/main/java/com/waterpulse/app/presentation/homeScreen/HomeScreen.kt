@@ -116,17 +116,63 @@ fun HomeScreen(
             lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
+   /* var heightDailyGoalHalf by remember { mutableStateOf<Int?>(null) }
+    var widthDailyGoalHalf by remember { mutableStateOf<Int?>(null) }*/
     if (state.showHalfGoalAchieved == true) {
         DailyGoalAchievedDialog(
             isFull = false,
-            onDismiss = { event(Event.SetHalfGoalAchievedVisibility(false)) }) { }
+            onDismiss = { event(Event.SetHalfGoalAchievedVisibility(false)) }) {
+            /*val shareView = ShareView(context, null, 0)
+            shareView.setContent {
+                DailyGoalAchievedDialogView(false){ width, height->
+                    widthDailyGoalHalf = width
+                    heightDailyGoalHalf = height
+                }
+            }
+
+            val rootView = (context as? Activity)?.findViewById<ViewGroup>(android.R.id.content)
+            rootView?.addView(shareView)
+
+            shareView.post {
+                if (heightDailyGoalHalf != null && widthDailyGoalHalf != null) {
+                    shareView.setDimensions(heightDailyGoalHalf!!, widthDailyGoalHalf!!)
+
+                    shareView.post {
+                        shareView.captureAndShare("Check out my achievements!")
+                        rootView?.removeView(shareView)
+                    }
+                }
+            }*/
+        }
     }
 
     if (state.showFullGoalAchieved == true) {
 
         DailyGoalAchievedDialog(
             isFull = true,
-            onDismiss = { event(Event.SetFullGoalAchievedVisibility(false)) }) { }
+            onDismiss = { event(Event.SetFullGoalAchievedVisibility(false)) }) {
+            /*val shareView = ShareView(context, null, 0)
+            shareView.setContent {
+                DailyGoalAchievedDialogView(true){ width, height->
+                    widthDailyGoalHalf = width
+                    heightDailyGoalHalf = height
+                }
+            }
+
+            val rootView = (context as? Activity)?.findViewById<ViewGroup>(android.R.id.content)
+            rootView?.addView(shareView)
+
+            shareView.post {
+                if (heightDailyGoalHalf != null && widthDailyGoalHalf != null) {
+                    shareView.setDimensions(heightDailyGoalHalf!!, widthDailyGoalHalf!!)
+
+                    shareView.post {
+                        shareView.captureAndShare("Check out my achievements!")
+                        rootView?.removeView(shareView)
+                    }
+                }
+            }*/
+        }
     }
 
     val screenHeight = LocalConfiguration.current.screenHeightDp
@@ -382,18 +428,47 @@ private fun BottomSheetContent(
         }
 
         Spacer(modifier = Modifier.size(8.dp))
+        /*var heightTotalDrank by remember { mutableStateOf<Int?>(null) }
+        var widthTotalDrank by remember { mutableStateOf<Int?>(null) }*/
+
         StatisticsFrameRounded(headerText = stringResource(R.string.total_drank)) {
             if (state.dbHasRecords) {
-                TotalDrankSection(state.totalDrank, state.selectedPeriod,
+                TotalDrankSection(
+                    state.totalDrank,
+                    state.selectedPeriod,
                     onSelectPeriod = {
-                        if(!state.availableDrankPeriods.contains(it)){
-                        if(it == context.getString(R.string.yearly) || it == context.getString(R.string.all)){
-                            onProgressScreen(it)
-                            event(Event.AddAvailableDrankPeriod(it))
-                        }}
+                        if (!state.availableDrankPeriods.contains(it)) {
+                            if (it == context.getString(R.string.yearly) || it == context.getString(R.string.all)) {
+                                onProgressScreen(it)
+                                event(Event.AddAvailableDrankPeriod(it))
+                            }
+                        }
                         event(Event.GetTotalDrank(it))
                     },
-                    onShareWithFriends = {}
+                    onShareWithFriends = {
+                        /*val shareView = ShareView(context, null, 0)
+                        shareView.setContent {
+                            TotalDrankView(state.totalDrank, state.selectedPeriod) { width, height ->
+                                Log.e("HEIGHT_TOTAL", height.toString())
+                                heightTotalDrank = height
+                                widthTotalDrank = width
+                            }
+                        }
+
+                        val rootView = (context as? Activity)?.findViewById<ViewGroup>(android.R.id.content)
+                        rootView?.addView(shareView)
+
+                        shareView.post {
+                            if (heightTotalDrank != null && widthTotalDrank != null) {
+                                shareView.setDimensions(heightTotalDrank!!, widthTotalDrank!!)
+
+                                shareView.post {
+                                    shareView.captureAndShare("Check out my achievements!")
+                                    rootView?.removeView(shareView)
+                                }
+                            }
+                        }*/
+                    }
                 )
             } else {
                 FrameContentWithoutData(
@@ -401,6 +476,7 @@ private fun BottomSheetContent(
                     stringResource(R.string.you_have_no_statistics_of_water_intake_yet)
                 )
             }
+
 
         }
         Spacer(modifier = Modifier.height(86.dp))
@@ -492,3 +568,5 @@ fun formatToShortNumber(value: Int, decimalNums: Int): Float {
         0f
     }
 }
+
+

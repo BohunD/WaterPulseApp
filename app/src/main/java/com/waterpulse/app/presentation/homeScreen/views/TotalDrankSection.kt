@@ -125,7 +125,7 @@ fun TotalDrankSection(
 }
 
 @Composable
-private fun PeriodItem(text: String, isSelected: Boolean, onSelectItem: () -> Unit) {
+fun PeriodItem(text: String, isSelected: Boolean, onSelectItem: () -> Unit) {
     Box(
         modifier = Modifier
             .padding(horizontal = 5.dp)

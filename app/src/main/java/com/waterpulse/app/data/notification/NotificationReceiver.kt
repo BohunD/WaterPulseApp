@@ -10,7 +10,6 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.net.Uri
-import android.os.Build
 import android.util.Log
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
@@ -28,6 +27,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
 const val MESSAGE = "MESSAGE"
@@ -35,14 +35,10 @@ const val SOUND_URI = "SOUND_URI"
 const val START_TIME = "START_TIME"
 const val END_TIME = "END_TIME"
 const val INTERVAL_MILLIS = "INTERVAL_MILLIS"
-private const val REMINDER_CHANNEL = "REMINDER_CHANNEL"
 const val IS_WITHIN_RANGE = "IS_WITHIN_RANGE"
 const val NOTIFICATION_ID = "NOTIFICATION_ID"
 const val WATER_VOLUME = "WATER_VOLUME"
 
-/*object MediaPlayerSingleton {
-    var mediaPlayer: MediaPlayer? = null
-}*/
 
 class NotificationReceiver : BroadcastReceiver {
 
@@ -65,6 +61,7 @@ class NotificationReceiver : BroadcastReceiver {
 
     companion object {
         private const val TAG = "NotificationReceiver"
+        private val channelMap = ConcurrentHashMap<String, String>()
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -147,16 +144,6 @@ class NotificationReceiver : BroadcastReceiver {
                          PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
                      )
  */
-                    val openAppIntent = Intent(context, MainActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    }
-                    val openAppPendingIntent = PendingIntent.getActivity(
-                        context,
-                        0,
-                        openAppIntent,
-                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT
-                    )
-
                     //customLayout.setOnClickPendingIntent(R.id.btn_add_intake, openAppPendingIntent)
 
 
@@ -165,7 +152,6 @@ class NotificationReceiver : BroadcastReceiver {
                             context,
                             customSmallLayout,
                             customLayout,
-                            openAppPendingIntent,
                             soundUri
                         )
                     }
@@ -189,41 +175,48 @@ class NotificationReceiver : BroadcastReceiver {
         context: Context,
         customSmallLayout: RemoteViews,
         customLayout: RemoteViews?,
-        openAppPendingIntent: PendingIntent?,
         soundUri: String?,
     ) {
         Log.e("SOUND_URI", getSoundUri(soundUri, context).toString())
+
+        val channelId = getOrCreateChannel(context, soundUri)
+
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-        val uniqueChannelId = "REMINDER_CHANNEL_${System.currentTimeMillis()}"
-        createNotificationChannel(context, uniqueChannelId, soundUri)
-
-        val dismissIntent = Intent(context, NotificationDismissReceiver::class.java)
-        dismissIntent.putExtra("NOTIFICATION_ID", NOTIFICATION_ID)
-        dismissIntent.putExtra("CHANNEL_ID", uniqueChannelId)
-        val dismissPendingIntent = PendingIntent.getBroadcast(
+        val openAppIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        val openAppPendingIntent = PendingIntent.getActivity(
             context,
             0,
-            dismissIntent,
-            PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
+            openAppIntent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT
         )
 
-        val notification = NotificationCompat.Builder(context, uniqueChannelId)
+        val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.notification_logo, 1)
             .setContentTitle("")
             .setContentText("")
-            //.setSound(getSoundUri(soundUri, context))
             .setCustomContentView(customSmallLayout)
             .setCustomBigContentView(customLayout)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             //.setSilent(true)
             .setContentIntent(openAppPendingIntent)
-            .setDeleteIntent(dismissPendingIntent)
+            //.setDeleteIntent(dismissPendingIntent)
             .build()
 
         notificationManager.notify(System.currentTimeMillis().toInt(), notification)
+    }
+
+    private fun getOrCreateChannel(context: Context, soundUri: String?): String {
+        val normalizedUri = soundUri ?: "default"
+        return channelMap.computeIfAbsent(normalizedUri) {
+            val channelId = "REMINDER_CHANNEL_${normalizedUri.hashCode()}"
+            createNotificationChannel(context, channelId, soundUri)
+            channelId
+        }
     }
 
     private fun createNotificationChannel(context: Context, channelId: String, soundUri: String?) {
@@ -233,21 +226,18 @@ class NotificationReceiver : BroadcastReceiver {
         val importance = NotificationManager.IMPORTANCE_HIGH
         val audioAttributes = AudioAttributes.Builder()
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
             .build()
 
         val channel = NotificationChannel(channelId, "Water Reminder", importance).apply {
             description = "Reminder notification channel"
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-            setBypassDnd(true)
             setSound(getSoundUri(soundUri, context), audioAttributes)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                setAllowBubbles(true)
-            }
         }
 
         notificationManager.createNotificationChannel(channel)
     }
+
 
 
     private fun getSoundUri(
@@ -278,7 +268,7 @@ class NotificationReceiver : BroadcastReceiver {
                 try {
                     val uri = Uri.parse(soundUri)
                     val descriptor = context.contentResolver.openAssetFileDescriptor(uri, "r")
-                    descriptor?.close()  // Просто проверяем, существует ли файл
+                    descriptor?.close()
                     uri
                 } catch (e: Exception) {
                     Log.e(TAG, "Error getting custom URI: $soundUri, error: ${e.message}")

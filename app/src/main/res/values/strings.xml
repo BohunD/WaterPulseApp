@@ -199,7 +199,7 @@
     <string name="calculating_your_daily_goal">Calculating your daily goal...</string>
     <string name="configuring_manual_goal_mode">Configuring manual goal mode...</string>
     <string name="daily_suggestions">Daily\nSuggestions</string>
-    <string name="add_from_messages">Add from\nMessages</string>
+    <string name="add_from_messages">Notification\nInput</string>
     <string name="custom_sounds">Custom\nSounds</string>
     <string name="instant_statistics">Instant\nStatistics</string>
     <string name="calculating_statistics">Calculating statistics...</string>

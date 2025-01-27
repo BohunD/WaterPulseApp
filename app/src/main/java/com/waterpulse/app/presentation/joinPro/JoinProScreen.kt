@@ -5,10 +5,13 @@ import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,12 +31,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -59,6 +64,8 @@ import com.waterpulse.app.presentation.onboarding.ONBOARDING_ROUTE
 import com.waterpulse.app.presentation.registration.enterWeight.ENTER_WEIGHT_ROUTE
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.use
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun JoinProScreen(
@@ -84,19 +91,19 @@ fun JoinProScreen(
             stringResource(R.string.custom_messages)
         ),
         Pair(
-            R.drawable.ic_custom_messages,
+            R.drawable.ic_daily_suggestions,
             stringResource(R.string.daily_suggestions)
         ),
         Pair(
-            R.drawable.ic_custom_messages,
+            R.drawable.ic_instant_statistics,
             stringResource(R.string.instant_statistics)
         ),
         Pair(
-            R.drawable.ic_custom_messages,
+            R.drawable.ic_custom_sounds,
             stringResource(R.string.custom_sounds)
         ),
         Pair(
-            R.drawable.ic_custom_messages,
+            R.drawable.ic_notification_input,
             stringResource(R.string.add_from_messages)
         )
     )
@@ -213,22 +220,8 @@ fun JoinProScreen(
                 )
             }
         }
-        Spacer(Modifier.weight(51f))
-        val lazyListState = rememberLazyListState(
-            0,
-        )
-        LazyRow(state = lazyListState) {
-            item {
-                Spacer(modifier = Modifier.width(3.dp))
-            }
-            items(Int.MAX_VALUE / 2) {
-                BenefitItem(
-                    featuresList[it % featuresList.size].first,
-                    featuresList[it % featuresList.size].second
-                )
-            }
-
-        }
+        Spacer(Modifier.weight(45f))
+        AutoScrollingLazyRow(featuresList)
         Spacer(modifier = Modifier.weight(19f))
         Text(
             text = stringResource(R.string.select_your_plan),
@@ -520,6 +513,7 @@ fun PlanItem(
 fun BenefitItem(iconId: Int, text: String) {
     Row(
         modifier = Modifier
+            .defaultMinSize(minWidth = 181.dp)
             .padding(horizontal = 4.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(colorResource(R.color.ThemeRelatedMain))
@@ -542,3 +536,42 @@ fun BenefitItem(iconId: Int, text: String) {
         )
     }
 }
+
+@Composable
+fun AutoScrollingLazyRow(featuresList: List<Pair<Int, String>>) {
+    val lazyListState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+    var isUserScrolling by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isUserScrolling) {
+        while (!isUserScrolling) {
+            coroutineScope.launch {
+                lazyListState.scrollBy(2f)
+            }
+            delay(16L)
+        }
+    }
+
+    LazyRow(
+        state = lazyListState,
+        modifier = Modifier
+            .fillMaxWidth()
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures(
+                    onDragStart = { isUserScrolling = true },
+                    onDragEnd = { isUserScrolling = false },
+                    onDragCancel = {},
+                    onHorizontalDrag = {_, _ ->}
+                )
+            }
+    ) {
+        item { Spacer(modifier = Modifier.width(3.dp)) }
+        items(Int.MAX_VALUE / 2) {
+            BenefitItem(
+                featuresList[it % featuresList.size].first,
+                featuresList[it % featuresList.size].second
+            )
+        }
+    }
+}
+

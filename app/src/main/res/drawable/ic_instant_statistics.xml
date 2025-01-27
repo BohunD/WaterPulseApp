@@ -1,0 +1,36 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+  <path
+      android:pathData="M20,0L20,0A20,20 0,0 1,40 20L40,20A20,20 0,0 1,20 40L20,40A20,20 0,0 1,0 20L0,20A20,20 0,0 1,20 0z"
+      android:fillAlpha="0.2">
+    <aapt:attr name="android:fillColor">
+      <gradient 
+          android:startX="-0.002"
+          android:startY="19.994"
+          android:endX="39.996"
+          android:endY="19.994"
+          android:type="linear">
+        <item android:offset="0" android:color="#FFFFA68D"/>
+        <item android:offset="1" android:color="#FFFD3A84"/>
+      </gradient>
+    </aapt:attr>
+  </path>
+  <path
+      android:pathData="M28.333,27.084H26.875V21.459C26.875,21.114 26.596,20.834 26.25,20.834H23.75C23.406,20.834 23.125,21.114 23.125,21.459V27.084H21.875V13.544C21.875,12.937 21.873,12.544 21.836,12.257C21.798,11.987 21.74,11.902 21.693,11.854C21.646,11.807 21.56,11.747 21.291,11.712C21,11.672 20.608,11.672 20.003,11.672C19.398,11.672 19.003,11.674 18.715,11.712C18.445,11.749 18.361,11.807 18.313,11.854C18.265,11.902 18.205,11.987 18.17,12.257C18.131,12.547 18.131,12.939 18.131,13.544V27.087H16.881V17.294C16.881,16.949 16.601,16.669 16.256,16.669H13.75C13.406,16.669 13.125,16.949 13.125,17.294V27.087H11.668C11.323,27.087 11.043,27.367 11.043,27.712C11.043,28.057 11.323,28.337 11.668,28.337H28.336C28.681,28.337 28.961,28.057 28.961,27.712C28.961,27.367 28.678,27.084 28.333,27.084Z">
+    <aapt:attr name="android:fillColor">
+      <gradient 
+          android:startX="11.042"
+          android:startY="20.002"
+          android:endX="28.959"
+          android:endY="20.002"
+          android:type="linear">
+        <item android:offset="0" android:color="#FFFFA68D"/>
+        <item android:offset="1" android:color="#FFFD3A84"/>
+      </gradient>
+    </aapt:attr>
+  </path>
+</vector>

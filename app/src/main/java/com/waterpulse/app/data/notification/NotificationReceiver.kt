@@ -72,7 +72,7 @@ class NotificationReceiver : BroadcastReceiver {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val userInfo = databaseRepository.getUser()
-                val isProUser = userInfo?.subscriptionType == SubscriptionType.PAID
+                val isProUser = userInfo?.subscriptionType == SubscriptionType.PAID || userInfo?.subscriptionType == SubscriptionType.TRIAL
                 val dailyGoal = userInfo?.dailyGoal
 
                 val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")

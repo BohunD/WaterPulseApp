@@ -25,7 +25,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,10 +51,14 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
+import com.waterpulse.app.presentation.joinPro.viewmodel.JoinProContract
+import com.waterpulse.app.presentation.joinPro.viewmodel.JoinProViewModel
 import com.waterpulse.app.presentation.onboarding.ONBOARDING_ROUTE
 import com.waterpulse.app.presentation.registration.enterWeight.ENTER_WEIGHT_ROUTE
 import com.waterpulse.app.presentation.util.gradientBackground
+import com.waterpulse.app.ui.mvi.use
 
 @Composable
 fun JoinProScreen(
@@ -63,6 +70,8 @@ fun JoinProScreen(
     onOnboarding: () -> Unit,
 
     ) {
+    val viewModel: JoinProViewModel = hiltViewModel()
+    val (state, event) = use(viewModel)
     val activity = LocalContext.current as? Activity
     val subscriptionManager = remember(activity) { activity?.let { SubscriptionManager(it) } }
     val featuresList = listOf(
@@ -263,59 +272,67 @@ fun JoinProScreen(
             subscriptionManager?.purchaseSubscription("lifetime_plan_id")
         }
         Spacer(Modifier.weight(22f))
-        Box(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(32.dp))
-                .background(
-                    colorResource(R.color.PrimaryColorPrimary)
-                )
-                .clickable {
-                    when (previousRoute) {
-                        ONBOARDING_ROUTE -> onLogin()
-                        ENTER_WEIGHT_ROUTE -> onCalculateGoal()
-                        else -> onStart()
-                    }
+        if(state.isTrialAvailable) {
+            var goToNextScreen by remember { mutableStateOf(false) }
+            if(goToNextScreen) {
+                when (previousRoute) {
+                    ONBOARDING_ROUTE -> onLogin()
+                    ENTER_WEIGHT_ROUTE -> onCalculateGoal()
+                    else -> onStart()
                 }
-                .padding(vertical = 16.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Row() {
-                Text(
-                    text = stringResource(R.string.start_3_days),
-                    style = TextStyle(
-                        fontSize = 18.sp,
-                        lineHeight = 24.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(400),
-                        color = Color.White,
+            }
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(32.dp))
+                    .background(
+                        colorResource(R.color.PrimaryColorPrimary)
                     )
-                )
-                Text(
-                    text = stringResource(R.string.free),
-                    style = TextStyle(
-                        fontSize = 18.sp,
-                        lineHeight = 24.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(600),
-                        color = Color.White,
+                    .clickable {
+                        event(JoinProContract.Event.TryTrial{
+                            goToNextScreen = true
+                        })
+                    }
+                    .padding(vertical = 16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Row() {
+                    Text(
+                        text = stringResource(R.string.start_3_days),
+                        style = TextStyle(
+                            fontSize = 18.sp,
+                            lineHeight = 24.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(400),
+                            color = Color.White,
+                        )
                     )
-                )
-                Text(
-                    text = stringResource(R.string.trial),
-                    style = TextStyle(
-                        fontSize = 18.sp,
-                        lineHeight = 24.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(400),
-                        color = Color.White,
+                    Text(
+                        text = stringResource(R.string.free),
+                        style = TextStyle(
+                            fontSize = 18.sp,
+                            lineHeight = 24.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(600),
+                            color = Color.White,
+                        )
                     )
-                )
+                    Text(
+                        text = stringResource(R.string.trial),
+                        style = TextStyle(
+                            fontSize = 18.sp,
+                            lineHeight = 24.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(400),
+                            color = Color.White,
+                        )
+                    )
 
+
+                }
 
             }
-
         }
 
         Spacer(Modifier.weight(16f))

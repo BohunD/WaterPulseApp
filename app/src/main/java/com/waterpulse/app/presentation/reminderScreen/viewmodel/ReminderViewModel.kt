@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.Sound
+import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.ReminderRepository
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
@@ -16,7 +17,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-const val EMPTY_TIME = "--:--"
 
 @HiltViewModel
 class ReminderViewModel @Inject constructor(
@@ -111,10 +111,15 @@ class ReminderViewModel @Inject constructor(
             val selectedSound = databaseRepository.getSound() ?: Sound("Default")
             val gson = Gson()
             val soundJson = gson.toJson(selectedSound)
+            val user = databaseRepository.getUser()
+            val isPro = user?.let {
+                it.subscriptionType == SubscriptionType.TRIAL || it.subscriptionType == SubscriptionType.PAID
+            }
             withContext(Dispatchers.Main) {
                 updateUiState {
                     copy(
                         currentAppSettings = appSettings?.copy(selectedSoundJson = soundJson),
+                        isProUser = isPro?:false,
                         currentMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "Its time to drink water",
                         tempMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "Its time to drink water",
                         notificationsEnabled = appSettings?.notificationsEnabled ?: true,

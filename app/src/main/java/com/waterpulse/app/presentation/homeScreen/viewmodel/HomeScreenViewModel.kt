@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waterpulse.app.data.notification.NotificationScheduler
 import com.waterpulse.app.domain.models.Record
+import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
@@ -134,23 +135,23 @@ class HomeScreenViewModel @Inject constructor(
 
         is HomeScreenContract.Event.AddAvailableWeek -> {
             val weeks = state.value.availableWeeks.toMutableList()
-            if(!weeks.contains(event.week)) {
+            if (!weeks.contains(event.week)) {
                 weeks.add(event.week)
                 updateUiState {
                     copy(availableWeeks = weeks)
                 }
-            }else{
+            } else {
             }
         }
 
         is HomeScreenContract.Event.AddAvailableDrankPeriod -> {
             val periods = state.value.availableDrankPeriods.toMutableList()
-            if(!periods.contains(event.period)) {
+            if (!periods.contains(event.period)) {
                 periods.add(event.period)
                 updateUiState {
                     copy(availableDrankPeriods = periods)
                 }
-            }else{
+            } else {
             }
         }
     }
@@ -184,7 +185,7 @@ class HomeScreenViewModel @Inject constructor(
 
     private fun cancelAndRescheduleReminder(
     ) {
-        if(state.value.notificationsEnabled) {
+        if (state.value.notificationsEnabled) {
             viewModelScope.launch {
                 val appSettings = databaseRepository.getAppSettings()
                 val startTime = appSettings?.notificationsStart ?: ""
@@ -256,13 +257,12 @@ class HomeScreenViewModel @Inject constructor(
         viewModelScope.launch {
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
-
+            val trialEndDateStr = sharedPreferencesRepository.getTrialEndDate()
             try {
                 val user = userDeferred.await()
                 val allRecords = recordsDeferred.await()
 
                 val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-
                 val todayRecords = allRecords?.filter { record ->
                     try {
                         val recordDate = LocalDateTime.parse(record.dateTime, formatter)
@@ -298,7 +298,21 @@ class HomeScreenViewModel @Inject constructor(
                     currentPercentage = 1f
                 }
                 val dbHasRecords = databaseRepository.hasRecords()
-                updateUiState { copy(dbHasRecords = dbHasRecords) }
+                updateUiState {
+                    copy(
+                        dbHasRecords = dbHasRecords,
+                        isProUser = user?.subscriptionType == SubscriptionType.PAID || user?.subscriptionType == SubscriptionType.TRIAL
+                    )
+                }
+
+                if (trialEndDateStr.isNotEmpty() && user?.subscriptionType != SubscriptionType.PAID) {
+                    val trialEndDate = LocalDateTime.parse(trialEndDateStr, dateTimeFormatter)
+                    if (trialEndDate.plusDays(3).isAfter(today)) {
+                        user?.let { databaseRepository.updateUser(it.copy(subscriptionType = SubscriptionType.TRIAL)) }
+                    } else {
+                        user?.let { databaseRepository.updateUser(it.copy(subscriptionType = SubscriptionType.FREE)) }
+                    }
+                }
 
                 if (todayRecords?.isNotEmpty() == true) {
                     updateUiState {
@@ -356,7 +370,7 @@ class HomeScreenViewModel @Inject constructor(
     }
 
     private fun showPreviousWeekStatistics() {
-        Log.e("SHOW_PREV","")
+        Log.e("SHOW_PREV", "")
         state.value.currentStatisticsDay?.let { currentDay ->
             val previousWeekDay = currentDay.minusDays(7)
             getRecordsForWeek(previousWeekDay)
@@ -528,9 +542,8 @@ class HomeScreenViewModel @Inject constructor(
 
 
     private fun saveRecord(intake: Int) {
-        val currentDateTime = LocalDateTime.now()
         val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-        val formattedDateTime = currentDateTime.format(formatter)
+        val formattedDateTime = today.format(formatter)
 
         viewModelScope.launch(Dispatchers.IO) {
             val nextReminderTimeMillis = sharedPreferencesRepository.getNextReminder()

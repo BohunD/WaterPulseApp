@@ -16,7 +16,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MainActivityViewModel @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     private val _nativeAd = MutableStateFlow<NativeAd?>(null)
@@ -48,7 +48,7 @@ class MainActivityViewModel @Inject constructor(
         }
     }
 
-    fun loadInterstitialAd() {
+    private fun loadInterstitialAd() {
         Log.d("LOAD_AD_INTERSTITIAL", "")
         interstitialAdHelper.loadAd("ca-app-pub-3940256099942544/1033173712") { isLoaded ->
             _isInterstitialLoaded.value = isLoaded

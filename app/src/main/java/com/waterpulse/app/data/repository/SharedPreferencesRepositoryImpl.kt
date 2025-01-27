@@ -7,7 +7,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPreferences: SharedPreferences): SharedPreferencesRepository {
+class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPreferences: SharedPreferences) :
+    SharedPreferencesRepository {
     companion object {
         private const val DEFAULT_WATER_VOLUME_KEY = "default_water_volume"
         private const val APP_THEME_KEY = "app_theme_key"
@@ -15,6 +16,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val IS_PURCHASED_KEY = "is_purchased_key"
         private const val GOAL_ACHIEVED_DATE_KEY = "goal_achieved_key"
         private const val HALF_GOAL_ACHIEVED_DATE_KEY = "half_goal_achieved_key"
+        private const val TRIAL_END_DATE_KEY = "trial_end_date_key"
         private const val APP_THEME_AUTO = -1
     }
 
@@ -64,7 +66,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
     }
 
     override fun getGoalAchievedDate(): String {
-        val date = sharedPreferences.getString(GOAL_ACHIEVED_DATE_KEY, "")?: ""
+        val date = sharedPreferences.getString(GOAL_ACHIEVED_DATE_KEY, "") ?: ""
         return try {
             Log.d("GET_FULL", date)
             date
@@ -79,7 +81,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
     }
 
     override fun getHalfGoalAchievedDate(): String {
-        val date = sharedPreferences.getString(HALF_GOAL_ACHIEVED_DATE_KEY, "")?: ""
+        val date = sharedPreferences.getString(HALF_GOAL_ACHIEVED_DATE_KEY, "") ?: ""
         return try {
             Log.d("GET_HALF", date)
             date
@@ -104,7 +106,24 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         } catch (e: IllegalArgumentException) {
             Log.d("GET_SHARED_CATCh", e.message.toString())
             false
-        }    }
+        }
+    }
+
+    override fun saveTrialEndDate(date: String) {
+        Log.d("TRIAL_SHARED_SAVE", date.toString())
+
+        sharedPreferences.edit().putString(TRIAL_END_DATE_KEY, date).apply()
+    }
+
+    override fun getTrialEndDate(): String {
+        val trialEndDate = sharedPreferences.getString(TRIAL_END_DATE_KEY, "")
+        Log.d("TRIAL_SHARED_GET", trialEndDate.toString())
+        return try {
+            trialEndDate?:""
+        } catch (e: IllegalArgumentException) {
+            ""
+        }
+    }
 
 
 }

@@ -28,4 +28,8 @@ interface SharedPreferencesRepository {
     fun setIsPurchased(purchased: Boolean)
 
     fun getIsPurchased(): Boolean
+
+    fun saveTrialEndDate(date: String)
+
+    fun getTrialEndDate(): String
 }

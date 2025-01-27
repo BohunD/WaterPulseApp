@@ -1,0 +1,63 @@
+package com.waterpulse.app.presentation.joinPro.viewmodel
+
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.waterpulse.app.domain.models.SubscriptionType
+import com.waterpulse.app.domain.repository.DatabaseRepository
+import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
+import com.waterpulse.app.domain.repository.SharedPreferencesRepository
+import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
+import com.waterpulse.app.ui.mvi.mvi
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import javax.inject.Inject
+
+@HiltViewModel
+class JoinProViewModel @Inject constructor(
+    @ApplicationContext val context: Context,
+    val sharedPreferencesRepository: SharedPreferencesRepository,
+    val databaseRepository: DatabaseRepository,
+    val firebaseDatabaseRepository: FirebaseDatabaseRepository
+) : ViewModel(),
+    UnidirectionalViewModel<JoinProContract.State, JoinProContract.Event, JoinProContract.Effect> by mvi(
+        JoinProContract.State()
+    ) {
+    private val dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    private val todayDateTime = LocalDateTime.now()
+
+    override fun event(event: JoinProContract.Event) = when(event) {
+        is JoinProContract.Event.TryTrial -> {
+            tryTrial(event.onComplete)
+        }
+    }
+
+    init {
+        getInfo()
+    }
+
+    private fun getInfo(){
+        val savedDateStr = sharedPreferencesRepository.getTrialEndDate()
+        val trialAvailable = savedDateStr.isEmpty()
+        updateUiState{
+            copy(isTrialAvailable = trialAvailable)
+        }
+    }
+
+    private fun tryTrial(onComplete: ()->Unit){
+        val formattedDateTime = todayDateTime.plusDays(3).format(dateTimeFormatter)
+        sharedPreferencesRepository.saveTrialEndDate(formattedDateTime)
+        viewModelScope.launch(Dispatchers.IO) {
+            val user = databaseRepository.getUser()
+            if (user != null) {
+                databaseRepository.addUser(user.copy(subscriptionType = SubscriptionType.TRIAL))
+                firebaseDatabaseRepository.saveUserInfo(user.copy(subscriptionType = SubscriptionType.TRIAL))
+            }
+            onComplete()
+        }
+    }
+}

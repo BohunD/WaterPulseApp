@@ -394,6 +394,7 @@ private fun BottomSheetContent(
             "-" + extractDayAndMonth(state.startAndEndOfWeek?.second)
             StatisticsChart(
                 mainViewModel = mainViewModel,
+                isProUser = state.isProUser,
                 headerText = headerText,
                 averageVolume = formatToShortNumber(state.averageWeekVolume, 2),
                 statistics = state.weekStatisticsList.map {
@@ -430,7 +431,11 @@ private fun BottomSheetContent(
         Spacer(modifier = Modifier.size(8.dp))
         /*var heightTotalDrank by remember { mutableStateOf<Int?>(null) }
         var widthTotalDrank by remember { mutableStateOf<Int?>(null) }*/
-
+        val bottomBarHeight = with(LocalDensity.current) {
+            WindowInsetsCompat.toWindowInsetsCompat(
+                androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+            ).systemWindowInsetBottom.toDp()
+        }
         StatisticsFrameRounded(headerText = stringResource(R.string.total_drank)) {
             if (state.dbHasRecords) {
                 TotalDrankSection(
@@ -479,7 +484,7 @@ private fun BottomSheetContent(
 
 
         }
-        Spacer(modifier = Modifier.height(86.dp))
+        Spacer(modifier = Modifier.height(bottomBarHeight + 116.dp))
 
     }
 }

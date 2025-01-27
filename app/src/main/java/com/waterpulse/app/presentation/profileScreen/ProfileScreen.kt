@@ -144,7 +144,7 @@ fun ProfileScreen(
             AuthorizedUserHeader(
                 state.user.username,
                 state.user.email,
-                state.user.subscriptionType == SubscriptionType.PAID
+                state.user.subscriptionType == SubscriptionType.PAID||state.user.subscriptionType == SubscriptionType.TRIAL
             ) { onProfileSettingsScreen() }
             Spacer(modifier = Modifier.size(16.dp))
 
@@ -184,13 +184,13 @@ fun ProfileScreen(
             }
         }
         val inflater = android.view.LayoutInflater.from(context)
-        val adView = inflater.inflate(R.layout.native_ad_layout, null) as NativeAdView
+       // val adView = inflater.inflate(R.layout.native_ad_layout, null) as NativeAdView
         Spacer(modifier = Modifier.height(16.dp))
-        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        /*Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             nativeAd?.let { ad ->
                 NativeAdView(adView, ad)
             }
-        }
+        }*/
 
         Spacer(modifier = Modifier.height(100.dp))
     }

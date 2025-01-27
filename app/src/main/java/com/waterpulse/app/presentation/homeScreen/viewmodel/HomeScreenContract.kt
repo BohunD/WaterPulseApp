@@ -9,6 +9,7 @@ interface HomeScreenContract {
     @Immutable
     data class State (
         val dbHasRecords: Boolean = false,
+        val isProUser: Boolean = false,
         val currentIntake: String = "",
         val goalIntake: String = "",
         val animationPercentage: Float = 0f,

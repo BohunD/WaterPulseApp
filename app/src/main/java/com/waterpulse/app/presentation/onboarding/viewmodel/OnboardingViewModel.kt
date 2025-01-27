@@ -1,9 +1,9 @@
 package com.waterpulse.app.presentation.onboarding.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waterpulse.app.domain.models.AppSettings
+import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.UserType
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
@@ -56,6 +56,7 @@ class OnboardingViewModel @Inject constructor(
                 updateUiState { copy(isLoading = true) }
                 val isLoggedIn = firebaseRepository.isUserLoggedIn()
                 val user = databaseRepository.getUser()
+                val isProUser = user?.subscriptionType == SubscriptionType.PAID || user?.subscriptionType == SubscriptionType.TRIAL
                 val isGuest = user?.userType == UserType.GUEST
 
                 if (isLoggedIn) {
@@ -64,7 +65,6 @@ class OnboardingViewModel @Inject constructor(
                     if (databaseRepository.getAppSettings() == null)
                         saveAppSettingsToDb()
                 }
-                Log.e("CHECK", "user!=null: ${user != null}||isLoggedIn: ${isLoggedIn}")
                 if (user != null || isLoggedIn) {
                     val notificationsEnabled = databaseRepository.getAppSettings()?.notificationsEnabled
                     if(notificationsEnabled == true)
@@ -76,7 +76,7 @@ class OnboardingViewModel @Inject constructor(
                     updateUiState { copy(permissionChecked = true) }
 
                 }
-                updateUiState { copy(isGuestOrLoggedIn = isLoggedIn || isGuest, notificationsEnabled = notificationsEnabled) }
+                updateUiState { copy(isGuestOrLoggedIn = isLoggedIn || isGuest, notificationsEnabled = notificationsEnabled, isProUser = isProUser) }
 
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -89,22 +89,16 @@ class OnboardingViewModel @Inject constructor(
             copy(permissionChecked =  true)
         }
         viewModelScope.launch {
-            Log.e("LogOnboarding", "CHECK_USER_DATA")
             if (databaseRepository.getUser()?.username.isNullOrEmpty()) {
                 emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterNameScreen)
-                Log.e("LogOnboarding", "openEnterName")
             } else if (databaseRepository.getUser()?.age == null || databaseRepository.getUser()?.age == 0) {
                 emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterAgeScreen)
-                Log.e("LogOnboarding", "openEnterAge")
             } else if (databaseRepository.getUser()?.weight == null || databaseRepository.getUser()?.weight == 0) {
                 emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterWeightScreen)
-                Log.e("LogOnboarding", "openEnterWeight")
             } else if (databaseRepository.getUser()?.dailyGoal == null || databaseRepository.getUser()?.dailyGoal == 0) {
                 emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterDailyGoalScreen)
-                Log.e("LogOnboarding", "openEnterDailyGoal")
             } else {
                 emitSideEffect(effect = OnBoardingContract.Effect.OpenHomeScreen)
-                Log.e("LogOnboarding", "openHomeScreen")
 
             }
         }
@@ -132,6 +126,7 @@ class OnboardingViewModel @Inject constructor(
             updateUiState { copy(isLoading = true) }
             val firebaseRecords = firebaseRepository.getRecords()
             val user = firebaseRepository.getUserInfo()
+            val isProUser = user?.subscriptionType == SubscriptionType.PAID || user?.subscriptionType == SubscriptionType.TRIAL
             val settings = firebaseRepository.getAppSettings()
             if (settings == null && databaseRepository.getAppSettings() == null)
                 saveAppSettingsToDb()
@@ -140,6 +135,9 @@ class OnboardingViewModel @Inject constructor(
             }
             if (user != null) {
                 databaseRepository.addUser(user)
+            }
+            if(!state.value.isProUser && isProUser){
+                updateUiState { copy(isProUser = true) }
             }
         } catch (e: Exception) {
             e.printStackTrace()

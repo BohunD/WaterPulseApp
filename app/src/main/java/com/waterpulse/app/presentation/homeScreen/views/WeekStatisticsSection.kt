@@ -55,6 +55,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun StatisticsChart(
     mainViewModel: MainActivityViewModel,
+    isProUser:Boolean,
     headerText: String,
     averageVolume: Float,
     statistics: List<Pair<String, Float>>,
@@ -177,7 +178,7 @@ fun StatisticsChart(
             color = colorResource(R.color.ThemeRelatedLines)
         )
         LaunchedEffect(isRewardedAdLoaded) {
-            if (!isRewardedAdLoaded) {
+            if (!isRewardedAdLoaded && !isProUser) {
                 mainViewModel.loadRewardedAd()
             }
         }
@@ -185,14 +186,18 @@ fun StatisticsChart(
 
         if (showDataStoredDeeply) {
             DataStoredDeeply(isRewardedAdLoaded) {
-                coroutineScope.launch {
-                    activity?.let {
-                        mainViewModel.showRewardedAd(it) { success ->
-                            if (success) {
-                                onContinueFromDataStoredDeeply()
+                if(!isProUser) {
+                    coroutineScope.launch {
+                        activity?.let {
+                            mainViewModel.showRewardedAd(it) { success ->
+                                if (success) {
+                                    onContinueFromDataStoredDeeply()
+                                }
                             }
                         }
                     }
+                }else{
+                    onContinueFromDataStoredDeeply()
                 }
             }
         } else {

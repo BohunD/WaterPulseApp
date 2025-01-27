@@ -35,15 +35,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.common.WavesBox
 import com.waterpulse.app.presentation.login.lightGradientBackground
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
+import com.waterpulse.app.presentation.registration.calculatingGoal.viewmodel.CalculatingGoalViewModel
 
 
 @Composable
 fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: String, onNext: (Boolean) -> Unit, onCancel: () -> Unit) {
+    val viewModel: CalculatingGoalViewModel = hiltViewModel()
     var targetPercentage by remember { mutableFloatStateOf(0f) }
     val animatedPercentage by androidx.compose.animation.core.animateFloatAsState(
         targetValue = targetPercentage,
@@ -54,7 +57,11 @@ fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: St
     val activity = context as Activity
     val interstitialAdLoaded by mainActivityViewModel.isInterstitialLoaded.collectAsState()
     LaunchedEffect(Unit) {
-        val durationMillis = 10000
+        viewModel.getInfo()
+    }
+    val isProUser by viewModel.isProUser.collectAsState()
+    LaunchedEffect(Unit) {
+        val durationMillis = 5000
         val stepMillis = 100
         val steps = durationMillis / stepMillis
         repeat(steps) {
@@ -63,7 +70,7 @@ fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: St
         }
         targetPercentage = 100f
         if(text == context.getString(R.string.configuring_manual_goal_mode) || text==context.getString(R.string.calculating_statistics)){
-            if(interstitialAdLoaded){
+            if(interstitialAdLoaded && !isProUser){
                 mainActivityViewModel.showInterstitialAd(activity){
                     if(text == context.getString(R.string.configuring_manual_goal_mode)) {
                         onNext(false)
@@ -73,8 +80,11 @@ fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: St
                 }
             }
             else{
-                onNext(false)
-            }
+                if(text == context.getString(R.string.configuring_manual_goal_mode)) {
+                    onNext(false)
+                }else{
+                    onCancel()
+                }            }
         }else{
             onNext(true)
         }

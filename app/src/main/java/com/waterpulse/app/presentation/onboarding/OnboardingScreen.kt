@@ -111,11 +111,14 @@ fun OnboardingScreen(
         var showContent by remember { mutableStateOf(false) }
         val interstitialLoaded = mainActivityViewModel.isInterstitialLoaded.collectAsState().value
         LaunchedEffect(Unit, interstitialLoaded) {
-            if (interstitialLoaded && !state.welcomeAdShowed) {
+            if (interstitialLoaded && !state.welcomeAdShowed && !state.isProUser) {
                 mainActivityViewModel.showInterstitialAd(activity) {
                     showContent = true
                     event(OnBoardingContract.Event.SetWelcomeAdShowed(true))
                 }
+            }else{
+                showContent = true
+                event(OnBoardingContract.Event.SetWelcomeAdShowed(true))
             }
         }
         if (showContent) {
@@ -155,7 +158,7 @@ fun OnboardingScreen(
 
 
         OnboardingContent(pageIndex, list, onGetPro, onSkip = {
-            if (interstitialLoaded) {
+            if (interstitialLoaded && !state.isProUser) {
                 mainActivityViewModel.showInterstitialAd(activity) {
                     onSkip()
                 }

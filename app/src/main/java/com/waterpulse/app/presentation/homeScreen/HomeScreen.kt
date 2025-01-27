@@ -35,10 +35,12 @@ import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,6 +74,7 @@ import com.waterpulse.app.presentation.common.LoadingAnimation
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract.Event
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenViewModel
+import com.waterpulse.app.presentation.homeScreen.views.CalculateTotalDrankBottomSheet
 import com.waterpulse.app.presentation.homeScreen.views.DailyGoalAchievedDialog
 import com.waterpulse.app.presentation.homeScreen.views.HistorySectionWithContent
 import com.waterpulse.app.presentation.homeScreen.views.IntakeCarousel
@@ -84,6 +87,7 @@ import com.waterpulse.app.presentation.profileScreen.views.LoginBottomSheet
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
+import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
 
@@ -91,12 +95,20 @@ import java.time.LocalDateTime
 @Composable
 fun HomeScreen(
     mainViewModel: MainActivityViewModel,
-    onProgressScreen: (String) -> Unit
-    ) {
+    onProgressScreen: (String) -> Unit,
+) {
+
     val viewModel: HomeScreenViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
     val context = LocalContext.current
-
+    val isRewardedAdLoaded by mainViewModel.isRewardedAdLoaded.collectAsState()
+    val coroutineScope = rememberCoroutineScope()
+    val activity = context as? ComponentActivity
+    LaunchedEffect(isRewardedAdLoaded) {
+        if (!isRewardedAdLoaded && !state.isProUser) {
+            mainViewModel.loadRewardedAd()
+        }
+    }
     effect.collectInLaunchedEffect {
         when (it) {
             is HomeScreenContract.Effect.ShowToast -> {
@@ -122,8 +134,8 @@ fun HomeScreen(
             lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
-   /* var heightDailyGoalHalf by remember { mutableStateOf<Int?>(null) }
-    var widthDailyGoalHalf by remember { mutableStateOf<Int?>(null) }*/
+    /* var heightDailyGoalHalf by remember { mutableStateOf<Int?>(null) }
+     var widthDailyGoalHalf by remember { mutableStateOf<Int?>(null) }*/
     if (state.showHalfGoalAchieved == true) {
         DailyGoalAchievedDialog(
             isFull = false,
@@ -228,7 +240,7 @@ fun HomeScreen(
                     bottomSheetHeight = with(localDensity) {
                         (it.size.height)
                             .toDp()
-                            .minus(if(state.showNotLoggedInNotification) 160.dp else 40.dp)
+                            .minus(if (state.showNotLoggedInNotification) 160.dp else 40.dp)
                     }
                 },
         ) {
@@ -241,6 +253,7 @@ fun HomeScreen(
             }
         }
     }
+    var selectedPeriod by remember { mutableStateOf("") }
     BottomSheetScaffold(
         scaffoldState = scaffoldState,
         sheetPeekHeight = if (bottomSheetHeight.value > 0f) bottomSheetHeight else peekHeight,
@@ -249,8 +262,9 @@ fun HomeScreen(
                 mainViewModel = mainViewModel,
                 state = state,
                 event = event,
-                onProgressScreen = {
-                    onProgressScreen(context.getString(R.string.calculating_statistics))
+                isRewardedAdLoaded = isRewardedAdLoaded,
+                onSelectPeriod = {
+                    selectedPeriod = it
                 }
             )
         },
@@ -286,7 +300,6 @@ fun HomeScreen(
             onDismiss = { event(Event.ShowRemoveReminderBottomSheet(false)) })
     }
     if (state.showLoginDialog) {
-        val activity = context as? ComponentActivity
         LoginBottomSheet(
             onDismiss = { event(Event.ChangeLoginDialogVisibility(false)) },
             onContinueWithGoogle = {
@@ -311,11 +324,30 @@ fun HomeScreen(
             }
         )
     }
-    if(state.isLoading){
+    if (state.isLoading) {
         LoadingAnimation()
     }
-}
 
+    if (state.showCalculateTotalDrankBottomSheet) {
+        CalculateTotalDrankBottomSheet(
+            onDismiss = {
+                event(Event.ChangeTotalDrankBottomSheetVisibility(false))
+            },
+            onSeeSuccess = {
+                coroutineScope.launch {
+                    activity?.let {
+                        mainViewModel.showRewardedAd(it) { success ->
+                            if (success) {
+                                event(Event.GetTotalDrank(selectedPeriod))
+                                event(Event.ChangeTotalDrankBottomSheetVisibility(false))
+                            }
+                        }
+                    }
+                }
+            }
+        )
+    }
+}
 
 
 @Composable
@@ -399,9 +431,11 @@ private fun BottomSheetContent(
     state: HomeScreenContract.State,
     mainViewModel: MainActivityViewModel,
     event: (Event) -> Unit,
-    onProgressScreen: (String)-> Unit
+    isRewardedAdLoaded: Boolean,
+    onSelectPeriod: (String) -> Unit,
 ) {
     val context = LocalContext.current
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -434,9 +468,10 @@ private fun BottomSheetContent(
             val headerText = if (!state.nextWeekBtnEnabled) {
                 stringResource(R.string.this_week)
             } else extractDayAndMonth(state.startAndEndOfWeek?.first) +
-            "-" + extractDayAndMonth(state.startAndEndOfWeek?.second)
+                    "-" + extractDayAndMonth(state.startAndEndOfWeek?.second)
             StatisticsChart(
                 mainViewModel = mainViewModel,
+                isRewardedAdLoaded = isRewardedAdLoaded,
                 isProUser = state.isProUser,
                 headerText = headerText,
                 averageVolume = formatToShortNumber(state.averageWeekVolume, 2),
@@ -450,16 +485,19 @@ private fun BottomSheetContent(
                 nextButtonEnabled = state.nextWeekBtnEnabled,
                 showDataStoredDeeply = state.showDataStoredDeeply,
                 onBackBtnClicked = {
-                    if(state.availableWeeks.contains(headerText) && state.availableWeeks.indexOf(headerText) != state.availableWeeks.size-1){
+                    if (state.availableWeeks.contains(headerText) && state.availableWeeks.indexOf(
+                            headerText
+                        ) != state.availableWeeks.size - 1
+                    ) {
                         event(Event.ShowPreviousWeekStatistics)
                         event(Event.ChangeDataStoredDeeplyVisibility(false))
-                    }else {
+                    } else {
                         event(Event.ChangeDataStoredDeeplyVisibility(!state.showDataStoredDeeply))
                     }
                 },
 
                 onNextBtnClicked = {
-                    if(!state.showDataStoredDeeply)
+                    if (!state.showDataStoredDeeply)
                         event(Event.ShowNextWeekStatistics)
                     event(Event.ChangeDataStoredDeeplyVisibility(false))
                 },
@@ -467,13 +505,12 @@ private fun BottomSheetContent(
                     event(Event.ShowPreviousWeekStatistics)
                     event(Event.ChangeDataStoredDeeplyVisibility(false))
                 },
-                addAvailableWeek = {event(Event.AddAvailableWeek(it))}
+                addAvailableWeek = { event(Event.AddAvailableWeek(it)) }
             )
         }
 
         Spacer(modifier = Modifier.size(8.dp))
-        /*var heightTotalDrank by remember { mutableStateOf<Int?>(null) }
-        var widthTotalDrank by remember { mutableStateOf<Int?>(null) }*/
+
         val bottomBarHeight = with(LocalDensity.current) {
             WindowInsetsCompat.toWindowInsetsCompat(
                 androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
@@ -485,13 +522,17 @@ private fun BottomSheetContent(
                     state.totalDrank,
                     state.selectedPeriod,
                     onSelectPeriod = {
-                        if (!state.availableDrankPeriods.contains(it)) {
-                            if (it == context.getString(R.string.yearly) || it == context.getString(R.string.all)) {
-                                onProgressScreen(it)
-                                event(Event.AddAvailableDrankPeriod(it))
+                        if (!state.availableDrankPeriods.contains(it) && !state.isProUser) {
+                            if (it == context.getString(R.string.yearly) || it == context.getString(
+                                    R.string.all
+                                )
+                            ) {
+                                event(Event.ChangeTotalDrankBottomSheetVisibility(true))
+                                onSelectPeriod(it)
                             }
+                        }else {
+                            event(Event.GetTotalDrank(it))
                         }
-                        event(Event.GetTotalDrank(it))
                     },
                     onShareWithFriends = {
                         /*val shareView = ShareView(context, null, 0)

@@ -3,7 +3,6 @@ package com.waterpulse.app.presentation.homeScreen.viewmodel
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.firebase.auth.AuthCredential
 import com.waterpulse.app.domain.models.Record
-import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenContract.Event
 import java.time.LocalDateTime
 import javax.annotation.concurrent.Immutable
 
@@ -40,8 +39,9 @@ interface HomeScreenContract {
         val adLoaded: Boolean = false,
         val rewardedAd: RewardedAd?=null,
         val availableWeeks: List<String> = listOf(),
-        val availableDrankPeriods: List<String> = listOf(),
-        val isLoading: Boolean = false
+        val availableDrankPeriods: List<String> = listOf("Daily", "Weekly", "Quarterly"),
+        val isLoading: Boolean = false,
+        val showCalculateTotalDrankBottomSheet: Boolean = false
     )
 
     sealed interface Event {
@@ -68,7 +68,7 @@ interface HomeScreenContract {
         data object HideNotLoggedInNotification: Event
         data class ChangeLoginDialogVisibility(val visible:Boolean): Event
         data class SignIn(val credential: AuthCredential): Event
-
+        data class ChangeTotalDrankBottomSheetVisibility(val visible:Boolean): Event
 
     }
 

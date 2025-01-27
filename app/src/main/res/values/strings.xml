@@ -206,5 +206,8 @@
     <string name="loading">Loading...</string>
     <string name="you_re_not_logged_in">You\'re Not Logged In</string>
     <string name="log_in_to_save_your_progress_and_access_personalized_hydration_tracking">Log in to save your progress and access personalized hydration tracking.</string>
+    <string name="calculate_total_drunk">Calculate\nTotal Drank</string>
+    <string name="watch_a_quick_video_to_unlock_your_journey_and_see_how_far_you_ve_come">Watch a quick video to unlock your journey and see how far you\'ve come.</string>
+    <string name="see_success">See Success</string>
 
 </resources>

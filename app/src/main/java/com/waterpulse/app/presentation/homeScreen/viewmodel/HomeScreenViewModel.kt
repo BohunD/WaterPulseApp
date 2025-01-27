@@ -174,6 +174,10 @@ class HomeScreenViewModel @Inject constructor(
         is HomeScreenContract.Event.SignIn -> {
             signIn(event.credential)
         }
+
+        is HomeScreenContract.Event.ChangeTotalDrankBottomSheetVisibility ->{
+            updateUiState { copy(showCalculateTotalDrankBottomSheet = event.visible) }
+        }
     }
 
     init {

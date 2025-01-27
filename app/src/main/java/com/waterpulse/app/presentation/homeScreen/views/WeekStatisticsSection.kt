@@ -22,8 +22,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +53,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun StatisticsChart(
     mainViewModel: MainActivityViewModel,
+    isRewardedAdLoaded: Boolean,
     isProUser:Boolean,
     headerText: String,
     averageVolume: Float,
@@ -70,7 +69,6 @@ fun StatisticsChart(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val activity = context as? Activity
-    val isRewardedAdLoaded by mainViewModel.isRewardedAdLoaded.collectAsState()
 
     Column(
         modifier = Modifier
@@ -177,11 +175,7 @@ fun StatisticsChart(
             thickness = 1.5.dp,
             color = colorResource(R.color.ThemeRelatedLines)
         )
-        LaunchedEffect(isRewardedAdLoaded) {
-            if (!isRewardedAdLoaded && !isProUser) {
-                mainViewModel.loadRewardedAd()
-            }
-        }
+
 
 
         if (showDataStoredDeeply) {

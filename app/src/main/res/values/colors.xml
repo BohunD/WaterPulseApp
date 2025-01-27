@@ -48,6 +48,7 @@
     <color name="GradientFullBlue2">#0D55EF</color>
     <color name="NeurtalsAlphaL30">#4DFFFFFF</color>
     <color name="NeurtalsAlphaL20">#33FFFFFF</color>
+    <color name="NeurtalsAlphaL10">#1AFFFFFF</color>
     <color name="NeurtalsAlphaL50">#80FFFFFF</color>
     <color name="IconLightBlue">#347FF6</color>
     <color name="SuccessFail100">#FF453A</color>

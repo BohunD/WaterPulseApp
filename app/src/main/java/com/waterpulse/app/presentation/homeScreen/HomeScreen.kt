@@ -2,6 +2,7 @@ package com.waterpulse.app.presentation.homeScreen
 
 import android.annotation.SuppressLint
 import android.widget.Toast
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -64,17 +65,22 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.waterpulse.app.R
+import com.waterpulse.app.auth.FacebookAuthHelper
+import com.waterpulse.app.auth.GoogleAuthHelper
 import com.waterpulse.app.presentation.common.ConfirmDeleteModalBottomSheet
+import com.waterpulse.app.presentation.common.LoadingAnimation
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract.Event
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenViewModel
 import com.waterpulse.app.presentation.homeScreen.views.DailyGoalAchievedDialog
 import com.waterpulse.app.presentation.homeScreen.views.HistorySectionWithContent
 import com.waterpulse.app.presentation.homeScreen.views.IntakeCarousel
+import com.waterpulse.app.presentation.homeScreen.views.NotLoggedInNotification
 import com.waterpulse.app.presentation.homeScreen.views.StatisticsChart
 import com.waterpulse.app.presentation.homeScreen.views.TodayIntakeCircle
 import com.waterpulse.app.presentation.homeScreen.views.TotalDrankSection
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
+import com.waterpulse.app.presentation.profileScreen.views.LoginBottomSheet
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
@@ -222,10 +228,18 @@ fun HomeScreen(
                     bottomSheetHeight = with(localDensity) {
                         (it.size.height)
                             .toDp()
-                            .minus(40.dp)
+                            .minus(if(state.showNotLoggedInNotification) 160.dp else 40.dp)
                     }
                 },
-        )
+        ) {
+            if (state.showNotLoggedInNotification) {
+                NotLoggedInNotification(onClose = {
+                    event(Event.HideNotLoggedInNotification)
+                }, onLogin = {
+                    event(Event.ChangeLoginDialogVisibility(true))
+                })
+            }
+        }
     }
     BottomSheetScaffold(
         scaffoldState = scaffoldState,
@@ -270,6 +284,35 @@ fun HomeScreen(
             buttonText = stringResource(R.string.remove),
             onRemove = { event(Event.CancelNextReminder) },
             onDismiss = { event(Event.ShowRemoveReminderBottomSheet(false)) })
+    }
+    if (state.showLoginDialog) {
+        val activity = context as? ComponentActivity
+        LoginBottomSheet(
+            onDismiss = { event(Event.ChangeLoginDialogVisibility(false)) },
+            onContinueWithGoogle = {
+                if (activity != null) {
+                    GoogleAuthHelper().signIn(activity) { credential, throwable ->
+                        if (credential != null) {
+                            event.invoke(Event.SignIn(credential))
+                        }
+                        throwable?.printStackTrace()
+                    }
+                }
+            },
+            onContinueWithFacebook = {
+                if (activity != null) {
+                    FacebookAuthHelper().signIn(activity) { credential, throwable ->
+                        if (credential != null) {
+                            event.invoke(Event.SignIn(credential))
+                        }
+                        throwable?.printStackTrace()
+                    }
+                }
+            }
+        )
+    }
+    if(state.isLoading){
+        LoadingAnimation()
     }
 }
 

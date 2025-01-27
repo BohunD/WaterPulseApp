@@ -17,6 +17,8 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val GOAL_ACHIEVED_DATE_KEY = "goal_achieved_key"
         private const val HALF_GOAL_ACHIEVED_DATE_KEY = "half_goal_achieved_key"
         private const val TRIAL_END_DATE_KEY = "trial_end_date_key"
+        private const val NOT_LOGGED_IN_NOTIFICATION_HIDDEN_TIME_KEY =
+            "not_logged_in_notification_hidden_time_key"
         private const val APP_THEME_AUTO = -1
     }
 
@@ -110,16 +112,27 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
     }
 
     override fun saveTrialEndDate(date: String) {
-        Log.d("TRIAL_SHARED_SAVE", date.toString())
-
         sharedPreferences.edit().putString(TRIAL_END_DATE_KEY, date).apply()
     }
 
     override fun getTrialEndDate(): String {
         val trialEndDate = sharedPreferences.getString(TRIAL_END_DATE_KEY, "")
-        Log.d("TRIAL_SHARED_GET", trialEndDate.toString())
         return try {
-            trialEndDate?:""
+            trialEndDate ?: ""
+        } catch (e: IllegalArgumentException) {
+            ""
+        }
+    }
+
+    override fun saveNotLoggedInNotificationHiddenTime(dateTime: String) {
+        sharedPreferences.edit().putString(NOT_LOGGED_IN_NOTIFICATION_HIDDEN_TIME_KEY, dateTime)
+            .apply()
+    }
+
+    override fun getNotLoggedInNotificationHiddenTime(): String {
+        val hiddenTime = sharedPreferences.getString(NOT_LOGGED_IN_NOTIFICATION_HIDDEN_TIME_KEY, "")
+        return try {
+            hiddenTime ?: ""
         } catch (e: IllegalArgumentException) {
             ""
         }

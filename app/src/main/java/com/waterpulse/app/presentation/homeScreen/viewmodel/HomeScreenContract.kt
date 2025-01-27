@@ -1,7 +1,9 @@
 package com.waterpulse.app.presentation.homeScreen.viewmodel
 
 import com.google.android.gms.ads.rewarded.RewardedAd
+import com.google.firebase.auth.AuthCredential
 import com.waterpulse.app.domain.models.Record
+import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenContract.Event
 import java.time.LocalDateTime
 import javax.annotation.concurrent.Immutable
 
@@ -10,6 +12,8 @@ interface HomeScreenContract {
     data class State (
         val dbHasRecords: Boolean = false,
         val isProUser: Boolean = false,
+        val showNotLoggedInNotification: Boolean = false,
+        val showLoginDialog: Boolean = false,
         val currentIntake: String = "",
         val goalIntake: String = "",
         val animationPercentage: Float = 0f,
@@ -29,14 +33,15 @@ interface HomeScreenContract {
         val totalDrank: Int = 0,
         val selectedPeriod: String = DAILY,
         val showHalfGoalAchieved: Boolean? = null,
-        val showFullGoalAchieved: Boolean? = null ,
+        val showFullGoalAchieved: Boolean? = null,
         val nextReminderTime: String = "",
         val showNextReminder: Boolean = false,
         val notificationsEnabled: Boolean = false,
         val adLoaded: Boolean = false,
         val rewardedAd: RewardedAd?=null,
         val availableWeeks: List<String> = listOf(),
-        val availableDrankPeriods: List<String> = listOf()
+        val availableDrankPeriods: List<String> = listOf(),
+        val isLoading: Boolean = false
     )
 
     sealed interface Event {
@@ -60,6 +65,10 @@ interface HomeScreenContract {
         data class OnChangeRewardedAd(val ad: RewardedAd? ): Event
         data class AddAvailableWeek(val week: String ): Event
         data class AddAvailableDrankPeriod(val period: String ): Event
+        data object HideNotLoggedInNotification: Event
+        data class ChangeLoginDialogVisibility(val visible:Boolean): Event
+        data class SignIn(val credential: AuthCredential): Event
+
 
     }
 

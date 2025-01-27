@@ -108,6 +108,7 @@
     <string name="login_to_your_account">Log in to your account</string>
     <string name="this_will_allow_you_to_store_and_not_lose_secure_all_your_statistics_and_data">Log in to securely save and access your statistics and data</string>
     <string name="login">Log in</string>
+    <string name="login2">Login</string>
     <string name="remove">Remove</string>
     <string name="clear_all_records">Clear all records?</string>
     <string name="clear">Clear</string>
@@ -203,5 +204,7 @@
     <string name="instant_statistics">Instant\nStatistics</string>
     <string name="calculating_statistics">Calculating statistics...</string>
     <string name="loading">Loading...</string>
+    <string name="you_re_not_logged_in">You\'re Not Logged In</string>
+    <string name="log_in_to_save_your_progress_and_access_personalized_hydration_tracking">Log in to save your progress and access personalized hydration tracking.</string>
 
 </resources>

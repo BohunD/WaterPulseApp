@@ -32,4 +32,8 @@ interface SharedPreferencesRepository {
     fun saveTrialEndDate(date: String)
 
     fun getTrialEndDate(): String
+
+    fun saveNotLoggedInNotificationHiddenTime(dateTime: String)
+
+    fun getNotLoggedInNotificationHiddenTime(): String
 }

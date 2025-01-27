@@ -4,9 +4,13 @@ import android.annotation.SuppressLint
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.auth.AuthCredential
 import com.waterpulse.app.data.notification.NotificationScheduler
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.SubscriptionType
+import com.waterpulse.app.domain.models.User
+import com.waterpulse.app.domain.models.UserType
+import com.waterpulse.app.domain.repository.AuthenticationRepository
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
@@ -16,6 +20,7 @@ import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -51,6 +56,7 @@ class HomeScreenViewModel @Inject constructor(
     private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val notificationScheduler: NotificationScheduler,
+    private val authenticationRepository: AuthenticationRepository
 ) : ViewModel(),
     UnidirectionalViewModel<HomeScreenContract.State, HomeScreenContract.Event, HomeScreenContract.Effect> by mvi(
         HomeScreenContract.State(),
@@ -154,6 +160,20 @@ class HomeScreenViewModel @Inject constructor(
             } else {
             }
         }
+
+        HomeScreenContract.Event.HideNotLoggedInNotification -> {
+            hideNotLoggedInNotification()
+        }
+
+        is HomeScreenContract.Event.ChangeLoginDialogVisibility -> {
+            updateUiState {
+                copy(showLoginDialog = event.visible)
+            }
+        }
+
+        is HomeScreenContract.Event.SignIn -> {
+            signIn(event.credential)
+        }
     }
 
     init {
@@ -164,6 +184,12 @@ class HomeScreenViewModel @Inject constructor(
 
     private val dateTimeFormatter: DateTimeFormatter =
         DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+
+    private fun hideNotLoggedInNotification() {
+        val formattedDateTime = today.format(dateTimeFormatter)
+        sharedPreferencesRepository.saveNotLoggedInNotificationHiddenTime(formattedDateTime)
+        updateUiState { copy(showNotLoggedInNotification = false) }
+    }
 
     private fun getTotalDrank(period: String) {
         updateUiState { copy(selectedPeriod = period) }
@@ -293,7 +319,15 @@ class HomeScreenViewModel @Inject constructor(
                 } else {
                     0f
                 }
-
+                val showNotLoggedInNotification = user?.userType == UserType.GUEST && (
+                        sharedPreferencesRepository.getNotLoggedInNotificationHiddenTime()
+                            .takeIf { it.isNotEmpty() }
+                            ?.let { LocalDateTime.parse(it, dateTimeFormatter) }
+                            ?.plusDays(1)
+                            ?.withHour(0)?.withMinute(0)?.withSecond(0)
+                            ?.let { it <= today.withHour(0).withMinute(0).withSecond(0) }
+                            ?: true
+                        )
                 if (currentPercentage >= 1f) {
                     currentPercentage = 1f
                 }
@@ -301,7 +335,8 @@ class HomeScreenViewModel @Inject constructor(
                 updateUiState {
                     copy(
                         dbHasRecords = dbHasRecords,
-                        isProUser = user?.subscriptionType == SubscriptionType.PAID || user?.subscriptionType == SubscriptionType.TRIAL
+                        isProUser = user?.subscriptionType == SubscriptionType.PAID || user?.subscriptionType == SubscriptionType.TRIAL,
+                        showNotLoggedInNotification = showNotLoggedInNotification
                     )
                 }
 
@@ -585,6 +620,77 @@ class HomeScreenViewModel @Inject constructor(
             .atTime(LocalTime.MAX)
 
         return startOfWeek to endOfWeek
+    }
+
+    private fun signIn(credential: AuthCredential) {
+        viewModelScope.launch(Dispatchers.IO) {
+            withContext(Dispatchers.Main){
+                updateUiState { copy(isLoading = true) }
+            }
+            try {
+                val result = authenticationRepository.signInWithCredential(credential)
+                val userEmail = result.getOrNull()?.email
+                val creationDateMillis = result.getOrNull()?.metadata?.creationTimestamp.toString()
+
+                if (result.isSuccess) {
+                    val userInfo = firebaseDatabaseRepository.getUserInfo()
+                    val userHasRecords =
+                        (userInfo != null && userInfo.id != "")
+                    if (userHasRecords) {
+                        syncFirebaseWithLocalDB(userInfo!!)
+                    } else {
+                        saveUserToDB( creationDateMillis, userEmail)
+                        this.cancel()
+                    }
+                } else {
+                    //emitSideEffect(ProfileScreenContract.Effect.ShowToast("Something went wrong..."))
+                }
+                getInfoFromDB()
+                Log.e("SIGN_IN", "SUCCESS")
+
+            }catch (e:Exception){
+                Log.e("SIGN_IN_ERROR", e.message.toString())
+            }finally {
+                updateUiState { copy(showLoginDialog = false, isLoading = false) }
+            }
+        }
+    }
+
+    private suspend fun syncFirebaseWithLocalDB(user: User) {
+        try {
+            val firebaseRecords = firebaseDatabaseRepository.getRecords()
+            firebaseRecords.forEach { record ->
+                databaseRepository.addRecord(record)
+            }
+            databaseRepository.addUser(user)
+
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun saveUserToDB(
+        accountCreatedDateTime: String? = null,
+        userEmail: String? = null,
+    ) {
+        val user = User(
+            id = "1",
+            username = "",
+            photoUrl = "",
+            dailyGoal = 0,
+            email = userEmail ?: "",
+            age = 0,
+            weight = 0,
+            userType = UserType.AUTHORIZED,
+            subscriptionType = SubscriptionType.FREE,
+            accountCreatedDateTime = accountCreatedDateTime ?: "",
+            accountUpdatedDateTime = "",
+        )
+
+        viewModelScope.launch(Dispatchers.IO) {
+            databaseRepository.addUser(user)
+            //emitSideEffect(ProfileScreenContract.Effect.GoToRegistration)
+        }
     }
 
 }

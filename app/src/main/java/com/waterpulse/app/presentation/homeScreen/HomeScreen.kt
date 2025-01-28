@@ -1,6 +1,8 @@
 package com.waterpulse.app.presentation.homeScreen
 
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Image
@@ -78,14 +80,17 @@ import com.waterpulse.app.presentation.homeScreen.views.AfterThreeIntakesDialog
 import com.waterpulse.app.presentation.homeScreen.views.AfterTwoIntakesDialog
 import com.waterpulse.app.presentation.homeScreen.views.CalculateTotalDrankBottomSheet
 import com.waterpulse.app.presentation.homeScreen.views.DailyGoalAchievedDialog
+import com.waterpulse.app.presentation.homeScreen.views.DailyGoalAchievedDialogView
 import com.waterpulse.app.presentation.homeScreen.views.HistorySectionWithContent
 import com.waterpulse.app.presentation.homeScreen.views.IntakeCarousel
 import com.waterpulse.app.presentation.homeScreen.views.NotLoggedInNotification
 import com.waterpulse.app.presentation.homeScreen.views.StatisticsChart
 import com.waterpulse.app.presentation.homeScreen.views.TodayIntakeCircle
 import com.waterpulse.app.presentation.homeScreen.views.TotalDrankSection
+import com.waterpulse.app.presentation.homeScreen.views.TotalDrankView
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.views.LoginBottomSheet
+import com.waterpulse.app.presentation.util.ShareView
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
@@ -136,17 +141,21 @@ fun HomeScreen(
             lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
-    /* var heightDailyGoalHalf by remember { mutableStateOf<Int?>(null) }
-     var widthDailyGoalHalf by remember { mutableStateOf<Int?>(null) }*/
+    var heightDailyGoal by remember { mutableStateOf<Int?>(null) }
+    var widthDailyGoal by remember { mutableStateOf<Int?>(null) }
     if (state.showHalfGoalAchieved == true) {
         DailyGoalAchievedDialog(
             isFull = false,
             onDismiss = { event(Event.SetHalfGoalAchievedVisibility(false)) }) {
-            /*val shareView = ShareView(context, null, 0)
+            val shareView = ShareView(context, null, 0)
             shareView.setContent {
-                DailyGoalAchievedDialogView(false){ width, height->
-                    widthDailyGoalHalf = width
-                    heightDailyGoalHalf = height
+                DailyGoalAchievedDialogView(
+                    isFull = false,
+                    currentVolume = state.currentIntake.replace(" ", ""),
+                    goalVolume = state.goalIntake.replace(" ", "")
+                ) { width, height ->
+                    widthDailyGoal = width
+                    heightDailyGoal = height
                 }
             }
 
@@ -154,15 +163,15 @@ fun HomeScreen(
             rootView?.addView(shareView)
 
             shareView.post {
-                if (heightDailyGoalHalf != null && widthDailyGoalHalf != null) {
-                    shareView.setDimensions(heightDailyGoalHalf!!, widthDailyGoalHalf!!)
+                if (heightDailyGoal != null && widthDailyGoal != null) {
+                    shareView.setDimensions(heightDailyGoal!!, widthDailyGoal!!)
 
                     shareView.post {
                         shareView.captureAndShare("Check out my achievements!")
                         rootView?.removeView(shareView)
                     }
                 }
-            }*/
+            }
         }
     }
 
@@ -171,11 +180,15 @@ fun HomeScreen(
         DailyGoalAchievedDialog(
             isFull = true,
             onDismiss = { event(Event.SetFullGoalAchievedVisibility(false)) }) {
-            /*val shareView = ShareView(context, null, 0)
+            val shareView = ShareView(context, null, 0)
             shareView.setContent {
-                DailyGoalAchievedDialogView(true){ width, height->
-                    widthDailyGoalHalf = width
-                    heightDailyGoalHalf = height
+               DailyGoalAchievedDialogView(
+                    isFull = true,
+                    currentVolume = state.currentIntake.replace(" ", ""),
+                    goalVolume = state.goalIntake.replace(" ", "")
+                ) { width, height ->
+                    widthDailyGoal = width
+                    heightDailyGoal = height
                 }
             }
 
@@ -183,15 +196,15 @@ fun HomeScreen(
             rootView?.addView(shareView)
 
             shareView.post {
-                if (heightDailyGoalHalf != null && widthDailyGoalHalf != null) {
-                    shareView.setDimensions(heightDailyGoalHalf!!, widthDailyGoalHalf!!)
+                if (heightDailyGoal != null && widthDailyGoal != null) {
+                    shareView.setDimensions(heightDailyGoal!!, widthDailyGoal!!)
 
                     shareView.post {
                         shareView.captureAndShare("Check out my achievements!")
                         rootView?.removeView(shareView)
                     }
                 }
-            }*/
+            }
         }
     }
 
@@ -349,9 +362,9 @@ fun HomeScreen(
             }
         )
     }
-    if(state.showAfterTwoIntakesDialog){
+    if (state.showAfterTwoIntakesDialog) {
         AfterTwoIntakesDialog(onGotIt = { doNotShow ->
-            if(doNotShow){
+            if (doNotShow) {
                 event(Event.SetDoNotShowAfterTwoIntakesDialog)
             }
             event(Event.ChangeAfterTwoIntakesDialogVisibility(false))
@@ -359,7 +372,7 @@ fun HomeScreen(
             event(Event.ChangeAfterTwoIntakesDialogVisibility(false))
         })
     }
-    if(state.showAfterThreeIntakesDialog){
+    if (state.showAfterThreeIntakesDialog) {
         AfterThreeIntakesDialog(
             onWatchAd = {
                 coroutineScope.launch {
@@ -374,7 +387,7 @@ fun HomeScreen(
                     }
                 }
             },
-        onDismiss = { event(Event.ChangeAfterThreeIntakesDialogVisibility(false))})
+            onDismiss = { event(Event.ChangeAfterThreeIntakesDialogVisibility(false)) })
     }
 }
 
@@ -545,6 +558,8 @@ private fun BottomSheetContent(
                 androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
             ).systemWindowInsetBottom.toDp()
         }
+        var heightTotalDrank by remember { mutableStateOf<Int?>(null) }
+        var widthTotalDrank by remember { mutableStateOf<Int?>(null) }
         StatisticsFrameRounded(headerText = stringResource(R.string.total_drank)) {
             if (state.dbHasRecords) {
                 TotalDrankSection(
@@ -559,21 +574,25 @@ private fun BottomSheetContent(
                                 event(Event.ChangeTotalDrankBottomSheetVisibility(true))
                                 onSelectPeriod(it)
                             }
-                        }else {
+                        } else {
                             event(Event.GetTotalDrank(it))
                         }
                     },
                     onShareWithFriends = {
-                        /*val shareView = ShareView(context, null, 0)
+                        val shareView = ShareView(context, null, 0)
                         shareView.setContent {
-                            TotalDrankView(state.totalDrank, state.selectedPeriod) { width, height ->
-                                Log.e("HEIGHT_TOTAL", height.toString())
+                            TotalDrankView(
+                                state.totalDrank,
+                                state.selectedPeriod,
+                                state.totalDrankPeriodInterval
+                            ) { width, height ->
                                 heightTotalDrank = height
                                 widthTotalDrank = width
                             }
                         }
 
-                        val rootView = (context as? Activity)?.findViewById<ViewGroup>(android.R.id.content)
+                        val rootView =
+                            (context as? Activity)?.findViewById<ViewGroup>(android.R.id.content)
                         rootView?.addView(shareView)
 
                         shareView.post {
@@ -585,7 +604,7 @@ private fun BottomSheetContent(
                                     rootView?.removeView(shareView)
                                 }
                             }
-                        }*/
+                        }
                     }
                 )
             } else {

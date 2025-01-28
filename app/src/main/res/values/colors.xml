@@ -71,6 +71,8 @@
     <color name="BlueJoinProGradient3">#1B5CFF</color>
     <color name="BlueJoinProGradient4">#2357D9</color>
     <color name="BlueJoinProGradient5">#53B3F4</color>
+    <color name="BlueShareViewGradient1">#0090F6</color>
+    <color name="BlueShareViewGradient2">#004DF4</color>
 
 
 </resources>

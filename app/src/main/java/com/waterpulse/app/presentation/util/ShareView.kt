@@ -3,7 +3,13 @@ package com.waterpulse.app.presentation.util
 import android.content.Context
 import android.util.AttributeSet
 import android.util.Log
+import android.view.View
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.AbstractComposeView
 
 class ShareView @JvmOverloads constructor(
@@ -16,7 +22,10 @@ class ShareView @JvmOverloads constructor(
     private var viewWidth = 0
     private var viewHeight = 0
 
-
+    init {
+        visibility = View.INVISIBLE
+        alpha = 0f
+    }
     fun setContent(content: @Composable () -> Unit) {
         this.composableContent = content
         requestLayout()
@@ -30,11 +39,13 @@ class ShareView @JvmOverloads constructor(
 
     @Composable
     override fun Content() {
-        composableContent?.let {
-
-
+        Box(
+            modifier = Modifier.fillMaxSize().background(Color.Transparent)
+        ) {
+            composableContent?.let {
                 it()
             }
+        }
 
     }
 

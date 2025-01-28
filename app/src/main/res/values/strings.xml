@@ -3,7 +3,7 @@
     <string name="next">Next</string>
     <string name="get_pro">Get Pro</string>
     <string name="skip">Skip</string>
-    <string name="water_pulse">Welcome to WaterPulse</string>
+    <string name="welcome_to_water_pulse">Welcome to WaterPulse</string>
     <string name="welcome_aboard_with_waterpulse_tracking_your_water_intake_has_never_been_easier_let_s_hydrate_smart">Welcome aboard! Tracking your water intake has never been easier. Let\'s get started and stay hydrated! 💧</string>
     <string name="water_tracking">Track Your Water Intake</string>
     <string name="keep_your_hydration_on_point_with_our_easy_to_use_tracking_features">Stay on top of your hydration with simple and effective tracking. Make every sip count!🚰</string>
@@ -216,5 +216,13 @@
     <string name="add_more_water">Add More Water?</string>
     <string name="stay_on_track_with_your_hydration_goals_watch_a_short_ad_to_unlock_additional_entries_and_keep_going">Stay on track with your hydration goals! Watch a short ad to unlock additional entries and keep going!</string>
     <string name="watch_ad_to_unlock">Watch Ad to Unlock</string>
+    <string name="waterpulse">waterpulse</string>
+    <string name="my">"My "</string>
+    <string name="water_consumption">" Water Consumption"</string>
+    <string name="annual">Annual</string>
+    <string name="all_time">All Time</string>
+    <string name="of_daily_goal_achieved">of Daily Goal Achieved</string>
+    <string name="let_s_hydrate_smart">Let\'s hydrate smart! 💧</string>
+    <string name="tracking_your_water_intake_has_never_been_easier">Tracking your water intake has never been easier.</string>
 
 </resources>

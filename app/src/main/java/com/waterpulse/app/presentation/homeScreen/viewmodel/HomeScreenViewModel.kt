@@ -131,7 +131,6 @@ class HomeScreenViewModel @Inject constructor(
         }
 
         is HomeScreenContract.Event.SetAdLoaded -> {
-            Log.d("ADVERT", "LOADED: ${event.loaded}")
             updateUiState { copy(adLoaded = event.loaded) }
         }
 
@@ -238,6 +237,91 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
+    private suspend fun getDailyDrank(): Int {
+        val records = databaseRepository.getRecordsForDay(today)
+        updateUiState {
+            copy(totalDrankPeriodInterval = today.format(DateTimeFormatter.ofPattern("dd MMM yyyy")))
+        }
+        return records.sumOf { it.volume }
+    }
+
+    private suspend fun getWeeklyDrank(): Int {
+        val (startOfWeek, endOfWeek) = getWeekRange(today)
+        val records = databaseRepository.getRecordsForWeek(
+            startOfWeek.toString(),
+            endOfWeek.plusDays(1).toString()
+        )
+        updateUiState {
+            copy(
+                totalDrankPeriodInterval = "${startOfWeek.format(DateTimeFormatter.ofPattern("dd MMM"))} - ${endOfWeek.format(DateTimeFormatter.ofPattern("dd MMM yyyy"))}"
+            )
+        }
+        return records.sumOf { it.volume }
+    }
+
+    private suspend fun getQuarterlyDrank(): Int {
+        val quarter = (today.monthValue - 1) / 3 + 1
+        val year = today.year
+
+        val startOfQuarter = LocalDate.of(year, (quarter - 1) * 3 + 1, 1)
+        val endOfQuarter = startOfQuarter.plusMonths(2).withDayOfMonth(startOfQuarter.plusMonths(2).lengthOfMonth())
+        updateUiState {
+            copy(
+                totalDrankPeriodInterval = "${startOfQuarter.format(DateTimeFormatter.ofPattern("dd MMM"))} - ${endOfQuarter.format(DateTimeFormatter.ofPattern("dd MMM yyyy"))}"
+            )
+        }
+        val records = databaseRepository.getRecordsForQuarter(today)
+        return records.sumOf { it.volume }
+    }
+
+    private suspend fun getYearlyDrank(): Int {
+        val year = today.year
+        val startOfYear = LocalDate.of(year, 1, 1)
+        val endOfYear = LocalDate.of(year, 12, 31)
+
+        val records = databaseRepository.getRecordsForYear(today)
+
+        updateUiState {
+            copy(
+                totalDrankPeriodInterval = "${startOfYear.format(DateTimeFormatter.ofPattern("dd MMM"))} - ${endOfYear.format(DateTimeFormatter.ofPattern("dd MMM yyyy"))}"
+            )
+        }
+        return records.sumOf { it.volume }
+    }
+
+
+    private suspend fun getAllDrank(): Int {
+        val records = databaseRepository.getAllRecords()
+
+        if (records.isNullOrEmpty()) {
+            updateUiState { copy(totalDrankPeriodInterval = "No data") }
+            return 0
+        }
+
+        val firstRecordDate = records.minByOrNull { it.dateTime }?.dateTime?.let {
+            LocalDate.parse(it, dateTimeFormatter)
+        }
+        val lastRecordDate = records.maxByOrNull { it.dateTime }?.dateTime?.let {
+            LocalDate.parse(it, dateTimeFormatter)
+        }
+
+        updateUiState {
+            copy(
+                totalDrankPeriodInterval = "${firstRecordDate?.format(DateTimeFormatter.ofPattern("dd MMM yyyy"))} - ${lastRecordDate?.format(DateTimeFormatter.ofPattern("dd MMM yyyy"))}"
+            )
+        }
+
+        return records.sumOf { it.volume }
+    }
+
+
+
+    private fun convertMillisToTimeString(millis: Long): String {
+        val date = Date(millis)
+        val format = SimpleDateFormat("hh:mm a", Locale.getDefault())
+        return format.format(date)
+    }
+
     private fun cancelAndRescheduleReminder(
     ) {
         if (state.value.notificationsEnabled) {
@@ -268,44 +352,6 @@ class HomeScreenViewModel @Inject constructor(
             }
 
         }
-
-    }
-
-    private fun convertMillisToTimeString(millis: Long): String {
-        val date = Date(millis)
-        val format = SimpleDateFormat("hh:mm a", Locale.getDefault())
-        return format.format(date)
-    }
-
-
-    private suspend fun getDailyDrank(): Int {
-        val records = databaseRepository.getRecordsForDay(today)
-        return records.sumOf { it.volume }
-    }
-
-    private suspend fun getWeeklyDrank(): Int {
-        val (startOfWeek, endOfWeek) = getWeekRange(today)
-        val records =
-            databaseRepository.getRecordsForWeek(
-                startOfWeek.toString(),
-                endOfWeek.plusDays(1).toString()
-            )
-        return records.sumOf { it.volume }
-    }
-
-    private suspend fun getQuarterlyDrank(): Int {
-        val records = databaseRepository.getRecordsForQuarter(today)
-        return records.sumOf { it.volume }
-    }
-
-    private suspend fun getYearlyDrank(): Int {
-        val records = databaseRepository.getRecordsForYear(today)
-        return records.sumOf { it.volume }
-    }
-
-    private suspend fun getAllDrank(): Int {
-        val records = databaseRepository.getAllRecords()
-        return records?.sumOf { it.volume } ?: 0
     }
 
     private fun getInfoFromDB() {

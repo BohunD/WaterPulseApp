@@ -5,28 +5,25 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.paint
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.colorResource
@@ -39,203 +36,352 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.airbnb.lottie.compose.LottieAnimation
-import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.rememberLottieComposition
 import com.waterpulse.app.R
-import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.util.gradientBackground
 
 
 @Composable
 fun TotalDrankView(
     volume: Int,
-    selectedItem: String,
-    onSizeCalculated: (Int, Int) -> Unit
+    periodType: String,
+    periodInterval: String,
+    onSizeCalculated: (Int, Int) -> Unit,
 ) {
-    val periods = listOf(
-        stringResource(R.string.daily),
-        stringResource(R.string.weekly), stringResource(R.string.quarterly),
-        stringResource(R.string.yearly), stringResource(R.string.all)
-    )
 
-    Box(
-        modifier = Modifier.fillMaxWidth()
-            .height(400.dp)
-            .background(colorResource(R.color.ThemeRelatedMain))
 
+    val period = when (periodType) {
+        stringResource(R.string.daily) -> stringResource(R.string.daily)
+        stringResource(R.string.weekly) -> stringResource(R.string.weekly)
+        stringResource(R.string.quarterly) -> stringResource(R.string.quarterly)
+        stringResource(R.string.yearly) -> stringResource(R.string.annual)
+        stringResource(R.string.all) -> stringResource(R.string.all_time)
+        else -> ""
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .onGloballyPositioned {
+                onSizeCalculated(it.size.width, it.size.height)
+            }
+            .wrapContentHeight()
+            .gradientBackground(
+                colors =
+                listOf(
+                    colorResource(R.color.BlueShareViewGradient1),
+                    colorResource(R.color.BlueShareViewGradient2),
+                ),
+                angle = 270f
+            ),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Column(
-            Modifier
-
+            modifier = Modifier
                 .fillMaxWidth()
-                .onGloballyPositioned {
-                    onSizeCalculated(it.size.width, it.size.height)
-                }
-            ,
+                .padding(horizontal = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(60.dp))
-            LazyRow(
-                modifier = Modifier
-                    .padding(top = 12.dp)
-                    .fillMaxWidth()
+            Spacer(Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                item {
-                    Spacer(Modifier.width(11.dp))
-                }
-                items(periods) {
-                    PeriodItem(it, it == selectedItem) { }
-                }
-            }
-
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .padding(top = 26.dp)
-                    .paint(
-                        painterResource(id = R.drawable.total_drank_volume_bg),
-                        contentScale = ContentScale.FillBounds
-                    )
-            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_logo),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(Modifier.width(3.dp))
                 Text(
-                    text = stringResource(R.string.value_ml, volume),
-                    modifier = Modifier.padding(25.dp),
+                    text = stringResource(R.string.waterpulse),
                     style = TextStyle(
-                        fontSize = 40.93.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                        fontWeight = FontWeight(900),
-                        brush = Brush.verticalGradient(
-                            tileMode = TileMode.Mirror,
-                            colors = listOf(
-                                colorResource(R.color.GradientFullBlue1),
-                                colorResource(R.color.GradientFullBlue2)
-                            ),
-                        ),
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(700),
+                        color = colorResource(R.color.white),
+                        textAlign = TextAlign.Center,
+                    )
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(51.dp))
+                        .background(colorResource(R.color.NeurtalsAlphaL20))
+                        .border(
+                            width = 0.5.dp,
+                            colorResource(R.color.white),
+                            RoundedCornerShape(51.dp)
+                        )
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    text = periodInterval,
+                    style = TextStyle(
+                        fontSize = 10.sp,
+                        lineHeight = 20.44.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito_light)),
+                        fontWeight = FontWeight(400),
+                        color = colorResource(R.color.white),
                         textAlign = TextAlign.Center,
                     )
                 )
             }
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(Modifier.height(14.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.my),
+                    style = TextStyle(
+                        fontSize = 20.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito_light)),
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFFFFFFFF),
+                        textAlign = TextAlign.Center,
+                    )
+                )
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.wrapContentSize()
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.message_period_type_background),
+                        contentDescription = null,
+                        contentScale = ContentScale.FillBounds,
+                        modifier = Modifier.matchParentSize()
+                    )
+                    Text(
+                        text = period,
+                        style = TextStyle(
+                            fontSize = 20.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                            fontWeight = FontWeight.W600,
+                            color = Color.White,
+                            textAlign = TextAlign.Center
+                        )
+                    )
+                }
 
+                Text(
+                    text = stringResource(R.string.water_consumption),
+                    style = TextStyle(
+                        fontSize = 20.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito_light)),
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFFFFFFFF),
+                        textAlign = TextAlign.Center,
+                    )
+                )
+
+            }
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(
+                    text = "$volume ",
+                    style = TextStyle(
+                        fontSize = 40.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(700),
+                        color = Color.White,
+                        textAlign = TextAlign.Center,
+                    )
+                )
+                Text(
+                    text = stringResource(R.string.ml),
+                    style = TextStyle(
+                        fontSize = 40.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito_light)),
+                        fontWeight = FontWeight(400),
+                        color = Color.White,
+                        textAlign = TextAlign.Center,
+                    )
+                )
+            }
+            Spacer(Modifier.height(4.dp))
         }
-
+        Spacer(Modifier.height(22.dp))
+        LetsHydrateImage()
     }
 }
+
 
 @Composable
 fun DailyGoalAchievedDialogView(
     isFull: Boolean,
-    onSizeCalculated: (Int, Int)->Unit
+    currentVolume: String,
+    goalVolume: String,
+    onSizeCalculated: (Int, Int) -> Unit,
 ) {
     Box(
         modifier = Modifier
+            .wrapContentHeight()
             .fillMaxWidth()
-            .fillMaxHeight()
-            .background(Color.Transparent)
-            .onGloballyPositioned {
-                onSizeCalculated(it.size.width, it.size.height)
-            }
-        //.background(colorResource(R.color.ThemeRelatedMain)),
+            .gradientBackground(
+                colors =
+                listOf(
+                    colorResource(R.color.BlueShareViewGradient1),
+                    colorResource(R.color.BlueShareViewGradient2),
+                ),
+                angle = 270f
+            )
     ) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Box(
-                modifier = Modifier
-                    .padding(bottom = 60.dp)
-                    .fillMaxWidth(0.9f)
-                    .background(Color.Transparent),
-                contentAlignment = Alignment.Center
-            ) {
-                Column {
-                    Spacer(Modifier.height(79.dp))
-                    Column(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(24.dp))
-                            .fillMaxWidth()
-                            .border(
-                                width = 3.dp,
-                                color = colorResource(R.color.PrimaryColorPrimaryBG),
-                                shape = RoundedCornerShape(24.dp)
-                            )
-                            .gradientBackground(
-                                listOf(
-                                    colorResource(R.color.GradientBlue),
-                                    colorResource(R.color.MainBG),
-                                    colorResource(R.color.MainBG),
-                                    colorResource(R.color.MainBG),
-                                ), angle = 270f
-                            )
-                            .padding(horizontal = 24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        val text =
-                            if (isFull) stringResource(R.string.daily_goal_achieved) else stringResource(
-                                R.string._50_of_dail_goal_achieved
-                            )
-                        Text(
-                            text = text,
-                            modifier = Modifier.padding(top = 130.dp),
-                            style = TextStyle(
-                                fontSize = 32.sp,
-                                fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                                fontWeight = FontWeight(900),
-                                color = colorResource(R.color.ThemeRelatedContent),
-                                textAlign = TextAlign.Center,
-                            )
-                        )
-                        Text(
-                            text = stringResource(R.string.share_your_achievements_with_friends),
-                            modifier = Modifier.padding(top = 7.dp),
-                            style = TextStyle(
-                                fontSize = 16.sp,
-                                fontFamily = FontFamily(Font(R.font.nunito)),
-                                fontWeight = FontWeight(600),
-                                color = colorResource(R.color.ThemeRelatedContent),
-                                textAlign = TextAlign.Center,
-                            )
-                        )
-                        Spacer(Modifier.height(30.dp))
-                        RoundedButton(
-                            text = stringResource(R.string.great),
-                            paddingValues = PaddingValues(),
-                            textColorId = R.color.white,
-                            containerColorId = R.color.PrimaryColorPrimary
-                        ) {  }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        Spacer(modifier = Modifier.height(24.dp))
-
-                    }
-                }
-                val imageId = if (isFull)
-                    R.drawable.cup_golden
-                else R.drawable.cup_silver
-                Image(
-                    painter = painterResource(imageId),
-                    contentDescription = null,
+        Image(
+            painter = painterResource(if (isFull) R.drawable.sunrise_golden else R.drawable.sunrise_silver),
+            contentScale = ContentScale.FillBounds,
+            modifier = Modifier.matchParentSize(),
+            contentDescription = null
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .onGloballyPositioned {
+                    onSizeCalculated(it.size.width, it.size.height)
+                },
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 16.dp).wrapContentHeight()) {
+                Column(
                     modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .size(180.dp)
-                )
-            }
-            if(isFull)
-            {
-                val preloaderLottieComposition by rememberLottieComposition(
-                    LottieCompositionSpec.RawRes(
-                        R.raw.confeti
+                        .padding(horizontal = 16.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_logo),
+                            contentDescription = null,
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(Modifier.width(3.dp))
+                        Text(
+                            text = stringResource(R.string.waterpulse),
+                            style = TextStyle(
+                                fontSize = 12.sp,
+                                lineHeight = 18.sp,
+                                fontFamily = FontFamily(Font(R.font.nunito)),
+                                fontWeight = FontWeight(700),
+                                color = colorResource(R.color.white),
+                                textAlign = TextAlign.Center,
+                            )
+                        )
+                    }
+                    Spacer(Modifier.height(44.dp))
+                    Text(
+                        text = if (isFull) "100%" else "50%",
+                        style = TextStyle(
+                            fontSize = 36.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                            fontWeight = FontWeight(900),
+                            color = Color.White,
+                            textAlign = TextAlign.Center,
+                        )
                     )
-                )
+                    Text(
+                        text = stringResource(R.string.of_daily_goal_achieved),
+                        style = TextStyle(
+                            fontSize = 16.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito_light)),
+                            fontWeight = FontWeight(500),
+                            color = colorResource(R.color.white),
+                        )
+                    )
+                    Spacer(Modifier.height(22.dp))
 
-                LottieAnimation(
-                    composition = preloaderLottieComposition,
-                    progress = 0.3f,
-                    modifier = Modifier.fillMaxSize()
-                )
+                }
+                Spacer(Modifier.weight(1f))
+                Column(
+                    modifier = Modifier.padding(top = 5.dp, end = 20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Row(modifier = Modifier
+                            .shadow(
+                                elevation = 20.dp,
+                                spotColor = Color.Black,
+                                ambientColor = Color.Black
+                            )
+                            .padding(bottom = 13.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color(0xFF121212))
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            if(isFull){
+                                Icon(painter = painterResource(R.drawable.ic_tick_golden),
+                                    tint = Color.Unspecified,
+                                    contentDescription = null,
+                                    modifier = Modifier.padding(end = 3.dp).size(12.dp))
+                            }
+                            Text(
+                                text = "$currentVolume mL/$goalVolume mL",
+                                style = TextStyle(
+                                    fontSize = 10.sp,
+                                    lineHeight = 10.sp,
+                                    fontFamily = FontFamily(Font(R.font.nunito_light)),
+                                    fontWeight = FontWeight(400),
+                                    color = colorResource(R.color.white),
+                                    textAlign = TextAlign.Center,
+                                )
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .padding(bottom = 10.dp)
+                                .size(6.dp)
+                                .rotate(45f)
+                                .background(Color(0xFF121212))
+                                .align(Alignment.BottomCenter)
+                        )
+                    }
+                    Image(painter = painterResource(if(isFull) R.drawable.cup_golden else R.drawable.cup_silver),
+                        contentDescription = null,
+                        )
+                }
             }
+            LetsHydrateImage()
         }
-
     }
-
-
 }
+
+@Composable
+fun LetsHydrateImage() {
+    Row(
+        modifier = Modifier
+            .padding(start = 16.dp, bottom = 16.dp, end = 16.dp)
+            .fillMaxWidth()
+            .shadow(elevation = 20.dp, shape = RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFF121212))
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column {
+            Text(
+                text = stringResource(R.string.let_s_hydrate_smart),
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(800),
+                    color = colorResource(R.color.white),
+                )
+            )
+            Text(
+                text = stringResource(R.string.tracking_your_water_intake_has_never_been_easier),
+                style = TextStyle(
+                    fontSize = 9.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito_light)),
+                    fontWeight = FontWeight(500),
+                    color = colorResource(R.color.white),
+                )
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        Image(
+            painter = painterResource(R.drawable.get_on_google_play),
+            contentDescription = null,
+            modifier = Modifier.width(80.dp)
+        )
+    }
+}
+
+
+

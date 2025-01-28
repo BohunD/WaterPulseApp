@@ -45,7 +45,8 @@ interface HomeScreenContract {
         val showAfterTwoIntakesDialog: Boolean = false,
         val showAfterThreeIntakesDialog: Boolean = false,
         val afterThreeIntakesAdShown: Boolean = false,
-        val intakeAfterAd: Int = 0
+        val intakeAfterAd: Int = 0,
+        val totalDrankPeriodInterval: String = ""
 
     )
 

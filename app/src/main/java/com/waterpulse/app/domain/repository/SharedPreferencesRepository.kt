@@ -36,4 +36,8 @@ interface SharedPreferencesRepository {
     fun saveNotLoggedInNotificationHiddenTime(dateTime: String)
 
     fun getNotLoggedInNotificationHiddenTime(): String
+
+    fun saveDoNotShowAfterTwoIntakesDialog()
+
+    fun getDoNotShowAfterTwoIntakesDialog(): Boolean
 }

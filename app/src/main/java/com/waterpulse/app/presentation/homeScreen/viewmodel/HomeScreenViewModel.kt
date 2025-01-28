@@ -56,7 +56,7 @@ class HomeScreenViewModel @Inject constructor(
     private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val notificationScheduler: NotificationScheduler,
-    private val authenticationRepository: AuthenticationRepository
+    private val authenticationRepository: AuthenticationRepository,
 ) : ViewModel(),
     UnidirectionalViewModel<HomeScreenContract.State, HomeScreenContract.Event, HomeScreenContract.Effect> by mvi(
         HomeScreenContract.State(),
@@ -175,8 +175,33 @@ class HomeScreenViewModel @Inject constructor(
             signIn(event.credential)
         }
 
-        is HomeScreenContract.Event.ChangeTotalDrankBottomSheetVisibility ->{
+        is HomeScreenContract.Event.ChangeTotalDrankBottomSheetVisibility -> {
             updateUiState { copy(showCalculateTotalDrankBottomSheet = event.visible) }
+        }
+
+        is HomeScreenContract.Event.ChangeAfterThreeIntakesDialogVisibility -> {
+            updateUiState { copy(showAfterThreeIntakesDialog = event.visible) }
+        }
+
+        is HomeScreenContract.Event.ChangeAfterTwoIntakesDialogVisibility -> {
+            changeAfterTwoIntakesDialogVisibility(event.visible)
+        }
+
+        HomeScreenContract.Event.SetDoNotShowAfterTwoIntakesDialog -> {
+            sharedPreferencesRepository.saveDoNotShowAfterTwoIntakesDialog()
+        }
+
+        HomeScreenContract.Event.SetAfterThreeIntakesAdShown -> {
+            updateUiState { copy(afterThreeIntakesAdShown = true) }
+        }
+    }
+
+    private fun changeAfterTwoIntakesDialogVisibility(visible: Boolean) {
+        val doNotShow = sharedPreferencesRepository.getDoNotShowAfterTwoIntakesDialog()
+        if (!doNotShow && visible) {
+            updateUiState { copy(showAfterTwoIntakesDialog = true) }
+        }else{
+            updateUiState { copy(showAfterTwoIntakesDialog = false) }
         }
     }
 
@@ -292,10 +317,9 @@ class HomeScreenViewModel @Inject constructor(
                 val user = userDeferred.await()
                 val allRecords = recordsDeferred.await()
 
-                val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
                 val todayRecords = allRecords?.filter { record ->
                     try {
-                        val recordDate = LocalDateTime.parse(record.dateTime, formatter)
+                        val recordDate = LocalDateTime.parse(record.dateTime, dateTimeFormatter)
                         recordDate.year == today.year &&
                                 recordDate.month == today.month &&
                                 recordDate.dayOfMonth == today.dayOfMonth
@@ -304,7 +328,7 @@ class HomeScreenViewModel @Inject constructor(
                         false
                     }
                 }?.sortedByDescending { record ->
-                    LocalDateTime.parse(record.dateTime, formatter)
+                    LocalDateTime.parse(record.dateTime, dateTimeFormatter)
                 }
 
                 todayRecords?.let { records ->
@@ -581,34 +605,41 @@ class HomeScreenViewModel @Inject constructor(
 
 
     private fun saveRecord(intake: Int) {
-        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-        val formattedDateTime = today.format(formatter)
-
-        viewModelScope.launch(Dispatchers.IO) {
-            val nextReminderTimeMillis = sharedPreferencesRepository.getNextReminder()
-            val currentInterval = databaseRepository.getAppSettings()?.notificationsIntervalMillis
-            val now = LocalDateTime.now()
-            val nowMillis = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-            val cancelRule = currentInterval?.div(4)
-            Log.d(
-                "HOME SCREEN",
-                "nextReminderTimeMillis: $nextReminderTimeMillis, nowMillis: $nowMillis, cancelRule: $cancelRule"
-            )
-            cancelRule?.let {
-                if (nextReminderTimeMillis - nowMillis <= cancelRule) {
-                    cancelAndRescheduleReminder()
+        if(intake!=0) {
+            if ((state.value.currentSessionSavedIntakes.size >= 3) && !state.value.afterThreeIntakesAdShown) {
+                updateUiState {
+                    copy(showAfterThreeIntakesDialog = true, intakeAfterAd = intake)
                 }
-            }
-            val record = Record(
-                id = 0, volume = intake, dateTime = formattedDateTime
-            )
-            databaseRepository.addRecord(
-                record
-            )
-            state.value.currentSessionSavedIntakes.add(intake)
-            getInfoFromDB()
-            if (firebaseDatabaseRepository.isUserLoggedIn()) {
-                saveRecordToFirebaseDB(databaseRepository.getLastRecord())
+            } else {
+                val formattedDateTime = today.format(dateTimeFormatter)
+                if (state.value.currentSessionSavedIntakes.size == 2) {
+                    changeAfterTwoIntakesDialogVisibility(true)
+                }
+                viewModelScope.launch(Dispatchers.IO) {
+                    val nextReminderTimeMillis = sharedPreferencesRepository.getNextReminder()
+                    val currentInterval =
+                        databaseRepository.getAppSettings()?.notificationsIntervalMillis
+                    val now = LocalDateTime.now()
+                    val nowMillis = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    val cancelRule = currentInterval?.div(4)
+                    cancelRule?.let {
+                        if (nextReminderTimeMillis - nowMillis <= cancelRule) {
+                            cancelAndRescheduleReminder()
+                        }
+                    }
+                    val record = Record(
+                        id = 0, volume = intake, dateTime = formattedDateTime
+                    )
+                    databaseRepository.addRecord(
+                        record
+                    )
+                    state.value.currentSessionSavedIntakes.add(intake)
+                    getInfoFromDB()
+                    if (firebaseDatabaseRepository.isUserLoggedIn()) {
+                        saveRecordToFirebaseDB(databaseRepository.getLastRecord())
+                    }
+                }
+                updateUiState { copy(afterThreeIntakesAdShown = false, intakeAfterAd = 0) }
             }
         }
     }
@@ -628,7 +659,7 @@ class HomeScreenViewModel @Inject constructor(
 
     private fun signIn(credential: AuthCredential) {
         viewModelScope.launch(Dispatchers.IO) {
-            withContext(Dispatchers.Main){
+            withContext(Dispatchers.Main) {
                 updateUiState { copy(isLoading = true) }
             }
             try {
@@ -643,7 +674,7 @@ class HomeScreenViewModel @Inject constructor(
                     if (userHasRecords) {
                         syncFirebaseWithLocalDB(userInfo!!)
                     } else {
-                        saveUserToDB( creationDateMillis, userEmail)
+                        saveUserToDB(creationDateMillis, userEmail)
                         this.cancel()
                     }
                 } else {
@@ -652,9 +683,9 @@ class HomeScreenViewModel @Inject constructor(
                 getInfoFromDB()
                 Log.e("SIGN_IN", "SUCCESS")
 
-            }catch (e:Exception){
+            } catch (e: Exception) {
                 Log.e("SIGN_IN_ERROR", e.message.toString())
-            }finally {
+            } finally {
                 updateUiState { copy(showLoginDialog = false, isLoading = false) }
             }
         }

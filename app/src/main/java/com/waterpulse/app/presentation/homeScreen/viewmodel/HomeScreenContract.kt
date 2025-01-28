@@ -41,7 +41,12 @@ interface HomeScreenContract {
         val availableWeeks: List<String> = listOf(),
         val availableDrankPeriods: List<String> = listOf("Daily", "Weekly", "Quarterly"),
         val isLoading: Boolean = false,
-        val showCalculateTotalDrankBottomSheet: Boolean = false
+        val showCalculateTotalDrankBottomSheet: Boolean = false,
+        val showAfterTwoIntakesDialog: Boolean = false,
+        val showAfterThreeIntakesDialog: Boolean = false,
+        val afterThreeIntakesAdShown: Boolean = false,
+        val intakeAfterAd: Int = 0
+
     )
 
     sealed interface Event {
@@ -69,7 +74,10 @@ interface HomeScreenContract {
         data class ChangeLoginDialogVisibility(val visible:Boolean): Event
         data class SignIn(val credential: AuthCredential): Event
         data class ChangeTotalDrankBottomSheetVisibility(val visible:Boolean): Event
-
+        data class ChangeAfterTwoIntakesDialogVisibility(val visible:Boolean): Event
+        data class ChangeAfterThreeIntakesDialogVisibility(val visible:Boolean): Event
+        data object SetDoNotShowAfterTwoIntakesDialog: Event
+        data object SetAfterThreeIntakesAdShown: Event
     }
 
     sealed interface Effect {

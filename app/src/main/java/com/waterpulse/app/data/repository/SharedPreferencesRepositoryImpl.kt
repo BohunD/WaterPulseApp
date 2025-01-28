@@ -19,6 +19,8 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val TRIAL_END_DATE_KEY = "trial_end_date_key"
         private const val NOT_LOGGED_IN_NOTIFICATION_HIDDEN_TIME_KEY =
             "not_logged_in_notification_hidden_time_key"
+        private const val DO_NOT_SHOW_AFTER_TWO_INTAKES_DIALOG_KEY =
+            "do_not_show_after_2_dialogs_key"
         private const val APP_THEME_AUTO = -1
     }
 
@@ -135,6 +137,20 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
             hiddenTime ?: ""
         } catch (e: IllegalArgumentException) {
             ""
+        }
+    }
+
+    override fun saveDoNotShowAfterTwoIntakesDialog() {
+        sharedPreferences.edit().putBoolean(DO_NOT_SHOW_AFTER_TWO_INTAKES_DIALOG_KEY, true)
+            .apply()
+    }
+
+    override fun getDoNotShowAfterTwoIntakesDialog(): Boolean {
+        val flag = sharedPreferences.getBoolean(DO_NOT_SHOW_AFTER_TWO_INTAKES_DIALOG_KEY, false)
+        return try {
+            flag
+        } catch (e: IllegalArgumentException) {
+            false
         }
     }
 

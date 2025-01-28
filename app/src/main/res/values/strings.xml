@@ -209,5 +209,12 @@
     <string name="calculate_total_drunk">Calculate\nTotal Drank</string>
     <string name="watch_a_quick_video_to_unlock_your_journey_and_see_how_far_you_ve_come">Watch a quick video to unlock your journey and see how far you\'ve come.</string>
     <string name="see_success">See Success</string>
+    <string name="stay_hydrated_stay_on_track">Stay Hydrated,\nStay on Track!</string>
+    <string name="to_maintain_a_healthy_hydration_schedule_we_recommend_adding_water_only_once_per_session_keep_going_and_stay_on_track">To maintain a healthy hydration schedule, we recommend adding water only once per session. Keep going and stay on track!</string>
+    <string name="don_t_show_this_again">Don’t show this again</string>
+    <string name="got_it">Got it!</string>
+    <string name="add_more_water">Add More Water?</string>
+    <string name="stay_on_track_with_your_hydration_goals_watch_a_short_ad_to_unlock_additional_entries_and_keep_going">Stay on track with your hydration goals! Watch a short ad to unlock additional entries and keep going!</string>
+    <string name="watch_ad_to_unlock">Watch Ad to Unlock</string>
 
 </resources>

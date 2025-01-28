@@ -74,6 +74,8 @@ import com.waterpulse.app.presentation.common.LoadingAnimation
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract.Event
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenViewModel
+import com.waterpulse.app.presentation.homeScreen.views.AfterThreeIntakesDialog
+import com.waterpulse.app.presentation.homeScreen.views.AfterTwoIntakesDialog
 import com.waterpulse.app.presentation.homeScreen.views.CalculateTotalDrankBottomSheet
 import com.waterpulse.app.presentation.homeScreen.views.DailyGoalAchievedDialog
 import com.waterpulse.app.presentation.homeScreen.views.HistorySectionWithContent
@@ -346,6 +348,33 @@ fun HomeScreen(
                 }
             }
         )
+    }
+    if(state.showAfterTwoIntakesDialog){
+        AfterTwoIntakesDialog(onGotIt = { doNotShow ->
+            if(doNotShow){
+                event(Event.SetDoNotShowAfterTwoIntakesDialog)
+            }
+            event(Event.ChangeAfterTwoIntakesDialogVisibility(false))
+        }, onDismiss = {
+            event(Event.ChangeAfterTwoIntakesDialogVisibility(false))
+        })
+    }
+    if(state.showAfterThreeIntakesDialog){
+        AfterThreeIntakesDialog(
+            onWatchAd = {
+                coroutineScope.launch {
+                    activity?.let {
+                        mainViewModel.showRewardedAd(it) { success ->
+                            if (success) {
+                                event(Event.AddWaterIntake(state.intakeAfterAd))
+                                event(Event.SetAfterThreeIntakesAdShown)
+                                event(Event.ChangeAfterThreeIntakesDialogVisibility(false))
+                            }
+                        }
+                    }
+                }
+            },
+        onDismiss = { event(Event.ChangeAfterThreeIntakesDialogVisibility(false))})
     }
 }
 

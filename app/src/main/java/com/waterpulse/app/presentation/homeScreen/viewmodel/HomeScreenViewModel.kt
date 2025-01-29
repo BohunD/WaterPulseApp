@@ -193,13 +193,17 @@ class HomeScreenViewModel @Inject constructor(
         HomeScreenContract.Event.SetAfterThreeIntakesAdShown -> {
             updateUiState { copy(afterThreeIntakesAdShown = true) }
         }
+
+        is HomeScreenContract.Event.ChangeSalesDialogVisibility -> {
+            changeSalesDialogVisibility(event.visible)
+        }
     }
 
     private fun changeAfterTwoIntakesDialogVisibility(visible: Boolean) {
         val doNotShow = sharedPreferencesRepository.getDoNotShowAfterTwoIntakesDialog()
         if (!doNotShow && visible) {
             updateUiState { copy(showAfterTwoIntakesDialog = true) }
-        }else{
+        } else {
             updateUiState { copy(showAfterTwoIntakesDialog = false) }
         }
     }
@@ -208,6 +212,38 @@ class HomeScreenViewModel @Inject constructor(
         updateDefaultIntake()
         updateUiState { copy(currentStatisticsDay = LocalDateTime.now()) }
         getTotalDrank(DAILY)
+    }
+
+    private fun changeSalesDialogVisibility(visible: Boolean) {
+
+        val date = dateTimeFormatter.format(today)
+        if (visible) {
+            val dateFromPrefsStr = sharedPreferencesRepository.getSalesDialogShownDate()
+            if (dateFromPrefsStr.isEmpty()) {
+                sharedPreferencesRepository.saveSalesDialogShownDate(date)
+                updateUiState {
+                    copy(showSalesDialog = true)
+                }
+            } else {
+                val dateFromPrefs = LocalDateTime.parse(dateFromPrefsStr, dateTimeFormatter)
+
+                if (!(dateFromPrefs.month == today.month && dateFromPrefs.dayOfMonth == today.dayOfMonth)) {
+                    sharedPreferencesRepository.saveSalesDialogShownDate(date)
+                    updateUiState {
+                        copy(showSalesDialog = true)
+                    }
+                }else{
+                    updateUiState {
+                        copy(showSalesDialog = false)
+                    }
+                }
+            }
+        } else {
+            updateUiState {
+                copy(showSalesDialog = false)
+            }
+        }
+
     }
 
     private val dateTimeFormatter: DateTimeFormatter =
@@ -253,7 +289,11 @@ class HomeScreenViewModel @Inject constructor(
         )
         updateUiState {
             copy(
-                totalDrankPeriodInterval = "${startOfWeek.format(DateTimeFormatter.ofPattern("dd MMM"))} - ${endOfWeek.format(DateTimeFormatter.ofPattern("dd MMM yyyy"))}"
+                totalDrankPeriodInterval = "${startOfWeek.format(DateTimeFormatter.ofPattern("dd MMM"))} - ${
+                    endOfWeek.format(
+                        DateTimeFormatter.ofPattern("dd MMM yyyy")
+                    )
+                }"
             )
         }
         return records.sumOf { it.volume }
@@ -264,10 +304,15 @@ class HomeScreenViewModel @Inject constructor(
         val year = today.year
 
         val startOfQuarter = LocalDate.of(year, (quarter - 1) * 3 + 1, 1)
-        val endOfQuarter = startOfQuarter.plusMonths(2).withDayOfMonth(startOfQuarter.plusMonths(2).lengthOfMonth())
+        val endOfQuarter = startOfQuarter.plusMonths(2)
+            .withDayOfMonth(startOfQuarter.plusMonths(2).lengthOfMonth())
         updateUiState {
             copy(
-                totalDrankPeriodInterval = "${startOfQuarter.format(DateTimeFormatter.ofPattern("dd MMM"))} - ${endOfQuarter.format(DateTimeFormatter.ofPattern("dd MMM yyyy"))}"
+                totalDrankPeriodInterval = "${startOfQuarter.format(DateTimeFormatter.ofPattern("dd MMM"))} - ${
+                    endOfQuarter.format(
+                        DateTimeFormatter.ofPattern("dd MMM yyyy")
+                    )
+                }"
             )
         }
         val records = databaseRepository.getRecordsForQuarter(today)
@@ -283,7 +328,11 @@ class HomeScreenViewModel @Inject constructor(
 
         updateUiState {
             copy(
-                totalDrankPeriodInterval = "${startOfYear.format(DateTimeFormatter.ofPattern("dd MMM"))} - ${endOfYear.format(DateTimeFormatter.ofPattern("dd MMM yyyy"))}"
+                totalDrankPeriodInterval = "${startOfYear.format(DateTimeFormatter.ofPattern("dd MMM"))} - ${
+                    endOfYear.format(
+                        DateTimeFormatter.ofPattern("dd MMM yyyy")
+                    )
+                }"
             )
         }
         return records.sumOf { it.volume }
@@ -307,13 +356,16 @@ class HomeScreenViewModel @Inject constructor(
 
         updateUiState {
             copy(
-                totalDrankPeriodInterval = "${firstRecordDate?.format(DateTimeFormatter.ofPattern("dd MMM yyyy"))} - ${lastRecordDate?.format(DateTimeFormatter.ofPattern("dd MMM yyyy"))}"
+                totalDrankPeriodInterval = "${firstRecordDate?.format(DateTimeFormatter.ofPattern("dd MMM yyyy"))} - ${
+                    lastRecordDate?.format(
+                        DateTimeFormatter.ofPattern("dd MMM yyyy")
+                    )
+                }"
             )
         }
 
         return records.sumOf { it.volume }
     }
-
 
 
     private fun convertMillisToTimeString(millis: Long): String {
@@ -420,6 +472,9 @@ class HomeScreenViewModel @Inject constructor(
                         user?.let { databaseRepository.updateUser(it.copy(subscriptionType = SubscriptionType.TRIAL)) }
                     } else {
                         user?.let { databaseRepository.updateUser(it.copy(subscriptionType = SubscriptionType.FREE)) }
+                        updateUiState {
+                            copy(trialAvailable = false)
+                        }
                     }
                 }
 
@@ -649,7 +704,7 @@ class HomeScreenViewModel @Inject constructor(
 
 
     private fun saveRecord(intake: Int) {
-        if(intake!=0) {
+        if (intake != 0) {
             if ((state.value.currentSessionSavedIntakes.size >= 3) && !state.value.afterThreeIntakesAdShown) {
                 updateUiState {
                     copy(showAfterThreeIntakesDialog = true, intakeAfterAd = intake)
@@ -664,8 +719,8 @@ class HomeScreenViewModel @Inject constructor(
                     val nextReminderTimeMillis = sharedPreferencesRepository.getNextReminder()
                     val currentInterval =
                         databaseRepository.getAppSettings()?.notificationsIntervalMillis
-                    val now = LocalDateTime.now()
-                    val nowMillis = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    val nowDate = LocalDateTime.now()
+                    val nowMillis = nowDate.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
                     val cancelRule = currentInterval?.div(4)
                     cancelRule?.let {
                         if (nextReminderTimeMillis - nowMillis <= cancelRule) {

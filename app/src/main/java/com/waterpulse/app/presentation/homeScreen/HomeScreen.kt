@@ -84,6 +84,7 @@ import com.waterpulse.app.presentation.homeScreen.views.DailyGoalAchievedDialogV
 import com.waterpulse.app.presentation.homeScreen.views.HistorySectionWithContent
 import com.waterpulse.app.presentation.homeScreen.views.IntakeCarousel
 import com.waterpulse.app.presentation.homeScreen.views.NotLoggedInNotification
+import com.waterpulse.app.presentation.homeScreen.views.ShowRandomProDialog
 import com.waterpulse.app.presentation.homeScreen.views.StatisticsChart
 import com.waterpulse.app.presentation.homeScreen.views.TodayIntakeCircle
 import com.waterpulse.app.presentation.homeScreen.views.TotalDrankSection
@@ -103,7 +104,8 @@ import java.time.LocalDateTime
 fun HomeScreen(
     mainViewModel: MainActivityViewModel,
     onHistoryReminders: ()->Unit,
-    onReminderScreen: () -> Unit
+    onReminderScreen: () -> Unit,
+    onGetPro: ()->Unit
 ) {
 
     val viewModel: HomeScreenViewModel = hiltViewModel()
@@ -129,7 +131,11 @@ fun HomeScreen(
 
     LaunchedEffect(Unit) {
         event(Event.GetInfoFromDB)
+        if(!state.isProUser){
+            event(Event.ChangeSalesDialogVisibility(true))
+            }
     }
+
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -304,6 +310,16 @@ fun HomeScreen(
             }
         },
     ) {
+    }
+    if(state.showSalesDialog){
+        ShowRandomProDialog(
+            randomizeButtonText = state.trialAvailable,
+            onDismiss = {event(Event.ChangeSalesDialogVisibility(false))},
+            onGetPro = {
+                onGetPro()
+                event(Event.ChangeSalesDialogVisibility(false))
+            }
+        )
     }
     if (state.showRemoveRecordBottomSheet) {
         ConfirmDeleteModalBottomSheet(

@@ -15,7 +15,8 @@ fun NavController.navigateToHomeScreen() = navigate(HOME_SCREEN_ROUTE)
 fun NavGraphBuilder.homeScreen(
     mainActivityViewModel: MainActivityViewModel,
     onHistoryReminders: ()->Unit,
-    onReminderScreen: ()->Unit
+    onReminderScreen: ()->Unit,
+    onGetPro: ()->Unit
 ) {
     composable(
         route = HOME_SCREEN_ROUTE,
@@ -25,6 +26,6 @@ fun NavGraphBuilder.homeScreen(
         BackHandler {
             activity?.finish()
         }
-        HomeScreen(mainActivityViewModel, onHistoryReminders, onReminderScreen)
+        HomeScreen(mainActivityViewModel, onHistoryReminders, onReminderScreen, onGetPro)
     }
 }

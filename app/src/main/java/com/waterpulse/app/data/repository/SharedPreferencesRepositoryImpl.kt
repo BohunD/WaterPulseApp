@@ -21,6 +21,8 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
             "not_logged_in_notification_hidden_time_key"
         private const val DO_NOT_SHOW_AFTER_TWO_INTAKES_DIALOG_KEY =
             "do_not_show_after_2_dialogs_key"
+        private const val SALES_DIALOG_SHOWN_DATE = "sales_dialog_shown_date"
+
         private const val APP_THEME_AUTO = -1
     }
 
@@ -146,6 +148,20 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
             flag
         } catch (e: IllegalArgumentException) {
             false
+        }
+    }
+
+    override fun saveSalesDialogShownDate(date: String) {
+        sharedPreferences.edit().putString(SALES_DIALOG_SHOWN_DATE, date)
+            .apply()
+    }
+
+    override fun getSalesDialogShownDate(): String {
+        val date = sharedPreferences.getString(SALES_DIALOG_SHOWN_DATE, "")
+        return try {
+            date ?: ""
+        } catch (e: IllegalArgumentException) {
+            ""
         }
     }
 

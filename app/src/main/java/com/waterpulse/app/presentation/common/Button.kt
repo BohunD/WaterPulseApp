@@ -118,8 +118,8 @@ fun RoundedButtonCenterContent(
                 style = TextStyle(
                     fontSize = 18.sp,
                     lineHeight = 24.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(700),
+                    fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                    fontWeight = FontWeight(600),
                     color = colorResource(textColorId),
                 ),
             )

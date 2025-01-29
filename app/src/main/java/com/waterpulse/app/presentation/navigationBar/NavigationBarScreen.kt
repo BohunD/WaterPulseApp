@@ -97,7 +97,8 @@ fun NavigationBarScreen(
                 onReminderScreen = {
                     selectedTabIndex = 1
                     navController.navigateToReminderScreen()
-                }
+                },
+                onGetPro = {onGetPro(HOME_SCREEN_ROUTE)}
             )
             reminderScreen(onSounds, onHomeScreen = {
                 navController.navigateToHomeScreen()

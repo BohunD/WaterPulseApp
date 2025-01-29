@@ -226,5 +226,11 @@
     <string name="tracking_your_water_intake_has_never_been_easier">Tracking your water intake has never been easier.</string>
     <string name="history_n_reminders"><![CDATA[History &\nReminders]]></string>
     <string name="turn_on_notifications">Turn on notifications</string>
+    <string name="save_time_with_pro">Save time with Pro!</string>
+    <string name="add_water_directly_from_notifications_without_opening_the_app_saving_you_15_30_seconds_with_every_entry">Add water directly from notifications without opening the app, saving you 15-30 seconds with every entry.</string>
+    <string name="enjoy_an_ad_free_experience">Enjoy an Ad-Free Experience!</string>
+    <string name="tired_of_ads_upgrade_to_pro_and_remove_all_ads_for_a_seamless_and_uninterrupted_experience">Tired of ads? Upgrade to Pro and remove all ads for a seamless and uninterrupted experience.</string>
+    <string name="personalize_your_notifications">Personalize Your Notifications!</string>
+    <string name="upgrade_to_pro_and_unlock_the_ability_to_set_custom_messages_and_choose_sounds_that_suit_your_vibe">Upgrade to Pro and unlock the ability to set custom messages and choose sounds that suit your vibe.</string>
 
 </resources>

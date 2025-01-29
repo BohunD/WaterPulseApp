@@ -40,4 +40,8 @@ interface SharedPreferencesRepository {
     fun saveDoNotShowAfterTwoIntakesDialog()
 
     fun getDoNotShowAfterTwoIntakesDialog(): Boolean
+
+    fun saveSalesDialogShownDate(date: String)
+
+    fun getSalesDialogShownDate(): String
 }

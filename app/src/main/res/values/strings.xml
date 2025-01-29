@@ -224,5 +224,7 @@
     <string name="of_daily_goal_achieved">of Daily Goal Achieved</string>
     <string name="let_s_hydrate_smart">Let\'s hydrate smart! 💧</string>
     <string name="tracking_your_water_intake_has_never_been_easier">Tracking your water intake has never been easier.</string>
+    <string name="history_n_reminders"><![CDATA[History &\nReminders]]></string>
+    <string name="turn_on_notifications">Turn on notifications</string>
 
 </resources>

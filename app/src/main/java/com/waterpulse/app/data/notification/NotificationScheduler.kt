@@ -48,7 +48,6 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
             putExtra(INTERVAL_MILLIS, intervalMillis)
         }
         var now = LocalDateTime.now()
-        Log.d(TAG, now.toString())
         val needToRound = (fromVM || now.minute % 15 != 0)
         if (needToRound) now = getPreviousQuarterHour(
             LocalDateTime.now(),
@@ -56,7 +55,6 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
         )
         val (nextNotificationTimeMillis, isWithinRange) = if(isSkipped){
             val dateFromDB = sharedPreferencesRepository.getNextReminder().toLocalDateTime()
-            Log.d(TAG, "dateFromDB: $dateFromDB")
             Pair(sharedPreferencesRepository.getNextReminder()+intervalMillis, dateFromDB.hour in getNotificationTimes(startTime, endTime))
         }else {
                 calculateNextNotificationTime(
@@ -66,7 +64,6 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
                     now.withSecond(0).withNano(0)
                 )
         }
-        Log.d(TAG, "11nextNotificationTimeMillis: $nextNotificationTimeMillis, isSkipped: $isSkipped" )
         if (isWithinRange) {
             if (isSkipped)
                 sharedPreferencesRepository.saveNextReminder(nextNotificationTimeMillis)

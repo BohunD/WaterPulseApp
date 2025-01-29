@@ -149,12 +149,10 @@ class ProfileSettingsViewModel @Inject constructor(
     private fun saveName() {
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
-            Log.e("SAVE_NAME", user.toString())
             user?.let {
                 databaseRepository.updateUser(it.copy(username = state.value.tempName))
                 firebaseDatabaseRepository.saveUserInfo(it.copy(username = state.value.tempName))
             }
-            Log.e("SAVE_NAME2", user.toString())
 
             getName()
         }

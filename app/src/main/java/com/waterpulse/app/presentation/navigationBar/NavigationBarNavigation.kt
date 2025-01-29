@@ -23,8 +23,7 @@ fun NavGraphBuilder.navigationBarScreen(
     onSounds: () -> Unit,
     onGetPro: (String) -> Unit,
     onAboutApp: ()->Unit,
-    onCalculateDailyGoal:(String)->Unit
-
+    onHistoryReminders: ()->Unit
 ) {
     composable(
         route = NAVIGATION_BAR_ROUTE,
@@ -43,7 +42,7 @@ fun NavGraphBuilder.navigationBarScreen(
             onSounds,
             onGetPro,
             onAboutApp,
-            onCalculateDailyGoal
+            onHistoryReminders
         )
     }
 }

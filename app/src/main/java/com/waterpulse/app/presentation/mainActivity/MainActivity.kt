@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Box
@@ -17,12 +18,14 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import com.waterpulse.app.presentation.ads.ConsentManager
 import com.waterpulse.app.presentation.navigation.MainNavigation
 import com.waterpulse.app.presentation.onboarding.ONBOARDING_ROUTE_WITH_PARAM
 import com.waterpulse.app.ui.theme.WaterPulseTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -32,7 +35,7 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
-        /*consentManager = ConsentManager(this)
+        consentManager = ConsentManager(this)
         lifecycleScope.launch {
             try {
                 consentManager.setupConsent()
@@ -41,7 +44,7 @@ class MainActivity : AppCompatActivity() {
                 Log.e("MainActivity", "Consent form error: ${e.message}")
                 setActivityContent()
             }
-        }*/
+        }
         setActivityContent()
         super.onCreate(savedInstanceState)
 

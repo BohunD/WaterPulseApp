@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -80,7 +79,6 @@ fun OnboardingScreen(
     onEnterNameScreen: () -> Unit, onEnterAgeScreen: () -> Unit,
     onEnterWeightScreen: () -> Unit, onEnterDailyGoalScreen: () -> Unit,
 ) {
-    Log.e("PAGE_INDEX", pageIndex.toString())
 
     val context = LocalContext.current
     val activity = context as Activity
@@ -336,8 +334,6 @@ internal fun OnboardingButtonsBox(
     Column(
         modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Bottom
     ) {
-        Log.e("HEIGHT", buttonHeight.value.toString())
-
         if (currentIndex == list.size - 1) {
             Box(
                 modifier = Modifier

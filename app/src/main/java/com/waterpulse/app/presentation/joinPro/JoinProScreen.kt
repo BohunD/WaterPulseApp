@@ -160,7 +160,6 @@ fun JoinProScreen(
                     .clip(CircleShape)
                     .background(colorResource(R.color.NeurtalsAlphaL30))
                     .clickable {
-                        Log.e("cardIndex CLICK", previousRoute)
                         when (previousRoute) {
                             ONBOARDING_ROUTE -> onOnboarding()
                             else -> onClose()

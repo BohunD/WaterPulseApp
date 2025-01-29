@@ -177,7 +177,6 @@ class NotificationReceiver : BroadcastReceiver {
         customLayout: RemoteViews?,
         soundUri: String?,
     ) {
-        Log.e("SOUND_URI", getSoundUri(soundUri, context).toString())
 
         val channelId = getOrCreateChannel(context, soundUri)
 

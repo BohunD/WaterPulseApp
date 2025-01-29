@@ -1,0 +1,120 @@
+package com.waterpulse.app.presentation.historyReminders
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.waterpulse.app.R
+import com.waterpulse.app.presentation.common.ButtonBack
+import com.waterpulse.app.presentation.common.ConfirmDeleteModalBottomSheet
+import com.waterpulse.app.presentation.historyReminders.viewmodel.HistoryRemindersContract
+import com.waterpulse.app.presentation.historyReminders.viewmodel.HistoryRemindersViewModel
+import com.waterpulse.app.presentation.homeScreen.views.DashedVerticalLine
+import com.waterpulse.app.presentation.homeScreen.views.HistoryReminderRow
+import com.waterpulse.app.presentation.homeScreen.views.formatTo12HourTime
+import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
+import com.waterpulse.app.ui.mvi.use
+
+@Composable
+fun HistoryRemindersScreen(
+    mainViewModel: MainActivityViewModel,
+    onBackPressed: () -> Unit,
+) {
+    val viewModel: HistoryRemindersViewModel = hiltViewModel()
+    val (state, event) = use(viewModel)
+    val isBannerAdLoaded by mainViewModel.isBannerAdLoaded.collectAsState()
+    val bannerAd by mainViewModel.bannerAd.collectAsState()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .background(colorResource(R.color.ThemeRelatedMain))
+            .padding(horizontal = 16.dp)
+    ) {
+        ButtonBack {
+            onBackPressed()
+            mainViewModel.loadBannerAd()
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = stringResource(R.string.history_n_reminders),
+            style = TextStyle(
+                fontSize = 40.sp,
+                fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                fontWeight = FontWeight(700),
+                color = colorResource(R.color.ThemeRelatedContent),
+            )
+        )
+        Spacer(modifier = Modifier.height(18.dp))
+
+        HistoryReminderRow(
+            modifier = Modifier,
+            iconId = R.drawable.ic_alarm_black,
+            text = stringResource(R.string.next_reminder),
+            time = state.nextReminderTime,
+        ) {
+            event(HistoryRemindersContract.Event.ShowRemoveReminderBottomSheet(true))
+        }
+        state.todayIntakesList.forEachIndexed { index, record ->
+            DashedVerticalLine(
+                modifier = Modifier
+                    .padding(start = 12.dp, top = 4.dp, bottom = 4.dp)
+                    .height(14.dp)
+            )
+            HistoryReminderRow(
+                modifier = Modifier,
+                iconId = R.drawable.ic_drop,
+                text = "+ ${record.volume} ml",
+                time = formatTo12HourTime(record.dateTime)
+            ) {
+                event(HistoryRemindersContract.Event.ShowRecordOptions(record))
+            }
+            if (index == 3 && bannerAd!=null && isBannerAdLoaded) {
+                DashedVerticalLine(
+                    modifier = Modifier
+                        .padding(start = 12.dp, top = 4.dp, bottom = 4.dp)
+                        .height(14.dp)
+                )
+                AndroidView(factory = { context ->
+                    bannerAd!!
+                }, modifier = Modifier.fillMaxWidth())
+            }
+
+        }
+        Spacer(Modifier.height(32.dp))
+    }
+    if (state.showRemoveRecordBottomSheet) {
+        ConfirmDeleteModalBottomSheet(
+            header = stringResource(R.string.record_options),
+            buttonText = stringResource(R.string.remove),
+            onRemove = { event(HistoryRemindersContract.Event.DeleteRecord) },
+            onDismiss = { event(HistoryRemindersContract.Event.HideRecordOptions) })
+    }
+    if (state.showRemoveReminderBottomSheet) {
+        ConfirmDeleteModalBottomSheet(
+            header = stringResource(R.string.reminder_options),
+            buttonText = stringResource(R.string.remove),
+            onRemove = { event(HistoryRemindersContract.Event.CancelNextReminder) },
+            onDismiss = { event(HistoryRemindersContract.Event.ShowRemoveReminderBottomSheet(false)) })
+    }
+}

@@ -6,7 +6,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.util.Log
 import com.google.gson.Gson
 import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.domain.repository.DatabaseRepository
@@ -25,7 +24,6 @@ class BootReceiver : BroadcastReceiver() {
 
 
     override fun onReceive(context: Context, intent: Intent) {
-        Log.e("BOOT_RECEIVER", "Received boot completed event")
         val entryPoint =
             EntryPointAccessors.fromApplication(context, NotificationReceiverEntryPoint::class.java)
         databaseRepository = entryPoint.getDatabaseRepository()
@@ -41,7 +39,6 @@ class BootReceiver : BroadcastReceiver() {
                 val soundUri = sound.resId?.toString() ?: sound.uri.orEmpty()
 
                 settings?.let {
-                    Log.e("BOOT_RECEIVER", "Scheduling notification")
                     scheduler.scheduleNextNotification(
                         it.notificationsStart,
                         it.notificationsEnd,
@@ -55,7 +52,6 @@ class BootReceiver : BroadcastReceiver() {
     }
 
     private fun createNotificationChannel(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channelId = "waterpulse_notifications"
             val channelName = "Water Pulse Notifications"
             val importance = NotificationManager.IMPORTANCE_DEFAULT
@@ -65,6 +61,6 @@ class BootReceiver : BroadcastReceiver() {
 
             val notificationManager = context.getSystemService(NotificationManager::class.java)
             notificationManager.createNotificationChannel(channel)
-        }
+
     }
 }

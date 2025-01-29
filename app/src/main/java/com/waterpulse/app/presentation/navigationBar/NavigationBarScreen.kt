@@ -76,7 +76,7 @@ fun NavigationBarScreen(
     onSounds: () -> Unit,
     onGetPro: (String) -> Unit,
     onAboutApp: () -> Unit,
-    onCalculateGoal: (String)->Unit,
+    onHistoryReminders: () -> Unit,
 ) {
     var selectedTabIndex by rememberSaveable {
         mutableIntStateOf(
@@ -91,10 +91,18 @@ fun NavigationBarScreen(
     val navController = rememberNavController()
     Box(modifier = Modifier.fillMaxSize()) {
         NavHost(navController = navController, startDestination = startRoute) {
-            homeScreen(mainActivityViewModel = mainActivityViewModel, onProgressScreen = {onCalculateGoal(it)})
+            homeScreen(
+                mainActivityViewModel = mainActivityViewModel,
+                onHistoryReminders = { onHistoryReminders() },
+                onReminderScreen = {
+                    selectedTabIndex = 1
+                    navController.navigateToReminderScreen()
+                }
+            )
             reminderScreen(onSounds, onHomeScreen = {
                 navController.navigateToHomeScreen()
-            selectedTabIndex = 0})
+                selectedTabIndex = 0
+            })
             profileScreen(
                 mainActivityViewModel,
                 onSetupDailyGoal,
@@ -110,7 +118,7 @@ fun NavigationBarScreen(
                 onHomeScreen = {
                     navController.navigateToHomeScreen()
                     selectedTabIndex = 0
-                }
+                },
             )
         }
 
@@ -130,7 +138,7 @@ fun NavigationBarScreen(
             onProfileScreen = {
                 navController.navigateToProfileScreen()
             },
-            onChangeTabIndex = {selectedTabIndex = it}
+            onChangeTabIndex = { selectedTabIndex = it }
         )
     }
 
@@ -145,7 +153,7 @@ fun BottomNavigation(
     onHomeScreen: () -> Unit,
     onReminderScreen: () -> Unit,
     onProfileScreen: () -> Unit,
-    onChangeTabIndex: (Int)->Unit,
+    onChangeTabIndex: (Int) -> Unit,
 ) {
 
 

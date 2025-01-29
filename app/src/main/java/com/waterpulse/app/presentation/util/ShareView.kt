@@ -32,7 +32,6 @@ class ShareView @JvmOverloads constructor(
     }
 
     fun setDimensions(height: Int, width: Int){
-        Log.e("SET_DIMS", height.toString())
         viewHeight = height
         viewWidth = width
     }

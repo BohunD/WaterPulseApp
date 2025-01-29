@@ -3,7 +3,9 @@ package com.waterpulse.app.presentation.mainActivity
 import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
+import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.nativead.NativeAd
+import com.waterpulse.app.presentation.ads.AdMobBannerAdHelper
 import com.waterpulse.app.presentation.ads.AdMobInterstitialAdHelper
 import com.waterpulse.app.presentation.ads.AdMobNativeAdHelper
 import com.waterpulse.app.presentation.ads.AdMobRewardedAdHelper
@@ -31,6 +33,11 @@ class MainActivityViewModel @Inject constructor(
     private val _isRewardedAdLoaded = MutableStateFlow(false)
     val isRewardedAdLoaded: StateFlow<Boolean> = _isRewardedAdLoaded.asStateFlow()
 
+    private val bannerAdHelper = AdMobBannerAdHelper(context)
+    private val _isBannerAdLoaded = MutableStateFlow(false)
+    val isBannerAdLoaded: StateFlow<Boolean> = _isBannerAdLoaded.asStateFlow()
+    private val _bannerAd = MutableStateFlow<AdView?>(null)
+    val bannerAd: StateFlow<AdView?> = _bannerAd.asStateFlow()
     init {
         loadAllAds()
     }
@@ -39,6 +46,7 @@ class MainActivityViewModel @Inject constructor(
         loadNativeAd()
         loadInterstitialAd()
         loadRewardedAd()
+        loadBannerAd()
     }
 
     private fun loadNativeAd() {
@@ -49,10 +57,8 @@ class MainActivityViewModel @Inject constructor(
     }
 
     private fun loadInterstitialAd() {
-        Log.d("LOAD_AD_INTERSTITIAL", "")
         interstitialAdHelper.loadAd("ca-app-pub-3940256099942544/1033173712") { isLoaded ->
             _isInterstitialLoaded.value = isLoaded
-            Log.d("LOAD_AD_INTERSTITIAL_LOADED", isLoaded.toString())
 
         }
     }
@@ -66,19 +72,22 @@ class MainActivityViewModel @Inject constructor(
     }
 
     fun loadRewardedAd() {
-        Log.d("LOAD_AD_REWARDED", "")
         rewardedAdHelper.loadRewardedAd { isLoaded ->
             _isRewardedAdLoaded.value = isLoaded
         }
     }
 
     fun showRewardedAd(activity: android.app.Activity, onRewarded: (Boolean) -> Unit) {
-        Log.d("LOAD_SHOW_REWARDED", "")
         rewardedAdHelper.showRewardedAd(activity) { wasRewarded ->
-            Log.d("LOAD_SHOW_REWARDE2", "")
-
             onRewarded(wasRewarded)
             loadRewardedAd()
+        }
+    }
+
+    fun loadBannerAd() {
+        val adUnitId = "ca-app-pub-3940256099942544/9214589741"
+        _bannerAd.value = bannerAdHelper.loadBannerAd(adUnitId) {
+            _isBannerAdLoaded.value = true
         }
     }
 }

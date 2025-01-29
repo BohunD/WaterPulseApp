@@ -2,7 +2,6 @@ package com.waterpulse.app.presentation.util
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.util.Log
 import android.view.View
 
 class ImageUtils {
@@ -10,7 +9,6 @@ class ImageUtils {
     companion object{
         fun generateShareImage(view: View, height: Int): Bitmap {
 
-            Log.e("HEIGHT_BITMAP", height.toString())
             val width = view.width
             val b = Bitmap.createBitmap(
                 width,

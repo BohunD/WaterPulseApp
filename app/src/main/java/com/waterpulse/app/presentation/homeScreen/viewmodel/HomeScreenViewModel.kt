@@ -479,7 +479,6 @@ class HomeScreenViewModel @Inject constructor(
     }
 
     private fun showPreviousWeekStatistics() {
-        Log.e("SHOW_PREV", "")
         state.value.currentStatisticsDay?.let { currentDay ->
             val previousWeekDay = currentDay.minusDays(7)
             getRecordsForWeek(previousWeekDay)
@@ -495,7 +494,6 @@ class HomeScreenViewModel @Inject constructor(
     private fun showNextWeekStatistics() {
         state.value.currentStatisticsDay?.let { currentDay ->
             if (!canShowNextWeekStatistics(currentDay)) {
-                Log.e("SHOW_NEXT", "Cannot show statistics for the next week.")
                 return
             }
             val nextWeekDay = currentDay.plusDays(7)
@@ -657,7 +655,8 @@ class HomeScreenViewModel @Inject constructor(
                     copy(showAfterThreeIntakesDialog = true, intakeAfterAd = intake)
                 }
             } else {
-                val formattedDateTime = today.format(dateTimeFormatter)
+                val now = LocalDateTime.now()
+                val formattedDateTime = now.format(dateTimeFormatter)
                 if (state.value.currentSessionSavedIntakes.size == 2) {
                     changeAfterTwoIntakesDialogVisibility(true)
                 }

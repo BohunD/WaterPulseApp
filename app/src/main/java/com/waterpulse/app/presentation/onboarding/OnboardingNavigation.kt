@@ -1,6 +1,5 @@
 package com.waterpulse.app.presentation.onboarding
 
-import android.util.Log
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
@@ -13,7 +12,6 @@ const val ONBOARDING_ROUTE = "onboarding"
 const val PAGE_INDEX = "page_index"
 
 fun NavController.navigateToOnboarding(cardIndex: Int = 0) {
-    Log.e("cardIndex:::",cardIndex.toString())
     navigate(
         "onboarding/$cardIndex"
 

@@ -55,7 +55,6 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
     override fun getNextReminder(): Long {
         val reminder = sharedPreferences.getLong(NEXT_REMINDER_KEY, 0)
         return try {
-            Log.d("GET_SHARED", reminder.toString())
             reminder
         } catch (e: IllegalArgumentException) {
             Log.d("GET_SHARED_CATCh", e.message.toString())
@@ -65,14 +64,12 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
 
     override fun saveGoalAchievedDate(date: String) {
         sharedPreferences.edit().putString(GOAL_ACHIEVED_DATE_KEY, date).apply()
-        Log.d("SAVE_FULL", date)
 
     }
 
     override fun getGoalAchievedDate(): String {
         val date = sharedPreferences.getString(GOAL_ACHIEVED_DATE_KEY, "") ?: ""
         return try {
-            Log.d("GET_FULL", date)
             date
         } catch (e: IllegalArgumentException) {
             ""
@@ -81,13 +78,11 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
 
     override fun saveHalfGoalAchievedDate(date: String) {
         sharedPreferences.edit().putString(HALF_GOAL_ACHIEVED_DATE_KEY, date).apply()
-        Log.d("SAVE_HALF", date)
     }
 
     override fun getHalfGoalAchievedDate(): String {
         val date = sharedPreferences.getString(HALF_GOAL_ACHIEVED_DATE_KEY, "") ?: ""
         return try {
-            Log.d("GET_HALF", date)
             date
         } catch (e: IllegalArgumentException) {
             ""

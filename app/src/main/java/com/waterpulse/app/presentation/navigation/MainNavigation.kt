@@ -8,6 +8,8 @@ import androidx.navigation.compose.NavHost
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.aboutApp.aboutAppScreen
 import com.waterpulse.app.presentation.aboutApp.navigateToAboutAppScreen
+import com.waterpulse.app.presentation.historyReminders.historyRemindersScreen
+import com.waterpulse.app.presentation.historyReminders.navigateToHistoryReminders
 import com.waterpulse.app.presentation.joinPro.joinProScreen
 import com.waterpulse.app.presentation.joinPro.navigateToJoinProScreen
 import com.waterpulse.app.presentation.login.loginScreen
@@ -127,7 +129,7 @@ fun MainNavigation(
             },
             onGetPro = { navController.navigateToJoinProScreen(it) },
             onAboutApp = { navController.navigateToAboutAppScreen() },
-            onCalculateDailyGoal = {navController.navigateToCalculatingGoal(it)}
+            onHistoryReminders = {navController.navigateToHistoryReminders()}
         )
         aboutAppScreen { navController.popBackStack() }
         profileSettingsScreen(onBackButton = {
@@ -142,9 +144,9 @@ fun MainNavigation(
             onSetupDailyGoal = { navController.navigateToCalculatingGoal(text = context.getString(R.string.calculating_your_daily_goal)) },
             onLogin = {navController.navigateToLogin()},
             onOnboarding = {
-                Log.e("cardIndex1", "")
                 navController.navigateToOnboarding(4)
             }
         )
+        historyRemindersScreen(mainActivityViewModel = mainActivityViewModel, onBack = {navController.popBackStack()})
     }
 }

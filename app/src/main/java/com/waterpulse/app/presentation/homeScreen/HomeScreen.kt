@@ -102,7 +102,8 @@ import java.time.LocalDateTime
 @Composable
 fun HomeScreen(
     mainViewModel: MainActivityViewModel,
-    onProgressScreen: (String) -> Unit,
+    onHistoryReminders: ()->Unit,
+    onReminderScreen: () -> Unit
 ) {
 
     val viewModel: HomeScreenViewModel = hiltViewModel()
@@ -182,7 +183,7 @@ fun HomeScreen(
             onDismiss = { event(Event.SetFullGoalAchievedVisibility(false)) }) {
             val shareView = ShareView(context, null, 0)
             shareView.setContent {
-               DailyGoalAchievedDialogView(
+                DailyGoalAchievedDialogView(
                     isFull = true,
                     currentVolume = state.currentIntake.replace(" ", ""),
                     goalVolume = state.goalIntake.replace(" ", "")
@@ -280,6 +281,10 @@ fun HomeScreen(
                 isRewardedAdLoaded = isRewardedAdLoaded,
                 onSelectPeriod = {
                     selectedPeriod = it
+                },
+                onHistoryReminders = onHistoryReminders,
+                onReminderScreen = {
+                    onReminderScreen()
                 }
             )
         },
@@ -475,6 +480,8 @@ private fun BottomSheetContent(
     event: (Event) -> Unit,
     isRewardedAdLoaded: Boolean,
     onSelectPeriod: (String) -> Unit,
+    onHistoryReminders: () -> Unit,
+    onReminderScreen: ()->Unit
 ) {
     val context = LocalContext.current
 
@@ -493,7 +500,13 @@ private fun BottomSheetContent(
             } else {
                 HistorySectionWithContent(state, onDotsClicked = {
                     event(Event.ShowRecordOptions(it))
-                }, onReminderDotsClicked = { event(Event.ShowRemoveReminderBottomSheet(true)) })
+                }, onReminderDotsClicked = { event(Event.ShowRemoveReminderBottomSheet(true)) },
+                    onShowAllClicked = {
+                        onHistoryReminders()
+                    },
+                    onTurnOnNotificationsClicked = {
+                        onReminderScreen()
+                    })
             }
         }
 

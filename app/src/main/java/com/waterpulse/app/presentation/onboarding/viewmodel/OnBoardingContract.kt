@@ -11,7 +11,7 @@ interface OnBoardingContract {
         val notificationsEnabled: Boolean = false,
         val permissionChecked: Boolean = false,
         val welcomeAdShowed: Boolean = false,
-        val isProUser: Boolean = false
+        val isProUser: Boolean? = null
     )
 
     sealed interface Event {

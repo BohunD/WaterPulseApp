@@ -49,6 +49,7 @@ interface HomeScreenContract {
         val totalDrankPeriodInterval: String = "",
         val showSalesDialog: Boolean = false,
         val trialAvailable: Boolean = true,
+        val showGetMoreInsights: Boolean = false,
 
     )
 
@@ -82,6 +83,7 @@ interface HomeScreenContract {
         data object SetDoNotShowAfterTwoIntakesDialog: Event
         data object SetAfterThreeIntakesAdShown: Event
         data class ChangeSalesDialogVisibility(val visible: Boolean): Event
+        data class ChangeGetMoreInsightsVisibility(val visible: Boolean): Event
     }
 
     sealed interface Effect {

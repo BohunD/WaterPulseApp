@@ -50,6 +50,10 @@ private const val YEARLY = "Yearly"
 
 private const val ALL = "All"
 
+private const val DAYS_TRIAL = 7
+
+private const val INTAKES_BEFORE_DIALOG = 3
+
 @HiltViewModel
 class HomeScreenViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
@@ -197,6 +201,10 @@ class HomeScreenViewModel @Inject constructor(
         is HomeScreenContract.Event.ChangeSalesDialogVisibility -> {
             changeSalesDialogVisibility(event.visible)
         }
+
+        is HomeScreenContract.Event.ChangeGetMoreInsightsVisibility -> {
+            changeGetMoreInsightsVisibility(event.visible)
+        }
     }
 
     private fun changeAfterTwoIntakesDialogVisibility(visible: Boolean) {
@@ -208,10 +216,23 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
+
     init {
         updateDefaultIntake()
         updateUiState { copy(currentStatisticsDay = LocalDateTime.now()) }
         getTotalDrank(DAILY)
+    }
+
+    private fun changeGetMoreInsightsVisibility(visible: Boolean) {
+        if (visible) {
+            val date = dateTimeFormatter.format(today)
+            sharedPreferencesRepository.saveGetMoreInsightsShownDate(date)
+        }
+        updateUiState {
+            copy(
+                showGetMoreInsights = visible
+            )
+        }
     }
 
     private fun changeSalesDialogVisibility(visible: Boolean) {
@@ -232,7 +253,7 @@ class HomeScreenViewModel @Inject constructor(
                     updateUiState {
                         copy(showSalesDialog = true)
                     }
-                }else{
+                } else {
                     updateUiState {
                         copy(showSalesDialog = false)
                     }
@@ -300,10 +321,10 @@ class HomeScreenViewModel @Inject constructor(
     }
 
     private suspend fun getQuarterlyDrank(): Int {
-        val quarter = (today.monthValue - 1) / 3 + 1
+        val quarter = (today.monthValue - 1) / DAYS_TRIAL + 1
         val year = today.year
 
-        val startOfQuarter = LocalDate.of(year, (quarter - 1) * 3 + 1, 1)
+        val startOfQuarter = LocalDate.of(year, (quarter - 1) * DAYS_TRIAL + 1, 1)
         val endOfQuarter = startOfQuarter.plusMonths(2)
             .withDayOfMonth(startOfQuarter.plusMonths(2).lengthOfMonth())
         updateUiState {
@@ -411,6 +432,8 @@ class HomeScreenViewModel @Inject constructor(
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
             val trialEndDateStr = sharedPreferencesRepository.getTrialEndDate()
+            val getMoreInsightsShownDateStr =
+                sharedPreferencesRepository.getGetMoreInsightsShownDate()
             try {
                 val user = userDeferred.await()
                 val allRecords = recordsDeferred.await()
@@ -466,9 +489,20 @@ class HomeScreenViewModel @Inject constructor(
                     )
                 }
 
+                if (getMoreInsightsShownDateStr.isNotEmpty()) {
+                    val getMoreInsightsShownDate = LocalDateTime.parse(getMoreInsightsShownDateStr, dateTimeFormatter)
+                    val sevenDaysAgo = LocalDateTime.now().minusDays(7)
+
+                    if (getMoreInsightsShownDate.isBefore(sevenDaysAgo)) {
+                        changeGetMoreInsightsVisibility(visible = true)
+                    }
+                } else {
+                    changeGetMoreInsightsVisibility(visible = true)
+                }
+
                 if (trialEndDateStr.isNotEmpty() && user?.subscriptionType != SubscriptionType.PAID) {
                     val trialEndDate = LocalDateTime.parse(trialEndDateStr, dateTimeFormatter)
-                    if (trialEndDate.plusDays(3).isAfter(today)) {
+                    if (trialEndDate.plusDays(DAYS_TRIAL.toLong()).isAfter(today)) {
                         user?.let { databaseRepository.updateUser(it.copy(subscriptionType = SubscriptionType.TRIAL)) }
                     } else {
                         user?.let { databaseRepository.updateUser(it.copy(subscriptionType = SubscriptionType.FREE)) }
@@ -705,7 +739,7 @@ class HomeScreenViewModel @Inject constructor(
 
     private fun saveRecord(intake: Int) {
         if (intake != 0) {
-            if ((state.value.currentSessionSavedIntakes.size >= 3) && !state.value.afterThreeIntakesAdShown) {
+            if ((state.value.currentSessionSavedIntakes.size >= INTAKES_BEFORE_DIALOG) && !state.value.afterThreeIntakesAdShown && !state.value.isProUser) {
                 updateUiState {
                     copy(showAfterThreeIntakesDialog = true, intakeAfterAd = intake)
                 }
@@ -720,7 +754,8 @@ class HomeScreenViewModel @Inject constructor(
                     val currentInterval =
                         databaseRepository.getAppSettings()?.notificationsIntervalMillis
                     val nowDate = LocalDateTime.now()
-                    val nowMillis = nowDate.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    val nowMillis =
+                        nowDate.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
                     val cancelRule = currentInterval?.div(4)
                     cancelRule?.let {
                         if (nextReminderTimeMillis - nowMillis <= cancelRule) {

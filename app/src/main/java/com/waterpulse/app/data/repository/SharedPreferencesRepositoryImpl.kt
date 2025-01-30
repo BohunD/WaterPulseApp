@@ -22,6 +22,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val DO_NOT_SHOW_AFTER_TWO_INTAKES_DIALOG_KEY =
             "do_not_show_after_2_dialogs_key"
         private const val SALES_DIALOG_SHOWN_DATE = "sales_dialog_shown_date"
+        private const val GET_MORE_INSIGHTS_SHOWN_DATE_KEY = "get_more_insights_shown_date"
 
         private const val APP_THEME_AUTO = -1
     }
@@ -158,6 +159,20 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
 
     override fun getSalesDialogShownDate(): String {
         val date = sharedPreferences.getString(SALES_DIALOG_SHOWN_DATE, "")
+        return try {
+            date ?: ""
+        } catch (e: IllegalArgumentException) {
+            ""
+        }
+    }
+
+    override fun saveGetMoreInsightsShownDate(date: String) {
+        sharedPreferences.edit().putString(GET_MORE_INSIGHTS_SHOWN_DATE_KEY, date)
+            .apply()
+    }
+
+    override fun getGetMoreInsightsShownDate(): String {
+        val date = sharedPreferences.getString(GET_MORE_INSIGHTS_SHOWN_DATE_KEY, "")
         return try {
             date ?: ""
         } catch (e: IllegalArgumentException) {

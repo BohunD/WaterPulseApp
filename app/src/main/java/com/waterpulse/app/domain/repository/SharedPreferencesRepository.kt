@@ -44,4 +44,8 @@ interface SharedPreferencesRepository {
     fun saveSalesDialogShownDate(date: String)
 
     fun getSalesDialogShownDate(): String
+
+    fun saveGetMoreInsightsShownDate(date: String)
+
+    fun getGetMoreInsightsShownDate(): String
 }

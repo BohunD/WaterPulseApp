@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onPlaced
@@ -103,9 +104,9 @@ import java.time.LocalDateTime
 @Composable
 fun HomeScreen(
     mainViewModel: MainActivityViewModel,
-    onHistoryReminders: ()->Unit,
+    onHistoryReminders: () -> Unit,
     onReminderScreen: () -> Unit,
-    onGetPro: ()->Unit
+    onGetPro: () -> Unit,
 ) {
 
     val viewModel: HomeScreenViewModel = hiltViewModel()
@@ -131,9 +132,9 @@ fun HomeScreen(
 
     LaunchedEffect(Unit) {
         event(Event.GetInfoFromDB)
-        if(!state.isProUser){
+        if (!state.isProUser) {
             event(Event.ChangeSalesDialogVisibility(true))
-            }
+        }
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -311,10 +312,10 @@ fun HomeScreen(
         },
     ) {
     }
-    if(state.showSalesDialog){
+    if (state.showSalesDialog) {
         ShowRandomProDialog(
             randomizeButtonText = state.trialAvailable,
-            onDismiss = {event(Event.ChangeSalesDialogVisibility(false))},
+            onDismiss = { event(Event.ChangeSalesDialogVisibility(false)) },
             onGetPro = {
                 onGetPro()
                 event(Event.ChangeSalesDialogVisibility(false))
@@ -497,7 +498,7 @@ private fun BottomSheetContent(
     isRewardedAdLoaded: Boolean,
     onSelectPeriod: (String) -> Unit,
     onHistoryReminders: () -> Unit,
-    onReminderScreen: ()->Unit
+    onReminderScreen: () -> Unit,
 ) {
     val context = LocalContext.current
 
@@ -540,44 +541,51 @@ private fun BottomSheetContent(
                 stringResource(R.string.this_week)
             } else extractDayAndMonth(state.startAndEndOfWeek?.first) +
                     "-" + extractDayAndMonth(state.startAndEndOfWeek?.second)
-            StatisticsChart(
-                mainViewModel = mainViewModel,
-                isRewardedAdLoaded = isRewardedAdLoaded,
-                isProUser = state.isProUser,
-                headerText = headerText,
-                averageVolume = formatToShortNumber(state.averageWeekVolume, 2),
-                statistics = state.weekStatisticsList.map {
-                    Pair(
-                        it.first,
-                        formatToShortNumber(it.second, 1)
-                    )
-                },
-                dailyGoal = state.goalIntake,
-                nextButtonEnabled = state.nextWeekBtnEnabled,
-                showDataStoredDeeply = state.showDataStoredDeeply,
-                onBackBtnClicked = {
-                    if (state.availableWeeks.contains(headerText) && state.availableWeeks.indexOf(
-                            headerText
-                        ) != state.availableWeeks.size - 1
-                    ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                StatisticsChart(
+                    mainViewModel = mainViewModel,
+                    isRewardedAdLoaded = isRewardedAdLoaded,
+                    isProUser = state.isProUser,
+                    headerText = headerText,
+                    averageVolume = formatToShortNumber(state.averageWeekVolume, 2),
+                    statistics = state.weekStatisticsList.map {
+                        Pair(
+                            it.first,
+                            formatToShortNumber(it.second, 1)
+                        )
+                    },
+                    dailyGoal = state.goalIntake,
+                    nextButtonEnabled = state.nextWeekBtnEnabled,
+                    showDataStoredDeeply = state.showDataStoredDeeply,
+                    onBackBtnClicked = {
+                        if (state.availableWeeks.contains(headerText) && state.availableWeeks.indexOf(
+                                headerText
+                            ) != state.availableWeeks.size - 1
+                        ) {
+                            event(Event.ShowPreviousWeekStatistics)
+                            event(Event.ChangeDataStoredDeeplyVisibility(false))
+                        } else {
+                            event(Event.ChangeDataStoredDeeplyVisibility(!state.showDataStoredDeeply))
+                        }
+                        event(Event.ChangeGetMoreInsightsVisibility(false))
+                    },
+
+                    onNextBtnClicked = {
+                        if (!state.showDataStoredDeeply)
+                            event(Event.ShowNextWeekStatistics)
+                        event(Event.ChangeDataStoredDeeplyVisibility(false))
+                    },
+                    onContinueFromDataStoredDeeply = {
                         event(Event.ShowPreviousWeekStatistics)
                         event(Event.ChangeDataStoredDeeplyVisibility(false))
-                    } else {
-                        event(Event.ChangeDataStoredDeeplyVisibility(!state.showDataStoredDeeply))
+                    },
+                    addAvailableWeek = { event(Event.AddAvailableWeek(it)) }
+                )
+                if(state.showGetMoreInsights)
+                    GetMoreInsightsTooltip(){
+                        event(Event.ChangeGetMoreInsightsVisibility(false))
                     }
-                },
-
-                onNextBtnClicked = {
-                    if (!state.showDataStoredDeeply)
-                        event(Event.ShowNextWeekStatistics)
-                    event(Event.ChangeDataStoredDeeplyVisibility(false))
-                },
-                onContinueFromDataStoredDeeply = {
-                    event(Event.ShowPreviousWeekStatistics)
-                    event(Event.ChangeDataStoredDeeplyVisibility(false))
-                },
-                addAvailableWeek = { event(Event.AddAvailableWeek(it)) }
-            )
+            }
         }
 
         Spacer(modifier = Modifier.size(8.dp))
@@ -647,6 +655,76 @@ private fun BottomSheetContent(
         }
         Spacer(modifier = Modifier.height(bottomBarHeight + 116.dp))
 
+    }
+}
+
+@Composable
+private fun GetMoreInsightsTooltip(onClose: ()->Unit) {
+    Box(
+        modifier = Modifier
+            .padding(top = 62.dp, start = 10.dp)
+    ) {
+        Box(
+            Modifier.padding(4.dp)
+        ) {
+
+            Column(
+                modifier = Modifier
+                    .padding(top = 12.dp)
+                    .shadow(
+                        elevation = 24.dp,
+                        ambientColor = colorResource(R.color.black),
+                        spotColor = colorResource(R.color.black)
+                    )
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colorResource(R.color.PrimaryColorPrimary))
+                    .padding(start = 13.dp, top = 13.dp, bottom = 13.dp, end = 9.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.get_more_insights),
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(700),
+                            color = colorResource(R.color.white),
+                        )
+                    )
+                    Spacer(Modifier.width(50.dp))
+                    Icon(
+                        painter = painterResource(R.drawable.ic_close_rounded_bold),
+                        contentDescription = null,
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(24.dp).clickable {
+                            onClose()
+                        }.padding(1.dp)
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(R.string.review_your_water_consumption_for_previous_period),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(400),
+                        color = colorResource(R.color.white),
+                    )
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .padding(top = 6.dp, start = 26.dp)
+                    .size(14.dp)
+                    .rotate(45f)
+                    .clip(
+                        RoundedCornerShape(2.dp)
+                    )
+                    .background(colorResource(R.color.PrimaryColorPrimary))
+            )
+
+        }
     }
 }
 

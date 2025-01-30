@@ -17,6 +17,8 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
+private const val DAYS_TRIAL = 7L
+
 @HiltViewModel
 class JoinProViewModel @Inject constructor(
     @ApplicationContext val context: Context,
@@ -49,7 +51,7 @@ class JoinProViewModel @Inject constructor(
     }
 
     private fun tryTrial(onComplete: ()->Unit){
-        val formattedDateTime = todayDateTime.plusDays(3).format(dateTimeFormatter)
+        val formattedDateTime = todayDateTime.plusDays(DAYS_TRIAL).format(dateTimeFormatter)
         sharedPreferencesRepository.saveTrialEndDate(formattedDateTime)
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()

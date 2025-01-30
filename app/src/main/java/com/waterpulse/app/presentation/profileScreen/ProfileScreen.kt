@@ -156,7 +156,7 @@ fun ProfileScreen(
         if(state.loggedIn == false) {
             Spacer(modifier = Modifier.size(16.dp))
         }
-        if (state.user?.subscriptionType != SubscriptionType.PAID) {
+        if (state.user?.subscriptionType != SubscriptionType.PAID && state.user?.subscriptionType!=SubscriptionType.TRIAL) {
             GetProButton {
                 onGetPro()
             }

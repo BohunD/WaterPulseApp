@@ -2,9 +2,11 @@ package com.waterpulse.app.presentation.mainActivity
 
 import android.content.Context
 import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.ViewModel
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.nativead.NativeAd
+import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import com.waterpulse.app.presentation.ads.AdMobBannerAdHelper
 import com.waterpulse.app.presentation.ads.AdMobInterstitialAdHelper
 import com.waterpulse.app.presentation.ads.AdMobNativeAdHelper
@@ -19,6 +21,7 @@ import javax.inject.Inject
 @HiltViewModel
 class MainActivityViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val sharedPreferencesRepository: SharedPreferencesRepository
 ) : ViewModel() {
 
     private val _nativeAd = MutableStateFlow<NativeAd?>(null)
@@ -43,10 +46,16 @@ class MainActivityViewModel @Inject constructor(
     }
 
     private fun loadAllAds() {
+        changeAppTheme()
         loadNativeAd()
         loadInterstitialAd()
         loadRewardedAd()
         loadBannerAd()
+    }
+
+    private fun changeAppTheme() {
+        val mode = sharedPreferencesRepository.getAppTheme()
+        AppCompatDelegate.setDefaultNightMode(mode)
     }
 
     private fun loadNativeAd() {

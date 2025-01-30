@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -92,7 +93,8 @@ fun OnboardingScreen(
             event(OnBoardingContract.Event.CheckIfUserIsGuestOrLoggedIn)
         }
         var showContent by remember { mutableStateOf(false) }
-        LaunchedEffect(interstitialLoaded) {
+        LaunchedEffect(state.isProUser, interstitialLoaded) {
+            Log.d("IS_PRO", "${state.isProUser}")
             val isLoaded = withTimeoutOrNull(5000) {
                 while (!interstitialLoaded) {
                     delay(100)
@@ -100,7 +102,7 @@ fun OnboardingScreen(
                 true
             } ?: false
 
-            if (isLoaded && !state.welcomeAdShowed && !state.isProUser) {
+            if (isLoaded && !state.welcomeAdShowed && state.isProUser == false) {
                 mainActivityViewModel.showInterstitialAd(activity) {
                     showContent = true
                     event(OnBoardingContract.Event.SetWelcomeAdShowed(true))
@@ -165,7 +167,7 @@ fun OnboardingScreen(
 
 
         OnboardingContent(pageIndex, list, onGetPro, onSkip = {
-            if (interstitialLoaded && !state.isProUser) {
+            if (interstitialLoaded && state.isProUser == false) {
                 mainActivityViewModel.showInterstitialAd(activity) {
                     onSkip()
                 }

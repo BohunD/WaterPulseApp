@@ -136,12 +136,14 @@ class OnboardingViewModel @Inject constructor(
             if (user != null) {
                 databaseRepository.addUser(user)
             }
-            if(!state.value.isProUser && isProUser){
+            if(state.value.isProUser==false && isProUser){
                 updateUiState { copy(isProUser = true) }
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
+
+
 
 }

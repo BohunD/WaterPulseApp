@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -54,6 +55,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -237,21 +239,21 @@ fun JoinProScreen(
         Spacer(modifier = Modifier.weight(16f))
         PlanItem(
             header = stringResource(R.string.monthly),
-            mainText = stringResource(R.string._1_99),
+            mainText = stringResource(R.string._2_99),
             mainTextSecond = stringResource(R.string.month),
             mainTextSecondSize = 16.sp,
-            secondaryText = stringResource(R.string.then_2_99_per_month_cancel_anytime)
+            secondaryText = stringResource(R.string.renews_monthly_cancel_anytime),
         ) {
             subscriptionManager?.purchaseSubscription("monthly_plan_id")
         }
         Spacer(modifier = Modifier.weight(8f))
         PlanItem(
             header = stringResource(R.string._6_months),
-            headerLabel = stringResource(R.string._1_month_free),
+            headerLabel = stringResource(R.string.save_44),
             mainText = stringResource(R.string._9_99),
-            mainTextSecond = stringResource(R.string.month),
+            mainTextSecond = stringResource(R.string._6_month),
             mainTextSecondSize = 16.sp,
-            secondaryText = stringResource(R.string.then_9_99_per_6_months_cancel_anytime),
+            secondaryText = stringResource(R.string._1_66_per_months_cancel_anytime),
         ) {
             subscriptionManager?.purchaseSubscription("6_months_plan_id")
         }
@@ -259,7 +261,7 @@ fun JoinProScreen(
         PlanItem(
             header = stringResource(R.string.lifetime),
             mainText = stringResource(R.string._29_99),
-            mainTextSecond = stringResource(R.string._39_99),
+            mainTextSecond = stringResource(R.string._59_99),
             isMainTextSecondCrossed = true,
             mainTextSecondSize = 14.sp,
             secondaryText = stringResource(R.string.one_time_payment),
@@ -332,7 +334,7 @@ fun JoinProScreen(
 
         Spacer(Modifier.weight(16f))
         Text(
-            text = stringResource(R.string.then_1_99_per_month_cancel_anytime),
+            text = stringResource(R.string.then_2_99_per_month_cancel_anytime),
             style = TextStyle(
                 fontSize = 12.sp,
                 lineHeight = 24.sp,
@@ -344,14 +346,15 @@ fun JoinProScreen(
         Spacer(Modifier.weight(28f))
         Row(
             modifier = Modifier
-                .padding(horizontal = 40.dp)
+                .padding(horizontal = 20.dp)
                 .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
                 text = stringResource(R.string.terms_of_use),
                 modifier = Modifier
-                    .weight(1f)
+                    //.weight(1f)
                     .height(24.dp)
                     .clickable {
                         val intent = Intent(
@@ -378,7 +381,7 @@ fun JoinProScreen(
             Text(
                 text = stringResource(R.string.privacy_policy),
                 modifier = Modifier
-                    .weight(1f)
+                   // .weight(1f)
                     .height(24.dp)
                     .clickable {
                         val intent = Intent(
@@ -403,9 +406,9 @@ fun JoinProScreen(
                 modifier = Modifier.height(24.dp)
             )
             Text(
-                text = stringResource(R.string.restore),
+                text = stringResource(R.string.manage_subscription),
                 modifier = Modifier
-                    .weight(1f)
+                    //.weight(1f)
                     .height(24.dp)
                     .clickable { }
                     .wrapContentHeight(align = Alignment.CenterVertically),
@@ -417,6 +420,7 @@ fun JoinProScreen(
                     color = colorResource(R.color.ThemeRelatedSecondary),
                     textAlign = TextAlign.Center,
                 ),
+                overflow = TextOverflow.Ellipsis
             )
 
         }

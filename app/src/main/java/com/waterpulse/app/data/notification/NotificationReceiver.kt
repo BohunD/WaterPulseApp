@@ -72,98 +72,108 @@ class NotificationReceiver : BroadcastReceiver {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val userInfo = databaseRepository.getUser()
-                val isProUser = userInfo?.subscriptionType == SubscriptionType.PAID || userInfo?.subscriptionType == SubscriptionType.TRIAL
-                val dailyGoal = userInfo?.dailyGoal
-
-                val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-                val allRecords =
-                    async(Dispatchers.IO) { databaseRepository.getAllRecords() }.await()
-                val today = LocalDateTime.now()
-                val todayRecords = allRecords?.filter { record ->
-                    try {
-                        val recordDate = LocalDateTime.parse(record.dateTime, formatter)
-                        recordDate.year == today.year &&
-                                recordDate.month == today.month &&
-                                recordDate.dayOfMonth == today.dayOfMonth
-                    } catch (e: DateTimeParseException) {
-                        e.printStackTrace()
-                        false
+                val appSettings = databaseRepository.getAppSettings()
+                val notificationsEnabled = appSettings?.notificationsEnabled
+                if(notificationsEnabled == true) {
+                    val isProUser =
+                        userInfo?.subscriptionType == SubscriptionType.PAID || userInfo?.subscriptionType == SubscriptionType.TRIAL
+                    val dailyGoal = userInfo?.dailyGoal
+                    val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+                    val allRecords =
+                        async(Dispatchers.IO) { databaseRepository.getAllRecords() }.await()
+                    val today = LocalDateTime.now()
+                    val todayRecords = allRecords?.filter { record ->
+                        try {
+                            val recordDate = LocalDateTime.parse(record.dateTime, formatter)
+                            recordDate.year == today.year &&
+                                    recordDate.month == today.month &&
+                                    recordDate.dayOfMonth == today.dayOfMonth
+                        } catch (e: DateTimeParseException) {
+                            e.printStackTrace()
+                            false
+                        }
+                    }?.sortedByDescending { record ->
+                        LocalDateTime.parse(record.dateTime, formatter)
                     }
-                }?.sortedByDescending { record ->
-                    LocalDateTime.parse(record.dateTime, formatter)
-                }
-                val currentIntake = todayRecords?.sumOf { it.volume } ?: 0
-                val percentage = if (dailyGoal != null && dailyGoal > 0) {
-                    (currentIntake.toFloat() / dailyGoal.toFloat()) * 100
-                } else {
-                    0f
-                }
-                val defaultVolume = sharedPreferencesRepository.getDefaultWaterVolume()
-
-
-                withContext(Dispatchers.Main) {
-                    val message = intent.getStringExtra(MESSAGE) ?: "It's time to drink water"
-                    val soundUri = intent.getStringExtra(SOUND_URI)
-                    val startTime = intent.getStringExtra(START_TIME) ?: "08:00"
-                    val endTime = intent.getStringExtra(END_TIME) ?: "19:00"
-                    val intervalMillis = intent.getLongExtra(INTERVAL_MILLIS, 3600000)
-                    val isWithinRange = intent.getBooleanExtra(IS_WITHIN_RANGE, false)
-
-                    val mlLeft = dailyGoal?.minus(currentIntake)
-                    val mlLeftStr = if (mlLeft != null && mlLeft > 0) mlLeft.toString() else "0"
-                    val glassesLeft =
-                        if (mlLeft != null && mlLeft > 0) (mlLeft / defaultVolume).toString() else "0"
-                    var customLayout: RemoteViews?=null
-                    val customSmallLayout =
-                        RemoteViews(context.packageName, R.layout.notification_small_layout)
-                    if(isProUser) {
-                        customLayout =
-                            RemoteViews(context.packageName, R.layout.notification_custom_layout)
-                        customLayout.setTextViewText(
-                            R.id.water_percentage_text,
-                            "${percentage.toInt()}%"
-                        )
-                        customLayout.setTextViewText(R.id.tv_daily_goal, "/${dailyGoal} mL")
-                        customLayout.setTextViewText(R.id.tv_current_intake, "${currentIntake} mL")
-                        customLayout.setTextViewText(R.id.tv_ml_left, "$mlLeftStr mL left")
-                        customLayout.setTextViewText(R.id.glasses_number, " $glassesLeft")
-                        customLayout.setImageViewResource(
-                            R.id.iv_progress,
-                            getProgressImage(percentage)
-                        )
+                    val currentIntake = todayRecords?.sumOf { it.volume } ?: 0
+                    val percentage = if (dailyGoal != null && dailyGoal > 0) {
+                        (currentIntake.toFloat() / dailyGoal.toFloat()) * 100
+                    } else {
+                        0f
                     }
-                    /*val addWaterIntent = Intent(context, AddWaterReceiver::class.java).apply {
+                    val defaultVolume = sharedPreferencesRepository.getDefaultWaterVolume()
+
+
+                    withContext(Dispatchers.Main) {
+                        val message = intent.getStringExtra(MESSAGE) ?: "It's time to drink water"
+                        val soundUri = intent.getStringExtra(SOUND_URI)
+                        val startTime = intent.getStringExtra(START_TIME) ?: "08:00"
+                        val endTime = intent.getStringExtra(END_TIME) ?: "19:00"
+                        val intervalMillis = intent.getLongExtra(INTERVAL_MILLIS, 3600000)
+                        val isWithinRange = intent.getBooleanExtra(IS_WITHIN_RANGE, false)
+
+                        val mlLeft = dailyGoal?.minus(currentIntake)
+                        val mlLeftStr = if (mlLeft != null && mlLeft > 0) mlLeft.toString() else "0"
+                        val glassesLeft =
+                            if (mlLeft != null && mlLeft > 0) (mlLeft / defaultVolume).toString() else "0"
+                        var customLayout: RemoteViews? = null
+                        val customSmallLayout =
+                            RemoteViews(context.packageName, R.layout.notification_small_layout)
+                        if (isProUser) {
+                            customLayout =
+                                RemoteViews(
+                                    context.packageName,
+                                    R.layout.notification_custom_layout
+                                )
+                            customLayout.setTextViewText(
+                                R.id.water_percentage_text,
+                                "${percentage.toInt()}%"
+                            )
+                            customLayout.setTextViewText(R.id.tv_daily_goal, "/${dailyGoal} mL")
+                            customLayout.setTextViewText(
+                                R.id.tv_current_intake,
+                                "${currentIntake} mL"
+                            )
+                            customLayout.setTextViewText(R.id.tv_ml_left, "$mlLeftStr mL left")
+                            customLayout.setTextViewText(R.id.glasses_number, " $glassesLeft")
+                            customLayout.setImageViewResource(
+                                R.id.iv_progress,
+                                getProgressImage(percentage)
+                            )
+                        }
+                        /*val addWaterIntent = Intent(context, AddWaterReceiver::class.java).apply {
                         putExtra(WATER_VOLUME, defaultVolume)
                         putExtra(NOTIFICATION_ID, 1)
                     }*/
 
-                    /* val addWaterPendingIntent = PendingIntent.getBroadcast(
+                        /* val addWaterPendingIntent = PendingIntent.getBroadcast(
                          context,
                          0,
                          addWaterIntent,
                          PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
                      )
  */
-                    //customLayout.setOnClickPendingIntent(R.id.btn_add_intake, openAppPendingIntent)
+                        //customLayout.setOnClickPendingIntent(R.id.btn_add_intake, openAppPendingIntent)
 
 
-                    if (isWithinRange) {
-                        prepareNotification(
-                            context,
-                            customSmallLayout,
-                            customLayout,
-                            soundUri
+                        if (isWithinRange) {
+                            prepareNotification(
+                                context,
+                                customSmallLayout,
+                                customLayout,
+                                soundUri
+                            )
+                        }
+
+                        val scheduler = NotificationScheduler(context)
+                        scheduler.scheduleNextNotification(
+                            startTime,
+                            endTime,
+                            intervalMillis,
+                            message,
+                            soundUri ?: ""
                         )
                     }
-
-                    val scheduler = NotificationScheduler(context)
-                    scheduler.scheduleNextNotification(
-                        startTime,
-                        endTime,
-                        intervalMillis,
-                        message,
-                        soundUri ?: ""
-                    )
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error fetching user data: ${e.message}")
@@ -206,7 +216,7 @@ class NotificationReceiver : BroadcastReceiver {
             //.setDeleteIntent(dismissPendingIntent)
             .build()
 
-        notificationManager.notify(System.currentTimeMillis().toInt(), notification)
+        notificationManager.notify(1, notification)
     }
 
     private fun getOrCreateChannel(context: Context, soundUri: String?): String {

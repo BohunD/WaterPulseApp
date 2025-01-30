@@ -240,5 +240,6 @@
     <string name="manage_subscription">Manage Subscription</string>
     <string name="get_more_insights">Get more insights</string>
     <string name="review_your_water_consumption_for_previous_period">Review your Water Consumption\nfor previous period.</string>
+    <string name="updating_the_database">Updating the database...</string>
 
 </resources>

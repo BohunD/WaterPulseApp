@@ -1,13 +1,6 @@
 package com.waterpulse.app.presentation.onboarding
 
-import android.Manifest
 import android.app.Activity
-import android.content.pm.PackageManager
-import android.os.Build
-import android.util.Log
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,7 +26,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -56,118 +48,29 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
-import com.waterpulse.app.presentation.common.Loader
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.onboarding.util.Constants
 import com.waterpulse.app.presentation.onboarding.util.OnboardingPagerItem
-import com.waterpulse.app.presentation.onboarding.viewmodel.OnBoardingContract
-import com.waterpulse.app.presentation.onboarding.viewmodel.OnboardingViewModel
 import com.waterpulse.app.presentation.onboarding.views.PagerIndicator
-import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
-import com.waterpulse.app.ui.mvi.use
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
 @Composable
 fun OnboardingScreen(
     pageIndex: Int,
     mainActivityViewModel: MainActivityViewModel,
-    onGetPro: () -> Unit, onSkip: () -> Unit, onNavigationBarScreen: () -> Unit,
-    onEnterNameScreen: () -> Unit, onEnterAgeScreen: () -> Unit,
-    onEnterWeightScreen: () -> Unit, onEnterDailyGoalScreen: () -> Unit,
+    onGetPro: () -> Unit, onSkip: () -> Unit,
 ) {
 
     val context = LocalContext.current
     val activity = context as Activity
     val list = Constants.getOnboardingItems(context)
-    val viewModel: OnboardingViewModel = hiltViewModel()
-    val (state, event, effect) = use(viewModel)
+
     val interstitialLoaded by mainActivityViewModel.isInterstitialLoaded.collectAsState()
     if (pageIndex == 0) {
-        LaunchedEffect(Unit) {
-            event(OnBoardingContract.Event.CheckIfUserIsGuestOrLoggedIn)
-        }
-        var showContent by remember { mutableStateOf(false) }
-        LaunchedEffect(state.isProUser, interstitialLoaded) {
-            Log.d("IS_PRO", "${state.isProUser}")
-            val isLoaded = withTimeoutOrNull(5000) {
-                while (!interstitialLoaded) {
-                    delay(100)
-                }
-                true
-            } ?: false
-
-            if (isLoaded && !state.welcomeAdShowed && state.isProUser == false) {
-                mainActivityViewModel.showInterstitialAd(activity) {
-                    showContent = true
-                    event(OnBoardingContract.Event.SetWelcomeAdShowed(true))
-                }
-            } else {
-                showContent = true
-                event(OnBoardingContract.Event.SetWelcomeAdShowed(true))
-            }
-        }
-        val requestPermissionLauncher = rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.RequestPermission(),
-            onResult = { isGranted ->
-                if (isGranted) {
-                    event(OnBoardingContract.Event.EnableNotifications(true))
-                } else {
-                    event(OnBoardingContract.Event.EnableNotifications(false))
-                    Toast.makeText(
-                        context,
-                        "Permission denied for notifications",
-                        Toast.LENGTH_SHORT
-                    )
-                        .show()
-                }
-                event(OnBoardingContract.Event.CheckIfUserHasAllData)
-            }
-        )
-
-        if (showContent) {
-            effect.collectInLaunchedEffect {
-                when (it) {
-                    OnBoardingContract.Effect.OpenEnterAgeScreen -> onEnterAgeScreen()
-                    OnBoardingContract.Effect.OpenEnterDailyGoalScreen -> onEnterDailyGoalScreen()
-                    OnBoardingContract.Effect.OpenEnterNameScreen -> onEnterNameScreen()
-                    OnBoardingContract.Effect.OpenEnterWeightScreen -> onEnterWeightScreen()
-                    OnBoardingContract.Effect.OpenHomeScreen -> onNavigationBarScreen()
-                    OnBoardingContract.Effect.RequestPermission -> {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            val permission = Manifest.permission.POST_NOTIFICATIONS
-                            if (ContextCompat.checkSelfPermission(
-                                    context,
-                                    permission
-                                ) != PackageManager.PERMISSION_GRANTED
-                            ) {
-                                requestPermissionLauncher.launch(permission)
-                            } else {
-                                event(OnBoardingContract.Event.CheckIfUserHasAllData)
-
-                            }
-                        } else {
-                            event(OnBoardingContract.Event.CheckIfUserHasAllData)
-                        }
-                    }
-                }
-            }
-            LaunchedEffect(key1 = state.permissionChecked, key2 = state.isGuestOrLoggedIn) {
-                if (state.isGuestOrLoggedIn != null && state.permissionChecked) {
-                    delay(500)
-                    event(OnBoardingContract.Event.HideLoader)
-                }
-            }
-        }
-
-
         OnboardingContent(pageIndex, list, onGetPro, onSkip = {
-            if (interstitialLoaded && state.isProUser == false) {
+            if (interstitialLoaded) {
                 mainActivityViewModel.showInterstitialAd(activity) {
                     onSkip()
                 }
@@ -176,10 +79,6 @@ fun OnboardingScreen(
             }
         })
 
-        if (state.isLoading) {
-            Loader()
-
-        }
     } else {
         OnboardingContent(pageIndex, list, onGetPro, onSkip = {
             onSkip()

@@ -739,7 +739,7 @@ class HomeScreenViewModel @Inject constructor(
 
     private fun saveRecord(intake: Int) {
         if (intake != 0) {
-            if ((state.value.currentSessionSavedIntakes.size >= INTAKES_BEFORE_DIALOG) && !state.value.afterThreeIntakesAdShown && !state.value.isProUser) {
+            if ((state.value.currentSessionSavedIntakes.size >= INTAKES_BEFORE_DIALOG) && !state.value.afterThreeIntakesAdShown && state.value.isProUser==false) {
                 updateUiState {
                     copy(showAfterThreeIntakesDialog = true, intakeAfterAd = intake)
                 }

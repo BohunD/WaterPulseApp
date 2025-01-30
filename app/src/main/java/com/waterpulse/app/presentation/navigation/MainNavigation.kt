@@ -38,6 +38,7 @@ import com.waterpulse.app.presentation.registration.setupDailyGoal.navigateToSet
 import com.waterpulse.app.presentation.registration.setupDailyGoal.setupDailyGoalScreen
 import com.waterpulse.app.presentation.reminderScreen.soundsScreen.navigateToSoundsScreen
 import com.waterpulse.app.presentation.reminderScreen.soundsScreen.soundsScreen
+import com.waterpulse.app.presentation.splashScreen.splashScreen
 
 @Composable
 fun MainNavigation(
@@ -55,16 +56,6 @@ fun MainNavigation(
             }, onSkip = {
                 navController.navigateToLogin()
                 navController.popBackStack(ONBOARDING_ROUTE, true)
-            },
-            onNavigationBarScreen = { navController.navigateToNavigationBar() },
-            onEnterNameScreen = { navController.navigateToEnterName() },
-            onEnterAgeScreen = { navController.navigateToEnterAge() },
-            onEnterWeightScreen = { navController.navigateToEnterWeight() },
-            onEnterDailyGoalScreen = {
-                navController.navigateToSetupDailyGoal(
-                    isCalculated = false,
-                    fromProfile = false
-                )
             })
         loginScreen(
             onContinueWithGoogle = {
@@ -148,5 +139,13 @@ fun MainNavigation(
             }
         )
         historyRemindersScreen(mainActivityViewModel = mainActivityViewModel, onBack = {navController.popBackStack()})
+        splashScreen(
+            mainActivityViewModel = mainActivityViewModel,
+            onOnboarding = {navController.navigateToOnboarding(0)},
+            onNavigationBarScreen = {navController.navigateToNavigationBar()},
+            onEnterWeightScreen = {navController.navigateToEnterWeight()},
+            onEnterAgeScreen = {navController.navigateToEnterAge()},
+            onEnterNameScreen = {navController.navigateToEnterName()},
+            onSetupDailyGoalScreen = {navController.navigateToSetupDailyGoal(isCalculated = false, fromProfile = false)})
     }
 }

@@ -54,7 +54,7 @@ import kotlinx.coroutines.launch
 fun StatisticsChart(
     mainViewModel: MainActivityViewModel,
     isRewardedAdLoaded: Boolean,
-    isProUser:Boolean,
+    isProUser:Boolean?,
     headerText: String,
     averageVolume: Float,
     statistics: List<Pair<String, Float>>,
@@ -180,7 +180,7 @@ fun StatisticsChart(
 
         if (showDataStoredDeeply) {
             DataStoredDeeply(isRewardedAdLoaded) {
-                if(!isProUser) {
+                if(isProUser==false) {
                     coroutineScope.launch {
                         activity?.let {
                             mainViewModel.showRewardedAd(it) { success ->

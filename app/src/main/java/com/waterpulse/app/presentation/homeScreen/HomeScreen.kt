@@ -116,7 +116,7 @@ fun HomeScreen(
     val coroutineScope = rememberCoroutineScope()
     val activity = context as? ComponentActivity
     LaunchedEffect(isRewardedAdLoaded) {
-        if (!isRewardedAdLoaded && !state.isProUser) {
+        if (!isRewardedAdLoaded && state.isProUser==false) {
             mainViewModel.loadRewardedAd()
         }
     }
@@ -132,7 +132,7 @@ fun HomeScreen(
 
     LaunchedEffect(Unit) {
         event(Event.GetInfoFromDB)
-        if (!state.isProUser) {
+        if (state.isProUser == false) {
             event(Event.ChangeSalesDialogVisibility(true))
         }
     }
@@ -312,7 +312,7 @@ fun HomeScreen(
         },
     ) {
     }
-    if (state.showSalesDialog) {
+    if (state.showSalesDialog && state.isProUser == false) {
         ShowRandomProDialog(
             randomizeButtonText = state.trialAvailable,
             onDismiss = { event(Event.ChangeSalesDialogVisibility(false)) },
@@ -603,7 +603,7 @@ private fun BottomSheetContent(
                     state.totalDrank,
                     state.selectedPeriod,
                     onSelectPeriod = {
-                        if (!state.availableDrankPeriods.contains(it) && !state.isProUser) {
+                        if (!state.availableDrankPeriods.contains(it) && state.isProUser==false) {
                             if (it == context.getString(R.string.yearly) || it == context.getString(
                                     R.string.all
                                 )

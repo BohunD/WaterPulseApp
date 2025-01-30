@@ -22,9 +22,6 @@ fun NavGraphBuilder.onboardingScreen(
     mainActivityViewModel: MainActivityViewModel,
     onGetPro: () -> Unit,
     onSkip: () -> Unit,
-    onNavigationBarScreen: () -> Unit,
-    onEnterNameScreen: () -> Unit, onEnterAgeScreen: () -> Unit,
-    onEnterWeightScreen: () -> Unit, onEnterDailyGoalScreen: () -> Unit,
 ) {
     composable(
         route = ONBOARDING_ROUTE_WITH_PARAM,
@@ -46,11 +43,6 @@ fun NavGraphBuilder.onboardingScreen(
             mainActivityViewModel,
             onGetPro,
             onSkip,
-            onNavigationBarScreen,
-            onEnterNameScreen,
-            onEnterAgeScreen,
-            onEnterWeightScreen,
-            onEnterDailyGoalScreen
         )
     }
 }

@@ -10,7 +10,7 @@ interface HomeScreenContract {
     @Immutable
     data class State (
         val dbHasRecords: Boolean = false,
-        val isProUser: Boolean = false,
+        val isProUser: Boolean? = null,
         val showNotLoggedInNotification: Boolean = false,
         val showLoginDialog: Boolean = false,
         val currentIntake: String = "",

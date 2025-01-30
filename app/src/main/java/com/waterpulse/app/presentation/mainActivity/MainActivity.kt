@@ -22,7 +22,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import com.waterpulse.app.presentation.ads.ConsentManager
 import com.waterpulse.app.presentation.navigation.MainNavigation
-import com.waterpulse.app.presentation.onboarding.ONBOARDING_ROUTE_WITH_PARAM
+import com.waterpulse.app.presentation.splashScreen.SPLASH_SCREEN_ROUTE
 import com.waterpulse.app.ui.theme.WaterPulseTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -76,7 +76,7 @@ class MainActivity : AppCompatActivity() {
                     MainNavigation(
                         mainActivityViewModel = viewModel,
                         navController = navController,
-                        startDestination = ONBOARDING_ROUTE_WITH_PARAM
+                        startDestination = SPLASH_SCREEN_ROUTE
                     )
                 }
             }

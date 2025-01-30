@@ -9,9 +9,9 @@
     <style name="Theme.WaterPulse.SplashScreenTheme" parent="Theme.SplashScreen">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="windowSplashScreenAnimationDuration">3000</item>
+        <item name="windowSplashScreenAnimationDuration">500</item>
         <item name="windowSplashScreenBackground">@color/splashBG</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_foreground</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/empty_image</item>
         <item name="postSplashScreenTheme">@style/Theme.WaterPulse</item>
     </style>
 

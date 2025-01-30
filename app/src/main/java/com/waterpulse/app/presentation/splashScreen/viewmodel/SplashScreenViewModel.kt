@@ -1,5 +1,6 @@
-package com.waterpulse.app.presentation.onboarding.viewmodel
+package com.waterpulse.app.presentation.splashScreen.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waterpulse.app.domain.models.AppSettings
@@ -14,30 +15,30 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class OnboardingViewModel @Inject constructor(
+class SplashScreenViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
     private val firebaseRepository: FirebaseDatabaseRepository,
 ) :
     ViewModel(),
-    UnidirectionalViewModel<OnBoardingContract.State, OnBoardingContract.Event, OnBoardingContract.Effect> by mvi(
-        OnBoardingContract.State(),
+    UnidirectionalViewModel<SplashScreenContract.State, SplashScreenContract.Event, SplashScreenContract.Effect> by mvi(
+        SplashScreenContract.State(),
     ) {
 
-    override fun event(event: OnBoardingContract.Event) = when (event) {
-        OnBoardingContract.Event.CheckIfUserIsGuestOrLoggedIn -> {
+    override fun event(event: SplashScreenContract.Event) = when (event) {
+        SplashScreenContract.Event.CheckIfUserIsGuestOrLoggedIn -> {
             checkIfUserIsGuestOrLoggedIn()
         }
 
-        OnBoardingContract.Event.HideLoader -> {
+        SplashScreenContract.Event.HideLoader -> {
             updateUiState { copy(isLoading = false) }
         }
 
-        is OnBoardingContract.Event.EnableNotifications -> enableNotifications(event.enabled)
-        OnBoardingContract.Event.CheckIfUserHasAllData -> {
+        is SplashScreenContract.Event.EnableNotifications -> enableNotifications(event.enabled)
+        SplashScreenContract.Event.CheckIfUserHasAllData -> {
             checkUserHasAllData()
         }
 
-        is OnBoardingContract.Event.SetWelcomeAdShowed -> {
+        is SplashScreenContract.Event.SetWelcomeAdShowed -> {
             updateUiState { copy(welcomeAdShowed = event.showed) }
         }
     }
@@ -62,17 +63,23 @@ class OnboardingViewModel @Inject constructor(
                 if (isLoggedIn) {
                     syncFirebaseRecordsWithLocalDatabase()
                 } else {
-                    if (databaseRepository.getAppSettings() == null)
+                    if (databaseRepository.getAppSettings() == null) {
                         saveAppSettingsToDb()
+                        emitSideEffect(SplashScreenContract.Effect.OpenOnboardingScreen)
+                    }
                 }
                 if (user != null || isLoggedIn) {
+                    Log.e("SIDE_EFFECT_SPLASH1", "user != null || isLoggedIn")
+
                     val notificationsEnabled = databaseRepository.getAppSettings()?.notificationsEnabled
                     if(notificationsEnabled == true)
-                        emitSideEffect(OnBoardingContract.Effect.RequestPermission)
+                        emitSideEffect(SplashScreenContract.Effect.RequestPermission)
                     else{
                         checkUserHasAllData()
                     }
                 }else{
+                    saveAppSettingsToDb()
+                    emitSideEffect(SplashScreenContract.Effect.OpenOnboardingScreen)
                     updateUiState { copy(permissionChecked = true) }
 
                 }
@@ -85,20 +92,23 @@ class OnboardingViewModel @Inject constructor(
     }
 
     private fun checkUserHasAllData() {
+        Log.e("SIDE_EFFECT_SPLASH", "checkUserHasAllData")
+
         updateUiState {
             copy(permissionChecked =  true)
         }
         viewModelScope.launch {
             if (databaseRepository.getUser()?.username.isNullOrEmpty()) {
-                emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterNameScreen)
+                emitSideEffect(effect = SplashScreenContract.Effect.OpenEnterNameScreen)
             } else if (databaseRepository.getUser()?.age == null || databaseRepository.getUser()?.age == 0) {
-                emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterAgeScreen)
+                emitSideEffect(effect = SplashScreenContract.Effect.OpenEnterAgeScreen)
             } else if (databaseRepository.getUser()?.weight == null || databaseRepository.getUser()?.weight == 0) {
-                emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterWeightScreen)
+                emitSideEffect(effect = SplashScreenContract.Effect.OpenEnterWeightScreen)
             } else if (databaseRepository.getUser()?.dailyGoal == null || databaseRepository.getUser()?.dailyGoal == 0) {
-                emitSideEffect(effect = OnBoardingContract.Effect.OpenEnterDailyGoalScreen)
+                emitSideEffect(effect = SplashScreenContract.Effect.OpenEnterDailyGoalScreen)
             } else {
-                emitSideEffect(effect = OnBoardingContract.Effect.OpenHomeScreen)
+                Log.e("SIDE_EFFECT_SPLASH", "OpenHomeScreen")
+                emitSideEffect(effect = SplashScreenContract.Effect.OpenHomeScreen)
 
             }
         }
@@ -115,7 +125,6 @@ class OnboardingViewModel @Inject constructor(
             selectedSoundJson = "",
             customSoundsJsonList = ""
         )
-
         databaseRepository.addAppSettings(appSettings)
 
     }

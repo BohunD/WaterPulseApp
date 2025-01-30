@@ -59,7 +59,6 @@ class MainActivityViewModel @Inject constructor(
     private fun loadInterstitialAd() {
         interstitialAdHelper.loadAd("ca-app-pub-3940256099942544/1033173712") { isLoaded ->
             _isInterstitialLoaded.value = isLoaded
-
         }
     }
 

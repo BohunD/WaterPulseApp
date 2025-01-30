@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -85,9 +86,22 @@ fun OnboardingScreen(
     val list = Constants.getOnboardingItems(context)
     val viewModel: OnboardingViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
+    val interstitialLoaded by mainActivityViewModel.isInterstitialLoaded.collectAsState()
     if (pageIndex == 0) {
         LaunchedEffect(Unit) {
             event(OnBoardingContract.Event.CheckIfUserIsGuestOrLoggedIn)
+        }
+        var showContent by remember { mutableStateOf(false) }
+        LaunchedEffect(interstitialLoaded) {
+            if (interstitialLoaded && !state.welcomeAdShowed && !state.isProUser) {
+                mainActivityViewModel.showInterstitialAd(activity) {
+                    showContent = true
+                    event(OnBoardingContract.Event.SetWelcomeAdShowed(true))
+                }
+            }/*else{
+                showContent = true
+                event(OnBoardingContract.Event.SetWelcomeAdShowed(true))
+            }*/
         }
         val requestPermissionLauncher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.RequestPermission(),
@@ -106,19 +120,7 @@ fun OnboardingScreen(
                 event(OnBoardingContract.Event.CheckIfUserHasAllData)
             }
         )
-        var showContent by remember { mutableStateOf(false) }
-        val interstitialLoaded = mainActivityViewModel.isInterstitialLoaded.collectAsState().value
-        LaunchedEffect(Unit, interstitialLoaded) {
-            if (interstitialLoaded && !state.welcomeAdShowed && !state.isProUser) {
-                mainActivityViewModel.showInterstitialAd(activity) {
-                    showContent = true
-                    event(OnBoardingContract.Event.SetWelcomeAdShowed(true))
-                }
-            }else{
-                showContent = true
-                event(OnBoardingContract.Event.SetWelcomeAdShowed(true))
-            }
-        }
+
         if (showContent) {
             effect.collectInLaunchedEffect {
                 when (it) {

@@ -1,6 +1,8 @@
 package com.waterpulse.app.presentation.joinPro
 
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -79,7 +81,8 @@ fun JoinProScreen(
     ) {
     val viewModel: JoinProViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
-    val activity = LocalContext.current as? Activity
+    val context = LocalContext.current
+    val activity = context as? Activity
     val subscriptionManager = remember(activity) { activity?.let { SubscriptionManager(it) } }
     val featuresList = listOf(
         Pair(
@@ -282,7 +285,7 @@ fun JoinProScreen(
                         colorResource(R.color.PrimaryColorPrimary)
                     )
                     .clickable {
-                        event(JoinProContract.Event.TryTrial{
+                        event(JoinProContract.Event.TryTrial {
                             goToNextScreen = true
                         })
                     }
@@ -350,7 +353,13 @@ fun JoinProScreen(
                 modifier = Modifier
                     .weight(1f)
                     .height(24.dp)
-                    .clickable { }
+                    .clickable {
+                        val intent = Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse(context.getString(R.string.terms_of_use_url))
+                        )
+                        context.startActivity(intent)
+                    }
                     .wrapContentHeight(align = Alignment.CenterVertically),
                 style = TextStyle(
                     fontSize = 12.sp,
@@ -371,7 +380,13 @@ fun JoinProScreen(
                 modifier = Modifier
                     .weight(1f)
                     .height(24.dp)
-                    .clickable { }
+                    .clickable {
+                        val intent = Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse(context.getString(R.string.privacy_policy_url))
+                        )
+                        context.startActivity(intent)
+                    }
                     .wrapContentHeight(align = Alignment.CenterVertically),
                 style = TextStyle(
                     fontSize = 12.sp,
@@ -560,7 +575,7 @@ fun AutoScrollingLazyRow(featuresList: List<Pair<Int, String>>) {
                     onDragStart = { isUserScrolling = true },
                     onDragEnd = { isUserScrolling = false },
                     onDragCancel = {},
-                    onHorizontalDrag = {_, _ ->}
+                    onHorizontalDrag = { _, _ -> }
                 )
             }
     ) {

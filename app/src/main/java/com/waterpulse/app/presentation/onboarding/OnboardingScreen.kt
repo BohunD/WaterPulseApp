@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -70,6 +69,7 @@ import com.waterpulse.app.presentation.onboarding.views.PagerIndicator
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
 @Composable
@@ -93,15 +93,22 @@ fun OnboardingScreen(
         }
         var showContent by remember { mutableStateOf(false) }
         LaunchedEffect(interstitialLoaded) {
-            if (interstitialLoaded && !state.welcomeAdShowed && !state.isProUser) {
+            val isLoaded = withTimeoutOrNull(5000) {
+                while (!interstitialLoaded) {
+                    delay(100)
+                }
+                true
+            } ?: false
+
+            if (isLoaded && !state.welcomeAdShowed && !state.isProUser) {
                 mainActivityViewModel.showInterstitialAd(activity) {
                     showContent = true
                     event(OnBoardingContract.Event.SetWelcomeAdShowed(true))
                 }
-            }/*else{
+            } else {
                 showContent = true
                 event(OnBoardingContract.Event.SetWelcomeAdShowed(true))
-            }*/
+            }
         }
         val requestPermissionLauncher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.RequestPermission(),

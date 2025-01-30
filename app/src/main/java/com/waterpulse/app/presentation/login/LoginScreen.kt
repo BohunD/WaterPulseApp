@@ -1,5 +1,7 @@
 package com.waterpulse.app.presentation.login
 
+import android.content.Intent
+import android.net.Uri
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -160,7 +162,13 @@ fun LoginScreen(
             )
         )
         Spacer(modifier = Modifier.weight(170f))
-        BottomText(bodyFontSize, onTermsAndConditions, onPrivacyPolicy)
+        BottomText(bodyFontSize, onTermsAndConditions={
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(context.getString(R.string.terms_of_use_url)))
+            context.startActivity(intent)
+        }, onPrivacyPolicy={
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(context.getString(R.string.privacy_policy)))
+            context.startActivity(intent)
+        })
         Spacer(modifier = Modifier.height(bottomBarHeight))
     }
     if (state.isLoading) {

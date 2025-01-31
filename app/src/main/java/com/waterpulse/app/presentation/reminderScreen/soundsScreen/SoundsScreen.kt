@@ -64,11 +64,12 @@ import com.waterpulse.app.ui.mvi.use
 
 val defaultSounds = listOf(
     Sound("Default"),
-    Sound("Name 1", R.raw.sound1),
-    Sound("Name 2", R.raw.sound2),
-    Sound("Name 3", R.raw.sound3),
-    Sound("Name 4", R.raw.sound4),
-    Sound("Name 5", R.raw.sound5),
+    Sound("Sound 1", R.raw.sound1),
+    Sound("Sound 2", R.raw.sound2),
+    Sound("Sound 3", R.raw.sound3),
+    Sound("Sound 4", R.raw.sound4),
+    Sound("Sound 5", R.raw.sound5),
+    Sound("Sound 6", R.raw.sound6),
 )
 
 @Composable

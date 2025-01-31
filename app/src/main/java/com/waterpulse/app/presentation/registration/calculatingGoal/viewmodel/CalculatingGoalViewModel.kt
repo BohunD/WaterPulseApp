@@ -24,7 +24,7 @@ class CalculatingGoalViewModel @Inject constructor(
         viewModelScope.launch {
             val user: User? = databaseRepository.getUser()
             _isProUser.value =
-                user?.subscriptionType == SubscriptionType.PAID || user?.subscriptionType == SubscriptionType.TRIAL
+                user?.subscriptionType == SubscriptionType.PAID
         }
     }
 }

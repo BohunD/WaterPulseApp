@@ -33,6 +33,7 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
         isSkipped: Boolean = false,
 
         ) {
+
         val entryPoint = EntryPointAccessors.fromApplication(
             context,
             NotificationReceiverEntryPoint::class.java

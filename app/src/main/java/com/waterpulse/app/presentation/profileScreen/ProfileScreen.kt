@@ -144,7 +144,7 @@ fun ProfileScreen(
             AuthorizedUserHeader(
                 state.user.username,
                 state.user.email,
-                state.user.subscriptionType == SubscriptionType.PAID||state.user.subscriptionType == SubscriptionType.TRIAL
+                state.user.subscriptionType == SubscriptionType.PAID
             ) { onProfileSettingsScreen() }
             Spacer(modifier = Modifier.size(16.dp))
 
@@ -156,7 +156,7 @@ fun ProfileScreen(
         if(state.loggedIn == false) {
             Spacer(modifier = Modifier.size(16.dp))
         }
-        if (state.user?.subscriptionType != SubscriptionType.PAID && state.user?.subscriptionType!=SubscriptionType.TRIAL) {
+        if (state.user?.subscriptionType != SubscriptionType.PAID) {
             GetProButton {
                 onGetPro()
             }
@@ -452,7 +452,7 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
                         )
                         .size(48.dp)
                 )
-                if (isPro) {
+                /*if (isPro) {
                     Icon(
                         painter = painterResource(R.drawable.ic_crown_inclined),
                         contentDescription = null,
@@ -461,7 +461,7 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
                             .size(24.dp),
                         tint = Color.Unspecified
                     )
-                }
+                }*/ //TODO TEST VERSION
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column(
@@ -493,7 +493,7 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            if (isPro) {
+            /*if (isPro) {
                 Column(modifier = Modifier.height(50.dp)) {
                     Icon(
                         painter = painterResource(R.drawable.ic_pro_label),
@@ -505,7 +505,7 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
                         tint = Color.Unspecified
                     )
                 }
-            }
+            }*/ // TODO TEST VERSION
             Spacer(modifier = Modifier.weight(1f))
             Spacer(modifier = Modifier.width(12.dp))
             Box(

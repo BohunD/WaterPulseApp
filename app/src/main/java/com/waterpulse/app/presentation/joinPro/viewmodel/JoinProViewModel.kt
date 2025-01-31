@@ -56,8 +56,8 @@ class JoinProViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
             if (user != null) {
-                databaseRepository.addUser(user.copy(subscriptionType = SubscriptionType.TRIAL))
-                firebaseDatabaseRepository.saveUserInfo(user.copy(subscriptionType = SubscriptionType.TRIAL))
+                databaseRepository.addUser(user.copy(subscriptionType = SubscriptionType.PAID))
+                firebaseDatabaseRepository.saveUserInfo(user.copy(subscriptionType = SubscriptionType.PAID))
             }
             onComplete()
         }

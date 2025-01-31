@@ -23,7 +23,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.paint
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -126,6 +128,7 @@ fun TotalDrankSection(
 
 @Composable
 fun PeriodItem(text: String, isSelected: Boolean, onSelectItem: () -> Unit) {
+    val haptic = LocalHapticFeedback.current
     Box(
         modifier = Modifier
             .padding(horizontal = 5.dp)
@@ -138,7 +141,10 @@ fun PeriodItem(text: String, isSelected: Boolean, onSelectItem: () -> Unit) {
                 color = colorResource(R.color.ThemeRelatedLines),
                 shape = RoundedCornerShape(46.dp)
             )
-            .clickable { onSelectItem() },
+            .clickable {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onSelectItem()
+                       },
         contentAlignment = Alignment.Center
     ) {
         Text(

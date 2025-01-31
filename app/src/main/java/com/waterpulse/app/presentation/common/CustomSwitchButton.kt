@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -50,7 +52,7 @@ fun CustomSwitchButton(
         targetValue = if (isChecked) width - thumbSize - 2.dp else 2.dp,
         animationSpec = TweenSpec(durationMillis = 200), label = ""
     )
-
+    val haptic = LocalHapticFeedback.current
     Box (
         modifier = modifier
             .width(width)
@@ -58,6 +60,7 @@ fun CustomSwitchButton(
             .clip(RoundedCornerShape(24.dp))
             .background(if (isChecked) checkedColor else uncheckedColor)
             .clickable {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 onCheckedChange(!isChecked)
             },
     ) {

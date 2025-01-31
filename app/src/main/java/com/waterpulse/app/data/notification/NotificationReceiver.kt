@@ -76,7 +76,7 @@ class NotificationReceiver : BroadcastReceiver {
                 val notificationsEnabled = appSettings?.notificationsEnabled
                 if(notificationsEnabled == true) {
                     val isProUser =
-                        userInfo?.subscriptionType == SubscriptionType.PAID || userInfo?.subscriptionType == SubscriptionType.TRIAL
+                        userInfo?.subscriptionType == SubscriptionType.PAID
                     val dailyGoal = userInfo?.dailyGoal
                     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
                     val allRecords =
@@ -111,7 +111,6 @@ class NotificationReceiver : BroadcastReceiver {
                         val endTime = intent.getStringExtra(END_TIME) ?: "19:00"
                         val intervalMillis = intent.getLongExtra(INTERVAL_MILLIS, 3600000)
                         val isWithinRange = intent.getBooleanExtra(IS_WITHIN_RANGE, false)
-
                         val mlLeft = dailyGoal?.minus(currentIntake)
                         val mlLeftStr = if (mlLeft != null && mlLeft > 0) mlLeft.toString() else "0"
                         val glassesLeft =
@@ -120,6 +119,7 @@ class NotificationReceiver : BroadcastReceiver {
                         val customSmallLayout =
                             RemoteViews(context.packageName, R.layout.notification_small_layout)
                         if (isProUser) {
+                            customSmallLayout.setTextViewText(R.id.tv_message, message)
                             customLayout =
                                 RemoteViews(
                                     context.packageName,

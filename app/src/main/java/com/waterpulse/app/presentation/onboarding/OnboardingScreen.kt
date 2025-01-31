@@ -70,13 +70,13 @@ fun OnboardingScreen(
     val interstitialLoaded by mainActivityViewModel.isInterstitialLoaded.collectAsState()
     if (pageIndex == 0) {
         OnboardingContent(pageIndex, list, onGetPro, onSkip = {
-            if (interstitialLoaded) {
+            /*if (interstitialLoaded) {
                 mainActivityViewModel.showInterstitialAd(activity) {
                     onSkip()
                 }
-            } else {
+            } else {*/
                 onSkip()
-            }
+           // }
         })
 
     } else {
@@ -145,10 +145,11 @@ fun OnboardingContent(
                 list,
                 buttonFontSize,
                 onNextClicked = { nextClicked += 1 },
-                onGetPro,
+                onSkip, //TODO TEST VERSION
                 onSkip
             )
         }
+        Spacer(Modifier.height(bottomBarHeight))
         Spacer(Modifier.height(bottomBarHeight))
         LaunchedEffect(nextClicked) {
             if (nextClicked != 0)
@@ -244,7 +245,7 @@ internal fun OnboardingButtonsBox(
     Column(
         modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Bottom
     ) {
-        if (currentIndex == list.size - 1) {
+        /*if (currentIndex == list.size - 1) {
             Box(
                 modifier = Modifier
                     .padding(PaddingValues(start = 24.dp, top = 8.dp, end = 24.dp))
@@ -269,7 +270,7 @@ internal fun OnboardingButtonsBox(
                     ),
                 )
             }
-        }
+        }*/
 
         Box(
             modifier = Modifier
@@ -299,11 +300,12 @@ internal fun OnboardingButtonsBox(
 
             Text(
                 text = if (currentIndex == list.size - 1) {
-                    stringResource(R.string.get_pro)
+                    //stringResource(R.string.get_pro)
+                    stringResource(R.string._continue)
                 } else {
-                    stringResource(
-                        R.string.next
-                    )
+                stringResource(
+                    R.string.next
+                )
                 },
                 style = TextStyle(
                     fontSize = buttonFontSize,

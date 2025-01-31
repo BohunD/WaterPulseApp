@@ -143,7 +143,7 @@ class ProfileScreenViewModel @Inject constructor(
             age = 0,
             weight = 0,
             userType = userType,
-            subscriptionType = SubscriptionType.FREE,
+            subscriptionType = SubscriptionType.PAID, //TODO TEST VERSION
             accountCreatedDateTime = accountCreatedDateTime ?: "",
             accountUpdatedDateTime = "",
         )
@@ -161,7 +161,7 @@ class ProfileScreenViewModel @Inject constructor(
             notificationsIntervalMillis = 3600000L,
             notificationsStart = "08:00",
             notificationsEnd = "22:00",
-            customNotificationMessage = "Its time to drink water",
+            customNotificationMessage = "It’s time to drink water",
             selectedSoundJson = "",
             customSoundsJsonList = ""
         )

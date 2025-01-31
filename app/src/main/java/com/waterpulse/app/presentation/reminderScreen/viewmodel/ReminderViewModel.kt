@@ -98,7 +98,7 @@ class ReminderViewModel @Inject constructor(
                 notificationsIntervalMillis = 3600000L,
                 notificationsStart = "08:00",
                 notificationsEnd = "22:00",
-                customNotificationMessage = "Its time to drink water",
+                customNotificationMessage = "It’s time to drink water",
                 selectedSoundJson = "",
                 customSoundsJsonList = ""
                 ))
@@ -108,15 +108,15 @@ class ReminderViewModel @Inject constructor(
             val soundJson = gson.toJson(selectedSound)
             val user = databaseRepository.getUser()
             val isPro = user?.let {
-                it.subscriptionType == SubscriptionType.TRIAL || it.subscriptionType == SubscriptionType.PAID
+                 it.subscriptionType == SubscriptionType.PAID
             }
             withContext(Dispatchers.Main) {
                 updateUiState {
                     copy(
                         currentAppSettings = appSettings?.copy(selectedSoundJson = soundJson),
                         isProUser = isPro?:false,
-                        currentMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "Its time to drink water",
-                        tempMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "Its time to drink water",
+                        currentMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "It’s time to drink water",
+                        tempMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "It’s time to drink water",
                         notificationsEnabled = appSettings?.notificationsEnabled ?: true,
                         selectedStartTime = if (appSettings?.notificationsStart != null && appSettings.notificationsStart.isNotEmpty()) appSettings.notificationsStart else "08:00",
                         selectedEndTime = if (appSettings?.notificationsEnd != null && appSettings.notificationsEnd.isNotEmpty()) appSettings.notificationsEnd else "22:00",
@@ -146,7 +146,8 @@ class ReminderViewModel @Inject constructor(
             }
 
             state.value.currentAppSettings?.let { databaseRepository.addAppSettings(it) }
-            getData()
+            //getData()
+            resetNotifications()
         }
     }
 

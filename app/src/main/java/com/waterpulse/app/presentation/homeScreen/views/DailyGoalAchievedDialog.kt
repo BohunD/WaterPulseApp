@@ -20,6 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -48,6 +50,8 @@ fun DailyGoalAchievedDialog(
     onDismiss: () -> Unit,
     onShare: () -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
+    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
     Dialog(
         onDismissRequest = {
         },

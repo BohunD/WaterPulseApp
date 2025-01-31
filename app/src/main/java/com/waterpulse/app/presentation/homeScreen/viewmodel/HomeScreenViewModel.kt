@@ -484,7 +484,7 @@ class HomeScreenViewModel @Inject constructor(
                 updateUiState {
                     copy(
                         dbHasRecords = dbHasRecords,
-                        isProUser = user?.subscriptionType == SubscriptionType.PAID || user?.subscriptionType == SubscriptionType.TRIAL,
+                        isProUser = user?.subscriptionType == SubscriptionType.PAID,
                         showNotLoggedInNotification = showNotLoggedInNotification
                     )
                 }
@@ -503,7 +503,7 @@ class HomeScreenViewModel @Inject constructor(
                 if (trialEndDateStr.isNotEmpty() && user?.subscriptionType != SubscriptionType.PAID) {
                     val trialEndDate = LocalDateTime.parse(trialEndDateStr, dateTimeFormatter)
                     if (trialEndDate.plusDays(DAYS_TRIAL.toLong()).isAfter(today)) {
-                        user?.let { databaseRepository.updateUser(it.copy(subscriptionType = SubscriptionType.TRIAL)) }
+                        user?.let { databaseRepository.updateUser(it.copy(subscriptionType = SubscriptionType.PAID)) }
                     } else {
                         user?.let { databaseRepository.updateUser(it.copy(subscriptionType = SubscriptionType.FREE)) }
                         updateUiState {
@@ -852,7 +852,7 @@ class HomeScreenViewModel @Inject constructor(
             age = 0,
             weight = 0,
             userType = UserType.AUTHORIZED,
-            subscriptionType = SubscriptionType.FREE,
+            subscriptionType = SubscriptionType.PAID, //TODO TEST VERSION
             accountCreatedDateTime = accountCreatedDateTime ?: "",
             accountUpdatedDateTime = "",
         )

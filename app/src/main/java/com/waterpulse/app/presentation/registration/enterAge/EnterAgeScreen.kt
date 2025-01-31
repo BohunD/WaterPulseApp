@@ -27,6 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -189,13 +191,17 @@ private fun InputAgeTextField(
 
 @Composable
 fun PlusMinusButton(sign: String, paddingValues: PaddingValues, onClick: () -> Unit) {
+    val haptic = LocalHapticFeedback.current
     Box(
         Modifier
             .padding(paddingValues)
             .size(57.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(colorResource(R.color.ThemeRelatedBG))
-            .clickable { onClick() },
+            .clickable {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onClick()
+                       },
         contentAlignment = Alignment.Center
     ) {
         Text(

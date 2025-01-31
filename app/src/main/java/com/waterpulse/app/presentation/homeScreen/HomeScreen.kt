@@ -50,10 +50,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -427,13 +429,18 @@ fun ButtonsRow(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
+        val haptic = LocalHapticFeedback.current
+
         if (showBackBtn) {
             Box(
                 modifier = Modifier
                     .size(64.dp)
                     .clip(CircleShape)
                     .background(colorResource(R.color.IconLightBlue))
-                    .clickable { onBackBtnClicked() },
+                    .clickable {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onBackBtnClicked()
+                               },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -453,7 +460,10 @@ fun ButtonsRow(
                 .size(80.dp)
                 .clip(CircleShape)
                 .background(Color.White)
-                .clickable { onPlusBtnClicked() },
+                .clickable {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onPlusBtnClicked()
+                           },
             contentAlignment = Alignment.Center
         ) {
             Icon(

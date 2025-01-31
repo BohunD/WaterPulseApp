@@ -37,6 +37,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.waterpulse.app.R
+import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.common.RoundedButtonCenterContent
 import com.waterpulse.app.presentation.login.lightGradientBackground
 import com.waterpulse.app.presentation.util.gradientBackground
@@ -152,17 +153,18 @@ private fun DialogContent(
             )
         )
         Spacer(modifier = Modifier.weight(3.6f))
-        RoundedButtonCenterContent(
-            modifier = Modifier.background(colorResource(R.color.PrimaryColorPrimary)),
-            text = stringResource(R.string.watch_add_calculate_free),
+        RoundedButton (
+            //modifier = Modifier.background(colorResource(R.color.PrimaryColorPrimary)),
+            text = /*stringResource(R.string.watch_add_calculate_free)*/ stringResource(R.string.calculate),//TODO TEST VERSION
             textColorId = R.color.white,
             paddingValues = PaddingValues(),
-            iconId = R.drawable.ic_play,
+            //iconId = R.drawable.empty_image,// TODO TEST VERSION change to ic_play
             iconWidth = 24.dp, iconHeight = 24.dp,
+            containerColorId = R.color.PrimaryColorPrimary
         ) { onWatchAdd() }
         Spacer(modifier = Modifier.weight(1f))
 
-        RoundedButtonCenterContent(
+        /*RoundedButtonCenterContent(
             modifier = Modifier.gradientBackground(
                 colors = listOf(
                     colorResource(R.color.YellowGradientStart),
@@ -176,7 +178,7 @@ private fun DialogContent(
             iconId = R.drawable.ic_crown,
             iconWidth = 24.dp, iconHeight = 24.dp,
         ) { onGetPro() }
-        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.weight(1f))*/ //TODO TEST VERSION
         Box(
             modifier = Modifier
                 .height(56.dp)

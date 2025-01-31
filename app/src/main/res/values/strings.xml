@@ -124,7 +124,6 @@
     <string name="message">Message</string>
     <string name="pro">" PRO "</string>
     <string name="pro_lower">"Pro"</string>
-    <string name="its_time_to_drink_water">Its time to drink water</string>
     <string name="you_need_pro_account_to_create_custom_messages">Custom messages available with a PRO account</string>
     <string name="click_to_edit">Click to edit</string>
     <string name="save">Save</string>
@@ -241,5 +240,7 @@
     <string name="get_more_insights">Get more insights</string>
     <string name="review_your_water_consumption_for_previous_period">Review your Water Consumption\nfor previous period.</string>
     <string name="updating_the_database">Updating the database...</string>
+    <string name="calculate">Calculate</string>
+    <string name="it_s_time_to_drink_water">It’s time to drink water</string>
 
 </resources>

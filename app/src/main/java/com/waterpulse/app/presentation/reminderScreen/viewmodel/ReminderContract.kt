@@ -18,8 +18,8 @@ interface ReminderContract {
         val selectedInterval: Float = 3600000f,
         val isIntervalMenuExpanded: Boolean = false,
         val showEditMessageDialog: Boolean = false,
-        val currentMessage: String = "Its time to drink water",
-        val tempMessage: String = "Its time to drink water",
+        val currentMessage: String = "It’s time to drink water",
+        val tempMessage: String = "It’s time to drink water",
         val selectedSound: Sound?=null,
         val isPlaying: Boolean = false
 

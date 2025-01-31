@@ -57,7 +57,7 @@ class SplashScreenViewModel @Inject constructor(
                 updateUiState { copy(isLoading = true) }
                 val isLoggedIn = firebaseRepository.isUserLoggedIn()
                 val user = databaseRepository.getUser()
-                val isProUser = user?.subscriptionType == SubscriptionType.PAID || user?.subscriptionType == SubscriptionType.TRIAL
+                val isProUser = user?.subscriptionType == SubscriptionType.PAID
                 val isGuest = user?.userType == UserType.GUEST
 
                 if (isLoggedIn) {
@@ -121,7 +121,7 @@ class SplashScreenViewModel @Inject constructor(
             notificationsIntervalMillis = 3600000L,
             notificationsStart = "08:00",
             notificationsEnd = "22:00",
-            customNotificationMessage = "Its time to drink water",
+            customNotificationMessage = "It’s time to drink water",
             selectedSoundJson = "",
             customSoundsJsonList = ""
         )
@@ -135,7 +135,7 @@ class SplashScreenViewModel @Inject constructor(
             updateUiState { copy(isLoading = true) }
             val firebaseRecords = firebaseRepository.getRecords()
             val user = firebaseRepository.getUserInfo()
-            val isProUser = user?.subscriptionType == SubscriptionType.PAID || user?.subscriptionType == SubscriptionType.TRIAL
+            val isProUser = user?.subscriptionType == SubscriptionType.PAID
             val settings = firebaseRepository.getAppSettings()
             if (settings == null && databaseRepository.getAppSettings() == null)
                 saveAppSettingsToDb()

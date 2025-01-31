@@ -28,8 +28,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -69,7 +71,7 @@ fun StatisticsChart(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val activity = context as? Activity
-
+    val haptic = LocalHapticFeedback.current
     Column(
         modifier = Modifier
             .padding(start = 16.dp, end = 16.dp, top = 16.dp)
@@ -108,6 +110,7 @@ fun StatisticsChart(
                             Modifier
                         }else{
                             Modifier.clickable {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onBackBtnClicked()
                             }
                         }
@@ -153,10 +156,12 @@ fun StatisticsChart(
                     .then(
                         if (nextButtonEnabled) {
                             Modifier.clickable {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onNextBtnClicked()
                             }
                         } else if (showDataStoredDeeply) {
                             Modifier.clickable {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onNextBtnClicked()
                             }
                         } else Modifier

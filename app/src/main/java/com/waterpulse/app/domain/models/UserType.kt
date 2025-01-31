@@ -5,5 +5,5 @@ enum class UserType {
 }
 
 enum class SubscriptionType {
-    FREE, PAID, TRIAL
+    FREE, PAID
 }

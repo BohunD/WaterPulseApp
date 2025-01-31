@@ -11,7 +11,7 @@ data class AppSettingsEntity(
     val notificationsIntervalMillis: Long,
     val notificationsStart: String,
     val notificationsEnd: String,
-    val customNotificationMessage: String="Its time to drink water",
+    val customNotificationMessage: String="It’s time to drink water",
     val selectedSoundJson: String="",
     val customSoundsJsonList: String = "[]"
     )

@@ -166,7 +166,7 @@ fun LoginScreen(
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(context.getString(R.string.terms_of_use_url)))
             context.startActivity(intent)
         }, onPrivacyPolicy={
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(context.getString(R.string.privacy_policy)))
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(context.getString(R.string.privacy_policy_url)))
             context.startActivity(intent)
         })
         Spacer(modifier = Modifier.height(bottomBarHeight))

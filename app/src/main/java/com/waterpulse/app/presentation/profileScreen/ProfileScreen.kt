@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -55,6 +56,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -185,14 +187,19 @@ fun ProfileScreen(
         }
         val inflater = android.view.LayoutInflater.from(context)
        // val adView = inflater.inflate(R.layout.native_ad_layout, null) as NativeAdView
-        Spacer(modifier = Modifier.height(16.dp))
+        //Spacer(modifier = Modifier.height(16.dp))
         /*Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             nativeAd?.let { ad ->
                 NativeAdView(adView, ad)
             }
         }*/
+        val bottomBarHeight = with(LocalDensity.current) {
+            WindowInsetsCompat.toWindowInsetsCompat(
+                androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+            ).systemWindowInsetBottom.toDp()
+        }
+        Spacer(Modifier.height(bottomBarHeight+100.dp))
 
-        Spacer(modifier = Modifier.height(100.dp))
     }
 
     if (state.showLogoutDialog) {

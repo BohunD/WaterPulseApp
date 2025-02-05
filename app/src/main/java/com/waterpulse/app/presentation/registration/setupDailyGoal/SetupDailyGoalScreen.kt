@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -35,6 +37,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.RoundedButton
@@ -49,6 +52,11 @@ import com.waterpulse.app.ui.mvi.use
 fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
     val viewModel: SetupDailyGoalViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
+    val bottomBarHeight = with(LocalDensity.current) {
+        WindowInsetsCompat.toWindowInsetsCompat(
+            androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+        ).systemWindowInsetBottom.toDp()
+    }
     Column(
         modifier = Modifier
             .lightGradientBackground()
@@ -132,6 +140,7 @@ fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
             Spacer(modifier = Modifier.weight(1f))
 
         }
+        Spacer(modifier = Modifier.height(bottomBarHeight))
 
     }
     LaunchedEffect(isCalculated) {

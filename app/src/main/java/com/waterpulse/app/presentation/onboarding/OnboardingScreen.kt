@@ -4,17 +4,20 @@ import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -75,8 +78,8 @@ fun OnboardingScreen(
                     onSkip()
                 }
             } else {*/
-                onSkip()
-           // }
+            onSkip()
+            // }
         })
 
     } else {
@@ -122,17 +125,17 @@ fun OnboardingContent(
             .fillMaxSize()
             .background(colorResource(R.color.MainBG))
             .padding(top = statusBarHeight + 26.dp)
-            .verticalScroll(rememberScrollState()),
+        //.verticalScroll(rememberScrollState()),
 
-        ) {
+    ) {
         LaunchedEffect(pagerState.currentPage) {
             currentIndex = pagerState.currentPage
         }
-        Column(modifier = Modifier.weight(2.6f)) {
+        Column(modifier = Modifier) {
             OnboardingPager(pagerState, list)
         }
-        Spacer(modifier = Modifier.weight(0.1f))
-        Column(modifier = Modifier.weight(2f)) {
+        Spacer(modifier = Modifier.height(16.dp))
+        Column(modifier = Modifier) {
             OnboardingText(pagerState, list, currentIndex, headerFontSize, bodyFontSize)
             Spacer(
                 modifier = Modifier
@@ -148,9 +151,11 @@ fun OnboardingContent(
                 onSkip, //TODO TEST VERSION
                 onSkip
             )
+            Spacer(Modifier.height(bottomBarHeight))
+
         }
-        Spacer(Modifier.height(bottomBarHeight))
-        Spacer(Modifier.height(bottomBarHeight))
+        Spacer(modifier = Modifier.height(20.dp))
+
         LaunchedEffect(nextClicked) {
             if (nextClicked != 0)
                 pagerState.animateScrollToPage(currentIndex + 1)
@@ -205,33 +210,39 @@ private fun OnboardingPager(
     pagerState: PagerState,
     list: List<OnboardingPagerItem>,
 ) {
+    val screenHeight = with(LocalDensity.current) {
+        LocalContext.current.resources.configuration.screenHeightDp.dp
+    }
+
     HorizontalPager(
         state = pagerState,
         key = { list[it].imageId },
         contentPadding = PaddingValues(horizontal = 30.dp),
         pageSpacing = 10.dp,
         modifier = Modifier
-            .fillMaxHeight()
             .fillMaxWidth()
+            .height(screenHeight * 3 / 5),
 
-    ) { index ->
+        ) { index ->
         val pageOffset = pagerState.currentPage - index + pagerState.currentPageOffsetFraction
         val scale = 0.9f + (1 - abs(pageOffset)) * 0.1f
-        Image(
-            painter = painterResource(id = list[index].imageId),
-            contentDescription = null,
-            modifier = Modifier
-                .graphicsLayer {
-                    scaleY = scale
-                }
-                .clip(RoundedCornerShape(32.dp))
-                .fillMaxWidth()
-                .fillMaxHeight(),
-
-            contentScale = ContentScale.FillBounds,
-        )
+        Box(modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(id = list[index].imageId),
+                contentDescription = null,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .aspectRatio(342 / 446f)
+                    .graphicsLayer { scaleY = scale }
+                    .clip(RoundedCornerShape(32.dp))
+                    .fillMaxWidth()
+                    .fillMaxHeight(),
+                contentScale = ContentScale.FillHeight,
+            )
+        }
     }
 }
+
 
 @Composable
 internal fun OnboardingButtonsBox(
@@ -303,9 +314,9 @@ internal fun OnboardingButtonsBox(
                     //stringResource(R.string.get_pro)
                     stringResource(R.string._continue)
                 } else {
-                stringResource(
-                    R.string.next
-                )
+                    stringResource(
+                        R.string.next
+                    )
                 },
                 style = TextStyle(
                     fontSize = buttonFontSize,

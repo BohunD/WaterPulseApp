@@ -69,8 +69,6 @@ class SplashScreenViewModel @Inject constructor(
                     }
                 }
                 if (user != null || isLoggedIn) {
-                    Log.e("SIDE_EFFECT_SPLASH1", "user != null || isLoggedIn")
-
                     val notificationsEnabled = databaseRepository.getAppSettings()?.notificationsEnabled
                     if(notificationsEnabled == true)
                         emitSideEffect(SplashScreenContract.Effect.RequestPermission)
@@ -84,9 +82,11 @@ class SplashScreenViewModel @Inject constructor(
 
                 }
                 updateUiState { copy(isGuestOrLoggedIn = isLoggedIn || isGuest, notificationsEnabled = notificationsEnabled, isProUser = isProUser) }
+                Log.e("LOADING111", "checkIfUserIsGuestOrLoggedIn is over")
 
             } catch (e: Exception) {
                 e.printStackTrace()
+                Log.e("LOADING111", "checkIfUserIsGuestOrLoggedIn error: ${e.message}")
             }
         }
     }

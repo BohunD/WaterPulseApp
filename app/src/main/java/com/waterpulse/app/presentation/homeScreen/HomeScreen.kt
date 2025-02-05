@@ -89,6 +89,8 @@ import com.waterpulse.app.presentation.homeScreen.views.IntakeCarousel
 import com.waterpulse.app.presentation.homeScreen.views.NotLoggedInNotification
 import com.waterpulse.app.presentation.homeScreen.views.ShowRandomProDialog
 import com.waterpulse.app.presentation.homeScreen.views.StatisticsChart
+import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionItem
+import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionsSection
 import com.waterpulse.app.presentation.homeScreen.views.TodayIntakeCircle
 import com.waterpulse.app.presentation.homeScreen.views.TotalDrankSection
 import com.waterpulse.app.presentation.homeScreen.views.TotalDrankView
@@ -109,6 +111,7 @@ fun HomeScreen(
     onHistoryReminders: () -> Unit,
     onReminderScreen: () -> Unit,
     onGetPro: () -> Unit,
+    onTips: (TipsCollectionItem)->Unit
 ) {
 
     val viewModel: HomeScreenViewModel = hiltViewModel()
@@ -294,6 +297,9 @@ fun HomeScreen(
                 onHistoryReminders = onHistoryReminders,
                 onReminderScreen = {
                     onReminderScreen()
+                },
+                onTipsCollectionClicked = {
+                    onTips(it)
                 }
             )
         },
@@ -413,6 +419,10 @@ fun HomeScreen(
             },
             onDismiss = { event(Event.ChangeAfterThreeIntakesDialogVisibility(false)) })
     }
+
+    /*if(state.showTips){
+        state.currentTipsCollectionItem?.let { TipsFullSizeView(tipsList, tipsCollectionItem = it, onShare = {}) { event(Event.ChangeTipsVisibility(false))} }
+    }*/
 }
 
 
@@ -496,6 +506,7 @@ fun ButtonsRow(
             )
         }
     }
+
 }
 
 
@@ -509,6 +520,7 @@ private fun BottomSheetContent(
     onSelectPeriod: (String) -> Unit,
     onHistoryReminders: () -> Unit,
     onReminderScreen: () -> Unit,
+    onTipsCollectionClicked: (TipsCollectionItem)->Unit
 ) {
     val context = LocalContext.current
 
@@ -518,6 +530,11 @@ private fun BottomSheetContent(
             .fillMaxHeight(0.93f)
             .verticalScroll(rememberScrollState()),
     ) {
+
+
+        TipsCollectionsSection(itemsList =  state.tipsCollectionsList){
+            onTipsCollectionClicked(it)
+        }
         StatisticsFrameRounded(stringResource(R.string.history_reminders)) {
             if (state.todayIntakesList.isEmpty() && !state.showNextReminder) {
                 FrameContentWithoutData(

@@ -242,5 +242,6 @@
     <string name="updating_the_database">Updating the database...</string>
     <string name="calculate">Calculate</string>
     <string name="it_s_time_to_drink_water">It’s time to drink water</string>
+    <string name="daily_tips">Daily tips</string>
 
 </resources>

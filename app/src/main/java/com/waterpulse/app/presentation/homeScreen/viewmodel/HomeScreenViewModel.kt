@@ -8,6 +8,7 @@ import com.google.firebase.auth.AuthCredential
 import com.waterpulse.app.data.notification.NotificationScheduler
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.SubscriptionType
+import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.UserType
 import com.waterpulse.app.domain.repository.AuthenticationRepository
@@ -15,6 +16,7 @@ import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import com.waterpulse.app.presentation.common.formatNumberWithSpaces
+import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionItem
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -205,6 +207,7 @@ class HomeScreenViewModel @Inject constructor(
         is HomeScreenContract.Event.ChangeGetMoreInsightsVisibility -> {
             changeGetMoreInsightsVisibility(event.visible)
         }
+
     }
 
     private fun changeAfterTwoIntakesDialogVisibility(visible: Boolean) {
@@ -427,8 +430,81 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
+    private suspend fun getCollections(): List<TipsCollectionItem> {
+        return databaseRepository.getDistinctCollections().map { entity ->
+            TipsCollectionItem(
+                collectionName = entity.collectionName,
+                collectionImageUrl = entity.collectionImageUrl
+            )
+        }
+    }
+
     private fun getInfoFromDB() {
         viewModelScope.launch {
+
+            //TODO REMOVE
+            val tipsList = listOf(
+                TipInfo(
+                    imageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0uz5lgPp_hypoBo1xWcy-uAmifLgpoWzKZMcTHJwcBCW5QZWFzu9dkQSBYVztegH093c&usqp=CAU",
+                    date = "03 Feb",
+                    collectionName = "water collection",
+                    collectionImageUrl = "https://st.depositphotos.com/1011415/3486/v/450/depositphotos_34860587-stock-illustration-water-drop-icon.jpg",
+                    isViewed = false
+                ),
+                TipInfo(
+                    imageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRn60R_QHmIq8hDdJLE7XCeR7dIPKbJg0C6vmmchyoEKP72PfdGRpqbM5peBdq2NdJ3kuY&usqp=CAU",
+                    date = "03 Feb",
+                    collectionName = "water collection",
+                    collectionImageUrl = "https://st.depositphotos.com/1011415/3486/v/450/depositphotos_34860587-stock-illustration-water-drop-icon.jpg",
+                    isViewed = false
+                ),
+                TipInfo(
+                    imageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbRkkqenaJIR7D4x7SvTOx1tw0Z52tEDA7ha5AfCgrXoGbpM2DAQHARjtWBOTO_-NZAws&usqp=CAU",
+                    date = "03 Feb",
+                    collectionName = "water collection",
+                    collectionImageUrl = "https://st.depositphotos.com/1011415/3486/v/450/depositphotos_34860587-stock-illustration-water-drop-icon.jpg",
+                    isViewed = false
+                ),
+
+
+                TipInfo(
+                    imageUrl = "https://www.fcdesign.net/wp-content/uploads/fat-cat-design-take-high-quality-photos-wiith-cel-phone.jpg",
+                    date = "03 Feb",
+                    collectionName = "collection smartphone",
+                    collectionImageUrl = "https://img.freepik.com/premium-vector/smartphone-clipart-cartoon-illustration-drawing_871209-9231.jpg",
+                    isViewed = false
+                ),
+                TipInfo(
+                    imageUrl = "https://www.popsci.com/wp-content/uploads/2017/04/31/hand-holding-phone-in-camera-mode.jpg",
+                    date = "03 Feb",
+                    collectionName = "collection smartphone",
+                    collectionImageUrl = "https://img.freepik.com/premium-vector/smartphone-clipart-cartoon-illustration-drawing_871209-9231.jpg",
+                    isViewed = false
+                ),
+                TipInfo(
+                    imageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSrmCyai5ErKS9ct_P0euJtR66DDZxewZ4smQ&s",
+                    date = "03 Feb",
+                    collectionName = "collection smartphone",
+                    collectionImageUrl = "https://img.freepik.com/premium-vector/smartphone-clipart-cartoon-illustration-drawing_871209-9231.jpg",
+                    isViewed = false
+                ),
+                TipInfo(
+                    imageUrl = "https://i.ytimg.com/vi/F1MXIUnfUIQ/oardefault.jpg?sqp=-oaymwEYCJUDENAFSFqQAgHyq4qpAwcIARUAAIhC&rs=AOn4CLCmLxqI_Xzu5Nm8402f1VFFs7umJA",
+                    date = "03 Feb",
+                    collectionName = "collection smartphone",
+                    collectionImageUrl = "https://img.freepik.com/premium-vector/smartphone-clipart-cartoon-illustration-drawing_871209-9231.jpg",
+                    isViewed = false
+                ),
+
+            )
+            Log.e("ADDING COLLECTIONS", tipsList.toString())
+            if(databaseRepository.getAllTipInfo()==null || databaseRepository.getAllTipInfo().isEmpty()) {
+                tipsList.forEach {
+                    databaseRepository.addTipInfo(it)
+                }
+            }
+            //TODO REMOVE
+            updateCollectionsWithUnviewedTips("03 Feb")
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
             val trialEndDateStr = sharedPreferencesRepository.getTrialEndDate()
@@ -490,7 +566,8 @@ class HomeScreenViewModel @Inject constructor(
                 }
 
                 if (getMoreInsightsShownDateStr.isNotEmpty()) {
-                    val getMoreInsightsShownDate = LocalDateTime.parse(getMoreInsightsShownDateStr, dateTimeFormatter)
+                    val getMoreInsightsShownDate =
+                        LocalDateTime.parse(getMoreInsightsShownDateStr, dateTimeFormatter)
                     val sevenDaysAgo = LocalDateTime.now().minusDays(7)
 
                     if (getMoreInsightsShownDate.isBefore(sevenDaysAgo)) {
@@ -544,6 +621,23 @@ class HomeScreenViewModel @Inject constructor(
 
             } catch (e: Exception) {
                 e.printStackTrace()
+            }
+        }
+    }
+
+    fun updateCollectionsWithUnviewedTips(date: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val unviewedTips = databaseRepository.getUnviewedTipsByDate(date)
+            val collections = databaseRepository.getDistinctCollections()
+
+            val unviewedCollections = unviewedTips.map { it.collectionName }.toSet()
+
+            val updatedCollections = collections.map { collection ->
+                collection.copy(hasUnviewedTips = unviewedCollections.contains(collection.collectionName))
+            }
+
+            withContext(Dispatchers.Main) {
+                updateUiState { copy(tipsCollectionsList = updatedCollections) }
             }
         }
     }
@@ -739,7 +833,7 @@ class HomeScreenViewModel @Inject constructor(
 
     private fun saveRecord(intake: Int) {
         if (intake != 0) {
-            if ((state.value.currentSessionSavedIntakes.size >= INTAKES_BEFORE_DIALOG) && !state.value.afterThreeIntakesAdShown && state.value.isProUser==false) {
+            if ((state.value.currentSessionSavedIntakes.size >= INTAKES_BEFORE_DIALOG) && !state.value.afterThreeIntakesAdShown && state.value.isProUser == false) {
                 updateUiState {
                     copy(showAfterThreeIntakesDialog = true, intakeAfterAd = intake)
                 }

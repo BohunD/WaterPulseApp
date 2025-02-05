@@ -6,10 +6,12 @@ import com.waterpulse.app.data.db.AppDatabase
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.Sound
+import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.toEntity
 import com.waterpulse.app.domain.models.toModel
 import com.waterpulse.app.domain.repository.DatabaseRepository
+import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionItem
 import java.time.LocalDateTime
 
 class DatabaseRepositoryImpl(
@@ -160,6 +162,42 @@ class DatabaseRepositoryImpl(
             e.printStackTrace()
             emptyList()
         }
+    }
+
+    override suspend fun addTipInfo(entity: TipInfo) {
+        database.tipInfoDao().insert(entity.toEntity())
+        Log.e("TIP_VIEWED_ADD", entity.toString())
+
+    }
+
+    override suspend fun updateTipInfo(imageUrl: String, isViewed: Boolean) {
+        database.tipInfoDao().updateIsViewed(imageUrl, isViewed)
+
+    }
+
+
+    override suspend fun getAllTipInfo(): List<TipInfo> {
+        return database.tipInfoDao().getAllTips().map { it.toModel() }
+    }
+
+    override suspend fun deleteTipInfoById(id: Int) {
+        database.tipInfoDao().deleteTipById(id)
+    }
+
+    override suspend fun clearTipInfo() {
+        database.tipInfoDao().clearTips()
+    }
+
+    override suspend fun getTipsByCollectionName(collectionName: String): List<TipInfo> {
+        return database.tipInfoDao().getTipsByCollectionName(collectionName).map { it.toModel() }
+    }
+
+    override suspend fun getDistinctCollections(): List<TipsCollectionItem> {
+        return database.tipInfoDao().getDistinctCollections()
+    }
+
+    override suspend fun getUnviewedTipsByDate(date: String): List<TipInfo> {
+        return database.tipInfoDao().getUnviewedTipsByDate(date).map { it.toModel() }
     }
 
 

@@ -35,6 +35,7 @@ import com.waterpulse.app.R
 import com.waterpulse.app.presentation.homeScreen.HOME_SCREEN_ROUTE
 import com.waterpulse.app.presentation.homeScreen.homeScreen
 import com.waterpulse.app.presentation.homeScreen.navigateToHomeScreen
+import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionItem
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.PROFILE_SCREEN_ROUTE
 import com.waterpulse.app.presentation.profileScreen.navigateToProfileScreen
@@ -79,6 +80,7 @@ fun NavigationBarScreen(
     onGetPro: (String) -> Unit,
     onAboutApp: () -> Unit,
     onHistoryReminders: () -> Unit,
+    onTips: (TipsCollectionItem)->Unit
 ) {
     var selectedTabIndex by rememberSaveable {
         mutableIntStateOf(
@@ -100,7 +102,8 @@ fun NavigationBarScreen(
                     selectedTabIndex = 1
                     navController.navigateToReminderScreen()
                 },
-                onGetPro = {onGetPro(HOME_SCREEN_ROUTE)}
+                onGetPro = {onGetPro(HOME_SCREEN_ROUTE)},
+                onTips = {onTips(it)}
             )
             reminderScreen(onSounds, onHomeScreen = {
                 navController.navigateToHomeScreen()

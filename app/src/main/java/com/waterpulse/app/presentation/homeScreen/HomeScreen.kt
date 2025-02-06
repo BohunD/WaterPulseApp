@@ -74,6 +74,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.waterpulse.app.R
 import com.waterpulse.app.auth.FacebookAuthHelper
 import com.waterpulse.app.auth.GoogleAuthHelper
+import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.presentation.common.ConfirmDeleteModalBottomSheet
 import com.waterpulse.app.presentation.common.LoadingAnimation
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract
@@ -89,7 +90,6 @@ import com.waterpulse.app.presentation.homeScreen.views.IntakeCarousel
 import com.waterpulse.app.presentation.homeScreen.views.NotLoggedInNotification
 import com.waterpulse.app.presentation.homeScreen.views.ShowRandomProDialog
 import com.waterpulse.app.presentation.homeScreen.views.StatisticsChart
-import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionItem
 import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionsSection
 import com.waterpulse.app.presentation.homeScreen.views.TodayIntakeCircle
 import com.waterpulse.app.presentation.homeScreen.views.TotalDrankSection
@@ -111,7 +111,7 @@ fun HomeScreen(
     onHistoryReminders: () -> Unit,
     onReminderScreen: () -> Unit,
     onGetPro: () -> Unit,
-    onTips: (TipsCollectionItem)->Unit
+    onTips: (TipInfo)->Unit
 ) {
 
     val viewModel: HomeScreenViewModel = hiltViewModel()
@@ -520,7 +520,7 @@ private fun BottomSheetContent(
     onSelectPeriod: (String) -> Unit,
     onHistoryReminders: () -> Unit,
     onReminderScreen: () -> Unit,
-    onTipsCollectionClicked: (TipsCollectionItem)->Unit
+    onTipsCollectionClicked: (TipInfo)->Unit
 ) {
     val context = LocalContext.current
 
@@ -532,7 +532,7 @@ private fun BottomSheetContent(
     ) {
 
 
-        TipsCollectionsSection(itemsList =  state.tipsCollectionsList){
+        TipsCollectionsSection(itemsList =  state.tipsList){
             onTipsCollectionClicked(it)
         }
         StatisticsFrameRounded(stringResource(R.string.history_reminders)) {

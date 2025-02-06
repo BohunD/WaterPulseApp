@@ -6,7 +6,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionItem
+import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 
 const val HOME_SCREEN_ROUTE = "home_screen"
@@ -18,7 +18,7 @@ fun NavGraphBuilder.homeScreen(
     onHistoryReminders: ()->Unit,
     onReminderScreen: ()->Unit,
     onGetPro: ()->Unit,
-    onTips: (TipsCollectionItem)->Unit
+    onTips: (TipInfo)->Unit
 ) {
     composable(
         route = HOME_SCREEN_ROUTE,

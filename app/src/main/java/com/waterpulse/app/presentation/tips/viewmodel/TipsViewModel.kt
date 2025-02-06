@@ -2,7 +2,6 @@ package com.waterpulse.app.presentation.tips.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
@@ -22,34 +21,31 @@ class TipsViewModel @Inject constructor(
         TipsContract.Event.GetInfoFromDb -> {
             getInfoFromDb()
         }
-        is TipsContract.Event.SetTipViewed -> {
-            setTipViewed(event.tipInfo)
+        is TipsContract.Event.SetTipImageViewed -> {
+            setTipImageViewed(event.image)
         }
 
         is TipsContract.Event.SetTipsCollectionItem -> {
-            updateUiState { copy(currentTipsCollectionItem = event.tipsCollectionItem) }
+            updateUiState { copy(currentTip = event.tip) }
             getInfoFromDb()
         }
 
     }
     private fun getInfoFromDb(){
         viewModelScope.launch(Dispatchers.IO) {
-            val allTips = state.value.currentTipsCollectionItem?.collectionName?.let {
-                databaseRepository.getTipsByCollectionName(
-                    it
-                )
-            }
-            if(!allTips.isNullOrEmpty()){
-                updateUiState { copy(tipsList = allTips) }
-            }
-
+             state.value.currentTip?.let {
+                 val images = it.images
+                 if (images.isNotEmpty()) {
+                     updateUiState { copy(tipImagesList = images) }
+                 }
+             }
 
         }
     }
 
-    private fun setTipViewed(tipInfo: TipInfo) {
+    private fun setTipImageViewed(image: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            databaseRepository.updateTipInfo(tipInfo.imageUrl, true)
+            //databaseRepository.updateTipInfo(tipInfo.imageUrl, true)
         }
     }
 

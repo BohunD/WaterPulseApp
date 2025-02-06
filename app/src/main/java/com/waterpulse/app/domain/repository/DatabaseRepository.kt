@@ -5,7 +5,6 @@ import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.models.User
-import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionItem
 import java.time.LocalDateTime
 
 interface DatabaseRepository {
@@ -56,19 +55,27 @@ interface DatabaseRepository {
 
     suspend fun getCustomSoundsList(): List<Sound>
 
-    suspend fun addTipInfo(entity: TipInfo)
+    suspend fun addTip(tip: TipInfo)
 
-    suspend fun updateTipInfo(imageUrl: String, isViewed: Boolean)
+    suspend fun getAllTips(): List<TipInfo>
 
-    suspend fun getAllTipInfo(): List<TipInfo>
+    suspend fun deleteTipById(id: Int)
 
-    suspend fun deleteTipInfoById(id: Int)
+    suspend fun clearTips()
 
-    suspend fun clearTipInfo()
+    //suspend fun addTipInfo(entity: TipInfo)
 
-    suspend fun getTipsByCollectionName(collectionName: String): List<TipInfo>
+   // suspend fun updateTipInfo(imageUrl: String, isViewed: Boolean)
 
-    suspend fun getDistinctCollections(): List<TipsCollectionItem>
+    //suspend fun getAllTipInfo(): List<TipInfo>
 
-    suspend fun getUnviewedTipsByDate(date: String): List<TipInfo>
+    //suspend fun deleteTipInfoById(id: Int)
+
+    //suspend fun clearTipInfo()
+
+    //suspend fun getTipsByCollectionName(collectionName: String): List<TipInfo>
+
+    //suspend fun getDistinctCollections(): List<TipsCollectionItem>
+
+    //suspend fun getUnviewedTipsByDate(date: String): List<TipInfo>
 }

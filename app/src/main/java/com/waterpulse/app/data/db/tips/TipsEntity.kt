@@ -5,10 +5,9 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "tip_info")
 data class TipInfoEntity(
-    @PrimaryKey(autoGenerate = true) val id: Int = 0,
-    val imageUrl: String,
-    val date: String,
-    val collectionName: String,
-    val collectionImageUrl: String,
-    val isViewed: Boolean
+    @PrimaryKey val id: Int,
+    val title: String,
+    val mainImage: String,
+    val images: List<String>,
+    val sortOrder: Int
 )

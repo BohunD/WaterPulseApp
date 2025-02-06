@@ -29,7 +29,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -57,12 +56,12 @@ import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.TipInfo
-import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionItem
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.tips.viewmodel.TipsContract
 import com.waterpulse.app.presentation.tips.viewmodel.TipsViewModel
 import com.waterpulse.app.ui.mvi.use
 import kotlinx.coroutines.delay
+import java.time.LocalDate
 
 
 private const val AD = "AD"
@@ -70,7 +69,7 @@ private const val AD = "AD"
 @Composable
 fun TipsScreen(
     mainActivityViewModel: MainActivityViewModel,
-    tipsCollectionItem: TipsCollectionItem,
+    tip:TipInfo,
     onHide: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -80,7 +79,7 @@ fun TipsScreen(
     val viewModel = hiltViewModel<TipsViewModel>()
     val (state, event) = use(viewModel)
     LaunchedEffect(Unit) {
-        event(TipsContract.Event.SetTipsCollectionItem(tipsCollectionItem))
+        event(TipsContract.Event.SetTipsCollectionItem(tip))
         event(TipsContract.Event.GetInfoFromDb)
     }
     var progress by remember { mutableFloatStateOf(0f) }
@@ -91,35 +90,21 @@ fun TipsScreen(
             androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
         ).systemWindowInsetTop.toDp()
     }
-    if (state.tipsList.isNotEmpty()) {
+    if (state.tipImagesList.isNotEmpty()) {
 
         val tipsListWithAd = remember {
-        mutableListOf<TipInfo>().apply {
-            state.tipsList.forEachIndexed { index, tipInfo ->
+        mutableListOf<String>().apply {
+            state.tipImagesList.forEachIndexed { index, tipImage ->
                 if (index == 1) {
-                    add(
-                        TipInfo(
-                            AD,
-                            "",
-                            tipsCollectionItem.collectionName,
-                            tipsCollectionItem.collectionImageUrl,
-                            state.tipsList[0].isViewed
-                        )
-                    )
+                    add(AD)
                 }
-                add(tipInfo)
+                add(tipImage)
             }
         }
     }
-        val sortedTipsList = remember {
-            val unviewedTips = tipsListWithAd.filter { !it.isViewed }
-            val viewedTips = tipsListWithAd.filter { it.isViewed }
-            val combinedList = viewedTips +unviewedTips
-            combinedList
-        }
 
         var currentTipIndex by remember {
-            mutableIntStateOf(sortedTipsList.indexOfFirst { !it.isViewed }.takeIf { it >= 0 } ?: 0)
+            mutableStateOf(0)
         }
         Log.e("CURRENT_INDEX", currentTipIndex.toString())
 
@@ -143,7 +128,11 @@ fun TipsScreen(
             }
         }
 
-
+        val bottomBarHeight = with(LocalDensity.current) {
+            WindowInsetsCompat.toWindowInsetsCompat(
+                androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+            ).systemWindowInsetBottom.toDp()
+        }
 
         Column(
             modifier = Modifier
@@ -206,13 +195,13 @@ fun TipsScreen(
             }
             Spacer(modifier = Modifier.height(10.dp))
             Box(modifier = Modifier.weight(1f)) {
-                if (tipsListWithAd[currentTipIndex].imageUrl == AD) {
+                if (tipsListWithAd[currentTipIndex] == AD) {
                     nativeAd?.let { ad ->
                         NativeAdView(adView, ad)
                     }
                 } else {
                     AsyncImage(
-                        model = tipsListWithAd[currentTipIndex].imageUrl,
+                        model = tipsListWithAd[currentTipIndex],
                         contentDescription = null,
                         modifier = Modifier
                             .fillMaxSize()
@@ -220,7 +209,7 @@ fun TipsScreen(
                         contentScale = ContentScale.FillHeight
                     )
                     LaunchedEffect(currentTipIndex) {
-                    event(TipsContract.Event.SetTipViewed(tipsListWithAd[currentTipIndex]))
+                    event(TipsContract.Event.SetTipImageViewed(tipsListWithAd[currentTipIndex]))
                     }
                 }
                 Box(
@@ -246,7 +235,7 @@ fun TipsScreen(
 
             }
             Spacer(modifier = Modifier.height(23.dp))
-            if (tipsListWithAd[currentTipIndex].imageUrl != AD) {
+            if (tipsListWithAd[currentTipIndex] != AD) {
                 Row(
                     modifier = Modifier
                         .padding(start = 21.dp, end = 39.dp)
@@ -254,15 +243,15 @@ fun TipsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AsyncImage(
-                        model = tipsCollectionItem.collectionImageUrl,
-                        modifier = Modifier.height(54.dp),
+                        model = tip.mainImage,
+                        modifier = Modifier.height(54.dp).clip(RoundedCornerShape(4.dp)),
                         contentDescription = null,
                         contentScale = ContentScale.FillHeight
                     )
                     Spacer(modifier = Modifier.width(11.dp))
                     Column {
                         Text(
-                            text = tipsListWithAd[currentTipIndex].date,
+                            text = LocalDate.now().toString(),
                             style = TextStyle(
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp,
@@ -272,7 +261,7 @@ fun TipsScreen(
                             )
                         )
                         Text(
-                            text = tipsCollectionItem.collectionName,
+                            text = tip.title,
                             style = TextStyle(
                                 fontSize = 20.sp,
                                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -295,7 +284,7 @@ fun TipsScreen(
 
                 }
             }
-            Spacer(modifier = Modifier.height(30.dp))
+            Spacer(Modifier.height(bottomBarHeight+30.dp))
 
         }
     }

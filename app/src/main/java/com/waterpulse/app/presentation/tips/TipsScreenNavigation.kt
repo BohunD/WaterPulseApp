@@ -7,14 +7,14 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.google.gson.Gson
-import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionItem
+import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 
 const val TIPS_SCREEN_ROUTE = "tips_screen"
 const val ARG_TIPS_ITEM = "tips_item"
 
-fun NavController.navigateToTipsScreen(tipsCollectionItem: TipsCollectionItem) {
-    val json = Gson().toJson(tipsCollectionItem)
+fun NavController.navigateToTipsScreen(tipInfo: TipInfo) {
+    val json = Gson().toJson(tipInfo)
     val encodedJson = Base64.encodeToString(json.toByteArray(), Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
     navigate("$TIPS_SCREEN_ROUTE/$encodedJson")
 }
@@ -29,7 +29,7 @@ fun NavGraphBuilder.tipsScreen(
     ) { backStackEntry ->
         val encodedJson = backStackEntry.arguments?.getString(ARG_TIPS_ITEM) ?: ""
         val json = String(Base64.decode(encodedJson, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP))
-        val tipsCollectionItem = Gson().fromJson(json, TipsCollectionItem::class.java)
+        val tipsCollectionItem = Gson().fromJson(json, TipInfo::class.java)
 
         TipsScreen(mainActivityViewModel, tipsCollectionItem) {
             onHide()

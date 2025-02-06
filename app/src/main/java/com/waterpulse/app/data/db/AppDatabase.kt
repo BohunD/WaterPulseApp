@@ -12,14 +12,15 @@ import com.waterpulse.app.data.db.records.RecordEntity
 import com.waterpulse.app.data.db.tips.TipInfoDao
 import com.waterpulse.app.data.db.tips.TipInfoEntity
 import com.waterpulse.app.data.db.typeConverters.AppSettingsTypeConverters
+import com.waterpulse.app.data.db.typeConverters.ListConverters
 import com.waterpulse.app.data.db.user.UserDao
 import com.waterpulse.app.data.db.user.UserEntity
 
 @Database(
     entities = [UserEntity::class, AppSettingsEntity::class, RecordEntity::class, TipInfoEntity::class],
-    version = 6
+    version = 7
 )
-@TypeConverters(AppSettingsTypeConverters::class)
+@TypeConverters(AppSettingsTypeConverters::class, ListConverters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun appSettingsDao(): AppSettingsDao
@@ -51,9 +52,32 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE tip_info ADD COLUMN isViewed INTEGER NOT NULL DEFAULT 0")
             }
         }
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+            CREATE TABLE IF NOT EXISTS tip_info_new (
+                id INTEGER PRIMARY KEY NOT NULL, 
+                title TEXT NOT NULL DEFAULT '', 
+                mainImage TEXT NOT NULL DEFAULT '', 
+                images TEXT NOT NULL DEFAULT '[]', 
+                sortOrder INTEGER NOT NULL DEFAULT 0
+            )
+            """.trimIndent()
+                )
 
+                db.execSQL(
+                    """
+            INSERT INTO tip_info_new (id, title, mainImage, images, sortOrder)
+            SELECT id, '' AS title, imageUrl AS mainImage, '[]' AS images, 0 AS sortOrder FROM tip_info
+            """.trimIndent()
+                )
 
+                db.execSQL("DROP TABLE tip_info")
 
+                db.execSQL("ALTER TABLE tip_info_new RENAME TO tip_info")
+            }
+        }
 
     }
 }

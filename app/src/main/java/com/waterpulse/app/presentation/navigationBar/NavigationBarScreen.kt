@@ -32,10 +32,10 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.presentation.homeScreen.HOME_SCREEN_ROUTE
 import com.waterpulse.app.presentation.homeScreen.homeScreen
 import com.waterpulse.app.presentation.homeScreen.navigateToHomeScreen
-import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionItem
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.PROFILE_SCREEN_ROUTE
 import com.waterpulse.app.presentation.profileScreen.navigateToProfileScreen
@@ -80,7 +80,7 @@ fun NavigationBarScreen(
     onGetPro: (String) -> Unit,
     onAboutApp: () -> Unit,
     onHistoryReminders: () -> Unit,
-    onTips: (TipsCollectionItem)->Unit
+    onTips: (TipInfo)->Unit
 ) {
     var selectedTabIndex by rememberSaveable {
         mutableIntStateOf(

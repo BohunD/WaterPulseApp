@@ -17,6 +17,7 @@ import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
 import com.waterpulse.app.domain.repository.RemoteConfigRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import com.waterpulse.app.presentation.common.formatNumberWithSpaces
+import com.waterpulse.app.presentation.util.convertJsonToTipInfoList
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -63,7 +64,7 @@ class HomeScreenViewModel @Inject constructor(
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val notificationScheduler: NotificationScheduler,
     private val authenticationRepository: AuthenticationRepository,
-    private val remoteConfigRepository: RemoteConfigRepository
+    private val remoteConfigRepository: RemoteConfigRepository,
 ) : ViewModel(),
     UnidirectionalViewModel<HomeScreenContract.State, HomeScreenContract.Event, HomeScreenContract.Effect> by mvi(
         HomeScreenContract.State(),
@@ -209,6 +210,9 @@ class HomeScreenViewModel @Inject constructor(
             changeGetMoreInsightsVisibility(event.visible)
         }
 
+        is HomeScreenContract.Event.UpdateTip -> {
+            updateTip(event.tip)
+        }
     }
 
     private fun changeAfterTwoIntakesDialogVisibility(visible: Boolean) {
@@ -225,6 +229,12 @@ class HomeScreenViewModel @Inject constructor(
         updateDefaultIntake()
         updateUiState { copy(currentStatisticsDay = LocalDateTime.now()) }
         getTotalDrank(DAILY)
+    }
+
+    private fun updateTip(tip: TipInfo){
+        viewModelScope.launch {
+            databaseRepository.updateTip(tip)
+        }
     }
 
     private fun changeGetMoreInsightsVisibility(visible: Boolean) {
@@ -432,16 +442,9 @@ class HomeScreenViewModel @Inject constructor(
     }
 
 
-
     private fun getInfoFromDB() {
         viewModelScope.launch {
-
-            val tips = remoteConfigRepository.fetchTips()
-            Log.e("TIPS", tips.toString())
-            //TODO REMOVE
-            updateUiState {
-                copy(tipsList = tips)
-            }
+            getTipsInfo()
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
             val trialEndDateStr = sharedPreferencesRepository.getTrialEndDate()
@@ -559,6 +562,55 @@ class HomeScreenViewModel @Inject constructor(
             } catch (e: Exception) {
                 e.printStackTrace()
             }
+        }
+    }
+
+    private suspend fun getTipsInfo() {
+        val tipsJson = remoteConfigRepository.fetchTipsJson()
+        if (tipsJson != sharedPreferencesRepository.getTipsJson()) {
+            sharedPreferencesRepository.saveTipsJson(tipsJson)
+            val tips = convertJsonToTipInfoList(tipsJson)
+            databaseRepository.clearTips()
+            tips.forEachIndexed { index, tipInfo ->
+                if (index > 1) {
+                    val unlockDateTime =
+                        LocalDate.now().plusDays((index - 1).toLong()).atStartOfDay()
+                            .format(dateTimeFormatter)
+                    databaseRepository.addTip(
+                        tipInfo.copy(
+                            isLocked = true,
+                            unlockDateTime = unlockDateTime
+                        )
+                    )
+                } else {
+                    databaseRepository.addTip(tipInfo)
+                }
+            }
+        }
+        val tipsFromDb = databaseRepository.getAllTips()
+        tipsFromDb.forEach { tip ->
+            if (tip.isLocked && tip.unlockDateTime?.isNotEmpty() == true) {
+                val unlockDateTime = try {
+                    LocalDateTime.parse(tip.unlockDateTime, dateTimeFormatter)
+                } catch (e: Exception) {
+                    null
+                }
+
+                if (unlockDateTime != null && LocalDateTime.now().isAfter(unlockDateTime)) {
+                    databaseRepository.updateTip(
+                        tip.copy(
+                            isLocked = false,
+                            isViewed = false,
+                        )
+                    )
+                }
+            }
+        }
+        val tips = databaseRepository.getAllTips().sortedBy {
+            it.isViewed
+        }
+        updateUiState {
+            copy(tipsList = tips)
         }
     }
 

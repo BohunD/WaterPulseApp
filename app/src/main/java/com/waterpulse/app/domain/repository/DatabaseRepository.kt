@@ -1,5 +1,6 @@
 package com.waterpulse.app.domain.repository
 
+import com.waterpulse.app.data.db.tips.TipInfoEntity
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.Sound
@@ -62,6 +63,8 @@ interface DatabaseRepository {
     suspend fun deleteTipById(id: Int)
 
     suspend fun clearTips()
+
+    suspend fun updateTip(tip:TipInfo)
 
     //suspend fun addTipInfo(entity: TipInfo)
 

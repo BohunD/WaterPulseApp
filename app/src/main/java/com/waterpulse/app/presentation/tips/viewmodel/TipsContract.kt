@@ -11,16 +11,18 @@ interface TipsContract {
         val isProUser: Boolean = false,
         val currentTip: TipInfo?=null,
         val currentTipImage: String?=null,
-        val tipImagesList: List<String> = listOf()
+        val tipImagesList: List<String> = listOf(),
+        val adShowed: Boolean = false
     )
 
     sealed interface Event {
         data object GetInfoFromDb : Event
-        data class SetTipsCollectionItem(val tip: TipInfo): Event
-        data class SetTipImageViewed(val image: String): Event
+        data class SetTip(val tip: TipInfo): Event
+        data object GetNextTip:Event
     }
 
     sealed interface Effect{
-
+        data object HideTip: Effect
+        data object SetNextTip: Effect
     }
 }

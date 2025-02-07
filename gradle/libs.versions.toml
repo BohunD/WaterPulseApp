@@ -2,6 +2,7 @@
 agp = "8.7.3"
 appcompatVersion = "1.7.0"
 billingKtx = "7.1.1"
+cloudy = "0.2.4"
 coilCompose = "3.0.4"
 coilComposeVersion = "3.1.0"
 constraintlayout = "2.2.0"
@@ -54,6 +55,7 @@ androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "roomRunt
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "roomRuntime" }
 appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompatVersion" }
 billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "billingKtx" }
+cloudy = { module = "com.github.skydoves:cloudy", version.ref = "cloudy" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilCompose" }
 coil-compose-v310 = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilComposeVersion" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coilCompose" }

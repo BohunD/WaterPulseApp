@@ -48,4 +48,8 @@ interface SharedPreferencesRepository {
     fun saveGetMoreInsightsShownDate(date: String)
 
     fun getGetMoreInsightsShownDate(): String
+
+    fun saveTipsJson(json: String)
+
+    fun getTipsJson(): String
 }

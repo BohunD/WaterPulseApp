@@ -23,6 +23,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
             "do_not_show_after_2_dialogs_key"
         private const val SALES_DIALOG_SHOWN_DATE = "sales_dialog_shown_date"
         private const val GET_MORE_INSIGHTS_SHOWN_DATE_KEY = "get_more_insights_shown_date"
+        private const val TIPS_JSON_KEY = "tips_json"
 
         private const val APP_THEME_AUTO = -1
     }
@@ -175,6 +176,20 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         val date = sharedPreferences.getString(GET_MORE_INSIGHTS_SHOWN_DATE_KEY, "")
         return try {
             date ?: ""
+        } catch (e: IllegalArgumentException) {
+            ""
+        }
+    }
+
+    override fun saveTipsJson(json: String) {
+        sharedPreferences.edit().putString(TIPS_JSON_KEY, json)
+            .apply()
+    }
+
+    override fun getTipsJson(): String {
+        val json = sharedPreferences.getString(TIPS_JSON_KEY, "")
+        return try {
+            json ?: ""
         } catch (e: IllegalArgumentException) {
             ""
         }

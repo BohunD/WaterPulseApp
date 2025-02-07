@@ -20,7 +20,6 @@ class DatabaseRepositoryImpl(
 
     override suspend fun addRecord(entity: Record) {
         database.recordDao().insert(entity.toEntity())
-        Log.e("RECORD", "added: $entity")
     }
 
     override suspend fun getAllRecords(): List<Record>? {
@@ -177,6 +176,10 @@ class DatabaseRepositoryImpl(
 
     override suspend fun clearTips() {
         database.tipInfoDao().clearTips()
+    }
+
+    override suspend fun updateTip(tip: TipInfo) {
+        database.tipInfoDao().updateTip(tip.toEntity())
     }
     /*
         override suspend fun addTipInfo(entity: TipInfo) {

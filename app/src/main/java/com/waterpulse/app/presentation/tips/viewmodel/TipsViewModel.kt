@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.tips.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waterpulse.app.domain.repository.DatabaseRepository
@@ -7,6 +8,7 @@ import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -21,25 +23,56 @@ class TipsViewModel @Inject constructor(
         TipsContract.Event.GetInfoFromDb -> {
             getInfoFromDb()
         }
-        is TipsContract.Event.SetTipImageViewed -> {
-            setTipImageViewed(event.image)
-        }
 
-        is TipsContract.Event.SetTipsCollectionItem -> {
+        is TipsContract.Event.SetTip -> {
             updateUiState { copy(currentTip = event.tip) }
-            getInfoFromDb()
         }
 
+        TipsContract.Event.GetNextTip -> {
+            getNextTip()
+        }
     }
     private fun getInfoFromDb(){
         viewModelScope.launch(Dispatchers.IO) {
              state.value.currentTip?.let {
-                 val images = it.images
-                 if (images.isNotEmpty()) {
-                     updateUiState { copy(tipImagesList = images) }
+                 databaseRepository.updateTip(it.copy(isViewed = true))
+                 val images = mutableListOf<String>()
+                 for(i in 0..<it.images.size){
+
+                     if(i==1 && !state.value.adShowed) {
+                         images.add("AD")
+                         updateUiState { copy(adShowed = true) }
+                     }
+                     images.add(it.images[i])
                  }
+                 if (images.isNotEmpty()) {
+                     updateUiState { copy(tipImagesList = images.toList()) }
+                 }
+
              }
 
+        }
+    }
+
+    private fun getNextTip(){
+        viewModelScope.launch(Dispatchers.IO) {
+            val tips = databaseRepository.getAllTips()
+            val index = tips.indexOf(state.value.currentTip)
+            if(index < tips.size-1){
+                emitSideEffect(
+                    TipsContract.Effect.SetNextTip
+                )
+                updateUiState { copy(currentTip = tips[index+1],
+                )}
+                getInfoFromDb()
+            }else{
+                emitSideEffect(
+                    effect = TipsContract.Effect.HideTip
+                )
+                updateUiState { copy(currentTip = null,
+                )}
+
+            }
         }
     }
 

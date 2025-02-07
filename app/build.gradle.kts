@@ -110,6 +110,7 @@ dependencies {
     implementation(libs.coil.compose.v310)
 
     implementation(libs.coil.network.okhttp)
+    implementation(libs.cloudy)
 
 
 

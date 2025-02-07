@@ -11,6 +11,9 @@ interface TipInfoDao {
     @Query("SELECT * FROM tip_info ORDER BY sortOrder ASC")
     suspend fun getAllTips(): List<TipInfoEntity>
 
+    @Update
+    suspend fun updateTip(tip: TipInfoEntity)
+
     @Query("DELETE FROM tip_info WHERE id = :id")
     suspend fun deleteTipById(id: Int)
 

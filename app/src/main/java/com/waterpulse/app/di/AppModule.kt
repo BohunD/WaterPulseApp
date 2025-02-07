@@ -42,10 +42,10 @@ object AppModule {
             AppDatabase::class.java,
             "water_pulse_database"
         )
-            .addMigrations(AppDatabase.MIGRATION_3_4)
-            .addMigrations(AppDatabase.MIGRATION_4_5)
-            .addMigrations(AppDatabase.MIGRATION_5_6)
-            .addMigrations(AppDatabase.MIGRATION_6_7)
+            //.addMigrations(AppDatabase.MIGRATION_3_4)
+            /*.addMigrations(AppDatabase.MIGRATION_4_5)
+            .addMigrations(AppDatabase.MIGRATION_5_6)*/
+            //.addMigrations(AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_6_7)
             .build()
     }
 

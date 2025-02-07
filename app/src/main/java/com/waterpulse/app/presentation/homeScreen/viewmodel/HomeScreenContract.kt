@@ -86,6 +86,7 @@ interface HomeScreenContract {
         data object SetAfterThreeIntakesAdShown: Event
         data class ChangeSalesDialogVisibility(val visible: Boolean): Event
         data class ChangeGetMoreInsightsVisibility(val visible: Boolean): Event
+        data class UpdateTip(val tip: TipInfo): Event
 
     }
 

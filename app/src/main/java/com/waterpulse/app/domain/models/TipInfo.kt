@@ -9,6 +9,9 @@ data class TipInfo(
     val title: String,
     val mainImage: String,
     val images: List<String>,
+    val isLocked: Boolean = false,
+    val isViewed: Boolean = false,
+    val unlockDateTime: String? = null,
     val sortOrder: Int
 )
 fun TipInfo.toEntity() = TipInfoEntity(
@@ -16,6 +19,9 @@ fun TipInfo.toEntity() = TipInfoEntity(
     title = this.title,
     mainImage = this.mainImage,
     images = this.images,
+    isLocked = this.isLocked,
+    isViewed = this.isViewed,
+    unlockDateTime = this.unlockDateTime,
     sortOrder = this.sortOrder
 )
 
@@ -24,5 +30,8 @@ fun TipInfoEntity.toModel() = TipInfo(
     title = this.title,
     mainImage = this.mainImage,
     images = this.images,
+    isLocked = this.isLocked,
+    isViewed = this.isViewed,
+    unlockDateTime = this.unlockDateTime,
     sortOrder = this.sortOrder
 )

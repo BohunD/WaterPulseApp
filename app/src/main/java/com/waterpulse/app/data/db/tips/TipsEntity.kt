@@ -9,5 +9,8 @@ data class TipInfoEntity(
     val title: String,
     val mainImage: String,
     val images: List<String>,
+    val isLocked: Boolean,
+    val isViewed: Boolean,
+    val unlockDateTime: String?,
     val sortOrder: Int
 )

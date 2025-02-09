@@ -51,6 +51,8 @@ interface HomeScreenContract {
         val showSalesDialog: Boolean = false,
         val trialAvailable: Boolean = true,
         val showGetMoreInsights: Boolean = false,
+        val showUnlockTipsDialog: Boolean = false,
+        val selectedTip: TipInfo?=null,
         val tipsList: List<TipInfo> = listOf()
 
     )
@@ -87,7 +89,8 @@ interface HomeScreenContract {
         data class ChangeSalesDialogVisibility(val visible: Boolean): Event
         data class ChangeGetMoreInsightsVisibility(val visible: Boolean): Event
         data class UpdateTip(val tip: TipInfo): Event
-
+        data class ChangeUnlockTipDialogVisibility(val visible: Boolean): Event
+        data class SelectTip(val tip: TipInfo): Event
     }
 
     sealed interface Effect {

@@ -57,11 +57,12 @@ class TipsViewModel @Inject constructor(
     private fun getNextTip(){
         viewModelScope.launch(Dispatchers.IO) {
             val tips = databaseRepository.getAllTips()
-            val index = tips.indexOf(state.value.currentTip)
-            if(index < tips.size-1){
+            val index = tips.indexOfFirst { it.id == state.value.currentTip?.id && it.title == state.value.currentTip?.title }
+            if(index < tips.size-1 && !tips[index+1].isLocked){
                 emitSideEffect(
                     TipsContract.Effect.SetNextTip
                 )
+                delay(50)
                 updateUiState { copy(currentTip = tips[index+1],
                 )}
                 getInfoFromDb()

@@ -213,6 +213,18 @@ class HomeScreenViewModel @Inject constructor(
         is HomeScreenContract.Event.UpdateTip -> {
             updateTip(event.tip)
         }
+
+        is HomeScreenContract.Event.ChangeUnlockTipDialogVisibility -> {
+            updateUiState {
+                copy(showUnlockTipsDialog = event.visible)
+            }
+        }
+
+        is HomeScreenContract.Event.SelectTip -> {
+            updateUiState {
+                copy(selectedTip = event.tip)
+            }
+        }
     }
 
     private fun changeAfterTwoIntakesDialogVisibility(visible: Boolean) {
@@ -567,7 +579,7 @@ class HomeScreenViewModel @Inject constructor(
 
     private suspend fun getTipsInfo() {
         val tipsJson = remoteConfigRepository.fetchTipsJson()
-        if (tipsJson != sharedPreferencesRepository.getTipsJson()) {
+        if (tipsJson != sharedPreferencesRepository.getTipsJson() || databaseRepository.getAllTips().isEmpty()) {
             sharedPreferencesRepository.saveTipsJson(tipsJson)
             val tips = convertJsonToTipInfoList(tipsJson)
             databaseRepository.clearTips()
@@ -597,6 +609,7 @@ class HomeScreenViewModel @Inject constructor(
                 }
 
                 if (unlockDateTime != null && LocalDateTime.now().isAfter(unlockDateTime)) {
+                    Log.e("UPDATE_TIP_11", "")
                     databaseRepository.updateTip(
                         tip.copy(
                             isLocked = false,
@@ -609,6 +622,8 @@ class HomeScreenViewModel @Inject constructor(
         val tips = databaseRepository.getAllTips().sortedBy {
             it.isViewed
         }
+        Log.e("TIPS_LIST_JSON", tipsJson.toString())
+        Log.e("TIPS_LIST", tips.toString())
         updateUiState {
             copy(tipsList = tips)
         }

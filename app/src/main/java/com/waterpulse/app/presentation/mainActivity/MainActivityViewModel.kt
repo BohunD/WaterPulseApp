@@ -58,7 +58,7 @@ class MainActivityViewModel @Inject constructor(
         AppCompatDelegate.setDefaultNightMode(mode)
     }
 
-    private fun loadNativeAd() {
+    fun loadNativeAd() {
         Log.d("LOAD_AD_NATIVE", "")
         nativeAdHelper.loadAd("ca-app-pub-3940256099942544/2247696110") { ad ->
             _nativeAd.value = ad

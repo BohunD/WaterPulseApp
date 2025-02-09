@@ -1,5 +1,14 @@
 package com.waterpulse.app.presentation.homeScreen.views
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BlurMaskFilter.Blur
+import android.graphics.Paint
+import android.os.Build
+import android.renderscript.Allocation
+import android.renderscript.Element
+import android.renderscript.RenderScript
+import android.renderscript.ScriptIntrinsicBlur
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -24,15 +33,29 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -40,6 +63,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -89,6 +114,7 @@ fun TipsCollectionsSection(itemsList: List<TipInfo>, onClick: (TipInfo) -> Unit)
     }
 }
 
+
 @Composable
 fun TipsLazyRowItem(item: TipInfo, onClick: () -> Unit) {
     Box(
@@ -115,33 +141,32 @@ fun TipsLazyRowItem(item: TipInfo, onClick: () -> Unit) {
             .clickable { onClick() }
 
     ) {
+        val context = LocalContext.current
         val painter1 = rememberAsyncImagePainter(
             model = ImageRequest.Builder(LocalContext.current)
                 .data(item.mainImage)
                 .diskCachePolicy(CachePolicy.ENABLED)
                 .networkCachePolicy(CachePolicy.ENABLED)
                 .build(),
-            onSuccess = {
-                Log.i("MYTAG1", "BasicContentCard: Success!")
-            },
-            onError = { error ->
-                Log.e("MYTAG2", "BasicContentCard: Error - ${error.result.throwable}")
-            }
         )
+        Box(Modifier.fillMaxSize() .then(
+            if (item.isLocked)
+                Modifier            .cloudy()
+            else Modifier
+
+        )) {
+
+            Image(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(8.dp))
+                    ,
+                painter = painter1, contentDescription = null,
+                contentScale = ContentScale.FillHeight
+            )
+        }
 
 
-        Image(
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(RoundedCornerShape(8.dp))
-                .then(
-                    if (item.isLocked)
-                        Modifier.blur(20.dp)
-                    else Modifier
-                ),
-            painter = painter1, contentDescription = null,
-            contentScale = ContentScale.FillHeight
-        )
 
         if (item.isLocked) {
             val timeLeftState = remember { mutableStateOf(getUnlockTimeLeft(item.unlockDateTime)) }
@@ -217,7 +242,8 @@ fun TipsLazyRowItem(item: TipInfo, onClick: () -> Unit) {
     }
 }
 
-private fun getUnlockTimeLeft(unlockTime: String?): String {
+
+fun getUnlockTimeLeft(unlockTime: String?): String {
     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
     val unlockDateTime = try {
@@ -241,3 +267,4 @@ private fun getUnlockTimeLeft(unlockTime: String?): String {
 
     return remainingTime
 }
+

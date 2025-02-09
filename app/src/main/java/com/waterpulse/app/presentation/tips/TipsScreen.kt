@@ -1,5 +1,12 @@
 package com.waterpulse.app.presentation.tips
 
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.renderscript.Allocation
+import android.renderscript.RenderScript
+import android.renderscript.ScriptIntrinsicBlur
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup.OnHierarchyChangeListener
@@ -32,6 +39,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,6 +56,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -56,8 +65,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.FileProvider
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
 import com.google.android.gms.ads.nativead.AdChoicesView
 import com.google.android.gms.ads.nativead.NativeAd
@@ -69,7 +82,14 @@ import com.waterpulse.app.presentation.tips.viewmodel.TipsContract
 import com.waterpulse.app.presentation.tips.viewmodel.TipsViewModel
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
+import java.net.URL
 import java.time.LocalDate
 
 
@@ -91,6 +111,11 @@ fun TipsScreen(
     LaunchedEffect(Unit) {
         event(TipsContract.Event.SetTip(tip))
         event(TipsContract.Event.GetInfoFromDb)
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            mainActivityViewModel.loadNativeAd()
+        }
     }
 
     var progress by remember { mutableFloatStateOf(0f) }
@@ -143,14 +168,14 @@ fun TipsScreen(
             ).systemWindowInsetBottom.toDp()
         }
         AnimatedContent(
-            targetState = state.currentTip?.id,
+            targetState = state.currentTip,
             transitionSpec = {
                 slideInHorizontally(initialOffsetX = { it }) with
                         slideOutHorizontally(targetOffsetX = { -it })
             },
             label = "TipTransition",
 
-        ) { _ ->
+            ) { currentTip ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -174,8 +199,6 @@ fun TipsScreen(
                                         progress = 0f
                                     } else {
                                         event(TipsContract.Event.GetNextTip)
-
-
                                     }
                                 }
                             }
@@ -213,20 +236,21 @@ fun TipsScreen(
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 Box(modifier = Modifier.weight(1f)) {
+
+                    AsyncImage(
+                        model = if(state.tipImagesList[currentImageIndex] == AD) R.drawable.sponsored_tip else state.tipImagesList[currentImageIndex],
+                        contentDescription = null,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(42.dp)),
+                        contentScale = ContentScale.FillBounds
+                    )
                     if (state.tipImagesList[currentImageIndex] == AD) {
                         nativeAd?.let { ad ->
                             NativeAdView(adView, ad)
                         }
-                    } else {
-                        AsyncImage(
-                            model = state.tipImagesList[currentImageIndex],
-                            contentDescription = null,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(RoundedCornerShape(32.dp)),
-                            contentScale = ContentScale.FillHeight
-                        )
                     }
+
                     Box(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
@@ -250,63 +274,81 @@ fun TipsScreen(
 
                 }
                 Spacer(modifier = Modifier.height(23.dp))
-                if (state.tipImagesList[currentImageIndex] != AD) {
-                    Row(
+                //if (state.tipImagesList[currentImageIndex] != AD) {
+                Row(
+                    modifier = Modifier
+                        .padding(start = 21.dp, end = 39.dp)
+                        .fillMaxWidth(),
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    AsyncImage(
+                        model = currentTip?.mainImage,
                         modifier = Modifier
-                            .padding(start = 21.dp, end = 39.dp)
-                            .fillMaxWidth(),
-                        verticalAlignment = Alignment.Bottom
-                    ) {
-                        AsyncImage(
-                            model = state.currentTip?.mainImage,
-                            modifier = Modifier
-                                .height(54.dp)
-                                .clip(RoundedCornerShape(4.dp)),
-                            contentDescription = null,
-                            contentScale = ContentScale.FillHeight
+                            .height(54.dp)
+                            .clip(RoundedCornerShape(4.dp)),
+                        contentDescription = null,
+                        contentScale = ContentScale.FillHeight
+                    )
+                    Spacer(modifier = Modifier.width(11.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.tip),
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                lineHeight = 20.sp,
+                                fontFamily = FontFamily(Font(R.font.sf_pro)),
+                                fontWeight = FontWeight(590),
+                                color = Color(0x80FFFFFF),
+                            )
                         )
-                        Spacer(modifier = Modifier.width(11.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = LocalDate.now().toString(),
-                                style = TextStyle(
-                                    fontSize = 14.sp,
-                                    lineHeight = 20.sp,
-                                    fontFamily = FontFamily(Font(R.font.sf_pro)),
-                                    fontWeight = FontWeight(590),
-                                    color = Color(0x80FFFFFF),
-                                )
-                            )
-                            Text(
-                                text = state.currentTip?.title ?: "",
-                                style = TextStyle(
-                                    fontSize = 20.sp,
-                                    fontFamily = FontFamily(Font(R.font.nunito)),
-                                    fontWeight = FontWeight(600),
-                                    color = Color(0xFFFFFFFF),
-                                ),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Spacer(Modifier.width(25.dp))
-                            Icon(painter = painterResource(R.drawable.ic_share),
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .padding(1.dp)
-                                    .clip(CircleShape)
-                                    .clickable {
-                                        //onShare()
-                                    })
-
-
+                        Text(
+                            text = currentTip?.title ?: "",
+                            style = TextStyle(
+                                fontSize = 20.sp,
+                                fontFamily = FontFamily(Font(R.font.nunito)),
+                                fontWeight = FontWeight(600),
+                                color = Color(0xFFFFFFFF),
+                            ),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
+                    Spacer(Modifier.width(25.dp))
+                    Icon(painter = painterResource(R.drawable.ic_share),
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier
+                            .size(28.dp)
+                            .padding(1.dp)
+                            .clip(CircleShape)
+                            .clickable {
+                                shareImage(context, state.tipImagesList[currentImageIndex])
+                            })
+
+
                 }
+                //}
                 Spacer(Modifier.height(bottomBarHeight + 30.dp))
 
             }
+        }
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            isPaused = when (event) {
+                Lifecycle.Event.ON_PAUSE -> true
+                Lifecycle.Event.ON_RESUME, Lifecycle.Event.ON_START -> false
+                else -> isPaused
+            }
+        }
+
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 }
@@ -318,7 +360,7 @@ private fun BoxScope.NativeAdView(
 ) {
     AndroidView(
         modifier = Modifier
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 26.dp)
             .align(Alignment.Center)
             .fillMaxWidth(),
         factory = { context ->
@@ -377,3 +419,39 @@ private fun BoxScope.NativeAdView(
         },
     )
 }
+
+private fun shareImage(context: Context, imageUrl: String) {
+    CoroutineScope(Dispatchers.IO).launch {
+        try {
+            val bitmap = withContext(Dispatchers.IO) {
+                val url = URL(imageUrl)
+                BitmapFactory.decodeStream(url.openStream())
+            }
+            val imageFile = saveImageToCache(context, bitmap)
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", imageFile)
+
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "image/png"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(Intent.createChooser(shareIntent, "Share Image"))
+        } catch (e: Exception) {
+            Log.e("Share", "Error sharing image", e)
+        }
+    }
+}
+
+
+private fun saveImageToCache(context: Context, bitmap: Bitmap): File {
+    val cachePath = File(context.cacheDir, "images")
+    cachePath.mkdirs()
+
+    val file = File(cachePath, "shared_image.png")
+    FileOutputStream(file).use { out ->
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+    }
+    return file
+}
+
+

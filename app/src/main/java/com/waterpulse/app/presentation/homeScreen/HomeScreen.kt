@@ -2,6 +2,7 @@ package com.waterpulse.app.presentation.homeScreen
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.util.Log
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -94,6 +95,7 @@ import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionsSection
 import com.waterpulse.app.presentation.homeScreen.views.TodayIntakeCircle
 import com.waterpulse.app.presentation.homeScreen.views.TotalDrankSection
 import com.waterpulse.app.presentation.homeScreen.views.TotalDrankView
+import com.waterpulse.app.presentation.homeScreen.views.UnlockTipDialog
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.views.LoginBottomSheet
 import com.waterpulse.app.presentation.util.ShareView
@@ -299,7 +301,12 @@ fun HomeScreen(
                     onReminderScreen()
                 },
                 onTipsCollectionClicked = {
-                    onTips(it)
+                    if(it.isLocked){
+                        event(Event.SelectTip(it))
+                        event(Event.ChangeUnlockTipDialogVisibility(true))
+                    }else {
+                        onTips(it)
+                    }
                 }
             )
         },
@@ -420,9 +427,22 @@ fun HomeScreen(
             onDismiss = { event(Event.ChangeAfterThreeIntakesDialogVisibility(false)) })
     }
 
-    /*if(state.showTips){
-        state.currentTipsCollectionItem?.let { TipsFullSizeView(tipsList, tipsCollectionItem = it, onShare = {}) { event(Event.ChangeTipsVisibility(false))} }
-    }*/
+    if(state.showUnlockTipsDialog){
+        state.selectedTip?.let { tip->
+            UnlockTipDialog(
+                tip,
+                onWatchAd = {
+                    mainViewModel.showRewardedAd(activity as Activity){
+                        val unlockedTip = tip.copy(isLocked = false)
+                        Log.e("UPDATE_TIP_00", tip.toString())
+                        event(Event.UpdateTip(unlockedTip))
+                        onTips(unlockedTip)
+                    }
+                },
+                onDismiss = {event(Event.ChangeUnlockTipDialogVisibility(false))})
+        }
+    }
+    
 }
 
 

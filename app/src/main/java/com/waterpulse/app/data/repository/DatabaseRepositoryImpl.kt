@@ -179,7 +179,10 @@ class DatabaseRepositoryImpl(
     }
 
     override suspend fun updateTip(tip: TipInfo) {
+        Log.e("UPDATE_TIP_1", tip.toString())
         database.tipInfoDao().updateTip(tip.toEntity())
+        Log.e("UPDATE_TIP_2",database.tipInfoDao().getAllTips().toString())
+
     }
     /*
         override suspend fun addTipInfo(entity: TipInfo) {

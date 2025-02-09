@@ -113,7 +113,7 @@ dependencies {
     implementation(libs.cloudy)
 
 
-
+    implementation(libs.skydoves.cloudy.v020)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

@@ -68,6 +68,7 @@ fun StatisticsChart(
     onContinueFromDataStoredDeeply: () -> Unit,
     addAvailableWeek: (String) -> Unit,
 ) {
+    Log.e("DAILY_GOAL2", dailyGoal)
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val activity = context as? Activity
@@ -218,6 +219,7 @@ fun StatisticsChart(
 fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
     val maxValue = statistics.maxOfOrNull { it.second } ?: 1f
     val goal = formatToShortNumber(dailyGoal, 1)
+
     Row(
         modifier = Modifier
             .padding(vertical = 16.dp, horizontal = 11.dp)
@@ -241,6 +243,8 @@ fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
             ).size.height.toDp()
         }.value * 1.5
         statistics.forEachIndexed { index, value ->
+            Log.e("DAILY_GOAL3", "value.second >= goal: ${value.second >= goal},\n" +
+                    "value.second :${value.second}, goal: $goal")
             val goalAchieved = value.second >= goal
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

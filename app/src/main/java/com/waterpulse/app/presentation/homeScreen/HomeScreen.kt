@@ -103,7 +103,10 @@ import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
 import kotlinx.coroutines.launch
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.time.LocalDateTime
+import java.util.Locale
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -853,9 +856,15 @@ private fun extractDayAndMonth(date: LocalDateTime?): String {
 
 fun formatToShortNumber(value: Int, decimalNums: Int): Float {
     return try {
-        "%.${decimalNums}f".format(value / 1000f).toFloat()
+        val locale = Locale.getDefault()
+        val symbols = DecimalFormatSymbols(locale)
+        val decimalFormat = DecimalFormat("#.${"#".repeat(decimalNums)}", symbols)
+
+        val formattedString = decimalFormat.format(value / 1000f)
+        formattedString.replace(symbols.decimalSeparator, '.').toFloat()
     } catch (e: Exception) {
         e.printStackTrace()
+        Log.e("DAILY_GOAL_00000", e.message.toString())
         0f
     }
 }

@@ -490,7 +490,7 @@ class HomeScreenViewModel @Inject constructor(
 
                 val currentIntake = todayRecords?.sumOf { it.volume } ?: 0
                 val dailyGoal = user?.dailyGoal ?: 0
-
+                Log.e("DAILY_GOAL", dailyGoal.toString())
                 var currentPercentage = if (dailyGoal > 0) {
                     currentIntake.toFloat() / dailyGoal.toFloat()
                 } else {
@@ -717,6 +717,7 @@ class HomeScreenViewModel @Inject constructor(
                 val weekStatisticsList: MutableList<Pair<String, Int>> = daysOfWeek.map { day ->
                     day to (weeklyStatistics[day] ?: 0)
                 }.toMutableList()
+
                 updateUiState {
                     copy(
                         weekStatisticsList = weekStatisticsList,
@@ -925,6 +926,7 @@ class HomeScreenViewModel @Inject constructor(
         accountCreatedDateTime: String? = null,
         userEmail: String? = null,
     ) {
+
         val user = User(
             id = "1",
             username = "",

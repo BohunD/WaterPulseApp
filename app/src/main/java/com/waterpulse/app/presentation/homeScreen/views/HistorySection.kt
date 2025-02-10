@@ -80,7 +80,7 @@ fun HistorySectionWithContent(
                     ) {
                         onDotsClicked(record)
                     }
-                } else if (index <= 5) {
+                } else if (index <= 4) {
                     DashedVerticalLine()
                     HistoryReminderRow(
                         iconId = R.drawable.ic_drop,

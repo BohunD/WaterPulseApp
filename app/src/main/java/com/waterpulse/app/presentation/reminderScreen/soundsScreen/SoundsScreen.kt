@@ -2,6 +2,7 @@ package com.waterpulse.app.presentation.reminderScreen.soundsScreen
 
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.Ringtone
 import android.media.RingtoneManager
@@ -359,18 +360,26 @@ fun playSystemSound(context: Context, onCompletion: () -> Unit) {
     try {
         val uri: Uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
         val ringtone: Ringtone = RingtoneManager.getRingtone(context, uri)
-        ringtone.play()
-        val handler = Handler(Looper.getMainLooper())
-        val duration = 1000
 
-        handler.postDelayed({
+        ringtone.audioAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+            .build()
+
+        ringtone.play()
+        Log.d("PLAY_SOUND_SYSTEM", "uri: $uri, ringtone: $ringtone")
+
+        Handler(Looper.getMainLooper()).postDelayed({
+            ringtone.stop()
             onCompletion()
-        }, duration.toLong())
+        }, 1000)
 
     } catch (e: Exception) {
+        Log.e("PLAY_SOUND_SYSTEM", "catch: ${e.message}")
         e.printStackTrace()
     }
 }
+
 
 @Composable
 private fun SoundRow(

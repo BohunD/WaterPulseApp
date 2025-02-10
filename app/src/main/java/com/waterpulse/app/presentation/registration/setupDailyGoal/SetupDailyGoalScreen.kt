@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -24,8 +25,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,6 +47,7 @@ import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.login.lightGradientBackground
 import com.waterpulse.app.presentation.registration.enterAge.PlusMinusButton
+import com.waterpulse.app.presentation.registration.enterName.isKeyboardOpen
 import com.waterpulse.app.presentation.registration.enterWeight.ZeroPlaceHolder
 import com.waterpulse.app.presentation.registration.setupDailyGoal.viewmodel.SetupDailyGoalContract
 import com.waterpulse.app.presentation.registration.setupDailyGoal.viewmodel.SetupDailyGoalViewModel
@@ -94,7 +99,9 @@ fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
         )
 
         Spacer(Modifier.weight(0.7f))
-        InputGoalTextField(value = state.currentDailyGoal, onValueChanged = {
+        InputGoalTextField(value = state.currentDailyGoal,
+            showDialog = state.showDialog,
+            onValueChanged = {
             event(SetupDailyGoalContract.Event.SetDailyGoal(it))
         },
             onMinusClicked = { event(SetupDailyGoalContract.Event.DecrementDailyGoal) },
@@ -124,7 +131,6 @@ fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
                         start = 24.dp,
                         top = 8.dp,
                         end = 24.dp,
-                        bottom = 40.dp
                     ),
                     containerColorId = if (state.buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
                     textColorId = if (state.buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
@@ -140,8 +146,10 @@ fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
             Spacer(modifier = Modifier.weight(1f))
 
         }
-        Spacer(modifier = Modifier.height(bottomBarHeight))
-
+        Spacer(modifier = Modifier.height(24.dp))
+        if(!isKeyboardOpen() ){
+            Spacer(modifier = Modifier.height(bottomBarHeight))
+        }
     }
     LaunchedEffect(isCalculated) {
         if (isCalculated) {
@@ -150,7 +158,7 @@ fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
             event(SetupDailyGoalContract.Event.ChangeGoalDialogVisibility(false))
         }
     }
-    val recommendedGoal = "2500"
+    val recommendedGoal = state.recommendedDailyGoal
     if (state.showDialog) {
         RecommendedAmountOfWaterDialog(
             recommendedGoal = recommendedGoal,
@@ -164,13 +172,26 @@ fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
     }
 }
 
+
 @Composable
 private fun InputGoalTextField(
     value: String,
+    showDialog: Boolean,
     onValueChanged: (String) -> Unit,
     onMinusClicked: () -> Unit,
     onPlusClicked: () -> Unit,
 ) {
+
+    val focusRequester = FocusRequester()
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(Unit) {
+
+            focusRequester.requestFocus()
+        if(!showDialog) {
+            keyboardController?.show()
+        }
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
@@ -182,7 +203,7 @@ private fun InputGoalTextField(
             onMinusClicked()
         }
         TextField(
-            modifier = Modifier.width(130.dp),
+            modifier = Modifier.width(130.dp).focusRequester(focusRequester),
             maxLines = 1,
             value = value,
             onValueChange = { onValueChanged(it) },
@@ -202,6 +223,9 @@ private fun InputGoalTextField(
                 fontWeight = FontWeight(900),
                 color = colorResource(R.color.ThemeRelatedContent),
                 textAlign = TextAlign.Center
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = { keyboardController?.hide() }
             ),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )

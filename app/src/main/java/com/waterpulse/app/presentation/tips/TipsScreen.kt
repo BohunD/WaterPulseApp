@@ -4,9 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.renderscript.Allocation
-import android.renderscript.RenderScript
-import android.renderscript.ScriptIntrinsicBlur
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup.OnHierarchyChangeListener
@@ -15,7 +12,6 @@ import android.widget.RatingBar
 import android.widget.TextView
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.with
@@ -27,7 +23,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -90,7 +85,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.net.URL
-import java.time.LocalDate
 
 
 private const val AD = "AD"
@@ -182,30 +176,35 @@ fun TipsScreen(
                     .background(Color.Black)
                     .pointerInput(Unit) {
                         detectTapGestures(
-                            onPress = {
+                            onPress = { offset ->
+                                val pressStartTime = System.currentTimeMillis()
+
                                 isPaused = true
                                 tryAwaitRelease()
                                 isPaused = false
-                            },
-                            onTap = { offset ->
-                                if (offset.x < size.width / 5) {
-                                    if (currentImageIndex > 0) {
-                                        currentImageIndex--
-                                        progress = 0f
-                                    }
-                                } else if (offset.x > size.width - size.width / 5) {
-                                    if (currentImageIndex < state.tipImagesList.lastIndex) {
-                                        currentImageIndex++
-                                        progress = 0f
-                                    } else {
-                                        event(TipsContract.Event.GetNextTip)
+
+                                val pressDuration = System.currentTimeMillis() - pressStartTime
+                                if (pressDuration <= 100) {
+                                    if (offset.x < size.width / 5) {
+                                        if (currentImageIndex > 0) {
+                                            currentImageIndex--
+                                            progress = 0f
+                                        }
+                                    } else if (offset.x > size.width - size.width / 5) {
+                                        if (currentImageIndex < state.tipImagesList.lastIndex) {
+                                            currentImageIndex++
+                                            progress = 0f
+                                        } else {
+                                            event(TipsContract.Event.GetNextTip)
+                                        }
                                     }
                                 }
                             }
                         )
 
 
-                    }
+
+        }
             ) {
                 Spacer(Modifier.height(statusBarHeight))
                 Spacer(Modifier.height(30.dp))

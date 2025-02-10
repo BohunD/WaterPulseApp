@@ -473,7 +473,7 @@ fun ButtonsRow(
                     .clickable {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onBackBtnClicked()
-                               },
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -496,7 +496,7 @@ fun ButtonsRow(
                 .clickable {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onPlusBtnClicked()
-                           },
+                },
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -555,7 +555,9 @@ private fun BottomSheetContent(
     ) {
 
 
-        TipsCollectionsSection(itemsList =  state.tipsList){
+        TipsCollectionsSection(itemsList =  state.tipsList, onUpdateTips = {
+            event(Event.UpdateTipsInfo)
+        }){
             onTipsCollectionClicked(it)
         }
         StatisticsFrameRounded(stringResource(R.string.history_reminders)) {
@@ -687,7 +689,7 @@ private fun BottomSheetContent(
                                 shareView.setDimensions(heightTotalDrank!!, widthTotalDrank!!)
 
                                 shareView.post {
-                                    shareView.captureAndShare("Check out my achievements!")
+                                    shareView.run { captureAndShare(context.getString(R.string.sharing_text)) }
                                     rootView?.removeView(shareView)
                                 }
                             }
@@ -746,9 +748,12 @@ private fun GetMoreInsightsTooltip(onClose: ()->Unit) {
                         painter = painterResource(R.drawable.ic_close_rounded_bold),
                         contentDescription = null,
                         tint = Color.Unspecified,
-                        modifier = Modifier.size(24.dp).clickable {
-                            onClose()
-                        }.padding(1.dp)
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clickable {
+                                onClose()
+                            }
+                            .padding(1.dp)
                     )
                 }
                 Spacer(Modifier.height(6.dp))

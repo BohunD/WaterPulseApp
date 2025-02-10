@@ -1,16 +1,5 @@
 package com.waterpulse.app.presentation.homeScreen.views
 
-import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BlurMaskFilter.Blur
-import android.graphics.Paint
-import android.os.Build
-import android.renderscript.Allocation
-import android.renderscript.Element
-import android.renderscript.RenderScript
-import android.renderscript.ScriptIntrinsicBlur
-import android.util.Log
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,29 +22,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlurEffect
-import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
-import androidx.compose.ui.graphics.painter.BitmapPainter
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -63,12 +36,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import coil3.compose.rememberAsyncImagePainter
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import com.skydoves.cloudy.cloudy
@@ -79,9 +49,10 @@ import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
+private const val NO_TIME_LEFT = "00:00:00"
 
 @Composable
-fun TipsCollectionsSection(itemsList: List<TipInfo>, onClick: (TipInfo) -> Unit) {
+fun TipsCollectionsSection(itemsList: List<TipInfo>, onUpdateTips: () -> Unit, onClick: (TipInfo) -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Spacer(Modifier.height(22.dp))
         Text(
@@ -101,7 +72,7 @@ fun TipsCollectionsSection(itemsList: List<TipInfo>, onClick: (TipInfo) -> Unit)
                 Spacer(Modifier.width(16.dp))
             }
             items(itemsList) {
-                TipsLazyRowItem(it) {
+                TipsLazyRowItem(it, onUpdateTips = onUpdateTips) {
                     onClick(it)
                 }
 
@@ -116,7 +87,7 @@ fun TipsCollectionsSection(itemsList: List<TipInfo>, onClick: (TipInfo) -> Unit)
 
 
 @Composable
-fun TipsLazyRowItem(item: TipInfo, onClick: () -> Unit) {
+fun TipsLazyRowItem(item: TipInfo, onUpdateTips: ()->Unit, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .height(130.dp)
@@ -141,28 +112,22 @@ fun TipsLazyRowItem(item: TipInfo, onClick: () -> Unit) {
             .clickable { onClick() }
 
     ) {
-        val context = LocalContext.current
-        val painter1 = rememberAsyncImagePainter(
-            model = ImageRequest.Builder(LocalContext.current)
-                .data(item.mainImage)
-                .diskCachePolicy(CachePolicy.ENABLED)
-                .networkCachePolicy(CachePolicy.ENABLED)
-                .build(),
-        )
         Box(Modifier.fillMaxSize() .then(
             if (item.isLocked)
-                Modifier            .cloudy()
+                Modifier.cloudy(radius = 60)
             else Modifier
 
         )) {
 
-            Image(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(8.dp))
-                    ,
-                painter = painter1, contentDescription = null,
-                contentScale = ContentScale.FillHeight
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(item.mainImage)
+                    .diskCachePolicy(CachePolicy.ENABLED)
+                    .networkCachePolicy(CachePolicy.ENABLED)
+                    .build(),
+                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds
             )
         }
 
@@ -175,6 +140,11 @@ fun TipsLazyRowItem(item: TipInfo, onClick: () -> Unit) {
                 while (true) {
                     getUnlockTimeLeft(item.unlockDateTime).also { timeLeftState.value = it }
                     delay(1000L)
+                    if(getUnlockTimeLeft(item.unlockDateTime) == NO_TIME_LEFT){
+                        getUnlockTimeLeft(item.unlockDateTime).also { timeLeftState.value = it }
+                        onUpdateTips()
+                        break
+                    }
                 }
             }
             Column(
@@ -243,6 +213,7 @@ fun TipsLazyRowItem(item: TipInfo, onClick: () -> Unit) {
 }
 
 
+
 fun getUnlockTimeLeft(unlockTime: String?): String {
     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
@@ -261,9 +232,9 @@ fun getUnlockTimeLeft(unlockTime: String?): String {
             val seconds = (duration.seconds % 60)
             String.format("%02d:%02d:%02d", hours, minutes, seconds)
         } else {
-            "00:00:00"
+            NO_TIME_LEFT
         }
-    } ?: "00:00:00"
+    } ?: NO_TIME_LEFT
 
     return remainingTime
 }

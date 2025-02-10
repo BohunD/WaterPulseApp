@@ -30,6 +30,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.time.DayOfWeek
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -225,6 +226,16 @@ class HomeScreenViewModel @Inject constructor(
                 copy(selectedTip = event.tip)
             }
         }
+
+        HomeScreenContract.Event.UpdateTipsInfo -> {
+            updateTipsInfo()
+        }
+    }
+
+    private fun updateTipsInfo() {
+        viewModelScope.launch {
+            getTipsInfo()
+        }
     }
 
     private fun changeAfterTwoIntakesDialogVisibility(visible: Boolean) {
@@ -243,7 +254,7 @@ class HomeScreenViewModel @Inject constructor(
         getTotalDrank(DAILY)
     }
 
-    private fun updateTip(tip: TipInfo){
+    private fun updateTip(tip: TipInfo) {
         viewModelScope.launch {
             databaseRepository.updateTip(tip)
         }
@@ -579,7 +590,9 @@ class HomeScreenViewModel @Inject constructor(
 
     private suspend fun getTipsInfo() {
         val tipsJson = remoteConfigRepository.fetchTipsJson()
-        if (tipsJson != sharedPreferencesRepository.getTipsJson() || databaseRepository.getAllTips().isEmpty()) {
+        if (tipsJson != sharedPreferencesRepository.getTipsJson() || databaseRepository.getAllTips()
+                .isEmpty()
+        ) {
             sharedPreferencesRepository.saveTipsJson(tipsJson)
             val tips = convertJsonToTipInfoList(tipsJson)
             databaseRepository.clearTips()
@@ -607,9 +620,14 @@ class HomeScreenViewModel @Inject constructor(
                 } catch (e: Exception) {
                     null
                 }
+                val now = LocalDateTime.now()
 
-                if (unlockDateTime != null && LocalDateTime.now().isAfter(unlockDateTime)) {
-                    Log.e("UPDATE_TIP_11", "")
+                val duration = Duration.between(now, unlockDateTime).abs()
+
+                if (unlockDateTime != null && (LocalDateTime.now()
+                        .isAfter(unlockDateTime) || LocalDateTime.now()
+                        .isEqual(unlockDateTime) || duration.seconds < 1)
+                ) {
                     databaseRepository.updateTip(
                         tip.copy(
                             isLocked = false,
@@ -622,7 +640,6 @@ class HomeScreenViewModel @Inject constructor(
         val tips = databaseRepository.getAllTips().sortedBy {
             it.isViewed
         }
-        Log.e("TIPS_LIST_JSON", tipsJson.toString())
         Log.e("TIPS_LIST", tips.toString())
         updateUiState {
             copy(tipsList = tips)

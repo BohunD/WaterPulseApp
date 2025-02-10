@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-private const val AGE_MIN_VALUE = 10
+private const val AGE_MIN_VALUE = 13
 
 private const val AGE_MAX_VALUE = 99
 

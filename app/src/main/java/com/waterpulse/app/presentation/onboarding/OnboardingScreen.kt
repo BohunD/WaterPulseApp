@@ -217,7 +217,7 @@ private fun OnboardingPager(
         pageSpacing = 10.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .height(screenHeight * 3 / 5),
+            .height(screenHeight * 7 / 13),
 
         ) { index ->
         val pageOffset = pagerState.currentPage - index + pagerState.currentPageOffsetFraction

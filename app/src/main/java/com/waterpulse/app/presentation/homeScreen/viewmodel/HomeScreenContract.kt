@@ -91,6 +91,7 @@ interface HomeScreenContract {
         data class UpdateTip(val tip: TipInfo): Event
         data class ChangeUnlockTipDialogVisibility(val visible: Boolean): Event
         data class SelectTip(val tip: TipInfo): Event
+        data object UpdateTipsInfo: Event
     }
 
     sealed interface Effect {

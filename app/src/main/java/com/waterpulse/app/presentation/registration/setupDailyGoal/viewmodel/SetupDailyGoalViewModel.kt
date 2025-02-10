@@ -62,6 +62,12 @@ class SetupDailyGoalViewModel @Inject constructor(
                     updateUiState { copy(currentDailyGoal = user.dailyGoal.toString()) }
                 }
             }
+            val weightKg = user?.weight
+            val age = user?.age
+            if(weightKg!=null && age !=null){
+                val recommendedGoal = calculateDailyWaterIntake(weightKg, age)
+                updateUiState { copy(recommendedDailyGoal = recommendedGoal.toString()) }
+            }
         }
     }
 
@@ -144,6 +150,17 @@ class SetupDailyGoalViewModel @Inject constructor(
             }
         }
 
+    }
+
+    private fun calculateDailyWaterIntake(weightKg: Int, age: Int): Int {
+        val waterPerKg = when {
+            age in 2..8 -> 70
+            age in 9..18 -> 40
+            age in 19..50 -> 35
+            age > 50 -> 30
+            else -> 35
+        }
+        return weightKg * waterPerKg
     }
 
 }

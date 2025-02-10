@@ -24,7 +24,7 @@ class JoinProViewModel @Inject constructor(
     @ApplicationContext val context: Context,
     val sharedPreferencesRepository: SharedPreferencesRepository,
     val databaseRepository: DatabaseRepository,
-    val firebaseDatabaseRepository: FirebaseDatabaseRepository
+    val firebaseDatabaseRepository: FirebaseDatabaseRepository,
 ) : ViewModel(),
     UnidirectionalViewModel<JoinProContract.State, JoinProContract.Event, JoinProContract.Effect> by mvi(
         JoinProContract.State()
@@ -55,9 +55,11 @@ class JoinProViewModel @Inject constructor(
         sharedPreferencesRepository.saveTrialEndDate(formattedDateTime)
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
+            val isLoggedIn = firebaseDatabaseRepository.isUserLoggedIn()
             if (user != null) {
                 databaseRepository.addUser(user.copy(subscriptionType = SubscriptionType.PAID))
-                firebaseDatabaseRepository.saveUserInfo(user.copy(subscriptionType = SubscriptionType.PAID))
+                if(isLoggedIn)
+                    firebaseDatabaseRepository.saveUserInfo(user.copy(subscriptionType = SubscriptionType.PAID))
             }
             onComplete()
         }

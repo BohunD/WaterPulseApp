@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -24,13 +25,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -49,6 +54,7 @@ import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.login.lightGradientBackground
 import com.waterpulse.app.presentation.registration.enterAge.viewmodel.EnterAgeContract
 import com.waterpulse.app.presentation.registration.enterAge.viewmodel.EnterAgeViewModel
+import com.waterpulse.app.presentation.registration.enterName.isKeyboardOpen
 import com.waterpulse.app.presentation.registration.enterWeight.ZeroPlaceHolder
 import com.waterpulse.app.ui.mvi.use
 
@@ -116,7 +122,6 @@ fun EnterAgeScreen(onNext: () -> Unit) {
                         start = 24.dp,
                         top = 8.dp,
                         end = 24.dp,
-                        bottom = 40.dp
                     ),
                     containerColorId = if (state.buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
                     textColorId = if (state.buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
@@ -132,7 +137,10 @@ fun EnterAgeScreen(onNext: () -> Unit) {
             Spacer(modifier = Modifier.weight(1f))
 
         }
-        Spacer(Modifier.height(bottomBarHeight))
+        Spacer(Modifier.height(24.dp))
+        if(!isKeyboardOpen() ){
+            Spacer(modifier = Modifier.height(bottomBarHeight))
+        }
     }
 }
 
@@ -143,6 +151,13 @@ private fun InputAgeTextField(
     onMinusClicked: () -> Unit,
     onPlusClicked: () -> Unit,
 ) {
+    val focusRequester = FocusRequester()
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+        keyboardController?.show()
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
@@ -154,7 +169,7 @@ private fun InputAgeTextField(
             onMinusClicked()
         }
         TextField(
-            modifier = Modifier.width(80.dp),
+            modifier = Modifier.width(80.dp).focusRequester(focusRequester),
             maxLines = 1,
             value = value,
             onValueChange = { onValueChanged(it) },
@@ -174,6 +189,9 @@ private fun InputAgeTextField(
                 fontWeight = FontWeight(900),
                 color = colorResource(R.color.ThemeRelatedContent),
                 textAlign = TextAlign.Center
+            ),
+            keyboardActions = KeyboardActions(
+                onDone = { keyboardController?.hide() }
             ),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )

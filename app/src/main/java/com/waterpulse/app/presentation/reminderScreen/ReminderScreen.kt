@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -103,6 +104,7 @@ fun ReminderScreen(
             event(ReminderContract.Event.SetIsPlaying(false))
         } else {
             if (state.selectedSound?.name == "Default") {
+                Log.d("PLAY_SOUND", "default")
                 playSystemSound(context) {
                     event(ReminderContract.Event.SetIsPlaying(false))
                 }

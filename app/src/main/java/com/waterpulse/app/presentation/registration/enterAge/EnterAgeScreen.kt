@@ -56,6 +56,7 @@ import com.waterpulse.app.presentation.registration.enterAge.viewmodel.EnterAgeC
 import com.waterpulse.app.presentation.registration.enterAge.viewmodel.EnterAgeViewModel
 import com.waterpulse.app.presentation.registration.enterName.isKeyboardOpen
 import com.waterpulse.app.presentation.registration.enterWeight.ZeroPlaceHolder
+import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 import com.waterpulse.app.ui.mvi.use
 
 @Composable
@@ -217,7 +218,7 @@ private fun InputAgeTextField(
 
 @Composable
 fun PlusMinusButton(sign: String, paddingValues: PaddingValues, onClick: () -> Unit) {
-    val haptic = LocalHapticFeedback.current
+    val hapticHelper = rememberHapticFeedbackHelper()
     Box(
         Modifier
             .padding(paddingValues)
@@ -225,7 +226,7 @@ fun PlusMinusButton(sign: String, paddingValues: PaddingValues, onClick: () -> U
             .clip(RoundedCornerShape(16.dp))
             .background(colorResource(R.color.ThemeRelatedBG))
             .clickable {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                hapticHelper.medium()
                 onClick()
                        },
         contentAlignment = Alignment.Center

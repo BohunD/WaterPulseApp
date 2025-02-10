@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
+import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 
 @Composable
 fun TotalDrankSection(
@@ -128,7 +129,7 @@ fun TotalDrankSection(
 
 @Composable
 fun PeriodItem(text: String, isSelected: Boolean, onSelectItem: () -> Unit) {
-    val haptic = LocalHapticFeedback.current
+    val hapticHelper = rememberHapticFeedbackHelper()
     Box(
         modifier = Modifier
             .padding(horizontal = 5.dp)
@@ -142,7 +143,7 @@ fun PeriodItem(text: String, isSelected: Boolean, onSelectItem: () -> Unit) {
                 shape = RoundedCornerShape(46.dp)
             )
             .clickable {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                hapticHelper.low()
                 onSelectItem()
                        },
         contentAlignment = Alignment.Center

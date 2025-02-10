@@ -100,6 +100,7 @@ import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.views.LoginBottomSheet
 import com.waterpulse.app.presentation.util.ShareView
 import com.waterpulse.app.presentation.util.gradientBackground
+import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
 import kotlinx.coroutines.launch
@@ -457,12 +458,12 @@ fun ButtonsRow(
     onPlusBtnClicked: () -> Unit,
     onLockButtonClicked: () -> Unit,
 ) {
+    val hapticHelper = rememberHapticFeedbackHelper()
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val haptic = LocalHapticFeedback.current
 
         if (showBackBtn) {
             Box(
@@ -471,7 +472,7 @@ fun ButtonsRow(
                     .clip(CircleShape)
                     .background(colorResource(R.color.IconLightBlue))
                     .clickable {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        hapticHelper.low()
                         onBackBtnClicked()
                     },
                 contentAlignment = Alignment.Center
@@ -494,7 +495,7 @@ fun ButtonsRow(
                 .clip(CircleShape)
                 .background(Color.White)
                 .clickable {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    hapticHelper.medium()
                     onPlusBtnClicked()
                 },
             contentAlignment = Alignment.Center
@@ -518,7 +519,9 @@ fun ButtonsRow(
                     if (isDefaultVolumeSelected) colorResource(R.color.black)
                     else colorResource(R.color.IconLightBlue)
                 )
-                .clickable { onLockButtonClicked() },
+                .clickable {
+                    onLockButtonClicked()
+                },
             contentAlignment = Alignment.Center
         ) {
             Icon(

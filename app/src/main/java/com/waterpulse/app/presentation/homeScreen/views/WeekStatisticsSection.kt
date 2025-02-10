@@ -49,6 +49,7 @@ import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.homeScreen.formatToShortNumber
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.util.gradientBackground
+import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 import kotlinx.coroutines.launch
 
 
@@ -72,7 +73,7 @@ fun StatisticsChart(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val activity = context as? Activity
-    val haptic = LocalHapticFeedback.current
+    val hapticHelper = rememberHapticFeedbackHelper()
     Column(
         modifier = Modifier
             .padding(start = 16.dp, end = 16.dp, top = 16.dp)
@@ -111,7 +112,7 @@ fun StatisticsChart(
                             Modifier
                         }else{
                             Modifier.clickable {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                hapticHelper.low()
                                 onBackBtnClicked()
                             }
                         }
@@ -157,12 +158,12 @@ fun StatisticsChart(
                     .then(
                         if (nextButtonEnabled) {
                             Modifier.clickable {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                hapticHelper.low()
                                 onNextBtnClicked()
                             }
                         } else if (showDataStoredDeeply) {
                             Modifier.clickable {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                hapticHelper.low()
                                 onNextBtnClicked()
                             }
                         } else Modifier

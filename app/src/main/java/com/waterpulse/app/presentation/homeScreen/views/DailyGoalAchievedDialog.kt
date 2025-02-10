@@ -43,6 +43,7 @@ import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.common.RoundedButtonCenterContent
 import com.waterpulse.app.presentation.util.gradientBackground
+import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 
 @Composable
 fun DailyGoalAchievedDialog(
@@ -50,8 +51,8 @@ fun DailyGoalAchievedDialog(
     onDismiss: () -> Unit,
     onShare: () -> Unit,
 ) {
-    val haptic = LocalHapticFeedback.current
-    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+    val hapticHelper = rememberHapticFeedbackHelper()
+    hapticHelper.medium()
     Dialog(
         onDismissRequest = {
         },

@@ -45,6 +45,7 @@ import com.waterpulse.app.presentation.profileScreen.profileScreen
 import com.waterpulse.app.presentation.reminderScreen.REMINDER_SCREEN_ROUTE
 import com.waterpulse.app.presentation.reminderScreen.navigateToReminderScreen
 import com.waterpulse.app.presentation.reminderScreen.reminderScreen
+import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 
 sealed class BottomNavItem(
     val activeImageId: Int,
@@ -168,8 +169,6 @@ fun BottomNavigation(
     onProfileScreen: () -> Unit,
     onChangeTabIndex: (Int) -> Unit,
 ) {
-    val haptic = LocalHapticFeedback.current
-
 
     Box(
         modifier = modifier
@@ -194,6 +193,7 @@ fun BottomNavigation(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val hapticHelper = rememberHapticFeedbackHelper()
             navItems.forEachIndexed { index, bottomNavItem ->
                 val iconId = if (index == selectedTabIndex) {
                     bottomNavItem.activeImageId
@@ -206,7 +206,7 @@ fun BottomNavigation(
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() }
                     ) {
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        hapticHelper.medium()
                         onChangeTabIndex(index)
                         when (bottomNavItem) {
                             is BottomNavItem.HomeScreen -> onHomeScreen()

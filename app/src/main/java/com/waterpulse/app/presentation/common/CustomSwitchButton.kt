@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
+import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 
 @SuppressLint("UseOfNonLambdaOffsetOverload")
 @Composable
@@ -52,7 +53,7 @@ fun CustomSwitchButton(
         targetValue = if (isChecked) width - thumbSize - 2.dp else 2.dp,
         animationSpec = TweenSpec(durationMillis = 200), label = ""
     )
-    val haptic = LocalHapticFeedback.current
+    val hapticHelper = rememberHapticFeedbackHelper()
     Box (
         modifier = modifier
             .width(width)
@@ -60,7 +61,7 @@ fun CustomSwitchButton(
             .clip(RoundedCornerShape(24.dp))
             .background(if (isChecked) checkedColor else uncheckedColor)
             .clickable {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                hapticHelper.medium()
                 onCheckedChange(!isChecked)
             },
     ) {

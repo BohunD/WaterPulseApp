@@ -42,6 +42,7 @@ import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.CloseButtonRounded
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.login.lightGradientBackground
+import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 
 @Composable
 internal fun RateUsDialog(
@@ -92,7 +93,7 @@ private fun DialogContent(
     onRate: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val haptic = LocalHapticFeedback.current
+    val hapticHelper = rememberHapticFeedbackHelper()
     Column(
         modifier = Modifier
             .lightGradientBackground(whiteParts = 6)
@@ -150,7 +151,7 @@ private fun DialogContent(
                             indication = null
                         ) {
                             onSelectRating(i)
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            hapticHelper.low()
                         }
                 )
             }
@@ -165,7 +166,7 @@ private fun DialogContent(
                             indication = null
                         ) {
                             onSelectRating(i)
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            hapticHelper.low()
                         }
                 )
             }

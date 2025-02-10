@@ -386,7 +386,7 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
                         )
                         .size(48.dp)
                 )
-                /*if (isPro) {
+                if (isPro) {
                     Icon(
                         painter = painterResource(R.drawable.ic_crown_inclined),
                         contentDescription = null,
@@ -395,7 +395,7 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
                             .size(24.dp),
                         tint = Color.Unspecified
                     )
-                }*/ //TODO TEST VERSION
+                }
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column(
@@ -427,7 +427,7 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            /*if (isPro) {
+            if (isPro) {
                 Column(modifier = Modifier.height(50.dp)) {
                     Icon(
                         painter = painterResource(R.drawable.ic_pro_label),
@@ -439,7 +439,7 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
                         tint = Color.Unspecified
                     )
                 }
-            }*/ // TODO TEST VERSION
+            }
             Spacer(modifier = Modifier.weight(1f))
             Spacer(modifier = Modifier.width(12.dp))
             Box(

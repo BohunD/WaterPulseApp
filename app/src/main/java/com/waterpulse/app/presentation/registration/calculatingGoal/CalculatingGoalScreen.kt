@@ -73,7 +73,7 @@ fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: St
         }
         targetPercentage = 100f
         if(text == context.getString(R.string.configuring_manual_goal_mode) || text==context.getString(R.string.calculating_statistics)){
-            /*if(interstitialAdLoaded && !isProUser){
+            if(interstitialAdLoaded && !isProUser){
                 mainActivityViewModel.showInterstitialAd(activity){
                     if(text == context.getString(R.string.configuring_manual_goal_mode)) {
                         onNext(false)
@@ -82,13 +82,13 @@ fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: St
                     }
                 }
             }
-            else{*/
+            else{
                 if(text == context.getString(R.string.configuring_manual_goal_mode)) {
                     onNext(false)
                 }else{
                     onCancel()
                 }
-        //} //TODO TEST VERSION
+        }
         }else{
             onNext(true)
         }

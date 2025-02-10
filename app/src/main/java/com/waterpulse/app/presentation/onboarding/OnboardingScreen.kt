@@ -4,7 +4,6 @@ import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,12 +16,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PageSize
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -148,7 +144,7 @@ fun OnboardingContent(
                 list,
                 buttonFontSize,
                 onNextClicked = { nextClicked += 1 },
-                onSkip, //TODO TEST VERSION
+                onGetPro,
                 onSkip
             )
             Spacer(Modifier.height(bottomBarHeight))
@@ -256,7 +252,7 @@ internal fun OnboardingButtonsBox(
     Column(
         modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Bottom
     ) {
-        /*if (currentIndex == list.size - 1) {
+        if (currentIndex == list.size - 1) {
             Box(
                 modifier = Modifier
                     .padding(PaddingValues(start = 24.dp, top = 8.dp, end = 24.dp))
@@ -281,7 +277,7 @@ internal fun OnboardingButtonsBox(
                     ),
                 )
             }
-        }*/
+        }
 
         Box(
             modifier = Modifier
@@ -311,8 +307,8 @@ internal fun OnboardingButtonsBox(
 
             Text(
                 text = if (currentIndex == list.size - 1) {
-                    //stringResource(R.string.get_pro)
-                    stringResource(R.string._continue)
+                    stringResource(R.string.get_pro)
+                    //stringResource(R.string._continue)
                 } else {
                     stringResource(
                         R.string.next

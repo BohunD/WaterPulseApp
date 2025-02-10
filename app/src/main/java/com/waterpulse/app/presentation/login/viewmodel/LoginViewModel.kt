@@ -80,7 +80,7 @@ class LoginViewModel @Inject constructor(
             age = 0,
             weight = 0,
             userType = userType,
-            subscriptionType = SubscriptionType.PAID,//TODO TEST VERSION
+            subscriptionType = SubscriptionType.FREE,
             accountCreatedDateTime = accountCreatedDateTime ?: "",
             accountUpdatedDateTime = "",
         )

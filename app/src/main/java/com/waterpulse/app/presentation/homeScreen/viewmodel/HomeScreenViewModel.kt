@@ -934,7 +934,7 @@ class HomeScreenViewModel @Inject constructor(
             age = 0,
             weight = 0,
             userType = UserType.AUTHORIZED,
-            subscriptionType = SubscriptionType.PAID, //TODO TEST VERSION
+            subscriptionType = SubscriptionType.FREE,
             accountCreatedDateTime = accountCreatedDateTime ?: "",
             accountUpdatedDateTime = "",
         )

@@ -161,16 +161,16 @@ private fun DialogContent(
         Spacer(modifier = Modifier.weight(3.6f))
         RoundedButton (
             //modifier = Modifier.background(colorResource(R.color.PrimaryColorPrimary)),
-            text = /*stringResource(R.string.watch_add_calculate_free)*/ stringResource(R.string.calculate),//TODO TEST VERSION
+            text = stringResource(R.string.watch_add_calculate_free) ,
             textColorId = R.color.white,
             paddingValues = PaddingValues(),
-            //iconId = R.drawable.empty_image,// TODO TEST VERSION change to ic_play
+            iconId = R.drawable.ic_play,
             iconWidth = 24.dp, iconHeight = 24.dp,
             containerColorId = R.color.PrimaryColorPrimary
         ) { onWatchAdd() }
         Spacer(modifier = Modifier.weight(1f))
 
-        /*RoundedButtonCenterContent(
+        RoundedButtonCenterContent(
             modifier = Modifier.gradientBackground(
                 colors = listOf(
                     colorResource(R.color.YellowGradientStart),
@@ -184,7 +184,7 @@ private fun DialogContent(
             iconId = R.drawable.ic_crown,
             iconWidth = 24.dp, iconHeight = 24.dp,
         ) { onGetPro() }
-        Spacer(modifier = Modifier.weight(1f))*/ //TODO TEST VERSION
+        Spacer(modifier = Modifier.weight(1f))
         Box(
             modifier = Modifier
                 .height(56.dp)

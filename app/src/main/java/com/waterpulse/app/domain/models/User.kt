@@ -11,7 +11,7 @@ data class User(
     val weight: Int=0,
     val dailyGoal: Int=0,
     val userType: UserType=UserType.GUEST,
-    val subscriptionType: SubscriptionType=SubscriptionType.PAID, //TODO TEST VERSION
+    val subscriptionType: SubscriptionType=SubscriptionType.FREE,
     val accountCreatedDateTime: String="",
     val accountUpdatedDateTime: String=""
 )

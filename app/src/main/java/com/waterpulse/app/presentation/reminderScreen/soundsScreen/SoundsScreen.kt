@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -54,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Sound
@@ -76,6 +78,11 @@ val defaultSounds = listOf(
 fun SoundsScreen(onBackPressed: () -> Unit) {
     val viewModel = hiltViewModel<SoundsScreenViewModel>()
     val (state, event, effect) = use(viewModel)
+    val bottomBarHeight = with(LocalDensity.current) {
+        WindowInsetsCompat.toWindowInsetsCompat(
+            androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+        ).systemWindowInsetBottom.toDp()
+    }
     LaunchedEffect(Unit) {
         event(SoundsScreenContract.Event.GetData)
     }
@@ -239,7 +246,9 @@ fun SoundsScreen(onBackPressed: () -> Unit) {
                 )
             }
         }
-        Spacer(modifier = Modifier.height(50.dp))
+        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(bottomBarHeight))
+
     }
     DisposableEffect(Unit) {
         onDispose {

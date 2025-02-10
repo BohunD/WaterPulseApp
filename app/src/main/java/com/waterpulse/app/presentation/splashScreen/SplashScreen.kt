@@ -44,6 +44,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -54,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
@@ -183,11 +185,17 @@ fun SplashScreen(
                         repeatMode = RepeatMode.Restart
                     ), label = ""
                 )
+                val bottomBarHeight = with(LocalDensity.current) {
+                    WindowInsetsCompat.toWindowInsetsCompat(
+                        androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+                    ).systemWindowInsetBottom.toDp()
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .align(Alignment.BottomCenter)
                         .padding(horizontal = 25.dp, vertical = 40.dp)
+                        .padding(bottom = bottomBarHeight)
                         .border(
                             width = 1.dp,
                             color = colorResource(R.color.ThemeRelatedLines),

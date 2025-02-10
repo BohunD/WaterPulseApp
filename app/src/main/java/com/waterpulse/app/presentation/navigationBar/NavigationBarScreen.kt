@@ -25,10 +25,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.waterpulse.app.R
@@ -82,6 +84,11 @@ fun NavigationBarScreen(
     onHistoryReminders: () -> Unit,
     onTips: (TipInfo)->Unit
 ) {
+    val bottomBarHeight = with(LocalDensity.current) {
+        WindowInsetsCompat.toWindowInsetsCompat(
+            androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+        ).systemWindowInsetBottom.toDp()
+    }
     var selectedTabIndex by rememberSaveable {
         mutableIntStateOf(
             value = when (startRoute) {
@@ -131,7 +138,7 @@ fun NavigationBarScreen(
         BottomNavigation(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 40.dp),
+                .padding(bottom = bottomBarHeight+30.dp),
             navItems = BottomNavItem.items,
             selectedTabIndex = selectedTabIndex,
             onHomeScreen = {

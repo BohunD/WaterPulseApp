@@ -3,11 +3,6 @@ package com.waterpulse.app.presentation.profileScreen
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
-import android.view.View
-import android.view.ViewGroup.OnHierarchyChangeListener
-import android.widget.ImageView
-import android.widget.RatingBar
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Image
@@ -15,7 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -55,15 +49,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowInsetsCompat
+
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.google.android.gms.ads.nativead.AdChoicesView
-import com.google.android.gms.ads.nativead.NativeAd
-import com.google.android.gms.ads.nativead.NativeAdView
 import com.waterpulse.app.R
 import com.waterpulse.app.auth.FacebookAuthHelper
 import com.waterpulse.app.auth.GoogleAuthHelper
@@ -266,70 +257,6 @@ fun ProfileScreen(
 
 }
 
-
-@Composable
-private fun BoxScope.NativeAdView(
-    adView: NativeAdView,
-    ad: NativeAd,
-) {
-    AndroidView(
-        modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
-        factory = { context ->
-            adView.headlineView = adView.findViewById(R.id.ad_headline)
-            (adView.headlineView as TextView).text = ad.headline
-
-            adView.mediaView = adView.findViewById(R.id.ad_media)
-            adView.mediaView?.setOnHierarchyChangeListener(object : OnHierarchyChangeListener {
-                override fun onChildViewAdded(parent: View, child: View) {
-                    if (child is ImageView) {
-                        child.adjustViewBounds = true
-                    }
-                }
-
-                override fun onChildViewRemoved(parent: View, child: View) {}
-            })
-            adView.mediaView?.setMediaContent(ad.mediaContent)
-
-            adView.iconView = adView.findViewById(R.id.ad_icon)
-            ad.icon?.let { icon ->
-                (adView.iconView as ImageView).setImageDrawable(icon.drawable)
-                adView.iconView?.visibility = View.VISIBLE
-            } ?: run {
-                adView.iconView?.visibility = View.GONE
-            }
-
-            adView.bodyView = adView.findViewById(R.id.ad_body)
-            ad.body?.let {
-                (adView.bodyView as TextView).text = it
-                adView.bodyView?.visibility = View.VISIBLE
-            } ?: run {
-                adView.bodyView?.visibility = View.GONE
-            }
-
-
-            adView.findViewById<RatingBar>(R.id.ad_stars)?.let { ratingBar ->
-                if (ad.starRating != null) {
-                    ratingBar.rating = ad.starRating!!.toFloat()
-                    ratingBar.visibility = View.VISIBLE
-                } else {
-                    ratingBar.visibility = View.GONE
-                }
-            }
-
-            adView.callToActionView = adView.findViewById(R.id.btn_install)
-            adView.callToActionView?.let { button ->
-                (button as TextView).text = ad.callToAction
-                button.visibility = View.VISIBLE
-            }
-
-            val adChoicesView = AdChoicesView(context)
-            adView.setAdChoicesView(adChoicesView)
-
-            adView.setNativeAd(ad)
-            adView
-        },
-    )
-}
 
 @Composable
 private fun GetProButton(onClick: () -> Unit) {

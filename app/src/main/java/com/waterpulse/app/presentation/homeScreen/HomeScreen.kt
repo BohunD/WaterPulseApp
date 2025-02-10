@@ -2,6 +2,7 @@ package com.waterpulse.app.presentation.homeScreen
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.util.Log
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -74,6 +75,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.waterpulse.app.R
 import com.waterpulse.app.auth.FacebookAuthHelper
 import com.waterpulse.app.auth.GoogleAuthHelper
+import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.presentation.common.ConfirmDeleteModalBottomSheet
 import com.waterpulse.app.presentation.common.LoadingAnimation
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract
@@ -89,9 +91,11 @@ import com.waterpulse.app.presentation.homeScreen.views.IntakeCarousel
 import com.waterpulse.app.presentation.homeScreen.views.NotLoggedInNotification
 import com.waterpulse.app.presentation.homeScreen.views.ShowRandomProDialog
 import com.waterpulse.app.presentation.homeScreen.views.StatisticsChart
+import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionsSection
 import com.waterpulse.app.presentation.homeScreen.views.TodayIntakeCircle
 import com.waterpulse.app.presentation.homeScreen.views.TotalDrankSection
 import com.waterpulse.app.presentation.homeScreen.views.TotalDrankView
+import com.waterpulse.app.presentation.homeScreen.views.UnlockTipDialog
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.views.LoginBottomSheet
 import com.waterpulse.app.presentation.util.ShareView
@@ -109,6 +113,7 @@ fun HomeScreen(
     onHistoryReminders: () -> Unit,
     onReminderScreen: () -> Unit,
     onGetPro: () -> Unit,
+    onTips: (TipInfo)->Unit
 ) {
 
     val viewModel: HomeScreenViewModel = hiltViewModel()
@@ -294,6 +299,14 @@ fun HomeScreen(
                 onHistoryReminders = onHistoryReminders,
                 onReminderScreen = {
                     onReminderScreen()
+                },
+                onTipsCollectionClicked = {
+                    if(it.isLocked){
+                        event(Event.SelectTip(it))
+                        event(Event.ChangeUnlockTipDialogVisibility(true))
+                    }else {
+                        onTips(it)
+                    }
                 }
             )
         },
@@ -413,6 +426,23 @@ fun HomeScreen(
             },
             onDismiss = { event(Event.ChangeAfterThreeIntakesDialogVisibility(false)) })
     }
+
+    if(state.showUnlockTipsDialog){
+        state.selectedTip?.let { tip->
+            UnlockTipDialog(
+                tip,
+                onWatchAd = {
+                    mainViewModel.showRewardedAd(activity as Activity){
+                        val unlockedTip = tip.copy(isLocked = false)
+                        Log.e("UPDATE_TIP_00", tip.toString())
+                        event(Event.UpdateTip(unlockedTip))
+                        onTips(unlockedTip)
+                    }
+                },
+                onDismiss = {event(Event.ChangeUnlockTipDialogVisibility(false))})
+        }
+    }
+    
 }
 
 
@@ -496,6 +526,7 @@ fun ButtonsRow(
             )
         }
     }
+
 }
 
 
@@ -509,6 +540,7 @@ private fun BottomSheetContent(
     onSelectPeriod: (String) -> Unit,
     onHistoryReminders: () -> Unit,
     onReminderScreen: () -> Unit,
+    onTipsCollectionClicked: (TipInfo)->Unit
 ) {
     val context = LocalContext.current
 
@@ -518,6 +550,11 @@ private fun BottomSheetContent(
             .fillMaxHeight(0.93f)
             .verticalScroll(rememberScrollState()),
     ) {
+
+
+        TipsCollectionsSection(itemsList =  state.tipsList){
+            onTipsCollectionClicked(it)
+        }
         StatisticsFrameRounded(stringResource(R.string.history_reminders)) {
             if (state.todayIntakesList.isEmpty() && !state.showNextReminder) {
                 FrameContentWithoutData(

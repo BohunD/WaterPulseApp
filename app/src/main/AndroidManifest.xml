@@ -13,9 +13,11 @@
         android:maxSdkVersion="32" />
 
 
+
     <application
         android:name=".WaterPulseApp"
         android:allowBackup="true"
+        android:usesCleartextTraffic="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/app_icon"

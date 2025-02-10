@@ -39,6 +39,8 @@ import com.waterpulse.app.presentation.registration.setupDailyGoal.setupDailyGoa
 import com.waterpulse.app.presentation.reminderScreen.soundsScreen.navigateToSoundsScreen
 import com.waterpulse.app.presentation.reminderScreen.soundsScreen.soundsScreen
 import com.waterpulse.app.presentation.splashScreen.splashScreen
+import com.waterpulse.app.presentation.tips.navigateToTipsScreen
+import com.waterpulse.app.presentation.tips.tipsScreen
 
 @Composable
 fun MainNavigation(
@@ -120,7 +122,8 @@ fun MainNavigation(
             },
             onGetPro = { navController.navigateToJoinProScreen(it) },
             onAboutApp = { navController.navigateToAboutAppScreen() },
-            onHistoryReminders = {navController.navigateToHistoryReminders()}
+            onHistoryReminders = {navController.navigateToHistoryReminders()},
+            onTips = {navController.navigateToTipsScreen(it)}
         )
         aboutAppScreen { navController.popBackStack() }
         profileSettingsScreen(onBackButton = {
@@ -147,5 +150,6 @@ fun MainNavigation(
             onEnterAgeScreen = {navController.navigateToEnterAge()},
             onEnterNameScreen = {navController.navigateToEnterName()},
             onSetupDailyGoalScreen = {navController.navigateToSetupDailyGoal(isCalculated = false, fromProfile = false)})
+        tipsScreen(mainActivityViewModel, onHide = {navController.popBackStack()})
     }
 }

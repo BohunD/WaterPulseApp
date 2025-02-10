@@ -5,6 +5,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.presentation.homeScreen.HOME_SCREEN_ROUTE
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 
@@ -23,7 +24,8 @@ fun NavGraphBuilder.navigationBarScreen(
     onSounds: () -> Unit,
     onGetPro: (String) -> Unit,
     onAboutApp: ()->Unit,
-    onHistoryReminders: ()->Unit
+    onHistoryReminders: ()->Unit,
+    onTips: (TipInfo)->Unit
 ) {
     composable(
         route = NAVIGATION_BAR_ROUTE,
@@ -42,7 +44,8 @@ fun NavGraphBuilder.navigationBarScreen(
             onSounds,
             onGetPro,
             onAboutApp,
-            onHistoryReminders
+            onHistoryReminders,
+            onTips
         )
     }
 }

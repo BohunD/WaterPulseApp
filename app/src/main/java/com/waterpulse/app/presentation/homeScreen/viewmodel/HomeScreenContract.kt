@@ -3,6 +3,7 @@ package com.waterpulse.app.presentation.homeScreen.viewmodel
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.firebase.auth.AuthCredential
 import com.waterpulse.app.domain.models.Record
+import com.waterpulse.app.domain.models.TipInfo
 import java.time.LocalDateTime
 import javax.annotation.concurrent.Immutable
 
@@ -50,6 +51,9 @@ interface HomeScreenContract {
         val showSalesDialog: Boolean = false,
         val trialAvailable: Boolean = true,
         val showGetMoreInsights: Boolean = false,
+        val showUnlockTipsDialog: Boolean = false,
+        val selectedTip: TipInfo?=null,
+        val tipsList: List<TipInfo> = listOf()
 
     )
 
@@ -84,6 +88,9 @@ interface HomeScreenContract {
         data object SetAfterThreeIntakesAdShown: Event
         data class ChangeSalesDialogVisibility(val visible: Boolean): Event
         data class ChangeGetMoreInsightsVisibility(val visible: Boolean): Event
+        data class UpdateTip(val tip: TipInfo): Event
+        data class ChangeUnlockTipDialogVisibility(val visible: Boolean): Event
+        data class SelectTip(val tip: TipInfo): Event
     }
 
     sealed interface Effect {

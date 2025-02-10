@@ -4,6 +4,10 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.room.Room
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.ktx.Firebase
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import com.google.firebase.remoteconfig.ktx.remoteConfig
+import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
 import com.waterpulse.app.data.db.AppDatabase
 import com.waterpulse.app.data.notification.BootReceiver
 import com.waterpulse.app.data.notification.NotificationScheduler
@@ -11,11 +15,13 @@ import com.waterpulse.app.data.repository.AuthenticationRepositoryImpl
 import com.waterpulse.app.data.repository.DatabaseRepositoryImpl
 import com.waterpulse.app.data.repository.FirebaseDatabaseRepositoryImpl
 import com.waterpulse.app.data.repository.ReminderRepositoryImpl
+import com.waterpulse.app.data.repository.RemoteConfigRepositoryImpl
 import com.waterpulse.app.data.repository.SharedPreferencesRepositoryImpl
 import com.waterpulse.app.domain.repository.AuthenticationRepository
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
 import com.waterpulse.app.domain.repository.ReminderRepository
+import com.waterpulse.app.domain.repository.RemoteConfigRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import dagger.Module
 import dagger.Provides
@@ -35,7 +41,12 @@ object AppModule {
             context,
             AppDatabase::class.java,
             "water_pulse_database"
-        ).addMigrations(AppDatabase.MIGRATION_3_4)
+        )
+            //.addMigrations(AppDatabase.MIGRATION_3_4)
+            /*.addMigrations(AppDatabase.MIGRATION_4_5)
+            .addMigrations(AppDatabase.MIGRATION_5_6)*/
+            //.addMigrations(AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_6_7)
+            .fallbackToDestructiveMigration()
             .build()
     }
 
@@ -99,6 +110,22 @@ object AppModule {
         @ApplicationContext context: Context,
     ): NotificationScheduler {
         return NotificationScheduler(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideFirebaseRemoteConfig(): FirebaseRemoteConfig {
+        return Firebase.remoteConfig.apply {
+            setConfigSettingsAsync(remoteConfigSettings {
+                minimumFetchIntervalInSeconds = 3600
+            })
+        }
+    }
+
+    @Provides
+    @Singleton
+    fun provideRemoteConfigRepository(remoteConfig: FirebaseRemoteConfig): RemoteConfigRepository {
+        return RemoteConfigRepositoryImpl(remoteConfig)
     }
 
 

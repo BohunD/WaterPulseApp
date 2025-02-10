@@ -64,6 +64,7 @@ dependencies {
     implementation(libs.googleid)
     implementation(libs.androidx.datastore.core.android)
     implementation(libs.androidx.runtime.livedata)
+    implementation(libs.firebase.config.ktx)
     ksp (libs.dagger.hilt.compiler)
 
     //firebase
@@ -106,8 +107,13 @@ dependencies {
 
     implementation (libs.billing.ktx)
 
+    implementation(libs.coil.compose.v310)
+
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.cloudy)
 
 
+    implementation(libs.skydoves.cloudy.v020)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

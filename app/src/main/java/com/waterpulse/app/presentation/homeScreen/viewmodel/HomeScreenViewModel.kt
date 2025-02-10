@@ -8,13 +8,16 @@ import com.google.firebase.auth.AuthCredential
 import com.waterpulse.app.data.notification.NotificationScheduler
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.SubscriptionType
+import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.UserType
 import com.waterpulse.app.domain.repository.AuthenticationRepository
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
+import com.waterpulse.app.domain.repository.RemoteConfigRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import com.waterpulse.app.presentation.common.formatNumberWithSpaces
+import com.waterpulse.app.presentation.util.convertJsonToTipInfoList
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -61,6 +64,7 @@ class HomeScreenViewModel @Inject constructor(
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val notificationScheduler: NotificationScheduler,
     private val authenticationRepository: AuthenticationRepository,
+    private val remoteConfigRepository: RemoteConfigRepository,
 ) : ViewModel(),
     UnidirectionalViewModel<HomeScreenContract.State, HomeScreenContract.Event, HomeScreenContract.Effect> by mvi(
         HomeScreenContract.State(),
@@ -205,6 +209,22 @@ class HomeScreenViewModel @Inject constructor(
         is HomeScreenContract.Event.ChangeGetMoreInsightsVisibility -> {
             changeGetMoreInsightsVisibility(event.visible)
         }
+
+        is HomeScreenContract.Event.UpdateTip -> {
+            updateTip(event.tip)
+        }
+
+        is HomeScreenContract.Event.ChangeUnlockTipDialogVisibility -> {
+            updateUiState {
+                copy(showUnlockTipsDialog = event.visible)
+            }
+        }
+
+        is HomeScreenContract.Event.SelectTip -> {
+            updateUiState {
+                copy(selectedTip = event.tip)
+            }
+        }
     }
 
     private fun changeAfterTwoIntakesDialogVisibility(visible: Boolean) {
@@ -221,6 +241,12 @@ class HomeScreenViewModel @Inject constructor(
         updateDefaultIntake()
         updateUiState { copy(currentStatisticsDay = LocalDateTime.now()) }
         getTotalDrank(DAILY)
+    }
+
+    private fun updateTip(tip: TipInfo){
+        viewModelScope.launch {
+            databaseRepository.updateTip(tip)
+        }
     }
 
     private fun changeGetMoreInsightsVisibility(visible: Boolean) {
@@ -427,8 +453,10 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
+
     private fun getInfoFromDB() {
         viewModelScope.launch {
+            getTipsInfo()
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
             val trialEndDateStr = sharedPreferencesRepository.getTrialEndDate()
@@ -490,7 +518,8 @@ class HomeScreenViewModel @Inject constructor(
                 }
 
                 if (getMoreInsightsShownDateStr.isNotEmpty()) {
-                    val getMoreInsightsShownDate = LocalDateTime.parse(getMoreInsightsShownDateStr, dateTimeFormatter)
+                    val getMoreInsightsShownDate =
+                        LocalDateTime.parse(getMoreInsightsShownDateStr, dateTimeFormatter)
                     val sevenDaysAgo = LocalDateTime.now().minusDays(7)
 
                     if (getMoreInsightsShownDate.isBefore(sevenDaysAgo)) {
@@ -547,6 +576,59 @@ class HomeScreenViewModel @Inject constructor(
             }
         }
     }
+
+    private suspend fun getTipsInfo() {
+        val tipsJson = remoteConfigRepository.fetchTipsJson()
+        if (tipsJson != sharedPreferencesRepository.getTipsJson() || databaseRepository.getAllTips().isEmpty()) {
+            sharedPreferencesRepository.saveTipsJson(tipsJson)
+            val tips = convertJsonToTipInfoList(tipsJson)
+            databaseRepository.clearTips()
+            tips.forEachIndexed { index, tipInfo ->
+                if (index > 1) {
+                    val unlockDateTime =
+                        LocalDate.now().plusDays((index - 1).toLong()).atStartOfDay()
+                            .format(dateTimeFormatter)
+                    databaseRepository.addTip(
+                        tipInfo.copy(
+                            isLocked = true,
+                            unlockDateTime = unlockDateTime
+                        )
+                    )
+                } else {
+                    databaseRepository.addTip(tipInfo)
+                }
+            }
+        }
+        val tipsFromDb = databaseRepository.getAllTips()
+        tipsFromDb.forEach { tip ->
+            if (tip.isLocked && tip.unlockDateTime?.isNotEmpty() == true) {
+                val unlockDateTime = try {
+                    LocalDateTime.parse(tip.unlockDateTime, dateTimeFormatter)
+                } catch (e: Exception) {
+                    null
+                }
+
+                if (unlockDateTime != null && LocalDateTime.now().isAfter(unlockDateTime)) {
+                    Log.e("UPDATE_TIP_11", "")
+                    databaseRepository.updateTip(
+                        tip.copy(
+                            isLocked = false,
+                            isViewed = false,
+                        )
+                    )
+                }
+            }
+        }
+        val tips = databaseRepository.getAllTips().sortedBy {
+            it.isViewed
+        }
+        Log.e("TIPS_LIST_JSON", tipsJson.toString())
+        Log.e("TIPS_LIST", tips.toString())
+        updateUiState {
+            copy(tipsList = tips)
+        }
+    }
+
 
     private fun updateNextReminder() {
         viewModelScope.launch(Dispatchers.IO) {
@@ -739,7 +821,7 @@ class HomeScreenViewModel @Inject constructor(
 
     private fun saveRecord(intake: Int) {
         if (intake != 0) {
-            if ((state.value.currentSessionSavedIntakes.size >= INTAKES_BEFORE_DIALOG) && !state.value.afterThreeIntakesAdShown && state.value.isProUser==false) {
+            if ((state.value.currentSessionSavedIntakes.size >= INTAKES_BEFORE_DIALOG) && !state.value.afterThreeIntakesAdShown && state.value.isProUser == false) {
                 updateUiState {
                     copy(showAfterThreeIntakesDialog = true, intakeAfterAd = intake)
                 }

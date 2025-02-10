@@ -242,5 +242,12 @@
     <string name="updating_the_database">Updating the database...</string>
     <string name="calculate">Calculate</string>
     <string name="it_s_time_to_drink_water">It’s time to drink water</string>
+    <string name="daily_tips">Daily tips</string>
+    <string name="unlock_in">Unlock in</string>
+    <string name="i_can_t_wait">I Can’t Wait</string>
+    <string name="this_tip_will_be_available_tomorrow_please_check_back_later_to_access_it">This tip will be available tomorrow. Please check back later to access it.</string>
+    <string name="if_you_don_t_want_to_wait_you_can_unlock_it_right_now">If you don\'t want to wait, you can unlock it right now.</string>
+    <string name="watch_ad_to_unlock_now">Watch Ad to Unlock now</string>
+    <string name="tip">Tip</string>
 
 </resources>

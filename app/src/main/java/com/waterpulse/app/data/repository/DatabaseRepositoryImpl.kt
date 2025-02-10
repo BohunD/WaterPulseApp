@@ -6,6 +6,7 @@ import com.waterpulse.app.data.db.AppDatabase
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.Sound
+import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.toEntity
 import com.waterpulse.app.domain.models.toModel
@@ -19,7 +20,6 @@ class DatabaseRepositoryImpl(
 
     override suspend fun addRecord(entity: Record) {
         database.recordDao().insert(entity.toEntity())
-        Log.e("RECORD", "added: $entity")
     }
 
     override suspend fun getAllRecords(): List<Record>? {
@@ -161,6 +161,65 @@ class DatabaseRepositoryImpl(
             emptyList()
         }
     }
+
+    override suspend fun addTip(tip: TipInfo) {
+        database.tipInfoDao().insert(tip.toEntity())
+    }
+
+    override suspend fun getAllTips(): List<TipInfo> {
+        return  database.tipInfoDao().getAllTips().map { it.toModel() }
+    }
+
+    override suspend fun deleteTipById(id: Int) {
+        database.tipInfoDao().deleteTipById(id)
+    }
+
+    override suspend fun clearTips() {
+        database.tipInfoDao().clearTips()
+    }
+
+    override suspend fun updateTip(tip: TipInfo) {
+        Log.e("UPDATE_TIP_1", tip.toString())
+        database.tipInfoDao().updateTip(tip.toEntity())
+        Log.e("UPDATE_TIP_2",database.tipInfoDao().getAllTips().toString())
+
+    }
+    /*
+        override suspend fun addTipInfo(entity: TipInfo) {
+            database.tipInfoDao().insert(entity.toEntity())
+            Log.e("TIP_VIEWED_ADD", entity.toString())
+
+        }
+
+        override suspend fun updateTipInfo(imageUrl: String, isViewed: Boolean) {
+            database.tipInfoDao().updateIsViewed(imageUrl, isViewed)
+
+        }
+
+
+        override suspend fun getAllTipInfo(): List<TipInfo> {
+            return database.tipInfoDao().getAllTips().map { it.toModel() }
+        }
+
+        override suspend fun deleteTipInfoById(id: Int) {
+            database.tipInfoDao().deleteTipById(id)
+        }
+
+        override suspend fun clearTipInfo() {
+            database.tipInfoDao().clearTips()
+        }
+
+        override suspend fun getTipsByCollectionName(collectionName: String): List<TipInfo> {
+            return database.tipInfoDao().getTipsByCollectionName(collectionName).map { it.toModel() }
+        }
+
+        override suspend fun getDistinctCollections(): List<TipsCollectionItem> {
+            return database.tipInfoDao().getDistinctCollections()
+        }
+
+        override suspend fun getUnviewedTipsByDate(date: String): List<TipInfo> {
+            return database.tipInfoDao().getUnviewedTipsByDate(date).map { it.toModel() }
+        }*/
 
 
 }

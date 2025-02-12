@@ -41,12 +41,18 @@ fun NotificationSoundBox(
     isPlaying:Boolean,
     onPlay: () -> Unit,
     onChangeSound: () -> Unit,
+    onContainerClicked: ()->Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(colorResource(R.color.ThemeRelatedMain))
+            .then(
+                if(!isPro)
+                    Modifier.clickable { onContainerClicked() }
+                else Modifier
+            )
             .padding(16.dp)
     ) {
         Row(

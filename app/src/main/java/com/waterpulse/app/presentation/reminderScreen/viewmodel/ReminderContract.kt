@@ -21,7 +21,9 @@ interface ReminderContract {
         val currentMessage: String = "It’s time to drink water",
         val tempMessage: String = "It’s time to drink water",
         val selectedSound: Sound?=null,
-        val isPlaying: Boolean = false
+        val isPlaying: Boolean = false,
+        val showTurnOnNotificationsDialog: Boolean = false,
+        val saveBtnEnabled: Boolean = false,
 
     )
 
@@ -39,6 +41,9 @@ interface ReminderContract {
         data class EditMessage(val message:String): Event
         data object ResetTempMessage: Event
         data class SetIsPlaying(val playing:Boolean): Event
+        data class ChangeTurnOnNotificationsDialogVisibility(val visible:Boolean): Event
+        data object SaveAndApply: Event
+
     }
 
     sealed interface Effect{

@@ -262,8 +262,8 @@ fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
                             if (goalAchieved) {
                                 val gradientBgColors =
                                     listOf(
-                                        colorResource(R.color.GradientFullBlue1),
-                                        colorResource(R.color.GradientFullBlue2)
+                                        colorResource(R.color.GradientChartBlue1),
+                                        colorResource(R.color.GradientChartBlue2)
                                     )
                                 Modifier.gradientBackground(gradientBgColors, angle = 270f)
                             } else

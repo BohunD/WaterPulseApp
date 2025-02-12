@@ -21,6 +21,8 @@ import com.waterpulse.app.presentation.navigationBar.navigationBarScreen
 import com.waterpulse.app.presentation.onboarding.ONBOARDING_ROUTE
 import com.waterpulse.app.presentation.onboarding.navigateToOnboarding
 import com.waterpulse.app.presentation.onboarding.onboardingScreen
+import com.waterpulse.app.presentation.onboarding.welcomePage.navigateToWelcomePage
+import com.waterpulse.app.presentation.onboarding.welcomePage.welcomePage
 import com.waterpulse.app.presentation.profileScreen.PROFILE_SCREEN_ROUTE
 import com.waterpulse.app.presentation.profileSettings.navigateToProfileSettingsScreen
 import com.waterpulse.app.presentation.profileSettings.profileSettingsScreen
@@ -145,11 +147,15 @@ fun MainNavigation(
         splashScreen(
             mainActivityViewModel = mainActivityViewModel,
             onOnboarding = {navController.navigateToOnboarding(0)},
+            onWelcomePageScreen = {navController.navigateToWelcomePage()},
             onNavigationBarScreen = {navController.navigateToNavigationBar()},
             onEnterWeightScreen = {navController.navigateToEnterWeight()},
             onEnterAgeScreen = {navController.navigateToEnterAge()},
             onEnterNameScreen = {navController.navigateToEnterName()},
             onSetupDailyGoalScreen = {navController.navigateToSetupDailyGoal(isCalculated = false, fromProfile = false)})
         tipsScreen(mainActivityViewModel, onHide = {navController.popBackStack()})
+        welcomePage {
+            navController.navigateToOnboarding(0)
+        }
     }
 }

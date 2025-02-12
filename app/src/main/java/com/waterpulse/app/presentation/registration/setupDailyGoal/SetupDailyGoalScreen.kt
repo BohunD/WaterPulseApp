@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -192,6 +193,7 @@ private fun InputGoalTextField(
             keyboardController?.show()
         }
     }
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
@@ -219,7 +221,7 @@ private fun InputGoalTextField(
             placeholder = { ZeroPlaceHolder() },
             textStyle = TextStyle(
                 fontSize = 32.sp,
-                fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                fontFamily = FontFamily(Font(R.font.raleway_bold)),
                 fontWeight = FontWeight(900),
                 color = colorResource(R.color.ThemeRelatedContent),
                 textAlign = TextAlign.Center

@@ -83,11 +83,7 @@ fun LoginScreen(
             androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
         ).systemWindowInsetTop.toDp()
     }
-    val bottomBarHeight = with(LocalDensity.current) {
-        WindowInsetsCompat.toWindowInsetsCompat(
-            androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
-        ).systemWindowInsetBottom.toDp()
-    }
+
     val configuration = LocalContext.current.resources.configuration
     val screenWidthPx = with(LocalDensity.current) { configuration.screenWidthDp.dp.toPx() }
     val screenHeightPx = with(LocalDensity.current) { configuration.screenHeightDp.dp.toPx() }
@@ -161,15 +157,8 @@ fun LoginScreen(
                 textAlign = TextAlign.Center,
             )
         )
-        Spacer(modifier = Modifier.weight(170f))
-        BottomText(bodyFontSize, onTermsAndConditions={
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(context.getString(R.string.terms_of_use_url)))
-            context.startActivity(intent)
-        }, onPrivacyPolicy={
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(context.getString(R.string.privacy_policy_url)))
-            context.startActivity(intent)
-        })
-        Spacer(modifier = Modifier.height(bottomBarHeight))
+        Spacer(modifier = Modifier.weight(260f))
+
     }
     if (state.isLoading) {
         LoadingAnimation()
@@ -242,34 +231,6 @@ private fun GoogleSignInButton(
 
 
 @Composable
-private fun BottomText(
-    textSize: TextUnit,
-    onTermsAndConditions: () -> Unit,
-    onPrivacyPolicy: () -> Unit,
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.padding(bottom = 40.dp)
-    ) {
-        GrayTextBottom(stringResource(R.string.by_continuing_you_agree_with), textSize)
-        Row(
-            modifier = Modifier
-                .padding(top = 4.dp)
-                .fillMaxWidth(), horizontalArrangement = Arrangement.Center
-        ) {
-            UnderlinedText(
-                stringResource(R.string.terms_conditions),
-                textSize,
-                onTermsAndConditions
-            )
-            GrayTextBottom(stringResource(R.string.and), textSize)
-            UnderlinedText(stringResource(R.string.privacy_policy), textSize, onPrivacyPolicy)
-        }
-    }
-}
-
-
-@Composable
 private fun DashedLine() {
     val pathEffect = PathEffect.dashPathEffect(floatArrayOf(15f, 15f), 0f)
     val lineColor = colorResource(R.color.ThemeRelatedLines)
@@ -285,41 +246,6 @@ private fun DashedLine() {
             strokeWidth = 2.dp.toPx()
         )
     }
-}
-
-@Composable
-private fun GrayTextBottom(text: String, textSize: TextUnit) {
-    Text(
-        text = text,
-        modifier = Modifier,
-        style = TextStyle(
-            fontSize = textSize,
-            lineHeight = 24.sp,
-            fontFamily = FontFamily(Font(R.font.nunito)),
-            fontWeight = FontWeight(500),
-            color = colorResource(R.color.ThemeRelatedSecondary),
-            textAlign = TextAlign.Center,
-            letterSpacing = 0.4.sp,
-        )
-    )
-}
-
-@Composable
-private fun UnderlinedText(text: String, textSize: TextUnit, onClick: () -> Unit) {
-    Text(
-        text = text,
-        style = TextStyle(
-            fontSize = textSize,
-            lineHeight = 24.sp,
-            fontFamily = FontFamily(Font(R.font.nunito)),
-            fontWeight = FontWeight(500),
-            color = colorResource(R.color.ThemeRelatedContent),
-            textAlign = TextAlign.Center,
-            letterSpacing = 0.4.sp,
-            textDecoration = TextDecoration.Underline
-        ),
-        modifier = Modifier.clickable { onClick() }
-    )
 }
 
 @Composable

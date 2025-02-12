@@ -70,6 +70,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 fun SplashScreen(
     mainActivityViewModel: MainActivityViewModel,
     onOnboardingScreen: () -> Unit,
+    onWelcomePageScreen: ()->Unit,
     onNavigationBarScreen: () -> Unit,
     onEnterNameScreen: () -> Unit,
     onEnterAgeScreen: () -> Unit,
@@ -154,6 +155,7 @@ fun SplashScreen(
                 }
 
                 SplashScreenContract.Effect.OpenOnboardingScreen -> onOnboardingScreen()
+                SplashScreenContract.Effect.OpenWelcomePageScreen -> onWelcomePageScreen()
             }
         }
 

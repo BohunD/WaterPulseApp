@@ -1,14 +1,20 @@
 package com.waterpulse.app.presentation.reminderScreen
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -23,8 +29,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -63,6 +72,7 @@ import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderViewMode
 import com.waterpulse.app.presentation.reminderScreen.views.MessageBox
 import com.waterpulse.app.presentation.reminderScreen.views.NotificationSoundBox
 import com.waterpulse.app.presentation.reminderScreen.views.ScheduleColumn
+import com.waterpulse.app.presentation.reminderScreen.views.TurnOnNotificationsDialog
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.use
 
@@ -70,6 +80,7 @@ import com.waterpulse.app.ui.mvi.use
 @Composable
 fun ReminderScreen(
     onSounds: () -> Unit,
+    onJoinPro: () ->Unit
 ) {
     val viewModel = hiltViewModel<ReminderViewModel>()
     val (state, event) = use(viewModel)
@@ -77,7 +88,7 @@ fun ReminderScreen(
 
 
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
-
+    var permissionRequested by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         event(ReminderContract.Event.GetInfoFromDb)
     }
@@ -95,6 +106,8 @@ fun ReminderScreen(
                 Toast.makeText(context, "Permission denied for notifications", Toast.LENGTH_SHORT)
                     .show()
             }
+            permissionRequested = true
+
         }
     )
 
@@ -190,7 +203,7 @@ fun ReminderScreen(
                                 ) {
                                     event(ReminderContract.Event.EnableNotifications(true))
                                 } else {
-                                    requestPermissionLauncher.launch(permission)
+                                   handleNotificationRequest(context, requestPermissionLauncher, event)
                                 }
                             } else {
                                 event(ReminderContract.Event.EnableNotifications(true))
@@ -208,10 +221,18 @@ fun ReminderScreen(
         Spacer(modifier = Modifier.height(12.dp))
         MessageBox(
             state.isProUser,
-            state.currentMessage, isActive = state.notificationsEnabled
-        ) {
-            event(ReminderContract.Event.ChangeEditMessageDialogVisibility(true))
-        }
+            state.currentMessage, isActive = state.notificationsEnabled,
+
+        onClick =  {
+            if ( state.isProUser) {
+                event(ReminderContract.Event.ChangeEditMessageDialogVisibility(true))
+                }else{
+                    onJoinPro()
+            }
+        },
+            onContainerClicked = {
+                onJoinPro()
+            })
         if (state.notificationsEnabled) {
             Spacer(modifier = Modifier.height(12.dp))
             NotificationSoundBox(
@@ -219,7 +240,8 @@ fun ReminderScreen(
                 currentSound = state.selectedSound ?: Sound("Default"),
                 isPlaying = state.isPlaying,
                 onPlay = { playSound() },
-                onChangeSound = { onSounds() })
+                onChangeSound = { onSounds() },
+                onContainerClicked = {onJoinPro()})
         }
         Spacer(modifier = Modifier.height(bottomBarHeight + 116.dp))
     }
@@ -239,6 +261,37 @@ fun ReminderScreen(
                 event(ReminderContract.Event.ChangeEditMessageDialogVisibility(false))
             }
         )
+    }
+    if(state.showTurnOnNotificationsDialog){
+        TurnOnNotificationsDialog(
+            onOpenSettings = {
+                event(ReminderContract.Event.ChangeTurnOnNotificationsDialogVisibility(false))
+                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                    putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                }
+                context.startActivity(intent)
+            },
+            onDismiss = {event(ReminderContract.Event.ChangeTurnOnNotificationsDialogVisibility(false))}
+        )
+
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+fun handleNotificationRequest(context: Context, requestPermissionLauncher: ManagedActivityResultLauncher<String, Boolean>, event: (ReminderContract.Event)->Unit) {
+    val permission = Manifest.permission.POST_NOTIFICATIONS
+    when {
+        ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED -> {
+            event(ReminderContract.Event.EnableNotifications(true))
+        }
+
+        ActivityCompat.shouldShowRequestPermissionRationale(context as Activity, permission) -> {
+            requestPermissionLauncher.launch(permission)
+        }
+
+        else -> {
+            event(ReminderContract.Event.ChangeTurnOnNotificationsDialogVisibility(true))
+        }
     }
 }
 

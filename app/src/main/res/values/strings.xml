@@ -250,5 +250,10 @@
     <string name="watch_ad_to_unlock_now">Watch Ad to Unlock now</string>
     <string name="tip">Tip</string>
     <string name="sharing_text">💧 I’m tracking my water intake with WaterPulse!\nStay hydrated and hit your daily goal easily.\n📲 Try it now: [App Link]</string>
+    <string name="with_waterpulse_tracking_your_water_intake_has_never_been_easier_let_s_hydrate_smart">With WaterPulse, tracking your water intake has never been easier. Let\'s hydrate smart! 💧</string>
+    <string name="let_s_start">Let’s Start</string>
+    <string name="stay_informed_about_your_hydration_schedule_and_receive_essential_updates_tailored_to_your_needs">Stay informed about your hydration schedule and receive essential updates tailored to your needs.</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="save_apply"><![CDATA[Save & Apply]]></string>
 
 </resources>

@@ -8,6 +8,7 @@ import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.UserType
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
+import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,6 +19,7 @@ import javax.inject.Inject
 class SplashScreenViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
     private val firebaseRepository: FirebaseDatabaseRepository,
+    private val sharedPreferencesRepository: SharedPreferencesRepository,
 ) :
     ViewModel(),
     UnidirectionalViewModel<SplashScreenContract.State, SplashScreenContract.Event, SplashScreenContract.Effect> by mvi(
@@ -53,7 +55,7 @@ class SplashScreenViewModel @Inject constructor(
     private fun checkIfUserIsGuestOrLoggedIn() {
         viewModelScope.launch {
             try {
-
+                val welcomePageShowed = sharedPreferencesRepository.getWelcomePageShowed()
                 updateUiState { copy(isLoading = true) }
                 val isLoggedIn = firebaseRepository.isUserLoggedIn()
                 val user = databaseRepository.getUser()
@@ -65,7 +67,13 @@ class SplashScreenViewModel @Inject constructor(
                 } else {
                     if (databaseRepository.getAppSettings() == null) {
                         saveAppSettingsToDb()
-                        emitSideEffect(SplashScreenContract.Effect.OpenOnboardingScreen)
+                        if(welcomePageShowed)
+                            emitSideEffect(SplashScreenContract.Effect.OpenOnboardingScreen)
+                        else{
+                            emitSideEffect(SplashScreenContract.Effect.OpenWelcomePageScreen)
+                            sharedPreferencesRepository.setWelcomePageShowed(true)
+                        }
+
                     }
                 }
                 if (user != null || isLoggedIn) {
@@ -77,7 +85,12 @@ class SplashScreenViewModel @Inject constructor(
                     }
                 }else{
                     saveAppSettingsToDb()
-                    emitSideEffect(SplashScreenContract.Effect.OpenOnboardingScreen)
+                    if(welcomePageShowed)
+                        emitSideEffect(SplashScreenContract.Effect.OpenOnboardingScreen)
+                    else{
+                        emitSideEffect(SplashScreenContract.Effect.OpenWelcomePageScreen)
+                        sharedPreferencesRepository.setWelcomePageShowed(true)
+                    }
                     updateUiState { copy(permissionChecked = true) }
 
                 }

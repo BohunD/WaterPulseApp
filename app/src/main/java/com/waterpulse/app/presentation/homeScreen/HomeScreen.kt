@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -119,7 +120,7 @@ fun HomeScreen(
     onGetPro: () -> Unit,
     onTips: (TipInfo)->Unit
 ) {
-
+    val keyboardController = LocalSoftwareKeyboardController.current
     val viewModel: HomeScreenViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
     val context = LocalContext.current
@@ -142,6 +143,7 @@ fun HomeScreen(
         listOf(colorResource(R.color.GradientFullBlue1), colorResource(R.color.GradientFullBlue2))
 
     LaunchedEffect(Unit) {
+        keyboardController?.hide()
         event(Event.GetInfoFromDB)
         if (state.isProUser == false) {
             event(Event.ChangeSalesDialogVisibility(true))

@@ -13,11 +13,11 @@ data class OnboardingPagerItem(
 object Constants {
     fun getOnboardingItems(context: Context): List<OnboardingPagerItem>{
         return listOf(
-            OnboardingPagerItem(
+            /*OnboardingPagerItem(
                 R.drawable.onboarding_1,
                 context.getString(R.string.welcome_to_water_pulse),
                 context.getString(R.string.welcome_aboard_with_waterpulse_tracking_your_water_intake_has_never_been_easier_let_s_hydrate_smart)
-            ),
+            ),*/
             OnboardingPagerItem(
                 R.drawable.onboarding_2,
                 context.getString(R.string.water_tracking),

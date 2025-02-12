@@ -912,8 +912,6 @@ class HomeScreenViewModel @Inject constructor(
                         saveUserToDB(creationDateMillis, userEmail)
                         this.cancel()
                     }
-                } else {
-                    //emitSideEffect(ProfileScreenContract.Effect.ShowToast("Something went wrong..."))
                 }
                 getInfoFromDB()
                 Log.e("SIGN_IN", "SUCCESS")

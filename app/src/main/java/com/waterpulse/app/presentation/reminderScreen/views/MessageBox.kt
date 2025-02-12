@@ -29,7 +29,7 @@ import com.waterpulse.app.R
 
 
 @Composable
-fun MessageBox(isPro: Boolean, currentText: String, isActive: Boolean, onClick: () -> Unit) {
+fun MessageBox(isPro: Boolean, currentText: String, isActive: Boolean, onClick: () -> Unit, onContainerClicked: ()->Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -41,6 +41,11 @@ fun MessageBox(isPro: Boolean, currentText: String, isActive: Boolean, onClick: 
                     color = colorResource(R.color.ThemeRelatedMain),
                     shape = RoundedCornerShape(16.dp)
                 )
+            )
+            .then(
+                if(!isPro)
+                    Modifier.clickable { onContainerClicked() }
+                else Modifier
             )
             .padding(16.dp)
     ) {
@@ -74,7 +79,11 @@ fun MessageBox(isPro: Boolean, currentText: String, isActive: Boolean, onClick: 
         Spacer(modifier = Modifier.height(14.dp))
         Column(modifier = Modifier
             .fillMaxWidth()
-            .clickable { if (isActive && isPro) onClick() }) {
+            .then(
+                if(isPro && isActive)
+                    Modifier.clickable { onContainerClicked() }
+                else Modifier
+            )) {
             Text(
                 text = currentText,
                 style = TextStyle(

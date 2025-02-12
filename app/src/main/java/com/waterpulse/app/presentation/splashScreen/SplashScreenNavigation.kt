@@ -12,6 +12,7 @@ fun NavController.navigateToSplashScreen() = navigate(SPLASH_SCREEN_ROUTE)
 fun NavGraphBuilder.splashScreen(
     mainActivityViewModel: MainActivityViewModel,
     onOnboarding: () -> Unit,
+    onWelcomePageScreen: ()->Unit,
     onNavigationBarScreen: () -> Unit,
     onEnterNameScreen: () -> Unit,
     onEnterAgeScreen: () -> Unit,
@@ -25,6 +26,7 @@ fun NavGraphBuilder.splashScreen(
         SplashScreen(
             mainActivityViewModel,
             onOnboarding,
+            onWelcomePageScreen,
             onNavigationBarScreen,
             onEnterNameScreen,
             onEnterAgeScreen,

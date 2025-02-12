@@ -11,7 +11,8 @@ fun NavController.navigateToReminderScreen() = navigate(REMINDER_SCREEN_ROUTE)
 
 fun NavGraphBuilder.reminderScreen(
     onSounds: ()->Unit,
-    onHomeScreen:()->Unit
+    onHomeScreen:()->Unit,
+    onJoinProScreen: ()->Unit
 ) {
     composable(
         route = REMINDER_SCREEN_ROUTE,
@@ -19,6 +20,6 @@ fun NavGraphBuilder.reminderScreen(
         BackHandler {
             onHomeScreen()
         }
-        ReminderScreen(/*mainActivityViewModel,*/onSounds = onSounds)
+        ReminderScreen(/*mainActivityViewModel,*/onSounds = onSounds, onJoinProScreen)
     }
 }

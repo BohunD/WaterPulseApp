@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
+import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderContract
 import java.util.Locale
 
@@ -173,6 +175,24 @@ fun ScheduleColumn(
                 event(ReminderContract.Event.SelectInterval(intervalsList[index]))
             }
         )
+        Spacer(modifier = Modifier.height(13.dp))
+        HorizontalDivider(
+            color = colorResource(R.color.ThemeRelatedLines), modifier = Modifier.fillMaxWidth(),
+            thickness = 1.dp
+        )
+        Spacer(modifier = Modifier.height(13.dp))
+        RoundedButton(
+            text = stringResource(R.string.save_apply),
+            containerColorId = if (state.saveBtnEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedGrayOnWhite,
+            textColorId = if (state.saveBtnEnabled)  R.color.white else R.color.StaticTertiary,
+            textSize = 16.sp,
+            paddingValues = PaddingValues(),
+            height = 40.dp
+        ) {
+            if(state.saveBtnEnabled) {
+                event(ReminderContract.Event.SaveAndApply)
+            }
+        }
     }
 }
 

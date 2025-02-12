@@ -214,7 +214,7 @@ private fun InputWeightRow(
 
             textStyle = TextStyle(
                 fontSize = 32.sp,
-                fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                fontFamily = FontFamily(Font(R.font.raleway_bold)),
                 fontWeight = FontWeight(900),
                 color = colorResource(R.color.ThemeRelatedContent),
                 textAlign = TextAlign.Center

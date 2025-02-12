@@ -24,6 +24,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val SALES_DIALOG_SHOWN_DATE = "sales_dialog_shown_date"
         private const val GET_MORE_INSIGHTS_SHOWN_DATE_KEY = "get_more_insights_shown_date"
         private const val TIPS_JSON_KEY = "tips_json"
+        private const val WELCOME_PAGE_SHOWED_KEY = "welcome_page_showed"
 
         private const val APP_THEME_AUTO = -1
     }
@@ -192,6 +193,20 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
             json ?: ""
         } catch (e: IllegalArgumentException) {
             ""
+        }
+    }
+
+    override fun setWelcomePageShowed(showed: Boolean) {
+        sharedPreferences.edit().putBoolean(WELCOME_PAGE_SHOWED_KEY, showed).apply()
+    }
+
+    override fun getWelcomePageShowed(): Boolean {
+        val showed = sharedPreferences.getBoolean(WELCOME_PAGE_SHOWED_KEY, false)
+        return try {
+            showed
+        } catch (e: IllegalArgumentException) {
+            Log.d("GET_SHARED_CATCh", e.message.toString())
+            false
         }
     }
 

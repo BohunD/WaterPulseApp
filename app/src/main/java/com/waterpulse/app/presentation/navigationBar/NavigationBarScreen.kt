@@ -1,22 +1,25 @@
 package com.waterpulse.app.presentation.navigationBar
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -24,12 +27,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
@@ -45,23 +51,28 @@ import com.waterpulse.app.presentation.profileScreen.profileScreen
 import com.waterpulse.app.presentation.reminderScreen.REMINDER_SCREEN_ROUTE
 import com.waterpulse.app.presentation.reminderScreen.navigateToReminderScreen
 import com.waterpulse.app.presentation.reminderScreen.reminderScreen
+import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 
 sealed class BottomNavItem(
+    val name: String,
     val activeImageId: Int,
     val inactiveImageId: Int,
 ) {
     data object HomeScreen : BottomNavItem(
+        name = "Home",
         activeImageId = R.drawable.ic_nav_home_active,
         inactiveImageId = R.drawable.ic_nav_home_inactive,
     )
 
     data object ReminderScreen : BottomNavItem(
+        name = "Reminder",
         activeImageId = R.drawable.ic_nav_reminder_active,
         inactiveImageId = R.drawable.ic_nav_reminder_inactive,
     )
 
     data object ProfileScreen : BottomNavItem(
+        name = "Profile",
         activeImageId = R.drawable.ic_nav_profile_active,
         inactiveImageId = R.drawable.ic_nav_profile_inactive,
     )
@@ -83,7 +94,7 @@ fun NavigationBarScreen(
     onGetPro: (String) -> Unit,
     onAboutApp: () -> Unit,
     onHistoryReminders: () -> Unit,
-    onTips: (TipInfo)->Unit
+    onTips: (TipInfo) -> Unit,
 ) {
     val bottomBarHeight = with(LocalDensity.current) {
         WindowInsetsCompat.toWindowInsetsCompat(
@@ -110,13 +121,14 @@ fun NavigationBarScreen(
                     selectedTabIndex = 1
                     navController.navigateToReminderScreen()
                 },
-                onGetPro = {onGetPro(HOME_SCREEN_ROUTE)},
-                onTips = {onTips(it)}
+                onGetPro = { onGetPro(HOME_SCREEN_ROUTE) },
+                onTips = { onTips(it) }
             )
             reminderScreen(onSounds, onHomeScreen = {
                 navController.navigateToHomeScreen()
                 selectedTabIndex = 0
-            })
+            },
+                onJoinProScreen = { onGetPro(REMINDER_SCREEN_ROUTE) })
             profileScreen(
                 mainActivityViewModel,
                 onSetupDailyGoal,
@@ -139,7 +151,7 @@ fun NavigationBarScreen(
         BottomNavigation(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = bottomBarHeight+30.dp),
+                .padding(bottom = bottomBarHeight + 30.dp),
             navItems = BottomNavItem.items,
             selectedTabIndex = selectedTabIndex,
             onHomeScreen = {
@@ -170,26 +182,39 @@ fun BottomNavigation(
     onChangeTabIndex: (Int) -> Unit,
 ) {
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth(0.6f)
-            .height(60.dp)
-            .shadow(
-                elevation = 14.dp,
-                ambientColor = Color.Black,
-                spotColor = Color.Black,
-                shape = RoundedCornerShape(56.dp)
-            )
-            .clip(RoundedCornerShape(56.dp))
-            .background(colorResource(R.color.NavBarBorder))
-            .padding(4.dp)
-    ) {
-
+    Box(modifier = modifier
+        .padding(horizontal = 14.dp)
+        .fillMaxWidth().height(68.dp)
+        .clip(RoundedCornerShape(56.dp))
+        .gradientBackground(
+        colors = listOf(
+            colorResource(R.color.ThemeRelatedSecondary),
+            colorResource(R.color.NavBarGradient1),
+            colorResource(R.color.NavBarGradient2),
+        ),
+        angle = 270f
+    )
+        .padding(0.7.dp)) {
         Row(
             modifier = Modifier
-                .fillMaxSize()
-                .clip(RoundedCornerShape(52.dp))
-                .background(colorResource(R.color.MainNavBarBgLayer1)),
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .shadow(
+                    elevation = 14.dp,
+                    ambientColor = Color.Black,
+                    spotColor = Color.Black,
+                    shape = RoundedCornerShape(56.dp)
+                )
+                .clip(RoundedCornerShape(56.dp))
+                .gradientBackground(
+                    colors = listOf(
+                        colorResource(R.color.NavBarGradient1),
+                        colorResource(R.color.NavBarGradient2),
+                    ),
+                    angle = 270f
+                )
+
+                .padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -200,33 +225,81 @@ fun BottomNavigation(
                 } else {
                     bottomNavItem.inactiveImageId
                 }
-                Box(modifier = Modifier
-                    .weight(1f)
-                    .clickable(
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    ) {
-                        hapticHelper.medium()
-                        onChangeTabIndex(index)
-                        when (bottomNavItem) {
-                            is BottomNavItem.HomeScreen -> onHomeScreen()
-                            is BottomNavItem.ReminderScreen -> onReminderScreen()
-                            is BottomNavItem.ProfileScreen -> onProfileScreen()
-                        }
-                    }, contentAlignment = Alignment.Center
+                val name = bottomNavItem.name
+
+                BottomNavigationItem(
+                    Modifier.weight(1f),
+                    name = name,
+                    iconId = iconId,
+                    isSelected = index == selectedTabIndex
                 ) {
-                    Icon(
-                        painter = painterResource(id = iconId),
-                        contentDescription = null,
-                        tint = Color.Unspecified,
-                        modifier = Modifier
-                            .size(28.dp)
-
-                    )
+                    hapticHelper.medium()
+                    onChangeTabIndex(index)
+                    when (bottomNavItem) {
+                        is BottomNavItem.HomeScreen -> onHomeScreen()
+                        is BottomNavItem.ReminderScreen -> onReminderScreen()
+                        is BottomNavItem.ProfileScreen -> onProfileScreen()
+                    }
                 }
-
             }
+
+
         }
     }
 
+}
+
+@Composable
+private fun BottomNavigationItem(
+    modifier: Modifier,
+    name: String,
+    iconId: Int,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = modifier
+            .padding(horizontal = 2.dp, vertical = 12.dp)
+            .fillMaxHeight()
+            .then(
+                if (isSelected)
+                    Modifier
+                        .shadow(elevation = 4.dp, spotColor = Color(0x801675FF), ambientColor = Color(0x801675FF), shape = RoundedCornerShape(size = 44.dp))
+
+
+                else Modifier
+            )
+            .clip(RoundedCornerShape(44.dp))
+            .then(
+                if (isSelected)
+                    Modifier
+                        .background(colorResource(R.color.PrimaryColorPrimary))
+                        .border(
+                            width = 1.dp,
+                            color = Color(0xFF5399FF),
+                            shape = RoundedCornerShape(size = 44.dp)
+                        )
+                else Modifier
+            )
+            .clickable { onClick() },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            painter = painterResource(iconId), contentDescription = null,
+            tint = colorResource(if (isSelected) R.color.white else R.color.StaticSecondary),
+            modifier = Modifier.padding(1.dp).size(24.dp)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = name,
+            style = TextStyle(
+                fontSize = 12.sp,
+                fontFamily = FontFamily(Font(R.font.sf_pro)),
+                fontWeight = FontWeight(500),
+                color = colorResource(if(isSelected) R.color.white else R.color.StaticSecondary),
+                letterSpacing = 0.1.sp,
+            )
+        )
+    }
 }

@@ -86,6 +86,12 @@ class ReminderViewModel @Inject constructor(
         is ReminderContract.Event.SetIsPlaying -> {
             updateUiState { copy(isPlaying = event.playing) }
         }
+
+        is ReminderContract.Event.ChangeTurnOnNotificationsDialogVisibility -> {
+            updateUiState { copy(showTurnOnNotificationsDialog = event.visible) }
+        }
+
+        ReminderContract.Event.SaveAndApply -> saveAndApply()
     }
 
     private fun getData() {
@@ -185,18 +191,30 @@ class ReminderViewModel @Inject constructor(
         }
     }
 
+    private fun saveAndApply(){
+        viewModelScope.launch(Dispatchers.IO) {
+            state.value.currentAppSettings?.let { databaseRepository.addAppSettings(it) }
+            state.value.currentAppSettings?.let { databaseRepository.addAppSettings(it) }
+            state.value.currentAppSettings?.let { databaseRepository.addAppSettings(it) }
+            updateUiState {
+                copy(saveBtnEnabled = false)
+            }
+            resetNotifications()
+        }
+    }
+
     private fun saveStartTime(time: String) {
         viewModelScope.launch(Dispatchers.IO) {
             withContext(Dispatchers.Main) {
                 updateUiState {
                     copy(
                         selectedStartTime = time,
-                        currentAppSettings = state.value.currentAppSettings?.copy(notificationsStart = time)
+                        currentAppSettings = state.value.currentAppSettings?.copy(notificationsStart = time),
+                        saveBtnEnabled = true
                     )
                 }
             }
-            state.value.currentAppSettings?.let { databaseRepository.addAppSettings(it) }
-            resetNotifications()
+
         }
     }
 
@@ -206,12 +224,11 @@ class ReminderViewModel @Inject constructor(
                 updateUiState {
                     copy(
                         selectedEndTime = time,
-                        currentAppSettings = state.value.currentAppSettings?.copy(notificationsEnd = time)
+                        currentAppSettings = state.value.currentAppSettings?.copy(notificationsEnd = time),
+                        saveBtnEnabled = true
                     )
                 }
             }
-            state.value.currentAppSettings?.let { databaseRepository.addAppSettings(it) }
-            resetNotifications()
         }
     }
 
@@ -222,13 +239,12 @@ class ReminderViewModel @Inject constructor(
                     copy(
                         selectedInterval = interval,
                         currentAppSettings = state.value.currentAppSettings?.copy(
-                            notificationsIntervalMillis = hoursToMillis(interval)
-                        )
+                            notificationsIntervalMillis = hoursToMillis(interval),
+                        ),
+                        saveBtnEnabled = true
                     )
                 }
             }
-            state.value.currentAppSettings?.let { databaseRepository.addAppSettings(it) }
-            resetNotifications()
         }
     }
 

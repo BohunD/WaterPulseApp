@@ -52,4 +52,8 @@ interface SharedPreferencesRepository {
     fun saveTipsJson(json: String)
 
     fun getTipsJson(): String
+
+    fun setWelcomePageShowed(showed: Boolean)
+
+    fun getWelcomePageShowed(): Boolean
 }

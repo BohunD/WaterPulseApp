@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderContract
+import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 import java.util.Locale
 
 private val timeList = listOf(
@@ -91,6 +92,7 @@ fun ScheduleColumn(
     event: (ReminderContract.Event) -> Unit,
 ) {
     val isActive = state.notificationsEnabled
+    val hapticFeedbackHelper = rememberHapticFeedbackHelper()
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -190,6 +192,7 @@ fun ScheduleColumn(
             height = 40.dp
         ) {
             if(state.saveBtnEnabled) {
+                hapticFeedbackHelper.medium()
                 event(ReminderContract.Event.SaveAndApply)
             }
         }

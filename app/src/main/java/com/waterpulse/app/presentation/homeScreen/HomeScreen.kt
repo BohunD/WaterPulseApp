@@ -6,6 +6,15 @@ import android.util.Log
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.with
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,11 +36,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberStandardBottomSheetState
@@ -50,13 +62,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -104,6 +115,7 @@ import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -118,7 +130,7 @@ fun HomeScreen(
     onHistoryReminders: () -> Unit,
     onReminderScreen: () -> Unit,
     onGetPro: () -> Unit,
-    onTips: (TipInfo)->Unit
+    onTips: (TipInfo) -> Unit,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val viewModel: HomeScreenViewModel = hiltViewModel()
@@ -128,7 +140,7 @@ fun HomeScreen(
     val coroutineScope = rememberCoroutineScope()
     val activity = context as? ComponentActivity
     LaunchedEffect(isRewardedAdLoaded) {
-        if (!isRewardedAdLoaded && state.isProUser==false) {
+        if (!isRewardedAdLoaded && state.isProUser == false) {
             mainViewModel.loadRewardedAd()
         }
     }
@@ -257,7 +269,7 @@ fun HomeScreen(
         Spacer(modifier = Modifier.height(20.dp))
         var selectedIntake by remember { mutableIntStateOf(0) }
         IntakeCarousel(state.defaultIntakeVolume) {
-            selectedIntake = it
+            event(Event.LockDefaultWaterIntake(it))
         }
         Spacer(modifier = Modifier.size(20.dp))
         val localDensity = LocalDensity.current
@@ -267,7 +279,8 @@ fun HomeScreen(
             isDefaultVolumeSelected = state.defaultIntakeVolume == selectedIntake,
             onBackBtnClicked = { event(Event.ClickBack) },
             onPlusBtnClicked = { event(Event.AddWaterIntake(selectedIntake)) },
-            onLockButtonClicked = { event(Event.LockDefaultWaterIntake(selectedIntake)) })
+            //onLockButtonClicked = { event(Event.LockDefaultWaterIntake(selectedIntake)) }
+        )
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -307,10 +320,10 @@ fun HomeScreen(
                     onReminderScreen()
                 },
                 onTipsCollectionClicked = {
-                    if(it.isLocked){
+                    if (it.isLocked) {
                         event(Event.SelectTip(it))
                         event(Event.ChangeUnlockTipDialogVisibility(true))
-                    }else {
+                    } else {
                         onTips(it)
                     }
                 }
@@ -433,22 +446,22 @@ fun HomeScreen(
             onDismiss = { event(Event.ChangeAfterThreeIntakesDialogVisibility(false)) })
     }
 
-    if(state.showUnlockTipsDialog){
-        state.selectedTip?.let { tip->
+    if (state.showUnlockTipsDialog) {
+        state.selectedTip?.let { tip ->
             UnlockTipDialog(
                 tip,
                 onWatchAd = {
-                    mainViewModel.showRewardedAd(activity as Activity){
+                    mainViewModel.showRewardedAd(activity as Activity) {
                         val unlockedTip = tip.copy(isLocked = false)
                         Log.e("UPDATE_TIP_00", tip.toString())
                         event(Event.UpdateTip(unlockedTip))
                         onTips(unlockedTip)
                     }
                 },
-                onDismiss = {event(Event.ChangeUnlockTipDialogVisibility(false))})
+                onDismiss = { event(Event.ChangeUnlockTipDialogVisibility(false)) })
         }
     }
-    
+
 }
 
 
@@ -458,7 +471,7 @@ fun ButtonsRow(
     isDefaultVolumeSelected: Boolean,
     onBackBtnClicked: () -> Unit,
     onPlusBtnClicked: () -> Unit,
-    onLockButtonClicked: () -> Unit,
+    // onLockButtonClicked: () -> Unit,
 ) {
     val hapticHelper = rememberHapticFeedbackHelper()
     Row(
@@ -513,28 +526,83 @@ fun ButtonsRow(
         }
         Spacer(modifier = Modifier.width(1.dp))
 
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(CircleShape)
-                .background(
-                    if (isDefaultVolumeSelected) colorResource(R.color.black)
-                    else colorResource(R.color.IconLightBlue)
-                )
-                .clickable {
-                    onLockButtonClicked()
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(if (isDefaultVolumeSelected) R.drawable.ic_lock_closed else R.drawable.ic_lock_opened),
-                contentDescription = null,
-                tint = Color.Unspecified,
-                modifier = Modifier.size(24.dp)
-            )
-        }
+        ChallengeButton()
     }
 
+}
+
+@OptIn(ExperimentalAnimationApi::class)
+@Composable
+fun ChallengeButton() {
+    var showIcon by remember { mutableStateOf(true) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(2000)
+            showIcon = !showIcon
+        }
+    }
+    Box(
+        modifier = Modifier
+            .size(80.dp)
+            .background(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFFFFCE0A),
+                        Color(0xFFFFCE0A),
+                        Color.Transparent
+                    )
+                )
+            )
+            .padding(bottom = 4.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .padding(top = 1.5.dp)
+                .size(62.dp)
+                .clip(CircleShape)
+                .background(colorResource(R.color.GradientFullBlue12)),
+            contentAlignment = Alignment.Center
+        ){
+            AnimatedContent(
+                targetState = showIcon,
+                transitionSpec = {
+                    (slideInVertically(
+                        animationSpec = tween(500),
+                        initialOffsetY = { fullHeight: Int -> fullHeight }
+                    ) + fadeIn() with slideOutVertically(
+                        animationSpec = tween(500),
+                        targetOffsetY = { fullHeight: Int -> -fullHeight }
+                    ) + fadeOut()).using(
+                        SizeTransform(clip = false)
+                    )
+                }
+            ) { isIconVisible ->
+                if (isIconVisible) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_challenge_calendar),
+                        contentDescription = null,
+                        modifier = Modifier.size(56.dp),
+                        tint = Color.Unspecified
+                    )
+                } else {
+                    Text(
+                        text = "Hydration\nChallenge",
+                        style = TextStyle(
+                            fontSize = 10.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(700),
+                            color = Color(0xFFFFDD00),
+                            textAlign = TextAlign.Center
+                        )
+                    )
+                }
+            }
+
+        }
+
+    }
 }
 
 
@@ -548,7 +616,7 @@ private fun BottomSheetContent(
     onSelectPeriod: (String) -> Unit,
     onHistoryReminders: () -> Unit,
     onReminderScreen: () -> Unit,
-    onTipsCollectionClicked: (TipInfo)->Unit
+    onTipsCollectionClicked: (TipInfo) -> Unit,
 ) {
     val context = LocalContext.current
 
@@ -560,9 +628,9 @@ private fun BottomSheetContent(
     ) {
 
 
-        TipsCollectionsSection(itemsList =  state.tipsList, onUpdateTips = {
+        TipsCollectionsSection(itemsList = state.tipsList, onUpdateTips = {
             event(Event.UpdateTipsInfo)
-        }){
+        }) {
             onTipsCollectionClicked(it)
         }
         StatisticsFrameRounded(stringResource(R.string.history_reminders)) {
@@ -638,8 +706,8 @@ private fun BottomSheetContent(
                     },
                     addAvailableWeek = { event(Event.AddAvailableWeek(it)) }
                 )
-                if(state.showGetMoreInsights)
-                    GetMoreInsightsTooltip(){
+                if (state.showGetMoreInsights)
+                    GetMoreInsightsTooltip() {
                         event(Event.ChangeGetMoreInsightsVisibility(false))
                     }
             }
@@ -660,7 +728,7 @@ private fun BottomSheetContent(
                     state.totalDrank,
                     state.selectedPeriod,
                     onSelectPeriod = {
-                        if (!state.availableDrankPeriods.contains(it) && state.isProUser==false) {
+                        if (!state.availableDrankPeriods.contains(it) && state.isProUser == false) {
                             if (it == context.getString(R.string.yearly) || it == context.getString(
                                     R.string.all
                                 )
@@ -716,7 +784,7 @@ private fun BottomSheetContent(
 }
 
 @Composable
-private fun GetMoreInsightsTooltip(onClose: ()->Unit) {
+private fun GetMoreInsightsTooltip(onClose: () -> Unit) {
     Box(
         modifier = Modifier
             .padding(top = 62.dp, start = 10.dp)

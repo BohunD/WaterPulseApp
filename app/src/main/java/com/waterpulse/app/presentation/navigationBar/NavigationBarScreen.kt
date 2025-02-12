@@ -166,6 +166,13 @@ fun NavigationBarScreen(
             },
             onChangeTabIndex = { selectedTabIndex = it }
         )
+        Box(Modifier.align(Alignment.BottomCenter).height( bottomBarHeight + 30.dp).fillMaxWidth().gradientBackground(
+            colors = listOf(
+                Color.Transparent,
+                colorResource(R.color.ThemeRelatedMain)
+            ),
+            angle = 270f
+        ))
     }
 
 }

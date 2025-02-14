@@ -19,6 +19,7 @@ data class UserEntity(
     val subscriptionType: SubscriptionType,
     val accountCreatedDateTime: String,
     val accountUpdatedDateTime: String,
+    val challengeStartDate: String?
 
     )
 

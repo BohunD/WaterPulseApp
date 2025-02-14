@@ -10,6 +10,10 @@ import com.waterpulse.app.presentation.aboutApp.aboutAppScreen
 import com.waterpulse.app.presentation.aboutApp.navigateToAboutAppScreen
 import com.waterpulse.app.presentation.historyReminders.historyRemindersScreen
 import com.waterpulse.app.presentation.historyReminders.navigateToHistoryReminders
+import com.waterpulse.app.presentation.hydrationChallenge.challengeHistory.challengeHistoryScreen
+import com.waterpulse.app.presentation.hydrationChallenge.challengeHistory.navigateToChallengeHistory
+import com.waterpulse.app.presentation.hydrationChallenge.hydrationTrack.hydrationTrackScreen
+import com.waterpulse.app.presentation.hydrationChallenge.hydrationTrack.navigateToHydrationTrackScreen
 import com.waterpulse.app.presentation.joinPro.joinProScreen
 import com.waterpulse.app.presentation.joinPro.navigateToJoinProScreen
 import com.waterpulse.app.presentation.login.loginScreen
@@ -125,7 +129,8 @@ fun MainNavigation(
             onGetPro = { navController.navigateToJoinProScreen(it) },
             onAboutApp = { navController.navigateToAboutAppScreen() },
             onHistoryReminders = {navController.navigateToHistoryReminders()},
-            onTips = {navController.navigateToTipsScreen(it)}
+            onTips = {navController.navigateToTipsScreen(it)},
+            onHydrationTrack = {navController.navigateToHydrationTrackScreen()}
         )
         aboutAppScreen { navController.popBackStack() }
         profileSettingsScreen(onBackButton = {
@@ -157,5 +162,7 @@ fun MainNavigation(
         welcomePage {
             navController.navigateToOnboarding(0)
         }
+        hydrationTrackScreen(onHistory = {navController.navigateToChallengeHistory()}, onBack = {navController.popBackStack()})
+        challengeHistoryScreen { navController.popBackStack() }
     }
 }

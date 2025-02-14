@@ -30,8 +30,13 @@
     <color name="ThemeRelatedWhiteOnWhite">#FFFFFF</color>
     <color name="CalculateDailyGoalBGTop">#74adff</color>
     <color name="CalculateDailyGoalBGBottom">#d0e3ff</color>
+    <color name="ProgressTrackGray">#DFE4E9</color>
     <color name="YellowGradientStart">#fddf59</color>
     <color name="YellowGradientEnd">#FBAB52</color>
+    <color name="YellowProgressIndicator">#FFC411</color>
+    <color name="ChallengeYellowGradientStartBorder">#FAE52A</color>
+    <color name="ChallengeYellowGradientStart">#FFDD00</color>
+    <color name="ChallengeYellowGradientEnd">#FFBB17</color>
     <color name="RecommendedGoalText">#1262F5</color>
     <color name="RecommendedGoalBlueBG">#D0E3FF</color>
     <color name="GoalCalculatingWave1">#0094FB</color>
@@ -80,6 +85,7 @@
     <color name="BlueShareViewGradient2">#004DF4</color>
     <color name="NavBarGradient1">#302E30</color>
     <color name="NavBarGradient2">#1F1E1E</color>
+    <color name="LightBlueGradientProgressBorder">#D8E5FA</color>
 
 
 </resources>

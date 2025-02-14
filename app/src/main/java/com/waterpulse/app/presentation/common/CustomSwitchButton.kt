@@ -47,7 +47,7 @@ fun CustomSwitchButton(
     val thumbSize = 24.dp
     val width = 57.dp
     val height = 28.dp
-    val checkedColor = colorResource(R.color.GradientFullBlue2)
+    val checkedColor = colorResource(R.color.GradientChartBlue2)
     val uncheckedColor = colorResource(R.color.ThemeRelatedLines)
     val thumbOffset by animateDpAsState(
         targetValue = if (isChecked) width - thumbSize - 2.dp else 2.dp,

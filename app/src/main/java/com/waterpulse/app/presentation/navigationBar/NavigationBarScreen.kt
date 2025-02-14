@@ -95,6 +95,7 @@ fun NavigationBarScreen(
     onAboutApp: () -> Unit,
     onHistoryReminders: () -> Unit,
     onTips: (TipInfo) -> Unit,
+    onHydrationTrack: ()->Unit,
 ) {
     val bottomBarHeight = with(LocalDensity.current) {
         WindowInsetsCompat.toWindowInsetsCompat(
@@ -122,7 +123,8 @@ fun NavigationBarScreen(
                     navController.navigateToReminderScreen()
                 },
                 onGetPro = { onGetPro(HOME_SCREEN_ROUTE) },
-                onTips = { onTips(it) }
+                onTips = { onTips(it) },
+                onHydrationTrack = {onHydrationTrack()}
             )
             reminderScreen(onSounds, onHomeScreen = {
                 navController.navigateToHomeScreen()

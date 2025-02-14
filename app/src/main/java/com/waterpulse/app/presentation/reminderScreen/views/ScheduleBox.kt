@@ -177,23 +177,27 @@ fun ScheduleColumn(
                 event(ReminderContract.Event.SelectInterval(intervalsList[index]))
             }
         )
+        if(state.saveBtnEnabled) {
+
         Spacer(modifier = Modifier.height(13.dp))
         HorizontalDivider(
             color = colorResource(R.color.ThemeRelatedLines), modifier = Modifier.fillMaxWidth(),
             thickness = 1.dp
         )
         Spacer(modifier = Modifier.height(13.dp))
-        RoundedButton(
-            text = stringResource(R.string.save_apply),
-            containerColorId = if (state.saveBtnEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedGrayOnWhite,
-            textColorId = if (state.saveBtnEnabled)  R.color.white else R.color.StaticTertiary,
-            textSize = 16.sp,
-            paddingValues = PaddingValues(),
-            height = 40.dp
-        ) {
-            if(state.saveBtnEnabled) {
+
+            RoundedButton(
+                text = stringResource(R.string.save_apply),
+                containerColorId = R.color.PrimaryColorPrimary,
+                textColorId = R.color.white,
+                textSize = 16.sp,
+                paddingValues = PaddingValues(),
+                height = 40.dp
+            ) {
+
                 hapticFeedbackHelper.medium()
                 event(ReminderContract.Event.SaveAndApply)
+
             }
         }
     }

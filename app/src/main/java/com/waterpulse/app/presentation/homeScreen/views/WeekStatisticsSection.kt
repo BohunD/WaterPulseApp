@@ -27,7 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -57,7 +59,7 @@ import kotlinx.coroutines.launch
 fun StatisticsChart(
     mainViewModel: MainActivityViewModel,
     isRewardedAdLoaded: Boolean,
-    isProUser:Boolean?,
+    isProUser: Boolean?,
     headerText: String,
     averageVolume: Float,
     statistics: List<Pair<String, Float>>,
@@ -108,9 +110,9 @@ fun StatisticsChart(
                     .size(36.dp)
                     .clip(CircleShape)
                     .then(
-                        if(showDataStoredDeeply){
+                        if (showDataStoredDeeply) {
                             Modifier
-                        }else{
+                        } else {
                             Modifier.clickable {
                                 hapticHelper.low()
                                 onBackBtnClicked()
@@ -187,7 +189,7 @@ fun StatisticsChart(
 
         if (showDataStoredDeeply) {
             DataStoredDeeply(isRewardedAdLoaded) {
-                if(isProUser==false) {
+                if (isProUser == false) {
                     coroutineScope.launch {
                         activity?.let {
                             mainViewModel.showRewardedAd(it) { success ->
@@ -197,7 +199,7 @@ fun StatisticsChart(
                             }
                         }
                     }
-                }else{
+                } else {
                     onContinueFromDataStoredDeeply()
                 }
             }
@@ -244,8 +246,10 @@ fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
             ).size.height.toDp()
         }.value * 1.5
         statistics.forEachIndexed { index, value ->
-            Log.e("DAILY_GOAL3", "value.second >= goal: ${value.second >= goal},\n" +
-                    "value.second :${value.second}, goal: $goal")
+            Log.e(
+                "DAILY_GOAL3", "value.second >= goal: ${value.second >= goal},\n" +
+                        "value.second :${value.second}, goal: $goal"
+            )
             val goalAchieved = value.second >= goal
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -279,9 +283,19 @@ fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
                             fontSize = 12.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
                             fontWeight = FontWeight(600),
-                            color = if (goalAchieved) colorResource(R.color.ThemeRelatedMain) else colorResource(
-                                R.color.GradientFullBlue2
-                            ),
+                            brush = Brush.linearGradient(
+                                colors = if (goalAchieved) listOf(
+                                    colorResource(R.color.ThemeRelatedMain),
+                                    colorResource(R.color.ThemeRelatedMain)
+                                ) else listOf(
+                                    colorResource(R.color.GradientChartBlue1),
+                                    colorResource(R.color.GradientChartBlue2),
+                                ),
+                                start = androidx.compose.ui.geometry.Offset(0f, 0f),
+                                end = androidx.compose.ui.geometry.Offset(0f, 100f),
+                                tileMode = TileMode.Clamp
+                            )
+
                         )
                     )
                     if (goalAchieved) {
@@ -346,12 +360,13 @@ private fun DataStoredDeeply(btnEnabled: Boolean, onContinueClicked: () -> Unit)
                 fontWeight = FontWeight(600),
                 color = colorResource(R.color.ThemeRelatedContent),
                 textAlign = TextAlign.Center,
-            )
+            ),
+            modifier = Modifier.padding(horizontal = 12.dp)
         )
         Spacer(Modifier.height(24.dp))
         RoundedButton(
             text = stringResource(R.string._continue),
-            containerColorId = if (btnEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
+            containerColorId =  R.color.PrimaryColorPrimary ,
             textColorId = if (btnEnabled) R.color.white else R.color.ThemeRelatedSecondary,
             paddingValues = PaddingValues(horizontal = 32.dp),
         ) {

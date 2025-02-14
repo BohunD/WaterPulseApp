@@ -52,13 +52,17 @@ interface HomeScreenContract {
         val trialAvailable: Boolean = true,
         val showGetMoreInsights: Boolean = false,
         val showUnlockTipsDialog: Boolean = false,
+        val showChallengeDialog: Boolean = false,
+        val challengeIsActive: Boolean = false,
         val selectedTip: TipInfo?=null,
-        val tipsList: List<TipInfo> = listOf()
+        val tipsList: List<TipInfo> = listOf(),
+        val daysOfChallenge: Int = 0,
+        val challengeTargetDays: Int = 0
 
     )
 
     sealed interface Event {
-        data class AddWaterIntake(val intake: Int) : Event
+        data object AddWaterIntake : Event
         data class LockDefaultWaterIntake(val intake: Int) : Event
         data class ShowRecordOptions(val record: Record) : Event
         data class ShowRemoveReminderBottomSheet(val visible:Boolean) : Event
@@ -90,8 +94,10 @@ interface HomeScreenContract {
         data class ChangeGetMoreInsightsVisibility(val visible: Boolean): Event
         data class UpdateTip(val tip: TipInfo): Event
         data class ChangeUnlockTipDialogVisibility(val visible: Boolean): Event
+        data class ChangeChallengeDialogVisibility(val visible: Boolean): Event
         data class SelectTip(val tip: TipInfo): Event
         data object UpdateTipsInfo: Event
+        data object StartChallenge: Event
     }
 
     sealed interface Effect {

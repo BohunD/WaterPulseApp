@@ -25,7 +25,8 @@ fun NavGraphBuilder.navigationBarScreen(
     onGetPro: (String) -> Unit,
     onAboutApp: ()->Unit,
     onHistoryReminders: ()->Unit,
-    onTips: (TipInfo)->Unit
+    onTips: (TipInfo)->Unit,
+    onHydrationTrack: ()->Unit,
 ) {
     composable(
         route = NAVIGATION_BAR_ROUTE,
@@ -45,7 +46,8 @@ fun NavGraphBuilder.navigationBarScreen(
             onGetPro,
             onAboutApp,
             onHistoryReminders,
-            onTips
+            onTips,
+            onHydrationTrack
         )
     }
 }

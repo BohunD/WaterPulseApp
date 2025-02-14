@@ -255,5 +255,26 @@
     <string name="stay_informed_about_your_hydration_schedule_and_receive_essential_updates_tailored_to_your_needs">Stay informed about your hydration schedule and receive essential updates tailored to your needs.</string>
     <string name="open_settings">Open Settings</string>
     <string name="save_apply"><![CDATA[Save & Apply]]></string>
+    <string name="hydration_challenge">Hydration\nChallenge</string>
+    <string name="hydration_is_key_to_better_health_stay_energized_improve_focus_and_support_your_well_being_choose_a_challenge_and_enjoy">"Hydration is key to better health! Stay energized, improve focus, and support your well-being. Choose a challenge and enjoy "</string>
+    <string name="free_pro_access">free Pro access</string>
+    <string name="as_a_bonus">" as a bonus!"</string>
+    <string name="to_complete_the_challenge_you_must_log_at_least_3_water_records_in_3_different_sessions_per_day">To complete the challenge, you must log at least 3 water records in 3 different sessions per day:</string>
+    <string name="start_challenge">Start Challenge</string>
+    <string name="days">%1$s Days</string>
+    <string name="hydration_challenge2">Hydration Challenge</string>
+    <string name="hydration_track">Hydration Track</string>
+    <string name="keep_up_the_habit_and_your_body_will_thank_you">Keep up the habit\nand your body will thank you.</string>
+    <string name="challenge_history">Challenge History</string>
+    <string name="you_re_making_great_progress_staying_hydrated_helps_with_energy_focus_and_overall_well_being">You\'re making great progress! Staying hydrated helps with energy, focus, and overall well-being.</string>
+    <string name="keep_going">Keep going!</string>
+    <string name="_3_days_streak">3 days streak</string>
+    <string name="_7_days_streak">7 days streak</string>
+    <string name="_90_days_streak">90 days streak</string>
+    <string name="history">History</string>
+    <string name="days_streak">%1$s days streak</string>
+    <string name="received">Received</string>
+    <string name="reward">Reward</string>
+    <string name="days_free_pro">%1$s Days Free Pro</string>
 
 </resources>

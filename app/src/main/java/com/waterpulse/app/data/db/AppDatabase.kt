@@ -18,7 +18,7 @@ import com.waterpulse.app.data.db.user.UserEntity
 
 @Database(
     entities = [UserEntity::class, AppSettingsEntity::class, RecordEntity::class, TipInfoEntity::class],
-    version = 4,
+    version = 5,
 )
 @TypeConverters(AppSettingsTypeConverters::class, ListConverters::class)
 abstract class AppDatabase : RoomDatabase() {

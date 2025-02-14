@@ -13,7 +13,8 @@ data class User(
     val userType: UserType=UserType.GUEST,
     val subscriptionType: SubscriptionType=SubscriptionType.FREE,
     val accountCreatedDateTime: String="",
-    val accountUpdatedDateTime: String=""
+    val accountUpdatedDateTime: String="",
+    val challengeStartDate: String?=null
 )
 
 fun UserEntity.toModel(): User {
@@ -28,7 +29,8 @@ fun UserEntity.toModel(): User {
         userType = userType,
         subscriptionType = subscriptionType,
         accountCreatedDateTime = accountCreatedDateTime,
-        accountUpdatedDateTime = accountUpdatedDateTime
+        accountUpdatedDateTime = accountUpdatedDateTime,
+        challengeStartDate = this.challengeStartDate
     )
 }
 
@@ -44,6 +46,7 @@ fun User.toEntity(): UserEntity {
         userType = userType,
         subscriptionType = subscriptionType,
         accountCreatedDateTime = accountCreatedDateTime,
-        accountUpdatedDateTime = accountUpdatedDateTime
+        accountUpdatedDateTime = accountUpdatedDateTime,
+        challengeStartDate = this.challengeStartDate
     )
 }

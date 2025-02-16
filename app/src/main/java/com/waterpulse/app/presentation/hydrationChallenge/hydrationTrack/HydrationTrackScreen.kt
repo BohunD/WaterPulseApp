@@ -118,7 +118,7 @@ fun HydrationTrackScreen(
                     leftIconId = R.drawable.ic_challenge_calendar_with_bg,
                     leftIconSize = 36.dp,
                     text = stringResource(R.string.challenge_history),
-                    rightText = "13",//TODO
+                    rightText = state.completedChallenges.toString(),
                     rightIconTintId = R.color.ThemeRelatedTertiary,
                     showRightIcon = true
                 ) {

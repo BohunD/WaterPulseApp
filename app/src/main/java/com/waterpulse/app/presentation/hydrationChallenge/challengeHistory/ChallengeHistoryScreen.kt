@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,15 +35,27 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.substring
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.ButtonBack
+import com.waterpulse.app.presentation.hydrationChallenge.challengeHistory.viewmodel.ChallengeHistoryContract
+import com.waterpulse.app.presentation.hydrationChallenge.challengeHistory.viewmodel.ChallengeHistoryViewModel
 import com.waterpulse.app.presentation.util.gradientBackground
+import com.waterpulse.app.ui.mvi.use
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun ChallengeHistoryScreen(onBack: () -> Unit) {
+    val viewModel: ChallengeHistoryViewModel = hiltViewModel()
+    val (state, event) = use(viewModel)
+    LaunchedEffect(Unit) {
+        event(ChallengeHistoryContract.Event.GetData)
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -64,27 +78,29 @@ fun ChallengeHistoryScreen(onBack: () -> Unit) {
             modifier = Modifier.padding(horizontal = 16.dp)
         )
         Spacer(Modifier.height(17.dp))
-        Row(modifier = Modifier
-            .padding(horizontal = 7.dp)
-            .fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .padding(horizontal = 7.dp)
+                .fillMaxWidth()
+        ) {
             FinishedChallengesNumberSection(
                 modifier = Modifier.weight(1f),
                 imageId = R.drawable.reward_3_days,
-                challengesNumber = 23,
+                challengesNumber = state.completed3DaysChallenges.size,
                 text = stringResource(R.string._3_days_streak),
                 gradientColorId = R.color.ThemeRelatedSecondary
             )
             FinishedChallengesNumberSection(
                 modifier = Modifier.weight(1f),
                 imageId = R.drawable.reward_7_days,
-                challengesNumber = 16,
+                challengesNumber = state.completed7DaysChallenges.size,
                 text = stringResource(R.string._7_days_streak),
                 gradientColorId = R.color.PrimaryColorPrimary
             )
             FinishedChallengesNumberSection(
                 modifier = Modifier.weight(1f),
-                imageId = R.drawable.reward_90_days,
-                challengesNumber = 6,
+                imageId = R.drawable.reward_30_days,
+                challengesNumber = state.completed30DaysChallenges.size,
                 text = stringResource(R.string._90_days_streak),
                 gradientColorId = R.color.ChallengeYellowGradientEnd
             )
@@ -106,7 +122,8 @@ fun ChallengeHistoryScreen(onBack: () -> Unit) {
                     .padding(vertical = 8.dp, horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(painter = painterResource(R.drawable.ic_share),
+                Icon(
+                    painter = painterResource(R.drawable.ic_share),
                     contentDescription = "share",
                     tint = colorResource(R.color.ThemeRelatedContent),
                     modifier = Modifier.size(20.dp)
@@ -143,50 +160,39 @@ fun ChallengeHistoryScreen(onBack: () -> Unit) {
             ).systemWindowInsetBottom.toDp()
         }
         Spacer(Modifier.height(16.dp))
-        LazyColumn(modifier = Modifier.padding(start = 17.dp, end = 15.dp,).clip(RoundedCornerShape(topEnd = 16.dp, topStart = 16.dp))) {
-            item {
-                HistoryItem(
-                    R.drawable.reward_3_days,
-                    streakDays = 3,
-                    proDays = 3,
-                    date = "25.05.2025"
-                )
-            }
-            item {
-                HistoryItem(
-                    R.drawable.reward_7_days,
-                    streakDays = 7,
-                    proDays = 14,
-                    date = "25.05.2025"
-                )
-            }
-            item {
-                HistoryItem(
-                    R.drawable.reward_90_days,
-                    streakDays = 30,
-                    proDays = 90,
-                    date = "25.05.2025"
-                )
-            }
-            item {
-                HistoryItem(
-                    R.drawable.reward_3_days,
-                    streakDays = 3,
-                    proDays = 3,
-                    date = "25.05.2025"
-                )
-            }
-            item {
-                HistoryItem(
-                    R.drawable.reward_90_days,
-                    streakDays = 30,
-                    proDays = 90,
-                    date = "25.05.2025"
-                )
+        LazyColumn(
+            modifier = Modifier
+                .padding(start = 17.dp, end = 15.dp)
+                .clip(RoundedCornerShape(topEnd = 16.dp, topStart = 16.dp))
+        ) {
+            val inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+            val outputFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+
+            items(state.allCompletedChallenges) {
+                val imageId = when (it.durationDays) {
+                    3 -> R.drawable.reward_3_days
+                    7 -> R.drawable.reward_7_days
+                    30 -> R.drawable.reward_30_days
+                    else -> R.drawable.reward_30_days
+                }
+
+                val finishDate = try {
+                    LocalDateTime.parse(it.finishDateTime, inputFormatter).format(outputFormatter)
+                } catch (e: Exception) {
+                    ""
+                }
+
+                if (it.durationDays != null && it.rewardProDays != null)
+                    HistoryItem(
+                        imageId,
+                        streakDays = it.durationDays,
+                        proDays = it.rewardProDays,
+                        date = finishDate
+                    )
             }
 
             item {
-                Spacer(Modifier.height(28.dp+bottomBarHeight))
+                Spacer(Modifier.height(28.dp + bottomBarHeight))
             }
         }
 
@@ -198,19 +204,23 @@ private fun HistoryItem(
     imageId: Int,
     streakDays: Int,
     proDays: Int,
-    date: String
-){
-    Row(modifier = Modifier
-        .padding( top = 4.dp, bottom = 4.dp)
-        .fillMaxWidth()
-        .clip(RoundedCornerShape(16.dp))
-        .background(colorResource(R.color.ThemeRelatedMain))
-        .padding(start = 7.dp, top = 5.dp, end = 16.dp, bottom = 5.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Image(painter = painterResource(imageId),
+    date: String,
+) {
+    Row(
+        modifier = Modifier
+            .padding(top = 4.dp, bottom = 4.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(colorResource(R.color.ThemeRelatedMain))
+            .padding(start = 7.dp, top = 5.dp, end = 16.dp, bottom = 5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(
+            painter = painterResource(imageId),
             contentDescription = null,
             modifier = Modifier.height(88.dp),
-            contentScale = ContentScale.FillHeight)
+            contentScale = ContentScale.FillHeight
+        )
         Spacer(Modifier.width(5.dp))
         Column {
             Text(

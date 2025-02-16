@@ -1,5 +1,7 @@
 package com.waterpulse.app.domain.models
 
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.waterpulse.app.data.db.user.UserEntity
 
 data class User(
@@ -14,8 +16,11 @@ data class User(
     val subscriptionType: SubscriptionType=SubscriptionType.FREE,
     val accountCreatedDateTime: String="",
     val accountUpdatedDateTime: String="",
-    val challengeStartDate: String?=null
+    val currentChallenge: Challenge = Challenge(null, null, null, null),
+    val completedChallenges: List<Challenge> = emptyList()
 )
+val gson = Gson()
+
 
 fun UserEntity.toModel(): User {
     return User(
@@ -30,7 +35,9 @@ fun UserEntity.toModel(): User {
         subscriptionType = subscriptionType,
         accountCreatedDateTime = accountCreatedDateTime,
         accountUpdatedDateTime = accountUpdatedDateTime,
-        challengeStartDate = this.challengeStartDate
+        currentChallenge = gson.fromJson(currentChallengeStr, Challenge::class.java),
+        completedChallenges = gson.fromJson(completedChallengesStr, object : TypeToken<List<Challenge>>() {}.type)
+
     )
 }
 
@@ -47,6 +54,7 @@ fun User.toEntity(): UserEntity {
         subscriptionType = subscriptionType,
         accountCreatedDateTime = accountCreatedDateTime,
         accountUpdatedDateTime = accountUpdatedDateTime,
-        challengeStartDate = this.challengeStartDate
+        currentChallengeStr = gson.toJson(this.currentChallenge),
+        completedChallengesStr = gson.toJson(this.completedChallenges)
     )
 }

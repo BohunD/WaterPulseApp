@@ -2,6 +2,7 @@ package com.waterpulse.app.data.db.user
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.waterpulse.app.domain.models.Challenge
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.UserType
 
@@ -19,7 +20,7 @@ data class UserEntity(
     val subscriptionType: SubscriptionType,
     val accountCreatedDateTime: String,
     val accountUpdatedDateTime: String,
-    val challengeStartDate: String?
-
+    val currentChallengeStr: String,
+    val completedChallengesStr: String
     )
 

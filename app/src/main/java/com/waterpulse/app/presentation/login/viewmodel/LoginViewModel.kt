@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.AuthCredential
+import com.waterpulse.app.domain.models.Challenge
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.UserType
@@ -83,6 +84,8 @@ class LoginViewModel @Inject constructor(
             subscriptionType = SubscriptionType.FREE,
             accountCreatedDateTime = accountCreatedDateTime ?: "",
             accountUpdatedDateTime = "",
+            currentChallenge = Challenge(null, null, null, null),
+            completedChallenges = emptyList()
         )
 
         viewModelScope.launch(Dispatchers.IO) {

@@ -43,7 +43,7 @@ class FirebaseDatabaseRepositoryImpl : FirebaseDatabaseRepository {
                 val uid = currentUser.uid
                 if (uid == user.id) {
                     val userRef = database.child(USERS).child(uid).child(INFO)
-
+                    Log.d("FIREBASE_UPDATE_USER", user.toString())
                     userRef.setValue(user).await()
                 } else {
                     throw Exception("Provided user ID does not match the current user ID")

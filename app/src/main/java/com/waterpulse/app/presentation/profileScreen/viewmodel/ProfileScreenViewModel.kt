@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.AuthCredential
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.AppTheme
+import com.waterpulse.app.domain.models.Challenge
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.UserType
@@ -146,6 +147,8 @@ class ProfileScreenViewModel @Inject constructor(
             subscriptionType = SubscriptionType.FREE,
             accountCreatedDateTime = accountCreatedDateTime ?: "",
             accountUpdatedDateTime = "",
+            currentChallenge = Challenge(null, null, null, null),
+            completedChallenges = listOf()
         )
 
         viewModelScope.launch(Dispatchers.IO) {

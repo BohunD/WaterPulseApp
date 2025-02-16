@@ -6,7 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.firebase.auth.AuthCredential
+import com.google.gson.Gson
 import com.waterpulse.app.data.notification.NotificationScheduler
+import com.waterpulse.app.domain.models.Challenge
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.TipInfo
@@ -319,74 +321,118 @@ class HomeScreenViewModel @Inject constructor(
     private fun startChallenge() {
         viewModelScope.launch {
             val user = databaseRepository.getUser()
-            user?.copy(challengeStartDate = LocalDateTime.now().format(dateTimeFormatter))
+            val challenge = Challenge(
+                startDateTime = LocalDateTime.now().format(dateTimeFormatter),
+                durationDays = 3, //TODO
+                rewardProDays = 3, //TODO
+                finishDateTime = LocalDateTime.now().plusDays(3).format(dateTimeFormatter) //TODO
+            )
+            user?.copy(currentChallenge = challenge)
                 ?.let { databaseRepository.updateUser(user = it) }
             if (firebaseDatabaseRepository.isUserLoggedIn()) {
                 val firebaseUser = firebaseDatabaseRepository.getUserInfo()
                 firebaseUser?.copy(
-                    challengeStartDate = LocalDateTime.now().format(dateTimeFormatter)
+                    currentChallenge = challenge
                 )
-                    ?.let { firebaseDatabaseRepository.updateUser(it) }
+                    ?.let {
+                        Log.e("FIREBASE_UPDATE_USER", "UPDATE FROM start")
+                        firebaseDatabaseRepository.updateUser(it)
+                    }
             }
             checkChallenge()
         }
     }
 
-    private fun stopChallenge(){
+    private fun stopChallenge() {
         viewModelScope.launch {
             val user = databaseRepository.getUser()
-            user?.copy(challengeStartDate = null)
-                ?.let { databaseRepository.updateUser(user = it) }
+            val currentChallenge = user?.currentChallenge
+            currentChallenge?.let {
+                databaseRepository.updateUser(
+                    user = user.copy(
+                        currentChallenge = currentChallenge.copy(
+                            startDateTime = null
+                        )
+                    )
+                )
+            }
             if (firebaseDatabaseRepository.isUserLoggedIn()) {
                 val firebaseUser = firebaseDatabaseRepository.getUserInfo()
-                firebaseUser?.copy(
-                    challengeStartDate = null
-                )?.let { firebaseDatabaseRepository.updateUser(it) }
+                currentChallenge?.copy()?.let { challenge ->
+                    firebaseUser?.copy(
+                        currentChallenge = challenge.copy(startDateTime = null)
+                    )?.let {
+                        Log.e("FIREBASE_UPDATE_USER", "UPDATE FROM stop")
+                        firebaseDatabaseRepository.updateUser(it)
+                    }
+                }
             }
-            updateUiState { copy(challengeIsActive = false, challengeTargetDays = 0, daysOfChallenge = 0) }
+            updateUiState {
+                copy(
+                    challengeIsActive = false,
+                    challengeTargetDays = 0,
+                    daysOfChallenge = 0
+                )
+            }
         }
     }
 
     private fun checkChallenge() {
-        Log.e("CHECK_CHALLENGE", "")
         viewModelScope.launch(Dispatchers.IO) {
-            val challengeStartStr = databaseRepository.getUser()?.challengeStartDate
-            Log.e("CHECK_CHALLENGE", "challengeStartStr != null: ${challengeStartStr != null}")
+            val currentChallenge = databaseRepository.getUser()?.currentChallenge
+            val challengeStartStr = currentChallenge?.startDateTime
 
-            if (challengeStartStr != null) {
+            if (!challengeStartStr.isNullOrEmpty()) {
                 val challengeStart = LocalDateTime.parse(challengeStartStr, dateTimeFormatter)
                 if (!(challengeStart.dayOfMonth == today.dayOfMonth &&
                             challengeStart.month == today.month &&
                             challengeStart.year == today.year)
                 ) {
                     val records = databaseRepository.getRecordsForDay(today.minusDays(1))
-                    Log.e("RECORDS+FOR+DAY Challenge", records.toString())
-                    if (records.size < 3){
-                        Log.e("RECORDS+FOR+DAY Challenge2", "${records.size}, ON_STOP")
+                    if (records.size < 3) {
                         stopChallenge()
                     }
 
                     updateUiState { copy(challengeIsActive = records.size >= 3) }
-                    Log.e("CHALLENGE_IS_ACTIVE", state.value.challengeIsActive.toString())
                 } else {
                     updateUiState { copy(challengeIsActive = true) }
-                    Log.e("CHALLENGE_IS_ACTIVE2", state.value.challengeIsActive.toString())
 
                 }
                 val daysDifference = ChronoUnit.DAYS.between(challengeStart, today).toInt()
-                val challengeTarget = when (daysDifference) {
-                    in 0..3 -> 3
-                    in 3..7 -> 7
-                    in 7..30 -> 30
-                    else -> 0
-                }
-                if(challengeTarget==0){
+
+                if (daysDifference >= currentChallenge.durationDays!!) {
+                    val user = databaseRepository.getUser()
+                    val completedChallenges = user?.completedChallenges ?: emptyList()
+                    val newList = mutableListOf<Challenge>()
+                    completedChallenges.forEach { newList.add(it) }
+                    user?.currentChallenge?.let { newList.add(it) }
                     updateUiState { copy(challengeIsActive = false) }
-                    Log.e("CHALLENGE_IS_ACTIVE3", state.value.challengeIsActive.toString())
+                    user?.copy(
+                        currentChallenge = Challenge(null, null, null, null),
+                        completedChallenges = newList
+                    )?.let {
+                        databaseRepository.updateUser(
+                            user = it
+                        )
+                    }
+                    val firebaseUser = firebaseDatabaseRepository.getUserInfo()
+                    firebaseUser?.let {
+                        Log.e("FIREBASE_UPDATE_USER", "UPDATE FROM check")
+
+                        firebaseDatabaseRepository.updateUser(
+                            it.copy(
+                                currentChallenge = Challenge(null, null, null, null),
+                                completedChallenges = newList
+                            )
+                        )
+                    }
 
                 }
                 updateUiState {
-                    copy(daysOfChallenge = daysDifference, challengeTargetDays = challengeTarget)
+                    copy(
+                        daysOfChallenge = daysDifference,
+                        challengeTargetDays = currentChallenge.durationDays ?: 0
+                    )
                 }
             }
         }
@@ -1047,6 +1093,8 @@ class HomeScreenViewModel @Inject constructor(
             subscriptionType = SubscriptionType.FREE,
             accountCreatedDateTime = accountCreatedDateTime ?: "",
             accountUpdatedDateTime = "",
+            currentChallenge = Challenge(null, null, null, null),
+            completedChallenges = listOf()
         )
 
         viewModelScope.launch(Dispatchers.IO) {

@@ -33,8 +33,9 @@ class HydrationTrackViewModel @Inject constructor(
     private fun checkChallenge() {
         val today = LocalDateTime.now()
         viewModelScope.launch(Dispatchers.IO) {
-            val challengeStartStr = databaseRepository.getUser()?.challengeStartDate
-
+            val challengeStartStr = databaseRepository.getUser()?.currentChallenge?.startDateTime
+            val user = databaseRepository.getUser()
+            val completedChallenges = user?.completedChallenges?: emptyList()
             if (challengeStartStr != null) {
                 val challengeStart = LocalDateTime.parse(challengeStartStr, dateTimeFormatter)
 
@@ -48,6 +49,9 @@ class HydrationTrackViewModel @Inject constructor(
                 updateUiState {
                     copy(daysOfChallenge = daysDifference, challengeTargetDays = challengeTarget)
                 }
+            }
+            updateUiState {
+                copy(completedChallenges = completedChallenges.size)
             }
         }
 

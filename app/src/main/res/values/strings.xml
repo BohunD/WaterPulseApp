@@ -276,5 +276,6 @@
     <string name="received">Received</string>
     <string name="reward">Reward</string>
     <string name="days_free_pro">%1$s Days Free Pro</string>
+    <string name="my_hydration_challenge">My Hydration\nChallenge</string>
 
 </resources>

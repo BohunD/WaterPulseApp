@@ -86,6 +86,8 @@
     <color name="NavBarGradient1">#302E30</color>
     <color name="NavBarGradient2">#1F1E1E</color>
     <color name="LightBlueGradientProgressBorder">#D8E5FA</color>
+    <color name="SharingHistoryItemBg">#1F79B6</color>
+    <color name="SharingHistoryItem7DaysBg">#2991E7</color>
 
 
 </resources>

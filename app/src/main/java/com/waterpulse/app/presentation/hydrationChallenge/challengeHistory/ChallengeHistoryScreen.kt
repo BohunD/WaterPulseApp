@@ -1,5 +1,7 @@
 package com.waterpulse.app.presentation.hydrationChallenge.challengeHistory
 
+import android.app.Activity
+import android.view.ViewGroup
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,12 +23,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -35,7 +44,6 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.substring
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
@@ -44,6 +52,8 @@ import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.ButtonBack
 import com.waterpulse.app.presentation.hydrationChallenge.challengeHistory.viewmodel.ChallengeHistoryContract
 import com.waterpulse.app.presentation.hydrationChallenge.challengeHistory.viewmodel.ChallengeHistoryViewModel
+import com.waterpulse.app.presentation.hydrationChallenge.challengeHistory.views.HistorySharingView
+import com.waterpulse.app.presentation.util.ShareView
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.use
 import java.time.LocalDateTime
@@ -56,6 +66,7 @@ fun ChallengeHistoryScreen(onBack: () -> Unit) {
     LaunchedEffect(Unit) {
         event(ChallengeHistoryContract.Event.GetData)
     }
+    val context = LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -107,6 +118,8 @@ fun ChallengeHistoryScreen(onBack: () -> Unit) {
         }
         Spacer(Modifier.height(17.dp))
         Box(modifier = Modifier.fillMaxWidth()) {
+            var heightSharingView by remember { mutableStateOf<Int?>(null) }
+            var widthSharingView by remember { mutableStateOf<Int?>(null) }
             Row(
                 modifier = Modifier
                     .align(Alignment.Center)
@@ -117,7 +130,33 @@ fun ChallengeHistoryScreen(onBack: () -> Unit) {
                         ambientColor = Color.Gray
                     )
                     .clip(RoundedCornerShape(16.dp))
-                    .clickable { }
+                    .clickable {
+                        val shareView = ShareView(context, null, 0)
+                        shareView.setContent {
+                            HistorySharingView(
+                                state
+                            ) { width, height ->
+                                heightSharingView = height
+                                widthSharingView = width
+                            }
+
+                        }
+
+                        val rootView =
+                            (context as? Activity)?.findViewById<ViewGroup>(android.R.id.content)
+                        rootView?.addView(shareView)
+
+                        shareView.post {
+                            if (heightSharingView != null && widthSharingView != null) {
+                                shareView.setDimensions(heightSharingView!!, widthSharingView!!)
+
+                                shareView.post {
+                                    shareView.run { captureAndShare(context.getString(R.string.sharing_text)) }
+                                    rootView?.removeView(shareView)
+                                }
+                            }
+                        }
+                    }
                     .background(colorResource(R.color.ThemeRelatedMain))
                     .padding(vertical = 8.dp, horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -288,6 +327,9 @@ private fun FinishedChallengesNumberSection(
     challengesNumber: Int,
     text: String,
     gradientColorId: Int,
+    mainTextColorId: Int = R.color.ThemeRelatedContent,
+    streakTextColorId: Int = R.color.ThemeRelatedSecondary,
+    backgroundColorId: Int = R.color.ThemeRelatedMain
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -300,12 +342,12 @@ private fun FinishedChallengesNumberSection(
             )
             .padding(horizontal = 3.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(colorResource(R.color.ThemeRelatedMain))
+            .background(colorResource(backgroundColorId))
             .gradientBackground(
                 colors = listOf(
                     colorResource(gradientColorId).copy(alpha = 0.3f),
-                    colorResource(R.color.ThemeRelatedMain),
-                    colorResource(R.color.ThemeRelatedMain)
+                    colorResource(backgroundColorId),
+                    colorResource(backgroundColorId)
                 ),
                 angle = 270f
             )
@@ -325,7 +367,7 @@ private fun FinishedChallengesNumberSection(
                 fontSize = 24.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),
                 fontWeight = FontWeight(700),
-                color = colorResource(R.color.ThemeRelatedContent),
+                color = colorResource(mainTextColorId),
                 textAlign = TextAlign.Center,
             )
         )
@@ -335,7 +377,7 @@ private fun FinishedChallengesNumberSection(
                 fontSize = 14.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_light)),
                 fontWeight = FontWeight(400),
-                color = colorResource(R.color.ThemeRelatedSecondary),
+                color = colorResource(streakTextColorId),
             ),
             maxLines = 1
         )

@@ -22,11 +22,11 @@ import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.navigationBar.NAVIGATION_BAR_ROUTE
 import com.waterpulse.app.presentation.navigationBar.navigateToNavigationBar
 import com.waterpulse.app.presentation.navigationBar.navigationBarScreen
-import com.waterpulse.app.presentation.onboarding.ONBOARDING_ROUTE
-import com.waterpulse.app.presentation.onboarding.navigateToOnboarding
-import com.waterpulse.app.presentation.onboarding.onboardingScreen
-import com.waterpulse.app.presentation.onboarding.welcomePage.navigateToWelcomePage
-import com.waterpulse.app.presentation.onboarding.welcomePage.welcomePage
+import com.waterpulse.app.presentation.onboarding_2.ONBOARDING2_ROUTE
+import com.waterpulse.app.presentation.onboarding_2.navigateToOnboarding
+import com.waterpulse.app.presentation.onboarding_2.onboardingScreen
+import com.waterpulse.app.presentation.onboarding_2.welcomePage.navigateToWelcomePage
+import com.waterpulse.app.presentation.onboarding_2.welcomePage.welcomePage
 import com.waterpulse.app.presentation.profileScreen.PROFILE_SCREEN_ROUTE
 import com.waterpulse.app.presentation.profileSettings.navigateToProfileSettingsScreen
 import com.waterpulse.app.presentation.profileSettings.profileSettingsScreen
@@ -56,7 +56,7 @@ fun MainNavigation(
 ) {
     val context = LocalContext.current
     NavHost(navController = navController, startDestination = startDestination) {
-        onboardingScreen(
+        /*onboardingScreen(
             mainActivityViewModel = mainActivityViewModel,
             onGetPro = {
                 Log.e("OnGetPro", ONBOARDING_ROUTE)
@@ -64,7 +64,7 @@ fun MainNavigation(
             }, onSkip = {
                 navController.navigateToLogin()
                 navController.popBackStack(ONBOARDING_ROUTE, true)
-            })
+            })*/
         loginScreen(
             onContinueWithGoogle = {
                 navController.navigateToEnterName()
@@ -152,7 +152,7 @@ fun MainNavigation(
         splashScreen(
             mainActivityViewModel = mainActivityViewModel,
             onOnboarding = {navController.navigateToOnboarding(0)},
-            onWelcomePageScreen = {navController.navigateToWelcomePage()},
+            onWelcomePageScreen = { navController.navigateToWelcomePage() },
             onNavigationBarScreen = {navController.navigateToNavigationBar()},
             onEnterWeightScreen = {navController.navigateToEnterWeight()},
             onEnterAgeScreen = {navController.navigateToEnterAge()},
@@ -164,5 +164,10 @@ fun MainNavigation(
         }
         hydrationTrackScreen(onHistory = {navController.navigateToChallengeHistory()}, onBack = {navController.popBackStack()})
         challengeHistoryScreen { navController.popBackStack() }
+        onboardingScreen(
+            mainActivityViewModel = mainActivityViewModel,
+            onBack = { navController.popBackStack() },
+            onGetStarted = {navController.navigateToLogin()}
+            )
     }
 }

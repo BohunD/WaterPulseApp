@@ -56,4 +56,8 @@ interface SharedPreferencesRepository {
     fun setWelcomePageShowed(showed: Boolean)
 
     fun getWelcomePageShowed(): Boolean
+
+    fun saveOnboardingAnswersJson(json: String)
+
+    fun getOnboardingAnswersJson(): String
 }

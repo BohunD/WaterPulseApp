@@ -55,7 +55,7 @@ class SplashScreenViewModel @Inject constructor(
     private fun checkIfUserIsGuestOrLoggedIn() {
         viewModelScope.launch {
             try {
-                val welcomePageShowed = sharedPreferencesRepository.getWelcomePageShowed()
+                //val welcomePageShowed = sharedPreferencesRepository.getWelcomePageShowed()
                 updateUiState { copy(isLoading = true) }
                 val isLoggedIn = firebaseRepository.isUserLoggedIn()
                 val user = databaseRepository.getUser()
@@ -67,12 +67,12 @@ class SplashScreenViewModel @Inject constructor(
                 } else {
                     if (databaseRepository.getAppSettings() == null) {
                         saveAppSettingsToDb()
-                        if(welcomePageShowed)
+                        /*if(welcomePageShowed)
                             emitSideEffect(SplashScreenContract.Effect.OpenOnboardingScreen)
-                        else{
+                        else{*/
                             emitSideEffect(SplashScreenContract.Effect.OpenWelcomePageScreen)
                             sharedPreferencesRepository.setWelcomePageShowed(true)
-                        }
+                        //}
 
                     }
                 }
@@ -85,12 +85,12 @@ class SplashScreenViewModel @Inject constructor(
                     }
                 }else{
                     saveAppSettingsToDb()
-                    if(welcomePageShowed)
+                    /*if(welcomePageShowed)
                         emitSideEffect(SplashScreenContract.Effect.OpenOnboardingScreen)
-                    else{
+                    else{*/
                         emitSideEffect(SplashScreenContract.Effect.OpenWelcomePageScreen)
                         sharedPreferencesRepository.setWelcomePageShowed(true)
-                    }
+                    //}
                     updateUiState { copy(permissionChecked = true) }
 
                 }

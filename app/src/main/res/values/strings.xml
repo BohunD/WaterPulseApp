@@ -277,5 +277,21 @@
     <string name="reward">Reward</string>
     <string name="days_free_pro">%1$s Days Free Pro</string>
     <string name="my_hydration_challenge">My Hydration\nChallenge</string>
+    <string name="help_us_personalize_your_experience">Help us personalize your experience</string>
+    <string name="your_answers_remain_completely_anonymous_and_help_us_create_a_more_personalized_experience_just_for_you">Your answers remain completely anonymous and help us create a more personalized experience – just for you.</string>
+    <string name="take_control_of_your_hydration_today">Take Control of Your Hydration Today!</string>
+    <string name="boost_your_energy_focus_health_with_smart_hydration"><![CDATA[Boost Your Energy. Focus & Health with Smart Hydration!]]></string>
+    <string name="never_forget_to_drink_water_again">Never forget to drink water again</string>
+    <string name="smart_reminders">Smart Reminders</string>
+    <string name="detailed_statistics">Detailed Statistics</string>
+    <string name="track_your_progress_see_improvements"><![CDATA[Track your progress & see improvements]]></string>
+    <string name="science_backed_advice_for_better_hydration">Science-backed advice for better hydration</string>
+    <string name="fun_challenges">Fun Challenges</string>
+    <string name="stay_motivated_build_healthy_habits"><![CDATA[Stay motivated & build healthy habits]]></string>
+    <string name="personalized_goals">Personalized Goals</string>
+    <string name="adjusted_to_your_lifestyle_needs"><![CDATA[Adjusted to your lifestyle & needs]]></string>
+    <string name="start_now_feel_the_difference"><![CDATA[Start now & feel the difference!]]></string>
+    <string name="get_started">Get Started</string>
+    <string name="that_s_last">That\'s last</string>
 
 </resources>

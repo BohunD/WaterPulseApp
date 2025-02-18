@@ -25,6 +25,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val GET_MORE_INSIGHTS_SHOWN_DATE_KEY = "get_more_insights_shown_date"
         private const val TIPS_JSON_KEY = "tips_json"
         private const val WELCOME_PAGE_SHOWED_KEY = "welcome_page_showed"
+        private const val ONBOARDING_ANSWERS_KEY = "onboarding_answers"
 
         private const val APP_THEME_AUTO = -1
     }
@@ -209,6 +210,18 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
             false
         }
     }
+
+    override fun saveOnboardingAnswersJson(json: String) {
+        sharedPreferences.edit().putString(ONBOARDING_ANSWERS_KEY, json)
+            .apply()    }
+
+    override fun getOnboardingAnswersJson(): String {
+        val json = sharedPreferences.getString(ONBOARDING_ANSWERS_KEY, "")
+        return try {
+            json ?: ""
+        } catch (e: IllegalArgumentException) {
+            ""
+        }    }
 
 
 }

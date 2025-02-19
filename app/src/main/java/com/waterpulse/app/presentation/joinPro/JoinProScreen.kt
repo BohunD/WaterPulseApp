@@ -110,7 +110,7 @@ fun JoinProScreen(
             Log.d("JoinProScreen", "Billing client ready")
         }
     }
-    val list = listOf(R.drawable.no_annoying_adverting, R.drawable.unlock_pro)
+    val list = listOf(R.drawable.no_annoying_adverting, R.drawable.unlock_pro, R.drawable.stay_on_track)
     val pagerState = rememberPagerState(pageCount = { list.size }, initialPage = 0)
 
     Box(

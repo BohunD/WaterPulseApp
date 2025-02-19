@@ -8,8 +8,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,10 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,7 +46,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -81,8 +74,6 @@ import com.waterpulse.app.presentation.joinPro.viewmodel.JoinProContract
 import com.waterpulse.app.presentation.joinPro.viewmodel.JoinProViewModel
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.use
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 private const val LIFETIME_PLAN = "Lifetime"
 
@@ -654,72 +645,6 @@ fun PlanItem(
 
 }
 
-@Composable
-fun BenefitItem(iconId: Int, text: String) {
-    Row(
-        modifier = Modifier
-            .defaultMinSize(minWidth = 181.dp)
-            .padding(horizontal = 4.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(colorResource(R.color.ThemeRelatedMain))
-            .padding(top = 14.dp, bottom = 14.dp, start = 16.dp, end = 20.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            painter = painterResource(iconId), contentDescription = null,
-            modifier = Modifier.size(40.dp), tint = Color.Unspecified
-        )
-        Spacer(modifier = Modifier.width(10.dp))
-        Text(
-            text = text,
-            style = TextStyle(
-                fontSize = 16.sp,
-                fontFamily = FontFamily(Font(R.font.nunito)),
-                fontWeight = FontWeight(800),
-                color = colorResource(R.color.ThemeRelatedContent),
-            )
-        )
-    }
-}
-
-@Composable
-fun AutoScrollingLazyRow(featuresList: List<Pair<Int, String>>) {
-    val lazyListState = rememberLazyListState()
-    val coroutineScope = rememberCoroutineScope()
-    var isUserScrolling by remember { mutableStateOf(false) }
-
-    LaunchedEffect(isUserScrolling) {
-        while (!isUserScrolling) {
-            coroutineScope.launch {
-                lazyListState.scrollBy(2f)
-            }
-            delay(16L)
-        }
-    }
-
-    LazyRow(
-        state = lazyListState,
-        modifier = Modifier
-            .fillMaxWidth()
-            .pointerInput(Unit) {
-                detectHorizontalDragGestures(
-                    onDragStart = { isUserScrolling = true },
-                    onDragEnd = { isUserScrolling = false },
-                    onDragCancel = {},
-                    onHorizontalDrag = { _, _ -> }
-                )
-            }
-    ) {
-        item { Spacer(modifier = Modifier.width(3.dp)) }
-        items(Int.MAX_VALUE / 2) {
-            BenefitItem(
-                featuresList[it % featuresList.size].first,
-                featuresList[it % featuresList.size].second
-            )
-        }
-    }
-}
-
 
 @Composable
 fun PagerIndicator(
@@ -752,8 +677,7 @@ fun PagerIndicator(
     }
 
     LazyRow(
-        modifier = modifier
-            .padding(start = 12.dp),
+        modifier = modifier ,
         state = listState,
         contentPadding = PaddingValues(vertical = spaceBetweenIndicators),
         horizontalArrangement = Arrangement.spacedBy(spaceBetweenIndicators),

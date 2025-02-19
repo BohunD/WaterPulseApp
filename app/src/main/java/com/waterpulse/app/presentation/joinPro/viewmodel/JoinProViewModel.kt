@@ -22,6 +22,7 @@ private const val DAYS_TRIAL = 7L
 private const val SIX_MONTHS_PLAN = "6"
 
 private const val ONE_MONTH_PLAN = "1"
+private const val LIFETIME_PLAN = "Lifetime"
 @HiltViewModel
 class JoinProViewModel @Inject constructor(
     @ApplicationContext val context: Context,
@@ -53,6 +54,7 @@ class JoinProViewModel @Inject constructor(
         val text = when(planDuration){
             ONE_MONTH_PLAN-> "then \$1.99 per month. Cancel anytime"
             SIX_MONTHS_PLAN-> "then \$9.99 per 6 months. Cancel anytime"
+            LIFETIME_PLAN  -> "One time payment!"
             else->""
         }
         updateUiState {

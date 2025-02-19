@@ -30,10 +30,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -73,6 +71,7 @@ fun StatisticsChart(
     onContinueFromDataStoredDeeply: () -> Unit,
     addAvailableWeek: (String) -> Unit,
 ) {
+    Log.d("Daily goal", statistics.toString())
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val activity = context as? Activity
@@ -225,8 +224,8 @@ fun StatisticsChart(
 @Composable
 fun WeeklyBarChart(waterMeasureName: String, statistics: List<Pair<String, Float>>, dailyGoal: Int) {
     val maxValue = statistics.maxOfOrNull { it.second } ?: 1f
-    val goal = formatToShortNumber(dailyGoal, 1)
-
+    val goal = if(waterMeasureName == WaterMeasure.LITERS.name) formatToShortNumber(dailyGoal, 1) else dailyGoal.toFloat()
+    Log.d("DAILY_GOAL", "dailyGoal: $dailyGoal, goal: $goal" )
     Row(
         modifier = Modifier
             .padding(vertical = 16.dp, horizontal = 11.dp)

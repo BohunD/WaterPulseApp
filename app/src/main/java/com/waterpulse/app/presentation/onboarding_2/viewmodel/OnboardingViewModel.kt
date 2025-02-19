@@ -45,18 +45,21 @@ class OnboardingViewModel @Inject constructor(
     }
 
     private fun fetchData() {
+        try {
+            viewModelScope.launch(Dispatchers.IO) {
+                val questionsJson = remoteConfigRepository.fetchOnboardingQuestionsJson()
 
-        viewModelScope.launch(Dispatchers.IO) {
-            val questionsJson = remoteConfigRepository.fetchOnboardingQuestionsJson()
+                val type = object : TypeToken<List<OnboardingQuestion>>() {}.type
+                val questions: List<OnboardingQuestion> = gson.fromJson(questionsJson, type)
 
-            val type = object : TypeToken<List<OnboardingQuestion>>() {}.type
-            val questions: List<OnboardingQuestion> = gson.fromJson(questionsJson, type)
-
-            withContext(Dispatchers.Main) {
-                updateUiState {
-                    copy(allQuestions = questions)
+                withContext(Dispatchers.Main) {
+                    updateUiState {
+                        copy(allQuestions = questions, buttonEnabled = true)
+                    }
                 }
             }
+        }catch (e:Exception){
+            e.printStackTrace()
         }
     }
 

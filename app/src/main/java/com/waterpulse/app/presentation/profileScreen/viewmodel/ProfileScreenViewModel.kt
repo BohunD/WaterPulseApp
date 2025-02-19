@@ -176,8 +176,10 @@ class ProfileScreenViewModel @Inject constructor(
     private fun clearLocalDb(){
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                val user = databaseRepository.getUser()
                 databaseRepository.clearLocalDB()
                 sharedPreferencesRepository.setDefaultData()
+                sharedPreferencesRepository.saveDefaultWaterVolume(if(user?.waterMeasure == WaterMeasure.LITERS.name) 150 else 5)
                 clearAppSettings()
                 authenticationRepository.logOut()
                 emitSideEffect(ProfileScreenContract.Effect.GoToLogin)

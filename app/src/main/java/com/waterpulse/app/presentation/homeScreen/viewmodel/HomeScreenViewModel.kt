@@ -966,8 +966,16 @@ class HomeScreenViewModel @Inject constructor(
 
     private fun updateDefaultIntake() {
         try {
-            val defaultVolume = sharedPreferencesRepository.getDefaultWaterVolume()
-            updateUiState { copy(defaultIntakeVolume = defaultVolume) }
+            viewModelScope.launch {
+                val userWaterMeasure = databaseRepository.getUser()?.waterMeasure
+
+                val defaultVolume = sharedPreferencesRepository.getDefaultWaterVolume()
+                if (defaultVolume == 0)
+                    updateUiState { copy(defaultIntakeVolume = if(userWaterMeasure == WaterMeasure.LITERS.name) 150 else 5) }
+
+                else
+                    updateUiState { copy(defaultIntakeVolume = defaultVolume) }
+            }
         } catch (e: Exception) {
             e.printStackTrace()
         }

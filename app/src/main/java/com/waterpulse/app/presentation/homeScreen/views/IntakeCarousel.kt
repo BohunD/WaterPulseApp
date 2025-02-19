@@ -27,8 +27,6 @@ import com.waterpulse.app.domain.models.WaterMeasure
 import kotlinx.coroutines.launch
 @Composable
 fun IntakeCarousel(waterMeasureName: String, defaultIntake: Int, onSelectIntake: (Int) -> Unit) {
-    Log.d("INTAKE_CAROUSEL_DEFAULT", defaultIntake.toString())
-
     val intakeValues =
         if (waterMeasureName == WaterMeasure.LITERS.name) listOf(150, 250, 350, 500) else
             listOf(5, 10, 12, 15)
@@ -49,16 +47,11 @@ fun IntakeCarousel(waterMeasureName: String, defaultIntake: Int, onSelectIntake:
         previousPage.value = pagerState.currentPage
     }
     LaunchedEffect(intakeValues) {
-        Log.d(
-            "DEFAUlT_LAUNCHED",
-            "defaultIntake: $defaultIntake, intakeValues.indexOf(defaultIntake): ${intakeValues.indexOf(defaultIntake)}"
-        )
         pagerState.animateScrollToPage(intakeValues.indexOf(defaultIntake))
     }
 
 
     LaunchedEffect(pagerState.currentPage) {
-        Log.d("LAUNCHED_CAROUSEL", "userInteracted.value: ${userInteracted.value}")
         if (userInteracted.value) {
             onSelectIntake(intakeValues[pagerState.currentPage])
         }

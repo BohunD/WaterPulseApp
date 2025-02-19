@@ -19,6 +19,9 @@ import javax.inject.Inject
 
 private const val DAYS_TRIAL = 7L
 
+private const val SIX_MONTHS_PLAN = "6"
+
+private const val ONE_MONTH_PLAN = "1"
 @HiltViewModel
 class JoinProViewModel @Inject constructor(
     @ApplicationContext val context: Context,
@@ -36,10 +39,25 @@ class JoinProViewModel @Inject constructor(
         is JoinProContract.Event.TryTrial -> {
             tryTrial(event.onComplete)
         }
+
+        is JoinProContract.Event.SelectPlan -> {
+            selectPlan(event.planDuration)
+        }
     }
 
     init {
         getInfo()
+    }
+
+    private fun selectPlan(planDuration: String){
+        val text = when(planDuration){
+            ONE_MONTH_PLAN-> "then \$1.99 per month. Cancel anytime"
+            SIX_MONTHS_PLAN-> "then \$9.99 per 6 months. Cancel anytime"
+            else->""
+        }
+        updateUiState {
+            copy(selectedPlan = planDuration, cancelAnyTimeText = text)
+        }
     }
 
     private fun getInfo(){

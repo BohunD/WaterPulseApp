@@ -77,7 +77,7 @@ fun OnboardingScreen(onBack: () -> Unit, onGetStarted: () -> Unit) {
     val viewModel: OnboardingViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
     if (state.currentPage == 0) {
-        FirstOnboardingPage({ onBack() }) {
+        FirstOnboardingPage(state.buttonEnabled, { onBack() }) {
             event(OnboardingContract.Event.SetNext)
         }
     } else if (state.currentPage <= state.allQuestions.size) {
@@ -444,6 +444,7 @@ private fun OptionItem(
 
 @Composable
 private fun FirstOnboardingPage(
+    buttonEnabled: Boolean,
     onBack: () -> Unit,
     onNext: () -> Unit,
 ) {
@@ -525,10 +526,11 @@ private fun FirstOnboardingPage(
 
                 .height(56.dp)
                 .clip(RoundedCornerShape(46.dp))
-                .background(colorResource(R.color.PrimaryColorPrimary))
+                .background(colorResource(if (buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedGrayOnWhite))
                 .width(190.dp)
                 .clickable {
-                    onNext()
+                    if(buttonEnabled)
+                        onNext()
                 },
             contentAlignment = Alignment.Center
         ) {
@@ -540,7 +542,7 @@ private fun FirstOnboardingPage(
                     lineHeight = 24.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
                     fontWeight = FontWeight(700),
-                    color = colorResource(R.color.white),
+                    color = colorResource(if (buttonEnabled) R.color.white else R.color.ThemeRelatedTertiary),
                 ),
             )
         }

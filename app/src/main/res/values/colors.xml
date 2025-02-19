@@ -88,6 +88,8 @@
     <color name="LightBlueGradientProgressBorder">#D8E5FA</color>
     <color name="SharingHistoryItemBg">#1F79B6</color>
     <color name="SharingHistoryItem7DaysBg">#2991E7</color>
+    <color name="AccentsO100">#FA8231</color>
+    <color name="AccentsV100">#8E44AD</color>
 
 
 </resources>

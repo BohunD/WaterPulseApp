@@ -4,6 +4,7 @@ import com.google.firebase.auth.AuthCredential
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.AppTheme
 import com.waterpulse.app.domain.models.User
+import com.waterpulse.app.domain.models.WaterMeasure
 import javax.annotation.concurrent.Immutable
 
 interface ProfileScreenContract {
@@ -22,6 +23,7 @@ interface ProfileScreenContract {
         val showLogoutDialog: Boolean = false,
         val showRateUsDialog: Boolean = false,
         val showEmailSender: Boolean = false,
+        val waterMeasureName: String = WaterMeasure.LITERS.name
     )
 
     sealed interface Event{

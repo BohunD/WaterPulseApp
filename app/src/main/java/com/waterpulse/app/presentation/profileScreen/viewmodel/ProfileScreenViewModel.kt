@@ -11,6 +11,7 @@ import com.waterpulse.app.domain.models.Challenge
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.UserType
+import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.domain.repository.AuthenticationRepository
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
@@ -225,7 +226,8 @@ class ProfileScreenViewModel @Inject constructor(
                         user = userInfo,
                         currentTheme = themeMode,
                         currentAppSettings = appSettings ,
-                        notificationsEnabled = appSettings?.notificationsEnabled ?: true
+                        notificationsEnabled = appSettings?.notificationsEnabled ?: true,
+                        waterMeasureName = userInfo?.waterMeasure?: WaterMeasure.LITERS.name
                     )
                 }
             }

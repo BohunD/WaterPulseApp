@@ -1,5 +1,10 @@
 package com.waterpulse.app.domain.repository
 
+import com.waterpulse.app.domain.models.TimeFormat
+import com.waterpulse.app.domain.models.WaterMeasure
+import com.waterpulse.app.domain.models.WeightMeasure
+import java.sql.Time
+
 
 interface SharedPreferencesRepository {
 
@@ -60,4 +65,16 @@ interface SharedPreferencesRepository {
     fun saveOnboardingAnswersJson(json: String)
 
     fun getOnboardingAnswersJson(): String
+
+    /*fun saveWaterMeasure(waterMeasure: WaterMeasure)
+
+    fun getWaterMeasure(): WaterMeasure?
+
+    fun saveWeightMeasure(weightMeasure: WeightMeasure)
+
+    fun getWeightMeasure(): WeightMeasure?
+
+    fun saveTimeFormat(timeFormat: TimeFormat)
+
+    fun getTimeFormat(): TimeFormat?*/
 }

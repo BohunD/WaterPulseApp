@@ -1,6 +1,7 @@
 package com.waterpulse.app.presentation.historyReminders.viewmodel
 
 import com.waterpulse.app.domain.models.Record
+import com.waterpulse.app.domain.models.WaterMeasure
 import javax.annotation.concurrent.Immutable
 
 interface HistoryRemindersContract {
@@ -13,6 +14,7 @@ interface HistoryRemindersContract {
         val showRemoveRecordBottomSheet: Boolean = false,
         val showRemoveReminderBottomSheet: Boolean = false,
         val selectedRecordToDelete: Record? = null,
+        val waterMeasureName: String = WaterMeasure.LITERS.name
 
     )
 

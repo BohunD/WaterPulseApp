@@ -3,6 +3,7 @@ package com.waterpulse.app.presentation.reminderScreen.viewmodel
 
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.Sound
+import com.waterpulse.app.domain.models.TimeFormat
 import javax.annotation.concurrent.Immutable
 
 interface ReminderContract {
@@ -24,6 +25,7 @@ interface ReminderContract {
         val isPlaying: Boolean = false,
         val showTurnOnNotificationsDialog: Boolean = false,
         val saveBtnEnabled: Boolean = false,
+        val timeFormat: TimeFormat = TimeFormat.TWENTY_FOUR
 
     )
 

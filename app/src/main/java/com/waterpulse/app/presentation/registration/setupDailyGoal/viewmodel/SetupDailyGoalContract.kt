@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.registration.setupDailyGoal.viewmodel
 
+import com.waterpulse.app.domain.models.WaterMeasure
 import javax.annotation.concurrent.Immutable
 
 interface SetupDailyGoalContract {
@@ -9,6 +10,11 @@ interface SetupDailyGoalContract {
         val buttonEnabled: Boolean = true,
         val showDialog: Boolean = false,
         val recommendedDailyGoal: String = "",
+        val waterMeasureName: String = WaterMeasure.LITERS.name,
+        val goalStep: Int = GOAL_STEP,
+        val goalMinValue: Int = GOAL_MIN_VALUE,
+        val goalMaxValue: Int = GOAL_MAX_VALUE
+
     )
 
     sealed interface Event{

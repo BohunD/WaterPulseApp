@@ -1,13 +1,16 @@
 package com.waterpulse.app.presentation.reminderScreen.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.domain.models.SubscriptionType
+import com.waterpulse.app.domain.models.TimeFormat
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.ReminderRepository
+import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -97,41 +100,67 @@ class ReminderViewModel @Inject constructor(
     private fun getData() {
         viewModelScope.launch(Dispatchers.IO) {
             val appSettings = databaseRepository.getAppSettings()
-            if(appSettings == null){
-                databaseRepository.addAppSettings( AppSettings(
+            if (appSettings == null) {
+                databaseRepository.addAppSettings(
+                    AppSettings(
                         id = 1,
-                notificationsEnabled = false,
-                notificationsIntervalMillis = 3600000L,
-                notificationsStart = "08:00",
-                notificationsEnd = "22:00",
-                customNotificationMessage = "It’s time to drink water",
-                selectedSoundJson = "",
-                customSoundsJsonList = ""
-                ))
+                        notificationsEnabled = false,
+                        notificationsIntervalMillis = 3600000L,
+                        notificationsStart = "08:00",
+                        notificationsEnd = "22:00",
+                        customNotificationMessage = "It’s time to drink water",
+                        selectedSoundJson = "",
+                        customSoundsJsonList = ""
+                    )
+                )
             }
             val selectedSound = databaseRepository.getSound() ?: Sound("Default")
             val gson = Gson()
             val soundJson = gson.toJson(selectedSound)
             val user = databaseRepository.getUser()
+
             val isPro = user?.let {
-                 it.subscriptionType == SubscriptionType.PAID
+                it.subscriptionType == SubscriptionType.PAID
             }
             withContext(Dispatchers.Main) {
                 updateUiState {
                     copy(
                         currentAppSettings = appSettings?.copy(selectedSoundJson = soundJson),
-                        isProUser = isPro?:false,
+                        isProUser = isPro ?: false,
                         currentMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "It’s time to drink water",
                         tempMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "It’s time to drink water",
                         notificationsEnabled = appSettings?.notificationsEnabled ?: true,
-                        selectedStartTime = if (appSettings?.notificationsStart != null && appSettings.notificationsStart.isNotEmpty()) appSettings.notificationsStart else "08:00",
-                        selectedEndTime = if (appSettings?.notificationsEnd != null && appSettings.notificationsEnd.isNotEmpty()) appSettings.notificationsEnd else "22:00",
+                        selectedStartTime = if (appSettings?.notificationsStart != null && appSettings.notificationsStart.isNotEmpty()){
+                            if(appSettings.notificationsStart.length<=5 && user?.timeFormat == TimeFormat.TWELVE.name){
+                                UnitConverter.convertTimeFormat(appSettings.notificationsStart)
+                            }else appSettings.notificationsStart
+                        }
+                        else {
+                            if(user?.timeFormat == TimeFormat.TWELVE.name){
+                                Log.e("TIME_FORMAT", user.timeFormat.toString())
+                                UnitConverter.convertTimeFormat("08:00")
+                            }else "08:00"
+
+                        },
+                        selectedEndTime = if (appSettings?.notificationsEnd != null && appSettings.notificationsEnd.isNotEmpty()) {
+                            if(appSettings.notificationsEnd.length<=5 && user?.timeFormat == TimeFormat.TWELVE.name){
+                                UnitConverter.convertTimeFormat(appSettings.notificationsEnd)
+                            }else appSettings.notificationsEnd
+                        }else
+                         {
+                            if(user?.timeFormat == TimeFormat.TWELVE.name){
+                                UnitConverter.convertTimeFormat("22:00")
+                            }else "22:00"
+                            },
                         selectedInterval = appSettings?.notificationsIntervalMillis?.let {
                             millisToHours(
                                 it
                             )
                         } ?: 3600000f,
-                        selectedSound = selectedSound
+                        selectedSound = selectedSound,
+                        timeFormat = TimeFormat.valueOf(
+                            user?.timeFormat ?: TimeFormat.TWENTY_FOUR.name
+                        )
                     )
                 }
             }
@@ -191,7 +220,7 @@ class ReminderViewModel @Inject constructor(
         }
     }
 
-    private fun saveAndApply(){
+    private fun saveAndApply() {
         viewModelScope.launch(Dispatchers.IO) {
             state.value.currentAppSettings?.let { databaseRepository.addAppSettings(it) }
             state.value.currentAppSettings?.let { databaseRepository.addAppSettings(it) }
@@ -204,12 +233,15 @@ class ReminderViewModel @Inject constructor(
     }
 
     private fun saveStartTime(time: String) {
+        val formattedTime = if (time.contains("AM") || time.contains("PM")) {
+            UnitConverter.convertTimeFormat(time)
+        } else time
         viewModelScope.launch(Dispatchers.IO) {
             withContext(Dispatchers.Main) {
                 updateUiState {
                     copy(
                         selectedStartTime = time,
-                        currentAppSettings = state.value.currentAppSettings?.copy(notificationsStart = time),
+                        currentAppSettings = state.value.currentAppSettings?.copy(notificationsStart = formattedTime),
                         saveBtnEnabled = true
                     )
                 }
@@ -219,12 +251,15 @@ class ReminderViewModel @Inject constructor(
     }
 
     private fun saveEndTime(time: String) {
+        val formattedTime = if (time.contains("AM") || time.contains("PM")) {
+            UnitConverter.convertTimeFormat(time)
+        } else time
         viewModelScope.launch(Dispatchers.IO) {
             withContext(Dispatchers.Main) {
                 updateUiState {
                     copy(
                         selectedEndTime = time,
-                        currentAppSettings = state.value.currentAppSettings?.copy(notificationsEnd = time),
+                        currentAppSettings = state.value.currentAppSettings?.copy(notificationsEnd = formattedTime),
                         saveBtnEnabled = true
                     )
                 }

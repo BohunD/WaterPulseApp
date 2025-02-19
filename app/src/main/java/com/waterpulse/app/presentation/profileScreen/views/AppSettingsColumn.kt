@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.common.CustomSwitchButton
 import com.waterpulse.app.presentation.common.formatNumberWithSpaces
 import com.waterpulse.app.presentation.profileScreen.ProfileButton
@@ -74,7 +75,7 @@ internal fun AppSettingsColumn(
             leftIconSize = 36.dp,
             text = stringResource(R.string.daily_goal),
             rightText = stringResource(
-                R.string.value_ml,
+                if(state.waterMeasureName == WaterMeasure.LITERS.name) R.string.value_ml else R.string.value_oz,
                 formatNumberWithSpaces(state.user?.dailyGoal.toString())
             ),
             rightIconTintId = R.color.ThemeRelatedTertiary,

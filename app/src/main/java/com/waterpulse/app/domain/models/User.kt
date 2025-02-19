@@ -17,7 +17,10 @@ data class User(
     val accountCreatedDateTime: String="",
     val accountUpdatedDateTime: String="",
     val currentChallenge: Challenge = Challenge(null, null, null, null),
-    val completedChallenges: List<Challenge> = emptyList()
+    val completedChallenges: List<Challenge> = emptyList(),
+    val waterMeasure: String = "",
+    val weightMeasure: String = "",
+    val timeFormat: String = ""
 )
 val gson = Gson()
 
@@ -36,7 +39,10 @@ fun UserEntity.toModel(): User {
         accountCreatedDateTime = accountCreatedDateTime,
         accountUpdatedDateTime = accountUpdatedDateTime,
         currentChallenge = gson.fromJson(currentChallengeStr, Challenge::class.java),
-        completedChallenges = gson.fromJson(completedChallengesStr, object : TypeToken<List<Challenge>>() {}.type)
+        completedChallenges = gson.fromJson(completedChallengesStr, object : TypeToken<List<Challenge>>() {}.type),
+        waterMeasure = waterMeasure,
+        weightMeasure = weightMeasure,
+        timeFormat = timeFormat
 
     )
 }
@@ -55,6 +61,9 @@ fun User.toEntity(): UserEntity {
         accountCreatedDateTime = accountCreatedDateTime,
         accountUpdatedDateTime = accountUpdatedDateTime,
         currentChallengeStr = gson.toJson(this.currentChallenge),
-        completedChallengesStr = gson.toJson(this.completedChallenges)
+        completedChallengesStr = gson.toJson(this.completedChallenges),
+        waterMeasure = waterMeasure,
+        weightMeasure = weightMeasure,
+        timeFormat = timeFormat
     )
 }

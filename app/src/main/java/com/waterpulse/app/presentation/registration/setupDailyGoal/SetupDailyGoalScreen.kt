@@ -22,7 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.login.lightGradientBackground
 import com.waterpulse.app.presentation.registration.enterAge.PlusMinusButton
@@ -102,6 +102,7 @@ fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
         Spacer(Modifier.weight(0.7f))
         InputGoalTextField(value = state.currentDailyGoal,
             showDialog = state.showDialog,
+            waterMeasureName = state.waterMeasureName,
             onValueChanged = {
             event(SetupDailyGoalContract.Event.SetDailyGoal(it))
         },
@@ -162,6 +163,7 @@ fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
     val recommendedGoal = state.recommendedDailyGoal
     if (state.showDialog) {
         RecommendedAmountOfWaterDialog(
+            state.waterMeasureName,
             recommendedGoal = recommendedGoal,
             onContinue = {
             onNext()
@@ -178,6 +180,7 @@ fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
 private fun InputGoalTextField(
     value: String,
     showDialog: Boolean,
+    waterMeasureName: String,
     onValueChanged: (String) -> Unit,
     onMinusClicked: () -> Unit,
     onPlusClicked: () -> Unit,
@@ -205,7 +208,9 @@ private fun InputGoalTextField(
             onMinusClicked()
         }
         TextField(
-            modifier = Modifier.width(130.dp).focusRequester(focusRequester),
+            modifier = Modifier
+                .width(130.dp)
+                .focusRequester(focusRequester),
             maxLines = 1,
             value = value,
             onValueChange = { onValueChanged(it) },
@@ -232,7 +237,9 @@ private fun InputGoalTextField(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
         Text(
-            text = stringResource(R.string.ml),
+            text = if (waterMeasureName == WaterMeasure.LITERS.name) stringResource(R.string.ml) else stringResource(
+                R.string.oz
+            ),
             style = TextStyle(
                 fontSize = 32.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),

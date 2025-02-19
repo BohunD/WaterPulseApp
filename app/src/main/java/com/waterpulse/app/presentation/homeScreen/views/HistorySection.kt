@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Record
+import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.waterpulse.app.presentation.util.gradientBackground
 import java.time.LocalDateTime
@@ -50,7 +51,7 @@ fun HistorySectionWithContent(
     onDotsClicked: (Record) -> Unit,
     onReminderDotsClicked: () -> Unit,
     onShowAllClicked: () -> Unit,
-    onTurnOnNotificationsClicked: ()->Unit
+    onTurnOnNotificationsClicked: () -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -64,18 +65,23 @@ fun HistorySectionWithContent(
             ) {
                 onReminderDotsClicked()
             }
-            if(!state.showNextReminder){
+            if (!state.showNextReminder) {
                 TurnOnNotificationsMessage(onTurnOnNotificationsClicked)
             }
             state.todayIntakesList.forEachIndexed { index, record ->
                 if (index <= 3) {
                     DashedVerticalLine(
-                        modifier = Modifier.padding(top = if(!state.showNextReminder && index==0) 0.dp else 4.dp, bottom = 4.dp, start = 28.dp)
+                        modifier = Modifier
+                            .padding(
+                                top = if (!state.showNextReminder && index == 0) 0.dp else 4.dp,
+                                bottom = 4.dp,
+                                start = 28.dp
+                            )
                             .height(14.dp),
                     )
                     HistoryReminderRow(
                         iconId = R.drawable.ic_drop,
-                        text = "+ ${record.volume} ml",
+                        text = "+ " + record.volume.toString() + " " + stringResource(if (state.waterMeasureName == WaterMeasure.LITERS.name) R.string.ml else R.string.oz),
                         time = formatTo12HourTime(record.dateTime)
                     ) {
                         onDotsClicked(record)
@@ -139,12 +145,14 @@ fun HistorySectionWithContent(
 }
 
 @Composable
-fun TurnOnNotificationsMessage(onClick:()->Unit) {
+fun TurnOnNotificationsMessage(onClick: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth()) {
-        DashedVerticalLine(modifier = Modifier.padding(top = 4.dp, start = 28.dp).height(43.dp))
+        DashedVerticalLine(modifier = Modifier
+            .padding(top = 4.dp, start = 28.dp)
+            .height(43.dp))
         Box(
             modifier = Modifier
-                .padding(start = 17.dp, end = 29.dp,top = 8.dp )
+                .padding(start = 17.dp, end = 29.dp, top = 8.dp)
                 .fillMaxWidth()
         ) {
             Icon(
@@ -159,7 +167,7 @@ fun TurnOnNotificationsMessage(onClick:()->Unit) {
             )
             Row(
                 modifier = Modifier
-                    .padding( top = 3.dp)
+                    .padding(top = 3.dp)
                     .fillMaxWidth()
                     .clip(
                         RoundedCornerShape(6.dp)

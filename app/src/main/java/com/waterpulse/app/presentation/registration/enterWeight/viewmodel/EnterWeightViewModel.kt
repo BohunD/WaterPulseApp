@@ -3,7 +3,10 @@ package com.waterpulse.app.presentation.registration.enterWeight.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.waterpulse.app.domain.models.WeightMeasure
 import com.waterpulse.app.domain.repository.DatabaseRepository
+import com.waterpulse.app.domain.repository.SharedPreferencesRepository
+import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -12,14 +15,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-private const val WEIGHT_MIN_VALUE = 30
+private const val WEIGHT_MIN_VALUE_KG = 30
 
-private const val WEIGHT_MAX_VALUE = 255
+private const val WEIGHT_MAX_VALUE_KG = 255
 
 private const val WEIGHT_MAX_LENGTH = 3
 
 @HiltViewModel
-class EnterWeightViewModel @Inject constructor(private val databaseRepository: DatabaseRepository) : ViewModel(),
+class EnterWeightViewModel @Inject constructor(
+    private val databaseRepository: DatabaseRepository,
+    private val sharedPreferencesRepository: SharedPreferencesRepository
+) : ViewModel(),
     UnidirectionalViewModel<EnterWeightContract.State, EnterWeightContract.Event, EnterWeightContract.Effect> by mvi(
         EnterWeightContract.State(),
     ) {
@@ -47,7 +53,17 @@ class EnterWeightViewModel @Inject constructor(private val databaseRepository: D
     }
 
     private fun getWeightFromDB(){
+
         viewModelScope.launch(Dispatchers.IO) {
+            val weightMeasure = WeightMeasure.valueOf(databaseRepository.getUser()?.weightMeasure?:WeightMeasure.KILOGRAMS.name)
+            var weightMinValue= WEIGHT_MIN_VALUE_KG
+            var weightMaxValue= WEIGHT_MAX_VALUE_KG
+            if(weightMeasure==WeightMeasure.POUNDS ) {
+                weightMinValue = UnitConverter.kgToPounds(WEIGHT_MIN_VALUE_KG)
+                weightMaxValue = UnitConverter.kgToPounds(WEIGHT_MAX_VALUE_KG)
+                updateUiState { copy(weightUnit = "lb", weightMinValue = weightMinValue, weightMaxValue = weightMaxValue, currentWeight = "130") }
+
+            }
             val user = databaseRepository.getUser()
             withContext(Dispatchers.Main){
                 if (user != null && user.weight!=0) {
@@ -68,14 +84,15 @@ class EnterWeightViewModel @Inject constructor(private val databaseRepository: D
 
 
     private fun incrementWeight() {
+
         try {
-            if (state.value.currentWeight != WEIGHT_MAX_VALUE.toString()) {
+            if (state.value.currentWeight != state.value.weightMaxValue.toString()) {
                 if (state.value.currentWeight.isEmpty()) {
-                    updateUiState { copy(currentWeight = WEIGHT_MIN_VALUE.toString()) }
+                    updateUiState { copy(currentWeight = weightMinValue.toString()) }
                 } else {
                     updateUiState { copy(currentWeight = (currentWeight.toInt() + 1).toString()) }
                 }
-                updateUiState { copy(buttonEnabled = state.value.currentWeight.toInt() in WEIGHT_MIN_VALUE..WEIGHT_MAX_VALUE) }
+                updateUiState { copy(buttonEnabled = state.value.currentWeight.toInt() in state.value.weightMinValue..state.value.weightMaxValue) }
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -84,11 +101,11 @@ class EnterWeightViewModel @Inject constructor(private val databaseRepository: D
 
     private fun decrementWeight() {
         try {
-            if (state.value.currentWeight.isNotEmpty() && state.value.currentWeight.length > 1 && state.value.currentWeight != WEIGHT_MIN_VALUE.toString()) {
+            if (state.value.currentWeight.isNotEmpty() && state.value.currentWeight.length > 1 && state.value.currentWeight != state.value.weightMinValue.toString()) {
                 updateUiState {
                     copy(
                         currentWeight = (currentWeight.toInt() - 1).toString(),
-                        buttonEnabled = state.value.currentWeight.toInt() in WEIGHT_MIN_VALUE..WEIGHT_MAX_VALUE
+                        buttonEnabled = state.value.currentWeight.toInt() in state.value.weightMinValue..state.value.weightMaxValue
                     )
                 }
             }
@@ -107,7 +124,7 @@ class EnterWeightViewModel @Inject constructor(private val databaseRepository: D
                     if (isNumber != null) {
                         copy(
                             currentWeight = age,
-                            buttonEnabled = isNumber in WEIGHT_MIN_VALUE..WEIGHT_MAX_VALUE
+                            buttonEnabled = isNumber in state.value.weightMinValue..state.value.weightMaxValue
                         )
                     } else {
                         copy(buttonEnabled = false)

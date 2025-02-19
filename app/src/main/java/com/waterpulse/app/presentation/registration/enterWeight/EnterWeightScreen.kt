@@ -101,7 +101,7 @@ fun EnterWeightScreen(mainActivityViewModel: MainActivityViewModel, onCalculatin
         )
 
         Spacer(Modifier.weight(0.7f))
-        InputWeightRow(value = state.currentWeight, onValueChanged = {
+        InputWeightRow(value = state.currentWeight, weightUnit = state.weightUnit, onValueChanged = {
             event(EnterWeightContract.Event.SetWeight(it))
         },
             onMinusClicked = { event(EnterWeightContract.Event.DecrementWeight) },
@@ -173,6 +173,7 @@ fun EnterWeightScreen(mainActivityViewModel: MainActivityViewModel, onCalculatin
 @Composable
 private fun InputWeightRow(
     value: String,
+    weightUnit: String,
     onValueChanged: (String) -> Unit,
     onMinusClicked: () -> Unit,
     onPlusClicked: () -> Unit,
@@ -225,7 +226,7 @@ private fun InputWeightRow(
             ),
         )
         Text(
-            text = stringResource(R.string.kg),
+            text = weightUnit,
             style = TextStyle(
                 fontSize = 32.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),

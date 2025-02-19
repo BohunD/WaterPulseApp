@@ -5,8 +5,11 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waterpulse.app.domain.models.UserType
+import com.waterpulse.app.domain.models.WaterMeasure
+import com.waterpulse.app.domain.models.WeightMeasure
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
+import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,18 +19,18 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
 
-private const val GOAL_STEP = 100
+ const val GOAL_STEP = 100
 
-private const val GOAL_MIN_VALUE = GOAL_STEP
+ const val GOAL_MIN_VALUE = GOAL_STEP
 
-private const val GOAL_MAX_VALUE = 15000
+ const val GOAL_MAX_VALUE = 15000
 
 private const val GOAL_MAX_LENGTH = 5
 
 @HiltViewModel
 class SetupDailyGoalViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
-    private val firebaseDatabaseRepository: FirebaseDatabaseRepository
+    private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
 ) : ViewModel(),
     UnidirectionalViewModel<SetupDailyGoalContract.State, SetupDailyGoalContract.Event, SetupDailyGoalContract.Effect> by mvi(
         SetupDailyGoalContract.State(),
@@ -54,19 +57,32 @@ class SetupDailyGoalViewModel @Inject constructor(
     init {
         getDailyGoalFromDB()
     }
-    private fun getDailyGoalFromDB(){
+
+    private fun getDailyGoalFromDB() {
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
-            withContext(Dispatchers.Main){
-                if (user != null && user.dailyGoal!=0) {
+            var weight = user?.weight
+            if (user?.weightMeasure == WeightMeasure.POUNDS.name) {
+                weight = weight?.let { UnitConverter.poundsToKg(it) }
+                withContext(Dispatchers.Main){
+                    updateUiState { copy(currentDailyGoal = "40", goalStep = 5, goalMinValue = UnitConverter.millilitersToOunces(GOAL_MIN_VALUE), goalMaxValue =
+                    UnitConverter.millilitersToOunces(GOAL_MAX_VALUE)) }
+                }
+            }
+            withContext(Dispatchers.Main) {
+                if (user != null && user.dailyGoal != 0) {
                     updateUiState { copy(currentDailyGoal = user.dailyGoal.toString()) }
                 }
             }
-            val weightKg = user?.weight
             val age = user?.age
-            if(weightKg!=null && age !=null){
-                val recommendedGoal = calculateDailyWaterIntake(weightKg, age)
-                updateUiState { copy(recommendedDailyGoal = recommendedGoal.toString()) }
+            val waterMeasure = user?.waterMeasure?: WaterMeasure.LITERS.name
+            if (weight != null && age != null) {
+                val recommendedGoal =
+                    if (user.waterMeasure == WaterMeasure.LITERS.name) calculateDailyWaterIntake(
+                        weight,
+                        age
+                    ) else UnitConverter.millilitersToOunces(calculateDailyWaterIntake(weight, age))
+                updateUiState { copy(recommendedDailyGoal = recommendedGoal.toString(), waterMeasureName = waterMeasure) }
             }
         }
     }
@@ -77,7 +93,9 @@ class SetupDailyGoalViewModel @Inject constructor(
                 withContext(Dispatchers.IO) {
                     val user = databaseRepository.getUser()
                     user?.let {
-                        val updatedUser = user.copy(dailyGoal = goal?.toInt() ?: state.value.currentDailyGoal.toInt())
+                        val updatedUser = user.copy(
+                            dailyGoal = goal?.toInt() ?: state.value.currentDailyGoal.toInt()
+                        )
                         databaseRepository.addUser(updatedUser)
 
                         if (updatedUser.userType == UserType.AUTHORIZED) {
@@ -101,13 +119,13 @@ class SetupDailyGoalViewModel @Inject constructor(
 
     private fun incrementDailyGoal() {
         try {
-            if (state.value.currentDailyGoal != GOAL_MAX_VALUE.toString()) {
+            if (state.value.currentDailyGoal != state.value.goalMaxValue.toString()) {
                 if (state.value.currentDailyGoal.isEmpty()) {
-                    updateUiState { copy(currentDailyGoal = GOAL_MIN_VALUE.toString()) }
+                    updateUiState { copy(currentDailyGoal = state.value.goalMinValue.toString()) }
                 } else {
-                    updateUiState { copy(currentDailyGoal = (currentDailyGoal.toInt() + GOAL_STEP).toString()) }
+                    updateUiState { copy(currentDailyGoal = (currentDailyGoal.toInt() + state.value.goalStep).toString()) }
                 }
-                updateUiState { copy(buttonEnabled = state.value.currentDailyGoal.toInt() in GOAL_MIN_VALUE..GOAL_MAX_VALUE) }
+                updateUiState { copy(buttonEnabled = state.value.currentDailyGoal.toInt() in state.value.goalMinValue..state.value.goalMaxValue) }
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -117,12 +135,13 @@ class SetupDailyGoalViewModel @Inject constructor(
     private fun decrementDailyGoal() {
         try {
             if (state.value.currentDailyGoal.isNotEmpty() && state.value.currentDailyGoal.length > 1
-                && state.value.currentDailyGoal != GOAL_MIN_VALUE.toString()
-                &&state.value.currentDailyGoal.toInt()> GOAL_STEP) {
+                && state.value.currentDailyGoal != state.value.goalMinValue.toString()
+                && state.value.currentDailyGoal.toInt() > state.value.goalStep
+            ) {
                 updateUiState {
                     copy(
-                        currentDailyGoal = (currentDailyGoal.toInt() - GOAL_STEP).toString(),
-                        buttonEnabled = state.value.currentDailyGoal.toInt() in GOAL_MIN_VALUE..GOAL_MAX_VALUE
+                        currentDailyGoal = (currentDailyGoal.toInt() - state.value.goalStep).toString(),
+                        buttonEnabled = state.value.currentDailyGoal.toInt() in state.value.goalMinValue..state.value.goalMaxValue
                     )
                 }
             }
@@ -141,7 +160,7 @@ class SetupDailyGoalViewModel @Inject constructor(
                     if (isNumber != null) {
                         copy(
                             currentDailyGoal = dailyGoal,
-                            buttonEnabled = isNumber in GOAL_MIN_VALUE..GOAL_MAX_VALUE
+                            buttonEnabled = isNumber in state.value.goalMinValue..state.value.goalMaxValue
                         )
                     } else {
                         copy(buttonEnabled = false)

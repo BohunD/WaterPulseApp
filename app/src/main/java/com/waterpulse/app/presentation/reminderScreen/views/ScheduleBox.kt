@@ -42,8 +42,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.models.TimeFormat
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderContract
+import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 import java.util.Locale
 
@@ -134,7 +136,7 @@ fun ScheduleColumn(
             bodyText = stringResource(R.string.time_when_you_wake_up),
             isExpanded = state.isStartTimeMenuExpanded,
             selectedItem = if (isActive) state.selectedStartTime else "--:--",
-            items = timeList,
+            items = if(state.timeFormat == TimeFormat.TWENTY_FOUR) timeList else timeList.map { UnitConverter.convertTimeFormat(it) },
             headerTextColor = headerTextColor,
             bodyTextColor = bodyTextColor,
             onDismiss = { event(ReminderContract.Event.ChangeStartTimeMenuExpanded) },
@@ -149,7 +151,7 @@ fun ScheduleColumn(
             bodyText = stringResource(R.string.time_when_go_sleep),
             isExpanded = state.isEndTimeMenuExpanded,
             selectedItem = if (isActive) state.selectedEndTime else "--:--",
-            items = timeList,
+            items = if(state.timeFormat == TimeFormat.TWENTY_FOUR) timeList else timeList.map { UnitConverter.convertTimeFormat(it) },
             headerTextColor = headerTextColor,
             bodyTextColor = bodyTextColor,
             onDismiss = { event(ReminderContract.Event.ChangeEndTimeMenuExpanded) },

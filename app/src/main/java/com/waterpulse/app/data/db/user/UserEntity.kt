@@ -21,6 +21,9 @@ data class UserEntity(
     val accountCreatedDateTime: String,
     val accountUpdatedDateTime: String,
     val currentChallengeStr: String,
-    val completedChallengesStr: String
+    val completedChallengesStr: String,
+    val waterMeasure: String ,
+    val weightMeasure: String ,
+    val timeFormat: String
     )
 

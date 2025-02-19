@@ -91,6 +91,7 @@ import com.waterpulse.app.R
 import com.waterpulse.app.auth.FacebookAuthHelper
 import com.waterpulse.app.auth.GoogleAuthHelper
 import com.waterpulse.app.domain.models.TipInfo
+import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.common.ConfirmDeleteModalBottomSheet
 import com.waterpulse.app.presentation.common.LoadingAnimation
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract
@@ -115,6 +116,7 @@ import com.waterpulse.app.presentation.homeScreen.views.UnlockTipDialog
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.views.LoginBottomSheet
 import com.waterpulse.app.presentation.util.ShareView
+import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
@@ -270,9 +272,9 @@ fun HomeScreen(
 
 
         Spacer(Modifier.height(25.dp))
-        TodayIntakeCircle(state.currentIntake, state.goalIntake, state.animationPercentage)
+        TodayIntakeCircle(state.currentIntake, state.goalIntake, state.animationPercentage, state.waterMeasureName)
         Spacer(modifier = Modifier.height(20.dp))
-        IntakeCarousel(state.defaultIntakeVolume) {
+        IntakeCarousel(state.waterMeasureName, state.defaultIntakeVolume) {
             event(Event.LockDefaultWaterIntake(it))
         }
         Spacer(modifier = Modifier.size(20.dp))
@@ -735,14 +737,19 @@ private fun BottomSheetContent(
             Box(modifier = Modifier.fillMaxWidth()) {
                 StatisticsChart(
                     mainViewModel = mainViewModel,
+                    waterMeasureName = state.waterMeasureName,
                     isRewardedAdLoaded = isRewardedAdLoaded,
                     isProUser = state.isProUser,
                     headerText = headerText,
-                    averageVolume = formatToShortNumber(state.averageWeekVolume, 2),
+                    averageVolume = if(state.waterMeasureName == WaterMeasure.LITERS.name) formatToShortNumber( state.averageWeekVolume, 2) else state.averageWeekVolume.toFloat(),
                     statistics = state.weekStatisticsList.map {
                         Pair(
                             it.first,
-                            formatToShortNumber(it.second, 1)
+                            if(state.waterMeasureName == WaterMeasure.LITERS.name) {
+                                formatToShortNumber(it.second, 1)
+                            }else{
+                                it.second.toFloat()
+                            }
                         )
                     },
                     dailyGoal = state.goalIntake,
@@ -793,6 +800,7 @@ private fun BottomSheetContent(
                 TotalDrankSection(
                     state.totalDrank,
                     state.selectedPeriod,
+                    state.waterMeasureName,
                     onSelectPeriod = {
                         if (!state.availableDrankPeriods.contains(it) && state.isProUser == false) {
                             if (it == context.getString(R.string.yearly) || it == context.getString(

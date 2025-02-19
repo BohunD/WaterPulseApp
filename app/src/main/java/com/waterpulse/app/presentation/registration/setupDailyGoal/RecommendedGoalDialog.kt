@@ -33,11 +33,12 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.common.RoundedButtonCenterContent
 
 @Composable
-fun RecommendedAmountOfWaterDialog(recommendedGoal: String, onContinue: () -> Unit, onSetupOwn: () -> Unit) {
+fun RecommendedAmountOfWaterDialog(waterMeasureName: String, recommendedGoal: String, onContinue: () -> Unit, onSetupOwn: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
 
     Dialog(
@@ -75,7 +76,7 @@ fun RecommendedAmountOfWaterDialog(recommendedGoal: String, onContinue: () -> Un
                             .clip(RoundedCornerShape(20.dp))
                             .align(Alignment.Center)
                     ) {
-                        DialogContent(recommendedGoal, { onContinue() }) { onSetupOwn() }
+                        DialogContent(waterMeasureName, recommendedGoal, { onContinue() }) { onSetupOwn() }
                     }
                 }
             )
@@ -85,7 +86,7 @@ fun RecommendedAmountOfWaterDialog(recommendedGoal: String, onContinue: () -> Un
 }
 
 @Composable
-private fun DialogContent(recommendedGoal: String, onContinue: () -> Unit, onSetupOwn: () -> Unit) {
+private fun DialogContent(waterMeasureName: String, recommendedGoal: String, onContinue: () -> Unit, onSetupOwn: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -105,7 +106,9 @@ private fun DialogContent(recommendedGoal: String, onContinue: () -> Unit, onSet
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = "$recommendedGoal ml",
+                text = recommendedGoal + " "+ if (waterMeasureName == WaterMeasure.LITERS.name) stringResource(R.string.ml) else stringResource(
+                    R.string.oz
+                ),
                 style = TextStyle(
                     fontSize = 46.55.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),

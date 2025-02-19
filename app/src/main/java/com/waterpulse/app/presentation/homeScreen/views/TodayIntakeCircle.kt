@@ -27,69 +27,83 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.common.WavesBox
 import com.waterpulse.app.presentation.util.gradientBackground
 
 @Composable
-internal fun TodayIntakeCircle( currentIntake: String, dailyGoal: String, percentage: Float) {
+internal fun TodayIntakeCircle(
+    currentIntake: String, dailyGoal: String, percentage: Float, waterMeasureName: String,
+) {
 
+    Box(
+        modifier = Modifier
+            .size(275.dp)
+            .clip(CircleShape)
+            .background(colorResource(R.color.ThemeRelatedBG))
+            .border(2.dp, colorResource(R.color.ThemeRelatedLines), CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        val circleGradientColors = listOf(
+            colorResource(R.color.CircleGradientColor1),
+            colorResource(R.color.CircleGradientColor2),
+            colorResource(R.color.CircleGradientColor2),
+            colorResource(R.color.CircleGradientColor3)
+        )
         Box(
             modifier = Modifier
-                .size(275.dp)
+                .size(240.dp)
                 .clip(CircleShape)
-                .background(colorResource(R.color.ThemeRelatedBG))
-                .border(2.dp,colorResource(R.color.ThemeRelatedLines), CircleShape),
+                .background(colorResource(R.color.ThemeRelatedLines).copy(alpha = 0.9f)),
             contentAlignment = Alignment.Center
         ) {
-            val circleGradientColors = listOf(
-                colorResource(R.color.CircleGradientColor1),
-                colorResource(R.color.CircleGradientColor2),
-                colorResource(R.color.CircleGradientColor2),
-                colorResource(R.color.CircleGradientColor3)
-            )
             Box(
                 modifier = Modifier
-                    .size(240.dp)
+                    .size(236.dp)
                     .clip(CircleShape)
-                    .background(colorResource(R.color.ThemeRelatedLines).copy(alpha = 0.9f)),
+                    .gradientBackground(colors = circleGradientColors, angle = -25f),
                 contentAlignment = Alignment.Center
             ) {
+
                 Box(
                     modifier = Modifier
-                        .size(236.dp)
+                        .size(232.dp)
                         .clip(CircleShape)
-                        .gradientBackground(colors = circleGradientColors, angle = -25f),
+                        .background(colorResource(R.color.ThemeRelatedBG)),
                     contentAlignment = Alignment.Center
                 ) {
-
-                    Box(
-                        modifier = Modifier
-                            .size(232.dp)
-                            .clip(CircleShape)
-                            .background(colorResource(R.color.ThemeRelatedBG)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        TodayIntakeCircleContent(currentIntake, dailyGoal, percentage)
-                        if(percentage>=1){
-                            Icon(painter = painterResource(R.drawable.ic_tick_rounded),
-                                contentDescription = null,
-                                modifier = Modifier.padding(top = 20.dp).size(54.dp).align(Alignment.TopCenter),
-                                tint = colorResource(R.color.ThemeRelatedContent)
-                            )
-                        }
+                    TodayIntakeCircleContent(currentIntake, dailyGoal, percentage, waterMeasureName)
+                    if (percentage >= 1) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_tick_rounded),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .padding(top = 20.dp)
+                                .size(54.dp)
+                                .align(Alignment.TopCenter),
+                            tint = colorResource(R.color.ThemeRelatedContent)
+                        )
                     }
                 }
-
             }
+
         }
+    }
 
 }
 
 @Composable
-private fun TodayIntakeCircleContent(currentIntake: String, dayGoalIntake: String, percentage: Float) {
-    Box(modifier = Modifier
-        .fillMaxSize()
-        .clip(CircleShape), contentAlignment = Alignment.Center) {
+private fun TodayIntakeCircleContent(
+    currentIntake: String,
+    dayGoalIntake: String,
+    percentage: Float,
+    waterMeasureName: String,
+    ) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(CircleShape), contentAlignment = Alignment.Center
+    ) {
         WavesBox(
             circleSize = 232.dp,
             heightPercentage = percentage,
@@ -101,7 +115,7 @@ private fun TodayIntakeCircleContent(currentIntake: String, dayGoalIntake: Strin
         )
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            val paddingTop = if(percentage>=1) 70.dp else 0.dp
+            val paddingTop = if (percentage >= 1) 70.dp else 0.dp
             Text(
                 text = stringResource(R.string.water_intake_today),
                 modifier = Modifier.padding(top = paddingTop),
@@ -115,7 +129,7 @@ private fun TodayIntakeCircleContent(currentIntake: String, dayGoalIntake: Strin
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = currentIntake + " " +stringResource(R.string.ml),
+                text = currentIntake + " " + stringResource(if(waterMeasureName == WaterMeasure.LITERS.name) R.string.ml else R.string.oz),
                 style = TextStyle(
                     fontSize = 40.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -126,7 +140,7 @@ private fun TodayIntakeCircleContent(currentIntake: String, dayGoalIntake: Strin
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = stringResource(R.string.slash) + dayGoalIntake + " " + stringResource(R.string.ml),
+                text = stringResource(R.string.slash) + dayGoalIntake + " " + stringResource(if(waterMeasureName == WaterMeasure.LITERS.name) R.string.ml else R.string.oz),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),

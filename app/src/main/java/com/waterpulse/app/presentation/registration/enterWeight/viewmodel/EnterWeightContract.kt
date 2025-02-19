@@ -7,7 +7,10 @@ interface EnterWeightContract {
     data class State(
         val currentWeight: String = "60",
         val buttonEnabled: Boolean = true,
-        var showDialog: Boolean = false
+        var showDialog: Boolean = false,
+        val weightUnit: String = "kg",
+        val weightMinValue: Int = 30,
+        val weightMaxValue: Int = 255,
     )
 
     sealed interface Event{

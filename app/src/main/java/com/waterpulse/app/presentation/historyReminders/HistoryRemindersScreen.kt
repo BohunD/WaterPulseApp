@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.common.ButtonBack
 import com.waterpulse.app.presentation.common.ConfirmDeleteModalBottomSheet
 import com.waterpulse.app.presentation.historyReminders.viewmodel.HistoryRemindersContract
@@ -84,12 +85,12 @@ fun HistoryRemindersScreen(
             HistoryReminderRow(
                 modifier = Modifier,
                 iconId = R.drawable.ic_drop,
-                text = "+ ${record.volume} ml",
+                text = "+ " + "${record.volume}" + " " + stringResource(if (state.waterMeasureName == WaterMeasure.LITERS.name) R.string.ml else R.string.oz),
                 time = formatTo12HourTime(record.dateTime)
             ) {
                 event(HistoryRemindersContract.Event.ShowRecordOptions(record))
             }
-            if (index == 3 && bannerAd!=null && isBannerAdLoaded) {
+            if (index == 3 && bannerAd != null && isBannerAdLoaded) {
                 DashedVerticalLine(
                     modifier = Modifier
                         .padding(start = 12.dp, top = 4.dp, bottom = 4.dp)

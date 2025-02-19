@@ -37,12 +37,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 
 @Composable
 fun TotalDrankSection(
     volume: Int,
     selectedItem: String,
+    waterMeasureName: String,
     onSelectPeriod: (String) -> Unit,
     onShareWithFriends: () -> Unit,
 ) {
@@ -74,7 +76,10 @@ fun TotalDrankSection(
                 )
         ) {
             Text(
-                text = stringResource(R.string.value_ml, volume),
+                text = stringResource(
+                    if (waterMeasureName == WaterMeasure.LITERS.name) R.string.value_ml else R.string.value_oz,
+                    volume
+                ),
                 modifier = Modifier.padding(25.dp),
                 style = TextStyle(
                     fontSize = 40.93.sp,
@@ -145,7 +150,7 @@ fun PeriodItem(text: String, isSelected: Boolean, onSelectItem: () -> Unit) {
             .clickable {
                 hapticHelper.low()
                 onSelectItem()
-                       },
+            },
         contentAlignment = Alignment.Center
     ) {
         Text(

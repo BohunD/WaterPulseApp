@@ -72,6 +72,7 @@ fun SplashScreen(
     onOnboardingScreen: () -> Unit,
     onWelcomePageScreen: ()->Unit,
     onNavigationBarScreen: () -> Unit,
+    onSelectMetricsScreen:()->Unit,
     onEnterNameScreen: () -> Unit,
     onEnterAgeScreen: () -> Unit,
     onEnterWeightScreen: () -> Unit,
@@ -156,6 +157,7 @@ fun SplashScreen(
 
                 SplashScreenContract.Effect.OpenOnboardingScreen -> onOnboardingScreen()
                 SplashScreenContract.Effect.OpenWelcomePageScreen -> onWelcomePageScreen()
+                SplashScreenContract.Effect.OpenSelectMetricsScreen -> onSelectMetricsScreen()
             }
         }
 

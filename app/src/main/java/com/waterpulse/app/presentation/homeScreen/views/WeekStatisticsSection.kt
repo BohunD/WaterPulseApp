@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.homeScreen.formatToShortNumber
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
@@ -58,6 +59,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun StatisticsChart(
     mainViewModel: MainActivityViewModel,
+    waterMeasureName: String,
     isRewardedAdLoaded: Boolean,
     isProUser: Boolean?,
     headerText: String,
@@ -71,7 +73,6 @@ fun StatisticsChart(
     onContinueFromDataStoredDeeply: () -> Unit,
     addAvailableWeek: (String) -> Unit,
 ) {
-    Log.e("DAILY_GOAL2", dailyGoal)
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val activity = context as? Activity
@@ -136,7 +137,10 @@ fun StatisticsChart(
                     )
                 )
                 Text(
-                    text = stringResource(R.string.in_average_l, averageVolume),
+                    text = stringResource(
+                        if (waterMeasureName == WaterMeasure.LITERS.name) R.string.in_average_l else R.string.on_average_oz,
+                        averageVolume
+                    ),
                     style = TextStyle(
                         fontSize = 14.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
@@ -213,13 +217,13 @@ fun StatisticsChart(
             } catch (e: Exception) {
                 1000
             }
-            WeeklyBarChart(statistics = statistics, dailyGoal = dailyGoalInt)
+            WeeklyBarChart(waterMeasureName = waterMeasureName, statistics = statistics, dailyGoal = dailyGoalInt)
         }
     }
 }
 
 @Composable
-fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
+fun WeeklyBarChart(waterMeasureName: String, statistics: List<Pair<String, Float>>, dailyGoal: Int) {
     val maxValue = statistics.maxOfOrNull { it.second } ?: 1f
     val goal = formatToShortNumber(dailyGoal, 1)
 
@@ -246,10 +250,6 @@ fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
             ).size.height.toDp()
         }.value * 1.5
         statistics.forEachIndexed { index, value ->
-            Log.e(
-                "DAILY_GOAL3", "value.second >= goal: ${value.second >= goal},\n" +
-                        "value.second :${value.second}, goal: $goal"
-            )
             val goalAchieved = value.second >= goal
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -275,7 +275,7 @@ fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
                         )
                 ) {
                     Text(
-                        text = "${value.second}l",
+                        text = if(waterMeasureName == WaterMeasure.LITERS.name) "${value.second}l" else "${value.second.toInt()} Oz" ,
                         modifier = Modifier
                             .align(Alignment.TopCenter)
                             .padding(top = 4.dp),
@@ -283,6 +283,7 @@ fun WeeklyBarChart(statistics: List<Pair<String, Float>>, dailyGoal: Int) {
                             fontSize = 12.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
                             fontWeight = FontWeight(600),
+                            textAlign = TextAlign.Center,
                             brush = Brush.linearGradient(
                                 colors = if (goalAchieved) listOf(
                                     colorResource(R.color.ThemeRelatedMain),
@@ -366,7 +367,7 @@ private fun DataStoredDeeply(btnEnabled: Boolean, onContinueClicked: () -> Unit)
         Spacer(Modifier.height(24.dp))
         RoundedButton(
             text = stringResource(R.string._continue),
-            containerColorId =  R.color.PrimaryColorPrimary ,
+            containerColorId = R.color.PrimaryColorPrimary,
             textColorId = if (btnEnabled) R.color.white else R.color.ThemeRelatedSecondary,
             paddingValues = PaddingValues(horizontal = 32.dp),
         ) {

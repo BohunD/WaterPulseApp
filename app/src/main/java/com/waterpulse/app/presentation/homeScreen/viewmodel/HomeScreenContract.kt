@@ -4,6 +4,7 @@ import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.firebase.auth.AuthCredential
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.TipInfo
+import com.waterpulse.app.domain.models.WaterMeasure
 import java.time.LocalDateTime
 import javax.annotation.concurrent.Immutable
 
@@ -57,7 +58,8 @@ interface HomeScreenContract {
         val selectedTip: TipInfo?=null,
         val tipsList: List<TipInfo> = listOf(),
         val daysOfChallenge: Int = 0,
-        val challengeTargetDays: Int = 0
+        val challengeTargetDays: Int = 0,
+        val waterMeasureName: String = WaterMeasure.LITERS.name
 
     )
 

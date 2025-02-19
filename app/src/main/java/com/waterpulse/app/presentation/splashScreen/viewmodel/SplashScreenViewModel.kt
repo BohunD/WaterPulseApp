@@ -70,31 +70,38 @@ class SplashScreenViewModel @Inject constructor(
                         /*if(welcomePageShowed)
                             emitSideEffect(SplashScreenContract.Effect.OpenOnboardingScreen)
                         else{*/
-                            emitSideEffect(SplashScreenContract.Effect.OpenWelcomePageScreen)
-                            sharedPreferencesRepository.setWelcomePageShowed(true)
+                        emitSideEffect(SplashScreenContract.Effect.OpenWelcomePageScreen)
+                        sharedPreferencesRepository.setWelcomePageShowed(true)
                         //}
 
                     }
                 }
                 if (user != null || isLoggedIn) {
-                    val notificationsEnabled = databaseRepository.getAppSettings()?.notificationsEnabled
-                    if(notificationsEnabled == true)
+                    val notificationsEnabled =
+                        databaseRepository.getAppSettings()?.notificationsEnabled
+                    if (notificationsEnabled == true)
                         emitSideEffect(SplashScreenContract.Effect.RequestPermission)
-                    else{
+                    else {
                         checkUserHasAllData()
                     }
-                }else{
+                } else {
                     saveAppSettingsToDb()
                     /*if(welcomePageShowed)
                         emitSideEffect(SplashScreenContract.Effect.OpenOnboardingScreen)
                     else{*/
-                        emitSideEffect(SplashScreenContract.Effect.OpenWelcomePageScreen)
-                        sharedPreferencesRepository.setWelcomePageShowed(true)
+                    emitSideEffect(SplashScreenContract.Effect.OpenWelcomePageScreen)
+                    sharedPreferencesRepository.setWelcomePageShowed(true)
                     //}
                     updateUiState { copy(permissionChecked = true) }
 
                 }
-                updateUiState { copy(isGuestOrLoggedIn = isLoggedIn || isGuest, notificationsEnabled = notificationsEnabled, isProUser = isProUser) }
+                updateUiState {
+                    copy(
+                        isGuestOrLoggedIn = isLoggedIn || isGuest,
+                        notificationsEnabled = notificationsEnabled,
+                        isProUser = isProUser
+                    )
+                }
                 Log.e("LOADING111", "checkIfUserIsGuestOrLoggedIn is over")
 
             } catch (e: Exception) {
@@ -108,10 +115,13 @@ class SplashScreenViewModel @Inject constructor(
         Log.e("SIDE_EFFECT_SPLASH", "checkUserHasAllData")
 
         updateUiState {
-            copy(permissionChecked =  true)
+            copy(permissionChecked = true)
         }
         viewModelScope.launch {
-            if (databaseRepository.getUser()?.username.isNullOrEmpty()) {
+            if (databaseRepository.getUser()?.weightMeasure == null || databaseRepository.getUser()?.waterMeasure == null || databaseRepository.getUser()?.timeFormat == null) {
+                emitSideEffect(SplashScreenContract.Effect.OpenSelectMetricsScreen)
+            }
+            else if (databaseRepository.getUser()?.username.isNullOrEmpty()) {
                 emitSideEffect(effect = SplashScreenContract.Effect.OpenEnterNameScreen)
             } else if (databaseRepository.getUser()?.age == null || databaseRepository.getUser()?.age == 0) {
                 emitSideEffect(effect = SplashScreenContract.Effect.OpenEnterAgeScreen)
@@ -158,14 +168,13 @@ class SplashScreenViewModel @Inject constructor(
             if (user != null) {
                 databaseRepository.addUser(user)
             }
-            if(state.value.isProUser==false && isProUser){
+            if (state.value.isProUser == false && isProUser) {
                 updateUiState { copy(isProUser = true) }
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
-
 
 
 }

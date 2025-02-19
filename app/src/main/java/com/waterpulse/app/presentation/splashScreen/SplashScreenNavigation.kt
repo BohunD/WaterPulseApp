@@ -14,6 +14,7 @@ fun NavGraphBuilder.splashScreen(
     onOnboarding: () -> Unit,
     onWelcomePageScreen: ()->Unit,
     onNavigationBarScreen: () -> Unit,
+    onSelectMetricsScreen:()->Unit,
     onEnterNameScreen: () -> Unit,
     onEnterAgeScreen: () -> Unit,
     onEnterWeightScreen: () -> Unit,
@@ -28,10 +29,12 @@ fun NavGraphBuilder.splashScreen(
             onOnboarding,
             onWelcomePageScreen,
             onNavigationBarScreen,
+            onSelectMetricsScreen,
             onEnterNameScreen,
             onEnterAgeScreen,
             onEnterWeightScreen,
-            onSetupDailyGoalScreen
+            onSetupDailyGoalScreen,
+
         )
     }
 }

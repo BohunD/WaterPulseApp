@@ -2,6 +2,9 @@ package com.waterpulse.app.data.repository
 
 import android.content.SharedPreferences
 import android.util.Log
+import com.waterpulse.app.domain.models.TimeFormat
+import com.waterpulse.app.domain.models.WaterMeasure
+import com.waterpulse.app.domain.models.WeightMeasure
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -26,6 +29,10 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val TIPS_JSON_KEY = "tips_json"
         private const val WELCOME_PAGE_SHOWED_KEY = "welcome_page_showed"
         private const val ONBOARDING_ANSWERS_KEY = "onboarding_answers"
+        private const val WATER_MEASURE_KEY = "water_measure"
+        private const val WEIGHT_MEASURE_KEY = "weight_measure"
+        private const val TIME_FORMAT_KEY = "time_format"
+
 
         private const val APP_THEME_AUTO = -1
     }
@@ -33,10 +40,13 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
 
     override fun saveDefaultWaterVolume(volume: Int) {
         sharedPreferences.edit().putInt(DEFAULT_WATER_VOLUME_KEY, volume).apply()
+        Log.d("SAVE_DEFAULT", volume.toString())
     }
 
     override fun getDefaultWaterVolume(): Int {
-        return sharedPreferences.getInt(DEFAULT_WATER_VOLUME_KEY, 150)
+        val volume= sharedPreferences.getInt(DEFAULT_WATER_VOLUME_KEY, 150)
+        Log.d("GET_DEFAULT", volume.toString())
+        return volume
     }
 
     override fun saveAppTheme(appTheme: Int) {
@@ -213,7 +223,8 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
 
     override fun saveOnboardingAnswersJson(json: String) {
         sharedPreferences.edit().putString(ONBOARDING_ANSWERS_KEY, json)
-            .apply()    }
+            .apply()
+    }
 
     override fun getOnboardingAnswersJson(): String {
         val json = sharedPreferences.getString(ONBOARDING_ANSWERS_KEY, "")
@@ -221,7 +232,58 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
             json ?: ""
         } catch (e: IllegalArgumentException) {
             ""
-        }    }
+        }
+    }
 
+    /*override fun saveWaterMeasure(waterMeasure: WaterMeasure) {
+        sharedPreferences.edit().putString(WATER_MEASURE_KEY, waterMeasure.name).apply()
+    }
+
+    override fun getWaterMeasure(): WaterMeasure? {
+        return try {
+            WaterMeasure.valueOf(
+                sharedPreferences.getString(
+                    WATER_MEASURE_KEY,
+                    null
+                )!!
+            )
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    override fun saveWeightMeasure(weightMeasure: WeightMeasure) {
+        sharedPreferences.edit().putString(WEIGHT_MEASURE_KEY, weightMeasure.name).apply()
+    }
+
+    override fun getWeightMeasure(): WeightMeasure? {
+        return try {
+            WeightMeasure.valueOf(
+                sharedPreferences.getString(
+                    WEIGHT_MEASURE_KEY,
+                    null
+                )!!
+            )
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    override fun saveTimeFormat(timeFormat: TimeFormat) {
+        sharedPreferences.edit().putString(TIME_FORMAT_KEY, timeFormat.name).apply()
+    }
+
+    override fun getTimeFormat(): TimeFormat? {
+        return try {
+            TimeFormat.valueOf(
+                sharedPreferences.getString(
+                    TIME_FORMAT_KEY,
+                    null
+                )!!
+            )
+        } catch (e: Exception) {
+            null
+        }
+    }*/
 
 }

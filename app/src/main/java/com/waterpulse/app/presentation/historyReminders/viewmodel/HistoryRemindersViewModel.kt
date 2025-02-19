@@ -27,7 +27,7 @@ class HistoryRemindersViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val notificationScheduler: NotificationScheduler,
-    private val firebaseDatabaseRepository: FirebaseDatabaseRepository
+    private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
 ) : ViewModel(),
     UnidirectionalViewModel<HistoryRemindersContract.State, HistoryRemindersContract.Event, HistoryRemindersContract.Effect> by mvi(
         HistoryRemindersContract.State(),
@@ -56,7 +56,8 @@ class HistoryRemindersViewModel @Inject constructor(
         is HistoryRemindersContract.Event.ShowRemoveReminderBottomSheet -> {
             if (state.value.notificationsEnabled) {
                 updateUiState { copy(showRemoveReminderBottomSheet = event.visible) }
-            }else{}
+            } else {
+            }
         }
 
     }
@@ -89,14 +90,23 @@ class HistoryRemindersViewModel @Inject constructor(
     private fun hideRecordOptions() {
         updateUiState { copy(showRemoveRecordBottomSheet = false, selectedRecordToDelete = null) }
     }
+
     private fun getInfoFromDB() {
         viewModelScope.launch {
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
+            val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val notificationsEnabled = databaseRepository.getAppSettings()?.notificationsEnabled
-            updateUiState{copy(notificationsEnabled=notificationsEnabled?:false)}
+            updateUiState { copy(notificationsEnabled = notificationsEnabled ?: false) }
             try {
                 val allRecords = recordsDeferred.await()
-
+                val user = userDeferred.await()
+                user?.waterMeasure?.let {
+                    updateUiState {
+                        copy(
+                            waterMeasureName = it
+                        )
+                    }
+                }
                 val todayRecords = allRecords?.filter { record ->
                     try {
                         val recordDate = LocalDateTime.parse(record.dateTime, dateTimeFormatter)
@@ -119,7 +129,7 @@ class HistoryRemindersViewModel @Inject constructor(
                     }
                 }
                 val nextReminder = sharedPreferencesRepository.getNextReminder()
-                if(nextReminder!=0L) {
+                if (nextReminder != 0L) {
                     updateUiState {
                         copy(
                             nextReminderTime = convertMillisToTimeString(
@@ -137,30 +147,30 @@ class HistoryRemindersViewModel @Inject constructor(
 
     private fun cancelAndRescheduleReminder(
     ) {
-            viewModelScope.launch {
-                val appSettings = databaseRepository.getAppSettings()
-                val startTime = appSettings?.notificationsStart ?: ""
-                val endTime = appSettings?.notificationsEnd ?: ""
-                val interval = appSettings?.notificationsIntervalMillis ?: 0L
-                val customMessage = appSettings?.customNotificationMessage ?: ""
-                val soundUri = appSettings?.selectedSoundJson ?: ""
-                if (interval != 0L && endTime.isNotEmpty() && startTime.isNotEmpty()) {
-                    notificationScheduler.cancelAndRescheduleNotification(
-                        startTime = startTime,
-                        endTime = endTime,
-                        intervalMillis = interval,
-                        customMessage = customMessage,
-                        soundUri = soundUri
-                    )
-                    updateUiState {
-                        copy(
-                            nextReminderTime = convertMillisToTimeString(
-                                sharedPreferencesRepository.getNextReminder()
-                            )
+        viewModelScope.launch {
+            val appSettings = databaseRepository.getAppSettings()
+            val startTime = appSettings?.notificationsStart ?: ""
+            val endTime = appSettings?.notificationsEnd ?: ""
+            val interval = appSettings?.notificationsIntervalMillis ?: 0L
+            val customMessage = appSettings?.customNotificationMessage ?: ""
+            val soundUri = appSettings?.selectedSoundJson ?: ""
+            if (interval != 0L && endTime.isNotEmpty() && startTime.isNotEmpty()) {
+                notificationScheduler.cancelAndRescheduleNotification(
+                    startTime = startTime,
+                    endTime = endTime,
+                    intervalMillis = interval,
+                    customMessage = customMessage,
+                    soundUri = soundUri
+                )
+                updateUiState {
+                    copy(
+                        nextReminderTime = convertMillisToTimeString(
+                            sharedPreferencesRepository.getNextReminder()
                         )
-                    }
+                    )
                 }
             }
+        }
 
 
         getInfoFromDB()

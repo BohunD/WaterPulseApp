@@ -1,10 +1,15 @@
 package com.waterpulse.app.presentation.onboarding_2
 
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,8 +37,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -47,7 +54,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
@@ -62,7 +68,6 @@ import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.login.lightGradientBackground
 import com.waterpulse.app.presentation.onboarding_2.viewmodel.OnboardingContract
 import com.waterpulse.app.presentation.onboarding_2.viewmodel.OnboardingViewModel
-import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.use
 
 data class OnboardingQuestion(
@@ -282,7 +287,8 @@ private fun QuestionPage(
                     fontFamily = FontFamily(Font(R.font.nunito)),
                     fontWeight = FontWeight(800),
                     color = colorResource(R.color.ThemeRelatedContent),
-                )
+                ),
+                modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(6.dp))
             Text(
@@ -360,17 +366,20 @@ private fun QuestionPage(
                 ),
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = 72.dp+statusBarHeight, end = 28.dp)
+                    .padding(top = 72.dp + statusBarHeight, end = 28.dp)
                     .rotate(35f)
                     .clip(RoundedCornerShape(54.dp))
                     .background(colorResource(R.color.ThemeRelatedMain))
-                    .border(width = 1.dp, color = colorResource(R.color.ThemeRelatedLines), shape = RoundedCornerShape(54.dp))
+                    .border(
+                        width = 1.dp,
+                        color = colorResource(R.color.ThemeRelatedLines),
+                        shape = RoundedCornerShape(54.dp)
+                    )
                     .padding(horizontal = 8.dp, vertical = 6.dp)
             )
         }
     }
 }
-
 @Composable
 private fun OptionItem(
     option: Pair<String, String>,
@@ -378,69 +387,119 @@ private fun OptionItem(
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
+
+    val transitionFraction by animateFloatAsState(
+        targetValue = if (isSelected) 1f else 0f,
+        animationSpec = tween(durationMillis = 400, easing = FastOutSlowInEasing),
+        label = "Gradient Animation"
+    )
+
+    val iconOffset by animateDpAsState(
+        targetValue = if (!isSelected) 0.dp else 16.dp,
+        animationSpec =  tween(durationMillis = 300, easing = FastOutSlowInEasing) ,
+        label = "Icon Offset Animation"
+    )
+    val iconAlpha by animateFloatAsState(
+        targetValue = if (isSelected) 1f else 0f,
+        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing) ,
+        label = "Emoji Alpha Animation"
+    )
+    val emojiOffset by animateDpAsState(
+        targetValue = if (selectedOption==null) 16.dp else 0.dp,
+        animationSpec =  tween(durationMillis = 300, easing = FastOutSlowInEasing) ,
+        label = "Icon Offset Animation"
+    )
+
+    val emojiAlpha by animateFloatAsState(
+        targetValue = if (selectedOption==null) 1f else 0f,
+        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing) ,
+        label = "Emoji Alpha Animation"
+    )
+
     val gradientColors = if (isSelected)
-        listOf(
-            colorResource(R.color.PrimaryColorPrimaryBG),
-            colorResource(R.color.transparent)
-        )
+        listOf(colorResource(R.color.PrimaryColorPrimaryBG), colorResource(R.color.transparent))
     else
         listOf(Color.Transparent, Color.Transparent)
-    Row(modifier = Modifier
-        .fillMaxWidth()
-        .clip(RoundedCornerShape(12.dp))
-        .gradientBackground(colors = gradientColors, angle = 0f)
-        .border(
-            shape = RoundedCornerShape(12.dp), width = 2.dp, color = colorResource(
-                if (isSelected) R.color.PrimaryColorPrimary else R.color.ThemeRelatedLines
+
+    val interactionSource = remember { MutableInteractionSource() }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(
+                brush = Brush.horizontalGradient(
+                    colors = gradientColors,
+                    startX = 0f,
+                    endX = transitionFraction * 500f
+                )
             )
-        )
-        .clickable { onClick() }
-        .padding(16.dp),
+            .border(
+                shape = RoundedCornerShape(12.dp),
+                width = 2.dp,
+                color = colorResource(
+                    if (isSelected) R.color.PrimaryColorPrimary else R.color.ThemeRelatedLines
+                )
+            )
+            .clickable(interactionSource = interactionSource, indication = null ) {
+                onClick()
+            }
+            .padding(vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        if (isSelected) {
+        if(isSelected) {
             Icon(
                 painter = painterResource(R.drawable.ic_tick),
                 tint = colorResource(R.color.PrimaryColorPrimary),
                 contentDescription = null,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier
+                    .padding(start = iconOffset, end = 8.dp)
+                    .size(20.dp)
+                    .alpha(iconAlpha)
             )
-            Spacer(Modifier.width(8.dp))
+        }else{
+            Spacer(Modifier.width(16.dp))
+        }
+        Box(
+            modifier = Modifier
+                .defaultMinSize(minHeight = 33.dp)
+                .weight(if (isSelected) 1f else 0.85f),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            Text(
+                text = option.first,
+                style = TextStyle(
+                    fontSize = 16.sp,
+                    lineHeightStyle = LineHeightStyle(
+                        LineHeightStyle.Alignment.Center,
+                        trim = LineHeightStyle.Trim.None
+                    ),
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(if (isSelected) 800 else 500),
+                    color = colorResource(R.color.ThemeRelatedContent),
+                ),
+            )
         }
 
         Text(
-            text = option.first,
+            text = option.second,
             style = TextStyle(
-                fontSize = 16.sp,
-                lineHeight = 31.sp,
-                lineHeightStyle = LineHeightStyle(
-                    LineHeightStyle.Alignment.Center,
-                    trim = LineHeightStyle.Trim.None
-                ),
+                fontSize = 24.sp,
+                lineHeight = 22.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
-                fontWeight = FontWeight(if (isSelected) 800 else 500),
+                fontWeight = FontWeight(500),
                 color = colorResource(R.color.ThemeRelatedContent),
+                textAlign = TextAlign.End
             ),
-            modifier = Modifier.weight(if (isSelected) 1f else 0.85f)
+            modifier = Modifier
+                .padding(end = emojiOffset)
+                .weight(0.15f)
+                .alpha(emojiAlpha)
         )
-        if (!isSelected && selectedOption == null) {
-            Text(
-                text = option.second,
-                style = TextStyle(
-                    fontSize = 24.sp,
-                    lineHeight = 22.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(500),
-                    color = colorResource(R.color.ThemeRelatedContent),
-                    textAlign = TextAlign.End
-                ),
-                modifier = Modifier.weight(0.15f)
-            )
-        }
 
     }
 }
+
 
 @Composable
 private fun FirstOnboardingPage(
@@ -529,7 +588,7 @@ private fun FirstOnboardingPage(
                 .background(colorResource(if (buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedGrayOnWhite))
                 .width(190.dp)
                 .clickable {
-                    if(buttonEnabled)
+                    if (buttonEnabled)
                         onNext()
                 },
             contentAlignment = Alignment.Center

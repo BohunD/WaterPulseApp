@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.util.Log
 import android.view.ViewGroup
-import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedContent
@@ -37,15 +36,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberStandardBottomSheetState
@@ -54,7 +50,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -116,7 +111,6 @@ import com.waterpulse.app.presentation.homeScreen.views.UnlockTipDialog
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.views.LoginBottomSheet
 import com.waterpulse.app.presentation.util.ShareView
-import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
@@ -820,7 +814,8 @@ private fun BottomSheetContent(
                             TotalDrankView(
                                 state.totalDrank,
                                 state.selectedPeriod,
-                                state.totalDrankPeriodInterval
+                                state.totalDrankPeriodInterval,
+                                state.waterMeasureName
                             ) { width, height ->
                                 heightTotalDrank = height
                                 widthTotalDrank = width

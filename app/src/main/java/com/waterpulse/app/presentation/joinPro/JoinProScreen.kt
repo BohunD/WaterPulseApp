@@ -4,6 +4,14 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,7 +49,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -70,10 +81,12 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
+import com.waterpulse.app.presentation.common.CustomSwitchButton
 import com.waterpulse.app.presentation.joinPro.viewmodel.JoinProContract
 import com.waterpulse.app.presentation.joinPro.viewmodel.JoinProViewModel
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.use
+import kotlinx.coroutines.delay
 
 private const val LIFETIME_PLAN = "Lifetime"
 
@@ -101,8 +114,19 @@ fun JoinProScreen(
             Log.d("JoinProScreen", "Billing client ready")
         }
     }
-    val list = listOf(R.drawable.no_annoying_adverting, R.drawable.unlock_pro, R.drawable.stay_on_track)
+    val list =
+        listOf(R.drawable.no_annoying_adverting, R.drawable.unlock_pro, R.drawable.stay_on_track)
     val pagerState = rememberPagerState(pageCount = { list.size }, initialPage = 0)
+    LaunchedEffect(pagerState) {
+        while (true) {
+            delay(3000)
+            val nextPage = (pagerState.currentPage + 1) % list.size
+            pagerState.animateScrollToPage(
+                nextPage,
+                animationSpec = tween(durationMillis = 1200, easing = LinearOutSlowInEasing)
+            )
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -120,8 +144,7 @@ fun JoinProScreen(
                     key = { list[it] },
                     modifier = Modifier
                         .fillMaxSize()
-                        .clip(RoundedCornerShape(bottomEnd = 32.dp, bottomStart = 32.dp))
-                        ,
+                        .clip(RoundedCornerShape(bottomEnd = 32.dp, bottomStart = 32.dp)),
 
                     ) { index ->
                     Box(
@@ -187,62 +210,65 @@ fun JoinProScreen(
                     ),
                     modifier = Modifier.padding(top = 38.dp)
                 )
-                Spacer(Modifier.weight(32f))
+                Spacer(Modifier.weight(16f))
 
                 Row(modifier = Modifier.padding(horizontal = 25.dp)) {
                     PlanItem(
                         modifier = Modifier.weight(1f),
-                        topAdditionalText = "",
                         bottomAdditionalText = "",
-                        bottomAdditionalContainerColor = Color.Transparent,
+                        topAdditionalText = "",
+                        topAdditionalContainerColor = Color.Transparent,
                         planDurationText = ONE_MONTH_PLAN,
                         middleText = "month",
                         middleTextCrossed = false,
                         priceText = "\$1.99",
                         selectedPlan = state.selectedPlan,
+                        trialSelected = state.trialSelected,
                         onClick = { event(JoinProContract.Event.SelectPlan(it)) }
                     )
                     Spacer(Modifier.width(10.dp))
                     PlanItem(
                         modifier = Modifier.weight(1f),
-                        topAdditionalText = "Best Offer",
-                        bottomAdditionalText = "Save 16.8%",
-                        bottomAdditionalContainerColor = colorResource(R.color.AccentsO100),
+                        bottomAdditionalText = "Best Offer",
+                        topAdditionalText = "Save 16.8%",
+                        topAdditionalContainerColor = colorResource(R.color.AccentsO100),
                         planDurationText = SIX_MONTHS_PLAN,
                         middleText = "months",
                         middleTextCrossed = false,
                         priceText = "\$9.99",
                         selectedPlan = state.selectedPlan,
+                        trialSelected = state.trialSelected,
                         onClick = { event(JoinProContract.Event.SelectPlan(it)) }
                     )
                     Spacer(Modifier.width(10.dp))
                     PlanItem(
                         modifier = Modifier.weight(1f),
-                        topAdditionalText = "",
-                        bottomAdditionalText = "Save 32.8%",
-                        bottomAdditionalContainerColor = colorResource(R.color.AccentsV100),
+                        bottomAdditionalText = "",
+                        topAdditionalText = "Save 32.8%",
+                        topAdditionalContainerColor = colorResource(R.color.AccentsV100),
                         planDurationText = LIFETIME_PLAN,
                         middleText = "\$39.99",
                         middleTextCrossed = true,
                         priceText = "\$29.99",
                         selectedPlan = state.selectedPlan,
+                        trialSelected = state.trialSelected,
                         onClick = { event(JoinProContract.Event.SelectPlan(it)) }
                     )
-                    Spacer(Modifier.width(10.dp))
                 }
-                Spacer(Modifier.weight(32f))
-                StartButton(selectedPlan = state.selectedPlan) {
+                EnableTrialToggle(state.trialSelected) { event(JoinProContract.Event.SelectTrial(it)) }
+                Spacer(Modifier.weight(16f))
+                StartButton(selectedPlan = state.selectedPlan, trialSelected = state.trialSelected) {
                     val planId = when (state.selectedPlan) {
                         ONE_MONTH_PLAN -> "monthly_plan_id"
                         SIX_MONTHS_PLAN -> "6_months_plan_id"
                         LIFETIME_PLAN -> "lifetime_plan_id"
                         else -> null
                     }
-                    if(planId == null && state.selectedPlan == null){
-                        event(JoinProContract.Event.TryTrial{
+                    if ((planId == null && state.selectedPlan == null) || state.trialSelected) {
+                        event(JoinProContract.Event.TryTrial {
                             onClose()
                         })
-                    }else {
+                    } else {
                         planId?.let {
                             subscriptionManager?.purchaseSubscription(it)
                             onClose()
@@ -384,10 +410,111 @@ fun JoinProScreen(
 }
 
 @Composable
-private fun StartButton(selectedPlan: String?, onClick: () -> Unit) {
+private fun EnableTrialToggle(
+    isChecked: Boolean,
+    onClick: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .padding(horizontal = 24.dp)
+            .shadow(
+                shape = RoundedCornerShape(300.dp),
+                elevation = 8.dp,
+                spotColor = Color.Gray,
+                ambientColor = Color.Gray
+            )
+            .fillMaxWidth()
 
-    val annotatedString = when (selectedPlan) {
-        LIFETIME_PLAN -> {
+            .clip(RoundedCornerShape(300.dp))
+
+            .border(
+                width = 1.dp,
+                color = colorResource(R.color.ThemeRelatedLines),
+                shape = RoundedCornerShape(size = 300.dp)
+            )
+            .background(colorResource(R.color.ThemeRelatedMain))
+            .clickable { onClick(!isChecked) }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = stringResource(R.string.not_sure_enable_free_trial),
+            style = TextStyle(
+                fontSize = 12.sp,
+                lineHeight = 24.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(800),
+                color = colorResource(if (isChecked) R.color.PrimaryColorPrimary else R.color.ThemeRelatedContent),
+            )
+        )
+        Spacer(Modifier.weight(1f))
+        CustomSwitchButton(modifier = Modifier
+            .padding(1.dp)
+            .width(57.dp)
+            .height(28.dp),
+            onText = "",
+            offText = "",
+            isChecked = isChecked,
+            onCheckedChange = { onClick(it) })
+    }
+}
+
+@Composable
+fun Modifier.shimmerEffect(): Modifier{
+    val infiniteTransition = rememberInfiniteTransition(label = "Shimmer Effect")
+    val shimmerOffset by infiniteTransition.animateFloat(
+        initialValue = -200f,
+        targetValue = 800f,
+        animationSpec = infiniteRepeatable(
+            animation = keyframes {
+                durationMillis = 3000
+                -200f at 0
+                800f at 1000
+                1200f at 2000
+                -200f at 3000
+            },
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "Shimmer Offset"
+    )
+    val shimmerAlpha by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 0.2f,
+        animationSpec = infiniteRepeatable(
+            animation = keyframes {
+                durationMillis = 3000
+                0f at 0
+                0.2f at 200
+                0.2f at 1000
+                0.1f at 1300
+                0f at 1700
+                0f at 2000
+                0f at 3000
+            },
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "Shimmer Alpha"
+    )
+    return this.drawBehind {
+        val brush = Brush.linearGradient(
+            colors = listOf(
+                Color.Transparent,
+                Color.Transparent,
+                Color.White.copy(alpha = shimmerAlpha),
+                Color.White.copy(alpha = shimmerAlpha),
+                Color.Transparent,
+            ),
+            start = Offset(shimmerOffset, 0f),
+            end = Offset(shimmerOffset + 150f, size.height)
+        )
+        drawRect(brush = brush, size = size)
+    }
+}
+
+@Composable
+private fun StartButton(selectedPlan: String?, trialSelected: Boolean, onClick: () -> Unit) {
+
+    val annotatedString = if(selectedPlan == LIFETIME_PLAN && !trialSelected) {
             buildAnnotatedString {
                 append(stringResource(R.string.continue_with))
 
@@ -403,8 +530,7 @@ private fun StartButton(selectedPlan: String?, onClick: () -> Unit) {
 
             }
         }
-
-        ONE_MONTH_PLAN -> {
+        else if(selectedPlan == ONE_MONTH_PLAN && !trialSelected) {
             buildAnnotatedString {
                 append(stringResource(R.string.continue_with))
 
@@ -421,7 +547,7 @@ private fun StartButton(selectedPlan: String?, onClick: () -> Unit) {
             }
         }
 
-        SIX_MONTHS_PLAN -> {
+    else if(selectedPlan == SIX_MONTHS_PLAN && !trialSelected) {
             buildAnnotatedString {
                 append(stringResource(R.string.continue_with))
 
@@ -438,7 +564,7 @@ private fun StartButton(selectedPlan: String?, onClick: () -> Unit) {
             }
         }
 
-        else -> {
+        else  {
             buildAnnotatedString {
                 append(stringResource(R.string.start_3_days))
 
@@ -455,10 +581,10 @@ private fun StartButton(selectedPlan: String?, onClick: () -> Unit) {
 
             }
         }
-    }
+
     Box(
         modifier = Modifier
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 24.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(32.dp))
             .background(
@@ -467,7 +593,9 @@ private fun StartButton(selectedPlan: String?, onClick: () -> Unit) {
             .clickable {
                 onClick()
             }
-            .padding(vertical = 16.dp),
+            .shimmerEffect()
+            .padding(vertical = 16.dp)
+        ,
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -488,19 +616,20 @@ private fun StartButton(selectedPlan: String?, onClick: () -> Unit) {
 @Composable
 fun PlanItem(
     modifier: Modifier,
-    topAdditionalText: String,
     bottomAdditionalText: String,
-    bottomAdditionalContainerColor: Color,
+    topAdditionalText: String,
+    topAdditionalContainerColor: Color,
     planDurationText: String,
     middleText: String,
     middleTextCrossed: Boolean,
     priceText: String,
     selectedPlan: String?,
+    trialSelected: Boolean,
     onClick: (String) -> Unit,
 ) {
-    val isSelected = selectedPlan == planDurationText
+    val isSelected = (selectedPlan == planDurationText && !trialSelected)
     Box(modifier = modifier) {
-        val bestOfferGradientColors = if (topAdditionalText.isNotEmpty())
+        val bestOfferGradientColors = if (bottomAdditionalText.isNotEmpty())
             listOf(
                 colorResource(R.color.NavBarGradient1),
                 colorResource(R.color.NavBarGradient2),
@@ -509,33 +638,9 @@ fun PlanItem(
             colorResource(R.color.transparent),
             colorResource(R.color.transparent)
         )
+
         Text(
             text = topAdditionalText,
-            style = TextStyle(
-                fontSize = 12.sp,
-                fontFamily = FontFamily(Font(R.font.nunito)),
-                fontWeight = FontWeight(500),
-                color = if (topAdditionalText.isNotEmpty()) Color(0xFFFFFFFF) else Color.Transparent,
-                textAlign = TextAlign.Center,
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .then(
-                    if (topAdditionalText.isNotEmpty()) {
-                        Modifier.border(
-                            width = 1.dp,
-                            shape = RoundedCornerShape(12.dp),
-                            color = colorResource(R.color.NavBarGradient1).copy(alpha = 0.8f)
-                        )
-                    } else
-                        Modifier
-                )
-                .gradientBackground(bestOfferGradientColors, 270f)
-                .padding(top = 4.dp, bottom = 20.dp)
-        )
-        Text(
-            text = bottomAdditionalText,
             style = TextStyle(
                 fontSize = 12.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -544,11 +649,11 @@ fun PlanItem(
                 textAlign = TextAlign.Center,
             ),
             modifier = Modifier
-                .align(Alignment.BottomCenter)
+                .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(bottomAdditionalContainerColor)
-                .padding(bottom = 4.dp, top = 60.dp)
+                .background(topAdditionalContainerColor)
+                .padding(top = 4.dp, bottom = 60.dp)
         )
         Column(
             modifier = Modifier
@@ -558,9 +663,11 @@ fun PlanItem(
                 .border(
                     shape = RoundedCornerShape(12.dp),
                     width = 2.dp,
-                    color = if (isSelected) colorResource(R.color.PrimaryColorPrimary) else colorResource(
-                        R.color.ThemeRelatedLines
-                    )
+                    color = if (isSelected) colorResource(R.color.PrimaryColorPrimary) else {
+                        if (bottomAdditionalText.isEmpty()) colorResource(R.color.ThemeRelatedLines) else colorResource(
+                            R.color.ThemeRelatedContent
+                        )
+                    }
                 )
                 .clip(RoundedCornerShape(12.dp))
                 .background(colorResource(R.color.ThemeRelatedMain))
@@ -640,6 +747,34 @@ fun PlanItem(
                     .size(24.dp)
             )
         }
+        Text(
+            text = bottomAdditionalText,
+            style = TextStyle(
+                fontSize = 12.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(500),
+                color = if (bottomAdditionalText.isNotEmpty()) Color(0xFFFFFFFF) else Color.Transparent,
+                textAlign = TextAlign.Center,
+            ),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 10.dp)
+
+                .clip(RoundedCornerShape(12.dp))
+                .then(
+                    if (bottomAdditionalText.isNotEmpty()) {
+                        Modifier.border(
+                            width = 1.dp,
+                            shape = RoundedCornerShape(12.dp),
+                            color = colorResource(R.color.NavBarGradient1).copy(alpha = 0.8f)
+                        )
+                    } else
+                        Modifier
+                )
+                .gradientBackground(bestOfferGradientColors, 270f)
+                .padding(horizontal = 8.dp, vertical = 4.dp)
+
+        )
 
     }
 
@@ -677,7 +812,7 @@ fun PagerIndicator(
     }
 
     LazyRow(
-        modifier = modifier ,
+        modifier = modifier,
         state = listState,
         contentPadding = PaddingValues(vertical = spaceBetweenIndicators),
         horizontalArrangement = Arrangement.spacedBy(spaceBetweenIndicators),

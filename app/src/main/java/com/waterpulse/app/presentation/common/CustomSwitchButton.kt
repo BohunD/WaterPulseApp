@@ -43,6 +43,8 @@ fun CustomSwitchButton(
     isChecked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     thumbColor: Color = Color.White,
+    offText: String = stringResource(R.string.off),
+    onText: String = stringResource(R.string.on)
 ) {
     val thumbSize = 24.dp
     val width = 57.dp
@@ -67,7 +69,7 @@ fun CustomSwitchButton(
     ) {
         if(isChecked) {
             Text(
-                text = stringResource(R.string.on),
+                text = onText,
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .padding(start = 10.dp),
@@ -82,7 +84,7 @@ fun CustomSwitchButton(
         }
         if(!isChecked) {
             Text(
-                text = stringResource(R.string.off),
+                text =offText,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .padding(end = 10.dp),

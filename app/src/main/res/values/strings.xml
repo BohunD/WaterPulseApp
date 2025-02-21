@@ -317,5 +317,6 @@
     <string name="continue_with">"Continue with "</string>
     <string name="lifetime_plan">lifetime plan</string>
     <string name="_1_month">1 month</string>
+    <string name="not_sure_enable_free_trial">Not Sure? Enable Free Trial</string>
 
 </resources>

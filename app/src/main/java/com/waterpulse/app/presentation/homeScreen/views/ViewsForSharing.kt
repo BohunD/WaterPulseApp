@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.util.gradientBackground
 
 
@@ -45,6 +46,7 @@ fun TotalDrankView(
     volume: Int,
     periodType: String,
     periodInterval: String,
+    waterMeasureName: String,
     onSizeCalculated: (Int, Int) -> Unit,
 ) {
 
@@ -184,7 +186,7 @@ fun TotalDrankView(
                     )
                 )
                 Text(
-                    text = stringResource(R.string.ml),
+                    text = if(waterMeasureName == WaterMeasure.LITERS.name) stringResource(R.string.ml) else stringResource(R.string.oz),
                     style = TextStyle(
                         fontSize = 40.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_light)),

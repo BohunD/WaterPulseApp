@@ -76,7 +76,7 @@ class OnboardingViewModel @Inject constructor(
         else state.value.allQuestions[newPage-1]
         val selectedOption = state.value.answersMap[currentQuestion]
         updateUiState {
-            copy(buttonEnabled = selectedOption!=null, currentPage = newPage, selectedOption = selectedOption, currentQuestion = currentQuestion)
+            copy(buttonEnabled = if(newPage==0) true else selectedOption!=null, currentPage = newPage, selectedOption = selectedOption, currentQuestion = currentQuestion)
         }
     }
     private fun setNextPage() {

@@ -149,11 +149,9 @@ fun ProfileScreen(
         if(state.loggedIn == false) {
             Spacer(modifier = Modifier.size(16.dp))
         }
-        if (state.user?.subscriptionType != SubscriptionType.PAID) {
             GetProButton {
                 onGetPro()
             }
-        }
         Spacer(modifier = Modifier.height(10.dp))
         AppSettingsColumn(state, event) { onSetupDailyGoal() }
         Spacer(modifier = Modifier.height(10.dp))

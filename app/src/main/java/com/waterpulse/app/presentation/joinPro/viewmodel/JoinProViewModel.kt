@@ -13,6 +13,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
@@ -44,10 +45,26 @@ class JoinProViewModel @Inject constructor(
         is JoinProContract.Event.SelectPlan -> {
             selectPlan(event.planDuration)
         }
+
+        is JoinProContract.Event.SelectTrial -> {
+            selectTrial(event.checked)
+        }
     }
 
     init {
         getInfo()
+    }
+
+    private fun selectTrial(checked: Boolean){
+        val selectedPlan = if(!checked && state.value.selectedPlan==null)
+            SIX_MONTHS_PLAN
+        else state.value.selectedPlan
+        val cancelAnyTimeText = if(checked)
+            "then \$1.99 per month. Cancel anytime"
+        else state.value.cancelAnyTimeText
+        updateUiState {
+            copy( trialSelected = checked, selectedPlan = selectedPlan, cancelAnyTimeText = cancelAnyTimeText)
+        }
     }
 
     private fun selectPlan(planDuration: String){
@@ -58,7 +75,7 @@ class JoinProViewModel @Inject constructor(
             else->""
         }
         updateUiState {
-            copy(selectedPlan = planDuration, cancelAnyTimeText = text)
+            copy(selectedPlan = planDuration, cancelAnyTimeText = text, trialSelected = false)
         }
     }
 
@@ -81,7 +98,9 @@ class JoinProViewModel @Inject constructor(
                 if(isLoggedIn)
                     firebaseDatabaseRepository.saveUserInfo(user.copy(subscriptionType = SubscriptionType.PAID))
             }
-            onComplete()
+            withContext(Dispatchers.Main) {
+                onComplete()
+            }
         }
     }
 }

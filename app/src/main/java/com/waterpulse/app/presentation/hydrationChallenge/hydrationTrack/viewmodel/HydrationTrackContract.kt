@@ -15,6 +15,7 @@ interface HydrationTrackContract {
 
     sealed interface Event {
         data object GetData: Event
+        data object StopChallenge: Event
     }
 
     sealed interface Effect {

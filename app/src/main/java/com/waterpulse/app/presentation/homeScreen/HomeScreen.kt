@@ -85,6 +85,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.waterpulse.app.R
 import com.waterpulse.app.auth.FacebookAuthHelper
 import com.waterpulse.app.auth.GoogleAuthHelper
+import com.waterpulse.app.domain.models.Challenge
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.common.ConfirmDeleteModalBottomSheet
@@ -95,6 +96,7 @@ import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenViewModel
 import com.waterpulse.app.presentation.homeScreen.views.AfterThreeIntakesDialog
 import com.waterpulse.app.presentation.homeScreen.views.AfterTwoIntakesDialog
 import com.waterpulse.app.presentation.homeScreen.views.CalculateTotalDrankBottomSheet
+import com.waterpulse.app.presentation.homeScreen.views.ChallengeFinishedDialog
 import com.waterpulse.app.presentation.homeScreen.views.DailyGoalAchievedDialog
 import com.waterpulse.app.presentation.homeScreen.views.DailyGoalAchievedDialogView
 import com.waterpulse.app.presentation.homeScreen.views.HistorySectionWithContent
@@ -120,6 +122,7 @@ import kotlinx.coroutines.launch
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 
@@ -407,6 +410,15 @@ fun HomeScreen(
         LoadingAnimation()
     }
 
+    if(state.showChallengeFinishedDialog){
+        ChallengeFinishedDialog(
+            challengeDuration = state.finishedChallengeDuration,
+            challengeReward = state.finishedChallengeReward,
+            onDismiss = {event(Event.ChangeChallengeFinishedDialogVisibility(false))}) {
+            event(Event.ChangeChallengeFinishedDialogVisibility(false))
+        }
+    }
+
     if (state.showCalculateTotalDrankBottomSheet) {
         CalculateTotalDrankBottomSheet(
             onDismiss = {
@@ -471,8 +483,26 @@ fun HomeScreen(
     }
     if (state.showChallengeDialog && !state.challengeIsActive) {
         HydrationChallengeDialog(
+            selectedChallengeDuration = state.selectedChallenge?.durationDays?: 3,
             onStart = { event(Event.StartChallenge) },
-            onDismiss = { event(Event.ChangeChallengeDialogVisibility(false)) }
+            onDismiss = { event(Event.ChangeChallengeDialogVisibility(false)) },
+            onSelectChallenge = { challengeDuration->
+                val rewardDays = when(challengeDuration){
+                    3-> 3
+                    7-> 14
+                    30-> 90
+                    else-> 0
+                }
+                val dateTimeFormatter: DateTimeFormatter =
+                    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+                val challenge = Challenge(
+                    startDateTime = LocalDateTime.now().format(dateTimeFormatter),
+                    durationDays = challengeDuration,
+                    rewardProDays = rewardDays,
+                    finishDateTime = LocalDateTime.now().plusDays(challengeDuration.toLong()).format(dateTimeFormatter)
+                )
+                event(Event.SelectChallenge(challenge))
+            }
         )
     }
 

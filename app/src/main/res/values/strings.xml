@@ -267,7 +267,7 @@
     <string name="days">%1$s Days</string>
     <string name="hydration_challenge2">Hydration Challenge</string>
     <string name="hydration_track">Hydration Track</string>
-    <string name="keep_up_the_habit_and_your_body_will_thank_you">Keep up the habit\nand your body will thank you.</string>
+    <string name="keep_up_the_habit_and_your_body_will_thank_you">Keep up the habit and your body will thank you.</string>
     <string name="challenge_history">Challenge History</string>
     <string name="you_re_making_great_progress_staying_hydrated_helps_with_energy_focus_and_overall_well_being">You\'re making great progress! Staying hydrated helps with energy, focus, and overall well-being.</string>
     <string name="keep_going">Keep going!</string>
@@ -318,5 +318,22 @@
     <string name="lifetime_plan">lifetime plan</string>
     <string name="_1_month">1 month</string>
     <string name="not_sure_enable_free_trial">Not Sure? Enable Free Trial</string>
+    <string name="select_challenge_you_want_to_take_part_in">Select challenge you want to take part in:</string>
+    <string name="reward_days_free_pro">Reward - %1$s days free pro</string>
+    <string name="stay_on_track">Stay on track</string>
+    <string name="build_a_habit">Build a habit</string>
+    <string name="transform_your_health">Transform your health</string>
+    <string name="stop_challenge">Stop Challenge</string>
+    <string name="current_progress">Current progress</string>
+    <string name="days_">Days</string>
+    <string name="days_left_to_get_days_free_pro">%1$s Days left to get %2$s Days Free Pro</string>
+    <string name="congratulations_you_did_it">🎉 Congratulations! You Did It!</string>
+    <string name="hydration_streak_healthy_habits_starts_with_small_steps_and_you_ve_just_made_a_great_one">"hydration streak! Healthy habits starts with small steps, and you’ve just made a great one!"</string>
+    <string name="you_ve_completed_your">"You’ve completed your "</string>
+    <string name="_days">"%1$s days "</string>
+    <string name="reward_unlocked_days_of_free_pro">🎁 Reward Unlocked: %1$s Days of Free Pro!</string>
+    <string name="enjoy_enhanced_tracking_exclusive_insights_and_more_motivation_to_stay_hydrated_keep_going">Enjoy enhanced tracking, exclusive insights, and more motivation to stay hydrated. Keep going!</string>
+    <string name="claim_reward">Claim Reward</string>
+    <string name="_days_free_pro">%1$s days Free Pro</string>
 
 </resources>

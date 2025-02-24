@@ -29,10 +29,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -160,59 +158,9 @@ fun ReminderScreen(
             modifier = Modifier.padding(top = 70.dp)
         )
         Spacer(modifier = Modifier.height(20.dp))
-        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            if (!state.notificationsEnabled) {
-                AllowNotificationsBox(modifier = Modifier.padding(top = 25.dp))
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .then(
-                        if (!state.notificationsEnabled) Modifier.shadow(
-                            elevation = 5.dp,
-                            shape = RoundedCornerShape(size = 16.dp),
-                            spotColor = Color.Black,
-                        ) else Modifier
-                    )
-            ) {
-                ProfileButton(
-                    containerColorId = R.color.ThemeRelatedMain,
-                    textColorId = R.color.ThemeRelatedContent,
-                    leftIconId = if (state.notificationsEnabled) R.drawable.ic_notifications else R.drawable.ic_notifications_off,
-                    leftIconSize = if (state.notificationsEnabled) 24.dp else 19.dp,
-                    text = stringResource(R.string.notifications),
-                    showRightIcon = false,
-                    isClickable = false,
-                    rightIconTintId = R.color.ThemeRelatedTertiary,
-                ) { }
-                CustomSwitchButton(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 16.dp),
-                    isChecked = state.notificationsEnabled,
-                    thumbColor = Color.White,
-                    onCheckedChange = { isChecked ->
-                        if (isChecked) {
+        Column(modifier = Modifier/*.padding(16.dp)*/) {
+            NotificationToggleRow(state, context, event, requestPermissionLauncher)
 
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                val permission = Manifest.permission.POST_NOTIFICATIONS
-                                if (ContextCompat.checkSelfPermission(
-                                        context,
-                                        permission
-                                    ) == PackageManager.PERMISSION_GRANTED
-                                ) {
-                                    event(ReminderContract.Event.EnableNotifications(true))
-                                } else {
-                                   handleNotificationRequest(context, requestPermissionLauncher, event)
-                                }
-                            } else {
-                                event(ReminderContract.Event.EnableNotifications(true))
-                            }
-                        } else {
-                            event(ReminderContract.Event.EnableNotifications(false))
-                        }
-                    })
-            }
         }
         Spacer(modifier = Modifier.height(12.dp))
         ScheduleColumn(
@@ -274,6 +222,69 @@ fun ReminderScreen(
             onDismiss = {event(ReminderContract.Event.ChangeTurnOnNotificationsDialogVisibility(false))}
         )
 
+    }
+}
+
+@Composable
+private fun NotificationToggleRow(
+    state: ReminderContract.State,
+    context: Context,
+    event: (ReminderContract.Event) -> Unit,
+    requestPermissionLauncher: ManagedActivityResultLauncher<String, Boolean>,
+) {
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        if (!state.notificationsEnabled) {
+            AllowNotificationsBox(modifier = Modifier.padding(top = 25.dp))
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (!state.notificationsEnabled) Modifier.shadow(
+                        elevation = 5.dp,
+                        shape = RoundedCornerShape(size = 16.dp),
+                        spotColor = Color.Black,
+                    ) else Modifier
+                )
+        ) {
+            ProfileButton(
+                containerColorId = R.color.ThemeRelatedMain,
+                textColorId = R.color.ThemeRelatedContent,
+                leftIconId = if (state.notificationsEnabled) R.drawable.ic_notifications else R.drawable.ic_notifications_off,
+                leftIconSize = if (state.notificationsEnabled) 24.dp else 19.dp,
+                text = stringResource(R.string.notifications),
+                showRightIcon = false,
+                isClickable = false,
+                rightIconTintId = R.color.ThemeRelatedTertiary,
+            ) { }
+            CustomSwitchButton(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 16.dp),
+                isChecked = state.notificationsEnabled,
+                thumbColor = Color.White,
+                onCheckedChange = { isChecked ->
+                    if (isChecked) {
+
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            val permission = Manifest.permission.POST_NOTIFICATIONS
+                            if (ContextCompat.checkSelfPermission(
+                                    context,
+                                    permission
+                                ) == PackageManager.PERMISSION_GRANTED
+                            ) {
+                                event(ReminderContract.Event.EnableNotifications(true))
+                            } else {
+                                handleNotificationRequest(context, requestPermissionLauncher, event)
+                            }
+                        } else {
+                            event(ReminderContract.Event.EnableNotifications(true))
+                        }
+                    } else {
+                        event(ReminderContract.Event.EnableNotifications(false))
+                    }
+                })
+        }
     }
 }
 

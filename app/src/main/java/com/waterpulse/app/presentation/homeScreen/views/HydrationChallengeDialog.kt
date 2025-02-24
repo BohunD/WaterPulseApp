@@ -3,16 +3,15 @@ package com.waterpulse.app.presentation.homeScreen.views
 
 import android.view.Gravity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -22,16 +21,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -51,16 +48,19 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.CloseButtonRounded
-import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.login.lightGradientBackground
 import com.waterpulse.app.presentation.util.gradientBackground
-import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 
 @Composable
 internal fun HydrationChallengeDialog(
+    selectedChallengeDuration: Int,
     onStart: () -> Unit,
     onDismiss: () -> Unit,
+    onSelectChallenge: (Int) -> Unit,
 ) {
+    LaunchedEffect(Unit) {
+        onSelectChallenge(selectedChallengeDuration)
+    }
 
     Dialog(
         onDismissRequest = {
@@ -88,7 +88,7 @@ internal fun HydrationChallengeDialog(
                     .padding(3.dp)
                     .clip(RoundedCornerShape(21.dp))
             ) {
-                DialogContent(onStart, onDismiss)
+                DialogContent(selectedChallengeDuration, onStart, onDismiss, onSelectChallenge)
             }
         }
     )
@@ -98,8 +98,10 @@ internal fun HydrationChallengeDialog(
 
 @Composable
 private fun DialogContent(
+    selectedChallengeDuration: Int,
     onStart: () -> Unit,
     onDismiss: () -> Unit,
+    onSelectChallenge: (Int) -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -134,7 +136,9 @@ private fun DialogContent(
                 fontWeight = FontWeight(800),
                 color = colorResource(R.color.ThemeRelatedContent),
             ),
-            modifier = Modifier.padding(start = 24.dp, end = 24.dp).fillMaxWidth()
+            modifier = Modifier
+                .padding(start = 24.dp, end = 24.dp)
+                .fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(12.dp))
         val annotatedText = buildAnnotatedString {
@@ -166,29 +170,70 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
-            text = stringResource(R.string.to_complete_the_challenge_you_must_log_at_least_3_water_records_in_3_different_sessions_per_day),
+            text = stringResource(R.string.select_challenge_you_want_to_take_part_in),
             style = TextStyle(
-                fontSize = 16.sp,
-                lineHeight = 24.sp,
+                fontSize = 14.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
                 fontWeight = FontWeight(600),
-                color = colorResource(R.color.ThemeRelatedContent),
+                color = colorResource(R.color.ThemeRelatedSecondary),
             ),
-            modifier = Modifier.padding(horizontal = 24.dp)
-
+            modifier = Modifier
+                .padding(start = 24.dp)
+                .fillMaxWidth()
         )
         Spacer(Modifier.height(20.dp))
-        BonusRow(3, 3, "Stay on track", R.drawable.ic_ellipse_challenge_3_days)
-        Spacer(Modifier.height(16.dp))
-        BonusRow(7, 14, "Build a habit", R.drawable.ic_ellipse_challenge_7_days)
-        Spacer(Modifier.height(16.dp))
-        BonusRow(30, 90, "Transform your health", R.drawable.ic_ellipse_challenge_30_days)
-        Spacer(Modifier.height(16.dp))
-        StartButton{
+        Column(
+            modifier = Modifier
+                .padding(horizontal = 24.dp)
+                .fillMaxWidth()
+                .shadow(
+                    shape = RoundedCornerShape(16.dp),
+                    elevation = 4.dp,
+                    spotColor = Color.Gray,
+                    ambientColor = Color.Gray
+                )
+                .clip(RoundedCornerShape(16.dp))
+                .background(colorResource(R.color.ThemeRelatedMain))
+                .border(
+                    shape = RoundedCornerShape(16.dp),
+                    color = colorResource(R.color.ThemeRelatedLines),
+                    width = 1.dp
+                )
+        ) {
+            BonusRow(
+                3,
+                3,
+                stringResource(R.string.stay_on_track),
+                R.drawable.ic_ellipse_challenge_3_days,
+                selectedChallengeDuration == 3
+            ) {
+                onSelectChallenge(it)
+            }
+            BonusRow(
+                7,
+                14,
+                stringResource(R.string.build_a_habit),
+                R.drawable.ic_ellipse_challenge_7_days,
+                selectedChallengeDuration == 7
+            ) {
+                onSelectChallenge(it)
+            }
+            BonusRow(
+                30,
+                90,
+                stringResource(R.string.transform_your_health),
+                R.drawable.ic_ellipse_challenge_30_days,
+                selectedChallengeDuration == 30
+            ) {
+                onSelectChallenge(it)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        StartButton {
             onStart()
             onDismiss()
         }
-            Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
     }
 }
@@ -224,7 +269,7 @@ private fun StartButton(onStart: () -> Unit) {
         ) {
             Box(
                 Modifier
-                    .height(56.dp)
+                    .height(58.dp)
                     .padding(start = 8.dp, end = 8.dp, top = 8.dp)
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(46.dp))
@@ -274,65 +319,117 @@ private fun StartButton(onStart: () -> Unit) {
 }
 
 @Composable
-private fun BonusRow(challengeDays: Int, freeProDays: Int, text: String, iconId: Int){
-    Row(modifier = Modifier
-        .padding(horizontal = 24.dp)
-        .fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Icon(painter = painterResource(iconId),
-            contentDescription = null,
-            tint = Color.Unspecified,
-            modifier = Modifier.size(14.dp))
-        Spacer(Modifier.width(16.dp))
-        Column {
-            val annotatedText = buildAnnotatedString {
-                withStyle(
-                    style = SpanStyle(
-                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                        fontWeight = FontWeight(900),
-                        color = colorResource(R.color.ThemeRelatedContent)
-                    )
-                ) {
-                    append(stringResource(R.string.days, challengeDays))
+private fun BonusRow(
+    challengeDays: Int,
+    freeProDays: Int,
+    text: String,
+    iconId: Int,
+    isSelected: Boolean,
+    onClick: (Int) -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    Row(
+        modifier = Modifier
+            .padding(16.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .fillMaxWidth()
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null
+            ) {
+                onClick(challengeDays)
+            }, verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(
+            modifier = Modifier
+                .weight(0.8f)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painter = painterResource(iconId),
+                contentDescription = null,
+                tint = Color.Unspecified,
+                modifier = Modifier.size(14.dp)
+            )
+            Spacer(Modifier.width(16.dp))
+            Column {
+                val annotatedText = buildAnnotatedString {
+                    withStyle(
+                        style = SpanStyle(
+                            fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                            fontWeight = FontWeight(900),
+                            color = colorResource(R.color.ThemeRelatedContent)
+                        )
+                    ) {
+                        append(stringResource(R.string.days, challengeDays))
+                    }
+
+                    append(" - $text")
                 }
-
-                append(" - $text")
-            }
-            Text(
-                text = annotatedText,
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(600),
-                    color = colorResource(R.color.ThemeRelatedContent),
-                )
-            )
-            Text(
-                text = "$freeProDays days of Free Pro",
-                style = TextStyle(
-                    fontSize = 13.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(600),
-                    color = colorResource(R.color.white),
-                ),
-                modifier = Modifier
-                    .padding(bottom = 4.dp, start = 2.dp, end = 2.dp)
-                    .shadow(
-                        shape = RoundedCornerShape(44.dp), elevation = 6.dp, spotColor = Color(
-                            0xFF255AF8
-                        ), ambientColor = Color(0xFF255AF8)
+                Text(
+                    text = annotatedText,
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(600),
+                        color = colorResource(R.color.ThemeRelatedContent),
                     )
-                    .clip(RoundedCornerShape(44.dp))
-                    .background(colorResource(R.color.PrimaryColorPrimary))
-                    .padding(horizontal = 8.dp, vertical = 2.dp)
-            )
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.reward_days_free_pro, freeProDays),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(600),
+                        color = colorResource(R.color.PrimaryColorPrimary),
+                    ),
 
+
+                    )
+
+            }
         }
+        Box(
+            modifier = Modifier.weight(0.1f)
+        ) {
+            Box(
+                Modifier
+                    .size(20.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .then(
+                        if (isSelected)
+                            Modifier
+                        else Modifier.border(
+                            shape = RoundedCornerShape(4.dp),
+                            color = colorResource(R.color.ThemeRelatedLines),
+                            width = 1.dp
+                        )
+                    )
+                    .align(Alignment.CenterEnd)
+                    .background(colorResource(if (isSelected) R.color.PrimaryColorPrimary else R.color.ThemeRelatedMain)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (isSelected) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_tick),
+                        modifier = Modifier.size(16.dp),
+                        tint = colorResource(R.color.white),
+                        contentDescription = null
+                    )
+                }
+            }
+        }
+
     }
 }
 
 @Preview
 @Composable
 fun previewDialog() {
-    HydrationChallengeDialog({}) { }
+    HydrationChallengeDialog(3, {}, {}) { }
 }

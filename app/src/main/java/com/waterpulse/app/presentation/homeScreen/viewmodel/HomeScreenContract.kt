@@ -2,6 +2,7 @@ package com.waterpulse.app.presentation.homeScreen.viewmodel
 
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.firebase.auth.AuthCredential
+import com.waterpulse.app.domain.models.Challenge
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.models.WaterMeasure
@@ -59,7 +60,11 @@ interface HomeScreenContract {
         val tipsList: List<TipInfo> = listOf(),
         val daysOfChallenge: Int = 0,
         val challengeTargetDays: Int = 0,
-        val waterMeasureName: String = WaterMeasure.LITERS.name
+        val waterMeasureName: String = WaterMeasure.LITERS.name,
+        val selectedChallenge: Challenge?=null,
+        val showChallengeFinishedDialog: Boolean = false,
+        val finishedChallengeDuration: Int = 0,
+        val finishedChallengeReward: Int = 0,
 
     )
 
@@ -100,6 +105,8 @@ interface HomeScreenContract {
         data class SelectTip(val tip: TipInfo): Event
         data object UpdateTipsInfo: Event
         data object StartChallenge: Event
+        data class SelectChallenge (val challenge: Challenge): Event
+        data class ChangeChallengeFinishedDialogVisibility(val visible: Boolean): Event
     }
 
     sealed interface Effect {

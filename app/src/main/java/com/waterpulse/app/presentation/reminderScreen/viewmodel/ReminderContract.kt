@@ -25,7 +25,10 @@ interface ReminderContract {
         val isPlaying: Boolean = false,
         val showTurnOnNotificationsDialog: Boolean = false,
         val saveBtnEnabled: Boolean = false,
-        val timeFormat: TimeFormat = TimeFormat.TWENTY_FOUR
+        val timeFormat: TimeFormat = TimeFormat.TWENTY_FOUR,
+        val showDisableEnergySavingToggle: Boolean = false,
+        val showDisableEnergySavingMessage: Boolean = false,
+        val disableEnergySavingChecked: Boolean = false,
 
     )
 

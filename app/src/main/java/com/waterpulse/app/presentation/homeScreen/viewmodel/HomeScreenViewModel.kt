@@ -243,6 +243,16 @@ class HomeScreenViewModel @Inject constructor(
         HomeScreenContract.Event.StartChallenge -> {
             startChallenge()
         }
+
+        is HomeScreenContract.Event.SelectChallenge -> {
+            updateUiState {
+                copy(selectedChallenge = event.challenge)
+            }
+        }
+
+        is HomeScreenContract.Event.ChangeChallengeFinishedDialogVisibility -> {
+            updateUiState { copy(showChallengeFinishedDialog = event.visible) }
+        }
     }
 
     private fun updateTipsInfo() {
@@ -320,25 +330,25 @@ class HomeScreenViewModel @Inject constructor(
     private fun startChallenge() {
         viewModelScope.launch {
             val user = databaseRepository.getUser()
-            val challenge = Challenge(
-                startDateTime = LocalDateTime.now().format(dateTimeFormatter),
-                durationDays = 3, //TODO
-                rewardProDays = 3, //TODO
-                finishDateTime = LocalDateTime.now().plusDays(3).format(dateTimeFormatter) //TODO
-            )
-            user?.copy(currentChallenge = challenge)
-                ?.let { databaseRepository.updateUser(user = it) }
-            if (firebaseDatabaseRepository.isUserLoggedIn()) {
-                val firebaseUser = firebaseDatabaseRepository.getUserInfo()
-                firebaseUser?.copy(
-                    currentChallenge = challenge
-                )
-                    ?.let {
-                        Log.e("FIREBASE_UPDATE_USER", "UPDATE FROM start")
-                        firebaseDatabaseRepository.updateUser(it)
-                    }
+            Log.e("START_CHALLENGE", state.value.selectedChallenge.toString())
+            state.value.selectedChallenge?.let { challenge ->
+                user?.copy(currentChallenge = challenge)
+                    ?.let { databaseRepository.updateUser(user = it) }
+                if (firebaseDatabaseRepository.isUserLoggedIn()) {
+                    val firebaseUser = firebaseDatabaseRepository.getUserInfo()
+                    firebaseUser?.copy(
+                        currentChallenge = challenge
+                    )
+                        ?.let {
+                            Log.e("FIREBASE_UPDATE_USER", "UPDATE FROM start")
+                            firebaseDatabaseRepository.updateUser(it)
+                        }
+                }
             }
+
+            sharedPreferencesRepository.saveChallengeFinishedDialogShowed(false)
             checkChallenge()
+
         }
     }
 
@@ -383,57 +393,41 @@ class HomeScreenViewModel @Inject constructor(
 
             if (!challengeStartStr.isNullOrEmpty()) {
                 val challengeStart = LocalDateTime.parse(challengeStartStr, dateTimeFormatter)
-                if (challengeStart.isBefore(today)) {
-                    if (!(challengeStart.dayOfMonth == today.dayOfMonth &&
-                                challengeStart.month == today.month &&
-                                challengeStart.year == today.year)
-                    ) {
-                        val records = databaseRepository.getRecordsForDay(today.minusDays(1))
-                        if (records.size < 3) {
-                            stopChallenge()
-                        }
-
-                        updateUiState { copy(challengeIsActive = records.size >= 3) }
-                    } else {
-                        updateUiState { copy(challengeIsActive = true) }
-
-                    }
+                if (challengeStart.isBefore(LocalDateTime.now()) || challengeStart.isEqual(
+                        LocalDateTime.now()
+                    )
+                ) {
+                    var validDaysCount = 0
                     val daysDifference = ChronoUnit.DAYS.between(challengeStart, today).toInt()
 
-                    if (daysDifference >= currentChallenge.durationDays!!) {
-                        val user = databaseRepository.getUser()
-                        val completedChallenges = user?.completedChallenges ?: emptyList()
-                        val newList = mutableListOf<Challenge>()
-                        completedChallenges.forEach { newList.add(it) }
-                        user?.currentChallenge?.let { newList.add(it) }
-                        updateUiState { copy(challengeIsActive = false) }
-                        user?.copy(
-                            currentChallenge = Challenge(null, null, null, null),
-                            completedChallenges = newList
-                        )?.let {
-                            databaseRepository.updateUser(
-                                user = it
-                            )
-                        }
-                        val firebaseUser = firebaseDatabaseRepository.getUserInfo()
-                        firebaseUser?.let {
-                            Log.e("FIREBASE_UPDATE_USER", "UPDATE FROM check")
+                    val yesterdayRecords = databaseRepository.getRecordsForDay(today.minusDays(1))
+                    val dayBeforeYesterdayRecords = databaseRepository.getRecordsForDay(today.minusDays(2))
 
-                            firebaseDatabaseRepository.updateUser(
-                                it.copy(
-                                    currentChallenge = Challenge(null, null, null, null),
-                                    completedChallenges = newList
-                                )
-                            )
-                        }
-
+                    if (yesterdayRecords.size < 3 && dayBeforeYesterdayRecords.size < 3 &&daysDifference>=2) {
+                        stopChallenge()
+                        return@launch
                     }
+                    for (i in 0..ChronoUnit.DAYS.between(challengeStart.toLocalDate(), today.toLocalDate())) {
+                        val day = today.minusDays(i.toLong())
+                        if (databaseRepository.getRecordsForDay(day).size >= 3) {
+                            validDaysCount++
+                        }
+                    }
+
                     updateUiState {
                         copy(
-                            daysOfChallenge = daysDifference,
-                            challengeTargetDays = currentChallenge.durationDays ?: 0
+                            daysOfChallenge = validDaysCount,
+                            challengeTargetDays = currentChallenge.durationDays ?: 0,
+                            challengeIsActive = true
                         )
                     }
+
+                    if (validDaysCount >= currentChallenge.durationDays!!) {
+                        completeChallenge()
+                    }
+
+                        Log.e("CHECK_CHALLENGE2", "daysOfChallenge: ${state.value.daysOfChallenge}")
+
                 }
             } else {
                 updateUiState {
@@ -441,7 +435,7 @@ class HomeScreenViewModel @Inject constructor(
                         daysOfChallenge = 0,
                         challengeTargetDays = 0,
                         challengeIsActive = false,
-                        )
+                    )
                 }
                 val user = databaseRepository.getUser()
                 user?.copy(
@@ -460,8 +454,47 @@ class HomeScreenViewModel @Inject constructor(
                     )
                 }
             }
-        }
+            Log.e("CHECK_CHALLENGE3", "daysOfChallenge: ${state.value.daysOfChallenge}")
 
+        }
+    }
+
+    private suspend fun completeChallenge() {
+        val dialogShowed =
+            sharedPreferencesRepository.getChallengeFinishedDialogShowed()
+        val user = databaseRepository.getUser()
+        val completedChallenges = user?.completedChallenges ?: emptyList()
+        val newList = mutableListOf<Challenge>()
+        completedChallenges.forEach { newList.add(it) }
+        user?.currentChallenge?.let { newList.add(it.copy(finishDateTime = today.format(dateTimeFormatter))) }
+        updateUiState {
+            copy(
+                challengeIsActive = false,
+                showChallengeFinishedDialog = !dialogShowed,
+                finishedChallengeReward = user?.currentChallenge?.rewardProDays
+                    ?: 0,
+                finishedChallengeDuration = user?.currentChallenge?.durationDays
+                    ?: 0
+            )
+        }
+        user?.copy(
+            currentChallenge = Challenge(null, null, null, null),
+            completedChallenges = newList
+        )?.let {
+            databaseRepository.updateUser(
+                user = it
+            )
+        }
+        val firebaseUser = firebaseDatabaseRepository.getUserInfo()
+        firebaseUser?.let {
+
+            firebaseDatabaseRepository.updateUser(
+                it.copy(
+                    currentChallenge = Challenge(null, null, null, null),
+                    completedChallenges = newList
+                )
+            )
+        }
     }
 
     private val dateTimeFormatter: DateTimeFormatter =
@@ -637,8 +670,8 @@ class HomeScreenViewModel @Inject constructor(
             try {
                 val user = userDeferred.await()
                 val allRecords = recordsDeferred.await()
-                if(user!=null&&user.waterMeasure == WaterMeasure.OUNCES.name){
-                    withContext(Dispatchers.IO){
+                if (user != null && user.waterMeasure == WaterMeasure.OUNCES.name) {
+                    withContext(Dispatchers.IO) {
                         updateUiState {
                             copy(waterMeasureName = WaterMeasure.OUNCES.name)
                         }
@@ -971,8 +1004,7 @@ class HomeScreenViewModel @Inject constructor(
 
                 val defaultVolume = sharedPreferencesRepository.getDefaultWaterVolume()
                 if (defaultVolume == 0)
-                    updateUiState { copy(defaultIntakeVolume = if(userWaterMeasure == WaterMeasure.LITERS.name) 150 else 5) }
-
+                    updateUiState { copy(defaultIntakeVolume = if (userWaterMeasure == WaterMeasure.LITERS.name) 150 else 5) }
                 else
                     updateUiState { copy(defaultIntakeVolume = defaultVolume) }
             }
@@ -1053,6 +1085,7 @@ class HomeScreenViewModel @Inject constructor(
                 }
                 updateUiState { copy(afterThreeIntakesAdShown = false, intakeAfterAd = 0) }
             }
+            checkChallenge()
         }
     }
 
@@ -1122,25 +1155,26 @@ class HomeScreenViewModel @Inject constructor(
 
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
-            if(user!=null){
+            if (user != null) {
                 firebaseDatabaseRepository.saveUserInfo(user)
-            }
-            else{
-                databaseRepository.addUser( User(
-                    id = "1",
-                    username = "",
-                    photoUrl = "",
-                    dailyGoal = 0,
-                    email = userEmail ?: "",
-                    age = 0,
-                    weight = 0,
-                    userType = UserType.AUTHORIZED,
-                    subscriptionType = SubscriptionType.FREE,
-                    accountCreatedDateTime = accountCreatedDateTime ?: "",
-                    accountUpdatedDateTime = "",
-                    currentChallenge = Challenge(null, null, null, null),
-                    completedChallenges = listOf()
-                ))
+            } else {
+                databaseRepository.addUser(
+                    User(
+                        id = "1",
+                        username = "",
+                        photoUrl = "",
+                        dailyGoal = 0,
+                        email = userEmail ?: "",
+                        age = 0,
+                        weight = 0,
+                        userType = UserType.AUTHORIZED,
+                        subscriptionType = SubscriptionType.FREE,
+                        accountCreatedDateTime = accountCreatedDateTime ?: "",
+                        accountUpdatedDateTime = "",
+                        currentChallenge = Challenge(null, null, null, null),
+                        completedChallenges = listOf()
+                    )
+                )
             }
 
             //emitSideEffect(ProfileScreenContract.Effect.GoToRegistration)

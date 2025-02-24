@@ -150,6 +150,78 @@ fun AboutAppScreen(
                 )
             }
         }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(
+                    colorResource(R.color.ThemeRelatedMain)
+                )
+                .clickable {
+                    val intent = Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse(context.getString(R.string.privacy_policy_url))
+                    )
+                    context.startActivity(intent)
+                }
+                .padding(16.dp), verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_contact_email),
+                modifier = Modifier.size(36.dp),
+                contentDescription = null,
+                tint = Color.Unspecified
+            )
+            Spacer(Modifier.width(12.dp))
+                Text(
+                    text = stringResource(R.string.privacy_policy),
+                    style = TextStyle(
+                        fontSize = 14.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(800),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                    )
+                )
+
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(
+                    colorResource(R.color.ThemeRelatedMain)
+                )
+                .clickable {
+                    val intent = Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse(context.getString(R.string.terms_of_use_url))
+                    )
+                    context.startActivity(intent)
+                }
+                .padding(16.dp), verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_contact_email),
+                modifier = Modifier.size(36.dp),
+                contentDescription = null,
+                tint = Color.Unspecified
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = stringResource(R.string.terms_of_use),
+                style = TextStyle(
+                    fontSize = 14.sp,
+                    lineHeight = 24.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(800),
+                    color = colorResource(R.color.ThemeRelatedContent),
+                )
+            )
+
+        }
         Spacer(Modifier.weight(1f))
         Text(
             text = stringResource(R.string.app_version),

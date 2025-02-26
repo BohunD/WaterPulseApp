@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.registration.enterWeight.viewmodel
 
+import com.waterpulse.app.domain.models.WeightMeasure
 import javax.annotation.concurrent.Immutable
 
 interface EnterWeightContract {
@@ -9,6 +10,7 @@ interface EnterWeightContract {
         val buttonEnabled: Boolean = true,
         var showDialog: Boolean = false,
         val weightUnit: String = "kg",
+        val weightMeasureName : String = WeightMeasure.KILOGRAMS.name,
         val weightMinValue: Int = 30,
         val weightMaxValue: Int = 255,
     )

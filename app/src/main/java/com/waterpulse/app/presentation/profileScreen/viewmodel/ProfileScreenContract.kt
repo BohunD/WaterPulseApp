@@ -23,7 +23,10 @@ interface ProfileScreenContract {
         val showLogoutDialog: Boolean = false,
         val showRateUsDialog: Boolean = false,
         val showEmailSender: Boolean = false,
-        val waterMeasureName: String = WaterMeasure.LITERS.name
+        val waterMeasureName: String = WaterMeasure.LITERS.name,
+        val waterUnit: String = "mL",
+        val weightUnit: String = "Kg",
+        val timeUnit: String = "24h",
     )
 
     sealed interface Event{

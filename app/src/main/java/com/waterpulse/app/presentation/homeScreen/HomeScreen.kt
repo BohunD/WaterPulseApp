@@ -113,6 +113,7 @@ import com.waterpulse.app.presentation.homeScreen.views.UnlockTipDialog
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.views.LoginBottomSheet
 import com.waterpulse.app.presentation.util.ShareView
+import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
@@ -134,7 +135,7 @@ fun HomeScreen(
     onReminderScreen: () -> Unit,
     onGetPro: () -> Unit,
     onTips: (TipInfo) -> Unit,
-    onHydrationTrack: ()->Unit
+    onHydrationTrack: () -> Unit,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val viewModel: HomeScreenViewModel = hiltViewModel()
@@ -269,7 +270,12 @@ fun HomeScreen(
 
 
         Spacer(Modifier.height(25.dp))
-        TodayIntakeCircle(state.currentIntake, state.goalIntake, state.animationPercentage, state.waterMeasureName)
+        TodayIntakeCircle(
+            state.currentIntake,
+            state.goalIntake,
+            state.animationPercentage,
+            state.waterMeasureName
+        )
         Spacer(modifier = Modifier.height(20.dp))
         IntakeCarousel(state.waterMeasureName, state.defaultIntakeVolume) {
             event(Event.LockDefaultWaterIntake(it))
@@ -286,7 +292,7 @@ fun HomeScreen(
             onBackBtnClicked = { event(Event.ClickBack) },
             onPlusBtnClicked = { event(Event.AddWaterIntake) },
             onChallengeButtonClicked = {
-                if(state.challengeIsActive)
+                if (state.challengeIsActive)
                     onHydrationTrack()
                 else
                     event(Event.ChangeChallengeDialogVisibility(true))
@@ -410,11 +416,11 @@ fun HomeScreen(
         LoadingAnimation()
     }
 
-    if(state.showChallengeFinishedDialog){
+    if (state.showChallengeFinishedDialog) {
         ChallengeFinishedDialog(
             challengeDuration = state.finishedChallengeDuration,
             challengeReward = state.finishedChallengeReward,
-            onDismiss = {event(Event.ChangeChallengeFinishedDialogVisibility(false))}) {
+            onDismiss = { event(Event.ChangeChallengeFinishedDialogVisibility(false)) }) {
             event(Event.ChangeChallengeFinishedDialogVisibility(false))
         }
     }
@@ -483,15 +489,15 @@ fun HomeScreen(
     }
     if (state.showChallengeDialog && !state.challengeIsActive) {
         HydrationChallengeDialog(
-            selectedChallengeDuration = state.selectedChallenge?.durationDays?: 3,
+            selectedChallengeDuration = state.selectedChallenge?.durationDays ?: 3,
             onStart = { event(Event.StartChallenge) },
             onDismiss = { event(Event.ChangeChallengeDialogVisibility(false)) },
-            onSelectChallenge = { challengeDuration->
-                val rewardDays = when(challengeDuration){
-                    3-> 3
-                    7-> 14
-                    30-> 90
-                    else-> 0
+            onSelectChallenge = { challengeDuration ->
+                val rewardDays = when (challengeDuration) {
+                    3 -> 3
+                    7 -> 14
+                    30 -> 90
+                    else -> 0
                 }
                 val dateTimeFormatter: DateTimeFormatter =
                     DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
@@ -499,7 +505,8 @@ fun HomeScreen(
                     startDateTime = LocalDateTime.now().format(dateTimeFormatter),
                     durationDays = challengeDuration,
                     rewardProDays = rewardDays,
-                    finishDateTime = LocalDateTime.now().plusDays(challengeDuration.toLong()).format(dateTimeFormatter)
+                    finishDateTime = LocalDateTime.now().plusDays(challengeDuration.toLong())
+                        .format(dateTimeFormatter)
                 )
                 event(Event.SelectChallenge(challenge))
             }
@@ -765,13 +772,18 @@ private fun BottomSheetContent(
                     isRewardedAdLoaded = isRewardedAdLoaded,
                     isProUser = state.isProUser,
                     headerText = headerText,
-                    averageVolume = if(state.waterMeasureName == WaterMeasure.LITERS.name) formatToShortNumber( state.averageWeekVolume, 2) else state.averageWeekVolume.toFloat(),
+                    averageVolume = if (state.waterMeasureName == WaterMeasure.LITERS.name) formatToShortNumber(
+                        state.averageWeekVolume,
+                        2
+                    ) else formatToShortNumber(
+                        UnitConverter.litersToOunces(state.averageWeekVolume.toFloat()).toInt(), 2
+                    ),
                     statistics = state.weekStatisticsList.map {
                         Pair(
                             it.first,
-                            if(state.waterMeasureName == WaterMeasure.LITERS.name) {
+                            if (state.waterMeasureName == WaterMeasure.LITERS.name) {
                                 formatToShortNumber(it.second, 1)
-                            }else{
+                            } else {
                                 it.second.toFloat()
                             }
                         )

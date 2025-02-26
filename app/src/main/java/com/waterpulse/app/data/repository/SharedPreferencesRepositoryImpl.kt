@@ -39,7 +39,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
     }
 
     override fun getDefaultWaterVolume(): Int {
-        val volume = sharedPreferences.getInt(DEFAULT_WATER_VOLUME_KEY, 0)
+        val volume = sharedPreferences.getInt(DEFAULT_WATER_VOLUME_KEY, 150)
         Log.d("GET_DEFAULT", volume.toString())
         return volume
     }

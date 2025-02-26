@@ -9,9 +9,11 @@ import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.AppTheme
 import com.waterpulse.app.domain.models.Challenge
 import com.waterpulse.app.domain.models.SubscriptionType
+import com.waterpulse.app.domain.models.TimeFormat
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.UserType
 import com.waterpulse.app.domain.models.WaterMeasure
+import com.waterpulse.app.domain.models.WeightMeasure
 import com.waterpulse.app.domain.repository.AuthenticationRepository
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
@@ -221,7 +223,6 @@ class ProfileScreenViewModel @Inject constructor(
                  AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM -> AppTheme.AUTO
                 else -> {AppTheme.AUTO}
             }
-            withContext(Dispatchers.IO) {
                 updateUiState {
                     copy(
                         loggedIn = userInfo?.userType == UserType.AUTHORIZED,
@@ -229,9 +230,11 @@ class ProfileScreenViewModel @Inject constructor(
                         currentTheme = themeMode,
                         currentAppSettings = appSettings ,
                         notificationsEnabled = appSettings?.notificationsEnabled ?: true,
-                        waterMeasureName = userInfo?.waterMeasure?: WaterMeasure.LITERS.name
+                        waterMeasureName = userInfo?.waterMeasure?: WaterMeasure.LITERS.name,
+                        waterUnit = if(userInfo?.waterMeasure == WaterMeasure.OUNCES.name)"Oz" else "mL",
+                        weightUnit = if(userInfo?.weightMeasure == WeightMeasure.POUNDS.name) "lbs" else "Kg",
+                        timeUnit = if(userInfo?.timeFormat == TimeFormat.TWELVE.name) "12h" else "24h"
                     )
-                }
             }
 
         }

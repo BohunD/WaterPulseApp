@@ -24,7 +24,6 @@ private const val WEIGHT_MAX_LENGTH = 3
 @HiltViewModel
 class EnterWeightViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
-    private val sharedPreferencesRepository: SharedPreferencesRepository
 ) : ViewModel(),
     UnidirectionalViewModel<EnterWeightContract.State, EnterWeightContract.Event, EnterWeightContract.Effect> by mvi(
         EnterWeightContract.State(),
@@ -56,6 +55,7 @@ class EnterWeightViewModel @Inject constructor(
 
         viewModelScope.launch(Dispatchers.IO) {
             val weightMeasure = WeightMeasure.valueOf(databaseRepository.getUser()?.weightMeasure?:WeightMeasure.KILOGRAMS.name)
+            updateUiState { copy(weightMeasureName = weightMeasure.name) }
             var weightMinValue= WEIGHT_MIN_VALUE_KG
             var weightMaxValue= WEIGHT_MAX_VALUE_KG
             if(weightMeasure==WeightMeasure.POUNDS ) {
@@ -77,7 +77,12 @@ class EnterWeightViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
             user?.let {
-                databaseRepository.addUser(user.copy(weight = state.value.currentWeight.toInt()))
+                val weight = if(state.value.weightMeasureName == WeightMeasure.KILOGRAMS.name){
+                    state.value.currentWeight.toInt()
+                }else{
+                    UnitConverter.poundsToKg(state.value.currentWeight.toInt())
+                }
+                databaseRepository.addUser(user.copy(weight = weight))
             }
         }
     }

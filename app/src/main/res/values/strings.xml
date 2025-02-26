@@ -335,5 +335,7 @@
     <string name="enjoy_enhanced_tracking_exclusive_insights_and_more_motivation_to_stay_hydrated_keep_going">Enjoy enhanced tracking, exclusive insights, and more motivation to stay hydrated. Keep going!</string>
     <string name="claim_reward">Claim Reward</string>
     <string name="_days_free_pro">%1$s days Free Pro</string>
+    <string name="units">Units</string>
+    <string name="please_select_metrics">Please select metrics</string>
 
 </resources>

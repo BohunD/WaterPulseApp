@@ -1000,11 +1000,9 @@ class HomeScreenViewModel @Inject constructor(
     private fun updateDefaultIntake() {
         try {
             viewModelScope.launch {
-                val userWaterMeasure = databaseRepository.getUser()?.waterMeasure
-
                 val defaultVolume = sharedPreferencesRepository.getDefaultWaterVolume()
                 if (defaultVolume == 0)
-                    updateUiState { copy(defaultIntakeVolume = if (userWaterMeasure == WaterMeasure.LITERS.name) 150 else 5) }
+                    updateUiState { copy(defaultIntakeVolume =  150 ) }
                 else
                     updateUiState { copy(defaultIntakeVolume = defaultVolume) }
             }

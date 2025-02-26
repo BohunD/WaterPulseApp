@@ -24,12 +24,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.WaterMeasure
+import com.waterpulse.app.presentation.util.UnitConverter
 import kotlinx.coroutines.launch
 @Composable
 fun IntakeCarousel(waterMeasureName: String, defaultIntake: Int, onSelectIntake: (Int) -> Unit) {
-    val intakeValues =
-        if (waterMeasureName == WaterMeasure.LITERS.name) listOf(150, 250, 350, 500) else
-            listOf(5, 10, 12, 15)
+    val intakeValues = listOf(150, 250, 350, 500)
     val defaultPage = intakeValues.indexOf(defaultIntake).coerceAtLeast(0)
 
     val pagerState = rememberPagerState(
@@ -53,6 +52,7 @@ fun IntakeCarousel(waterMeasureName: String, defaultIntake: Int, onSelectIntake:
 
     LaunchedEffect(pagerState.currentPage) {
         if (userInteracted.value) {
+            Log.e("SELECT_INTAKE", intakeValues[pagerState.currentPage].toString())
             onSelectIntake(intakeValues[pagerState.currentPage])
         }
     }
@@ -72,7 +72,7 @@ fun IntakeCarousel(waterMeasureName: String, defaultIntake: Int, onSelectIntake:
         Text(
             text = stringResource(
                 if (waterMeasureName == WaterMeasure.LITERS.name) R.string.value_ml_lower else R.string.value_oz_lower,
-                intakeValues[page].toString()
+                if (waterMeasureName == WaterMeasure.LITERS.name) intakeValues[page].toString() else UnitConverter.millilitersToOunces(intakeValues[page])
             ),
             fontSize = fontSize,
             fontFamily = FontFamily(font),

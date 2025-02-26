@@ -39,6 +39,7 @@ import com.waterpulse.app.presentation.common.CustomSwitchButton
 import com.waterpulse.app.presentation.common.formatNumberWithSpaces
 import com.waterpulse.app.presentation.profileScreen.ProfileButton
 import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenContract
+import com.waterpulse.app.presentation.util.UnitConverter
 import java.util.Locale
 
 @Composable
@@ -46,6 +47,7 @@ internal fun AppSettingsColumn(
     state: ProfileScreenContract.State,
     event: (ProfileScreenContract.Event) -> Unit,
     onSetupDailyGoal: () -> Unit,
+    onUnits: () -> Unit,
 ) {
     val context = LocalContext.current
     var showPermissionDialog by remember { mutableStateOf(false) }
@@ -75,8 +77,11 @@ internal fun AppSettingsColumn(
             leftIconSize = 36.dp,
             text = stringResource(R.string.daily_goal),
             rightText = stringResource(
-                if(state.waterMeasureName == WaterMeasure.LITERS.name) R.string.value_ml else R.string.value_oz,
-                formatNumberWithSpaces(state.user?.dailyGoal.toString())
+                if (state.waterMeasureName == WaterMeasure.LITERS.name) R.string.value_ml else R.string.value_oz,
+                if (state.waterMeasureName == WaterMeasure.LITERS.name) formatNumberWithSpaces(state.user?.dailyGoal.toString())
+                else formatNumberWithSpaces(
+                    UnitConverter.millilitersToOunces(state.user?.dailyGoal ?: 0).toString()
+                )
             ),
             rightIconTintId = R.color.ThemeRelatedTertiary,
 
@@ -113,7 +118,11 @@ internal fun AppSettingsColumn(
 
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                             val permission = Manifest.permission.POST_NOTIFICATIONS
-                            if (ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
+                            if (ContextCompat.checkSelfPermission(
+                                    context,
+                                    permission
+                                ) == PackageManager.PERMISSION_GRANTED
+                            ) {
                                 event(ProfileScreenContract.Event.EnableNotifications(true))
                             } else {
                                 requestPermissionLauncher.launch(permission)
@@ -145,6 +154,25 @@ internal fun AppSettingsColumn(
             rightIconTintId = R.color.ThemeRelatedTertiary,
         ) {
             event(ProfileScreenContract.Event.ChangeAppThemeDialogVisibility(true))
+        }
+        HorizontalDivider(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .fillMaxWidth(),
+            color = colorResource(R.color.ThemeRelatedLines),
+            thickness = 1.5.dp
+        )
+        ProfileButton(
+            containerColorId = R.color.ThemeRelatedMain,
+            textColorId = R.color.ThemeRelatedContent,
+            leftIconId = R.drawable.ic_units,
+            leftIconSize = 36.dp,
+            text = stringResource(R.string.units),
+            rightText = "${state.waterUnit}, ${state.weightUnit}, ${state.timeUnit}",
+            showRightIcon = true,
+            rightIconTintId = R.color.ThemeRelatedTertiary,
+        ) {
+            onUnits()
         }
     }
     if (state.showAppThemeDialog) {

@@ -23,9 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.paint
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.WaterMeasure
+import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 
 @Composable
@@ -75,11 +74,11 @@ fun TotalDrankSection(
                     contentScale = ContentScale.FillBounds
                 )
         ) {
+            val totalDrankText = if(waterMeasureName == WaterMeasure.LITERS.name)
+                stringResource(R.string.value_ml, volume)
+            else stringResource(R.string.value_oz, UnitConverter.millilitersToOunces(volume))
             Text(
-                text = stringResource(
-                    if (waterMeasureName == WaterMeasure.LITERS.name) R.string.value_ml else R.string.value_oz,
-                    volume
-                ),
+                totalDrankText,
                 modifier = Modifier.padding(25.dp),
                 style = TextStyle(
                     fontSize = 40.93.sp,

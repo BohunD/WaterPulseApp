@@ -83,8 +83,6 @@ fun ReminderScreen(
     val viewModel = hiltViewModel<ReminderViewModel>()
     val (state, event) = use(viewModel)
     val context = LocalContext.current
-
-
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
     var permissionRequested by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {

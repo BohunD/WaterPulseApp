@@ -35,10 +35,10 @@ object Constants {
 
     fun getTimeFormatMap(context: Context): Map<TimeFormat, Pair<String, String>> {
         return mapOf(
-            TimeFormat.TWENTY_FOUR to Pair(context.getString(R.string._12h),
+            TimeFormat.TWELVE to Pair(context.getString(R.string._12h),
                 context.getString(R.string._11_12_pm))
             ,
-            TimeFormat.TWELVE to Pair(context.getString(R.string._24h), "23:12"),
+            TimeFormat.TWENTY_FOUR to Pair(context.getString(R.string._24h), "23:12"),
 
             )
     }

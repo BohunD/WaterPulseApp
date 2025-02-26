@@ -19,7 +19,7 @@ interface HomeScreenContract {
         val currentIntake: String = "",
         val goalIntake: String = "",
         val animationPercentage: Float = 0f,
-        val defaultIntakeVolume: Int = 0,
+        val defaultIntakeVolume: Int = 150,
         val backButtonLocked: Boolean = true,
         val currentSessionSavedIntakes: MutableList<Int> = mutableListOf(),
         val todayIntakesList: List<Record> = mutableListOf(),

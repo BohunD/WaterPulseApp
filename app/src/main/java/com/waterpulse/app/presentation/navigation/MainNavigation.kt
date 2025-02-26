@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.rememberNavController
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.aboutApp.aboutAppScreen
 import com.waterpulse.app.presentation.aboutApp.navigateToAboutAppScreen
@@ -131,7 +132,8 @@ fun MainNavigation(
             onAboutApp = { navController.navigateToAboutAppScreen() },
             onHistoryReminders = { navController.navigateToHistoryReminders() },
             onTips = { navController.navigateToTipsScreen(it) },
-            onHydrationTrack = { navController.navigateToHydrationTrackScreen() }
+            onHydrationTrack = { navController.navigateToHydrationTrackScreen() },
+            onUnits = {navController.navigateToSelectMetricsScreen()}
         )
         aboutAppScreen { navController.popBackStack() }
         profileSettingsScreen(onBackButton = {
@@ -180,6 +182,15 @@ fun MainNavigation(
             onBack = { navController.popBackStack() },
             onGetStarted = { navController.navigateToLogin() }
         )
-        selectMetricsScreen { navController.navigateToEnterName() }
+        selectMetricsScreen {
+            val previousDestination = navController.previousBackStackEntry?.destination?.route
+            Log.e("PREVIOUS_BACK_STACK",navController.currentDestination.toString())
+            Log.e("PREVIOUS_BACK_STACK2",NAVIGATION_BAR_ROUTE)
+            if(previousDestination == NAVIGATION_BAR_ROUTE)
+                navController.popBackStack()
+            else
+                navController.navigateToEnterName()
+
+        }
     }
 }

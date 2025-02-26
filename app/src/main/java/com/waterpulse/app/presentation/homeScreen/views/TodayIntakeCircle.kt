@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.common.WavesBox
+import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.presentation.util.gradientBackground
 
 @Composable
@@ -98,7 +99,7 @@ private fun TodayIntakeCircleContent(
     dayGoalIntake: String,
     percentage: Float,
     waterMeasureName: String,
-    ) {
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -128,8 +129,16 @@ private fun TodayIntakeCircleContent(
                 )
             )
             Spacer(modifier = Modifier.height(4.dp))
+            val currentVolumeText =
+                if (waterMeasureName == WaterMeasure.LITERS.name) "$currentIntake " + stringResource(
+                    R.string.ml
+                ) else{
+                    val intakeInt = try{currentIntake.replace(" ","").toInt()} catch (e:Exception){0}
+                    UnitConverter.millilitersToOunces(intakeInt)
+                        .toString() + " " + stringResource(R.string.oz)
+                }
             Text(
-                text = currentIntake + " " + stringResource(if(waterMeasureName == WaterMeasure.LITERS.name) R.string.ml else R.string.oz),
+                text = currentVolumeText,
                 style = TextStyle(
                     fontSize = 40.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -139,8 +148,16 @@ private fun TodayIntakeCircleContent(
                 )
             )
             Spacer(modifier = Modifier.height(4.dp))
+            val targetVolumeText =
+                if (waterMeasureName == WaterMeasure.LITERS.name) "$dayGoalIntake " + stringResource(
+                    R.string.ml
+                ) else{
+                    val intakeInt = try{dayGoalIntake.replace(" ","").toInt()} catch (e:Exception){0}
+                    UnitConverter.millilitersToOunces(intakeInt)
+                        .toString() + " " + stringResource(R.string.oz)
+                }
             Text(
-                text = stringResource(R.string.slash) + dayGoalIntake + " " + stringResource(if(waterMeasureName == WaterMeasure.LITERS.name) R.string.ml else R.string.oz),
+                text = stringResource(R.string.slash) + targetVolumeText,
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),

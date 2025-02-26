@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.WaterMeasure
+import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.presentation.util.gradientBackground
 
 
@@ -176,7 +177,7 @@ fun TotalDrankView(
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
-                    text = "$volume ",
+                    text = if(waterMeasureName == WaterMeasure.LITERS.name) "$volume " else "${UnitConverter.millilitersToOunces(volume)} ",
                     style = TextStyle(
                         fontSize = 40.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),

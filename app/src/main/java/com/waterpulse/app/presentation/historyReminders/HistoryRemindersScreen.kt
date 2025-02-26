@@ -34,6 +34,7 @@ import com.waterpulse.app.presentation.homeScreen.views.DashedVerticalLine
 import com.waterpulse.app.presentation.homeScreen.views.HistoryReminderRow
 import com.waterpulse.app.presentation.homeScreen.views.formatTo12HourTime
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
+import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.ui.mvi.use
 
 @Composable
@@ -82,10 +83,14 @@ fun HistoryRemindersScreen(
                     .padding(start = 12.dp, top = 4.dp, bottom = 4.dp)
                     .height(14.dp)
             )
+            val historyText = if (state.waterMeasureName == WaterMeasure.LITERS.name)
+                "+ " + record.volume.toString() + " " + stringResource(R.string.ml)
+            else "+ " + UnitConverter.millilitersToOunces(record.volume).toString() + " " + stringResource(R.string.oz)
+
             HistoryReminderRow(
                 modifier = Modifier,
                 iconId = R.drawable.ic_drop,
-                text = "+ " + "${record.volume}" + " " + stringResource(if (state.waterMeasureName == WaterMeasure.LITERS.name) R.string.ml else R.string.oz),
+                text = historyText,
                 time = formatTo12HourTime(record.dateTime)
             ) {
                 event(HistoryRemindersContract.Event.ShowRecordOptions(record))

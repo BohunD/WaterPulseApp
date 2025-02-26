@@ -1,7 +1,5 @@
 package com.waterpulse.app.presentation.selectMetrics
 
-import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,11 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,7 +32,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -51,28 +46,18 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
-import com.waterpulse.app.auth.FacebookAuthHelper
-import com.waterpulse.app.auth.GoogleAuthHelper
 import com.waterpulse.app.domain.models.TimeFormat
 import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.domain.models.WeightMeasure
-import com.waterpulse.app.presentation.common.EditMessageDialog
-import com.waterpulse.app.presentation.common.LoadingAnimation
 import com.waterpulse.app.presentation.common.RoundedButton
-import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.waterpulse.app.presentation.login.lightGradientBackground
-import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsContract
-import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsContract.Event
-import com.waterpulse.app.presentation.profileSettings.viewmodel.ProfileSettingsViewModel
-import com.waterpulse.app.presentation.profileSettings.views.DeleteAccountDialog
-import com.waterpulse.app.presentation.profileSettings.views.StartFromBeginningDialog
 import com.waterpulse.app.presentation.selectMetrics.viewmodel.SelectMetricsContract
 import com.waterpulse.app.presentation.selectMetrics.viewmodel.SelectMetricsViewModel
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
 
 @Composable
-fun SelectMetricsScreen(onNext: () -> Unit) {
+fun SelectMetricsScreen(routeFrom: String, onNext: () -> Unit) {
     val context = LocalContext.current
     val waterMetricsMap = Constants.getWaterMetricsMap(context)
     val weightMetricsMap = Constants.getWeightMetricsMap(context)
@@ -131,7 +116,7 @@ fun SelectMetricsScreen(onNext: () -> Unit) {
             )
             Spacer(Modifier.height(5.dp))
             Text(
-                text = "Please select metrics",
+                text = stringResource(R.string.please_select_metrics),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -411,5 +396,5 @@ private fun MetricsSwitch(
 @Preview
 @Composable
 private fun SelectMetricsPreview() {
-    SelectMetricsScreen { }
+    SelectMetricsScreen("") { }
 }

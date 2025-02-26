@@ -49,6 +49,7 @@ import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.homeScreen.formatToShortNumber
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
+import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 import kotlinx.coroutines.launch
@@ -274,7 +275,7 @@ fun WeeklyBarChart(waterMeasureName: String, statistics: List<Pair<String, Float
                         )
                 ) {
                     Text(
-                        text = if(waterMeasureName == WaterMeasure.LITERS.name) "${value.second}l" else "${value.second.toInt()} Oz" ,
+                        text = if(waterMeasureName == WaterMeasure.LITERS.name) "${value.second}l" else "${UnitConverter.millilitersToOunces(value.second.toInt())} Oz" ,
                         modifier = Modifier
                             .align(Alignment.TopCenter)
                             .padding(top = 4.dp),

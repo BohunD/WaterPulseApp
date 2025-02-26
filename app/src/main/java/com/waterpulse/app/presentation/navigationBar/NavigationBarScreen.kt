@@ -96,6 +96,7 @@ fun NavigationBarScreen(
     onHistoryReminders: () -> Unit,
     onTips: (TipInfo) -> Unit,
     onHydrationTrack: ()->Unit,
+    onUnits: ()->Unit,
 ) {
     val bottomBarHeight = with(LocalDensity.current) {
         WindowInsetsCompat.toWindowInsetsCompat(
@@ -147,6 +148,7 @@ fun NavigationBarScreen(
                     navController.navigateToHomeScreen()
                     selectedTabIndex = 0
                 },
+                onUnits = onUnits
             )
         }
 

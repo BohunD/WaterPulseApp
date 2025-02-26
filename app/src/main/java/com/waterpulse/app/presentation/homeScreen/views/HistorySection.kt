@@ -40,6 +40,7 @@ import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract
+import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.presentation.util.gradientBackground
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -79,9 +80,13 @@ fun HistorySectionWithContent(
                             )
                             .height(14.dp),
                     )
+                    val historyText = if (state.waterMeasureName == WaterMeasure.LITERS.name)
+                        "+ " + record.volume.toString() + " " + stringResource(R.string.ml)
+                    else "+ " + UnitConverter.millilitersToOunces(record.volume).toString() + " " + stringResource(R.string.oz)
+
                     HistoryReminderRow(
                         iconId = R.drawable.ic_drop,
-                        text = "+ " + record.volume.toString() + " " + stringResource(if (state.waterMeasureName == WaterMeasure.LITERS.name) R.string.ml else R.string.oz),
+                        text = historyText,
                         time = formatTo12HourTime(record.dateTime)
                     ) {
                         onDotsClicked(record)

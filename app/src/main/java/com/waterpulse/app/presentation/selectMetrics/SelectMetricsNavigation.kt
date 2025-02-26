@@ -15,6 +15,6 @@ fun NavGraphBuilder.selectMetricsScreen(
     composable(
         route = SELECT_METRICS_SCREEN_ROUTE,
     ) {
-        SelectMetricsScreen(onNext)
+        SelectMetricsScreen("",onNext)
     }
 }

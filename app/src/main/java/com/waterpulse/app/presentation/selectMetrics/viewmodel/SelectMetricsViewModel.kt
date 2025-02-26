@@ -2,7 +2,10 @@ package com.waterpulse.app.presentation.selectMetrics.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.waterpulse.app.domain.models.TimeFormat
 import com.waterpulse.app.domain.models.User
+import com.waterpulse.app.domain.models.WaterMeasure
+import com.waterpulse.app.domain.models.WeightMeasure
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
@@ -47,6 +50,26 @@ class SelectMetricsViewModel @Inject constructor(
         }
     }
 
+    init {
+        getData()
+    }
+
+    private fun getData() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val user = databaseRepository.getUser()
+            if (user != null) {
+                val waterMeasure = user.waterMeasure
+                val weightMeasure = user.weightMeasure
+                val timeFormat = user.timeFormat
+                updateUiState{
+                    copy(selectedWaterMeasure = WaterMeasure.valueOf(waterMeasure),
+                        selectedWeightMeasure = WeightMeasure.valueOf(weightMeasure),
+                        selectedTimeFormat = TimeFormat.valueOf(timeFormat))
+                }
+            }
+        }
+    }
+
     private fun saveData() {
         /* sharedPreferencesRepository.saveTimeFormat(state.value.selectedTimeFormat)
          sharedPreferencesRepository.saveWaterMeasure(state.value.selectedWaterMeasure)
@@ -61,19 +84,25 @@ class SelectMetricsViewModel @Inject constructor(
                         timeFormat = state.value.selectedTimeFormat.name
                     )
                 )
-            }else{
+            } else {
                 databaseRepository.addUser(
-                    User(waterMeasure = state.value.selectedWaterMeasure.name,
+                    User(
+                        waterMeasure = state.value.selectedWaterMeasure.name,
                         weightMeasure = state.value.selectedWeightMeasure.name,
-                        timeFormat = state.value.selectedTimeFormat.name)
+                        timeFormat = state.value.selectedTimeFormat.name
+                    )
                 )
             }
-            if( firebaseDatabaseRepository.isUserLoggedIn()){
+            if (firebaseDatabaseRepository.isUserLoggedIn()) {
                 val firebaseUser = firebaseDatabaseRepository.getUserInfo()
-                if(firebaseUser!=null){
-                    firebaseDatabaseRepository.updateUser(firebaseUser.copy(waterMeasure = state.value.selectedWaterMeasure.name,
-                        weightMeasure = state.value.selectedWeightMeasure.name,
-                        timeFormat = state.value.selectedTimeFormat.name))
+                if (firebaseUser != null) {
+                    firebaseDatabaseRepository.updateUser(
+                        firebaseUser.copy(
+                            waterMeasure = state.value.selectedWaterMeasure.name,
+                            weightMeasure = state.value.selectedWeightMeasure.name,
+                            timeFormat = state.value.selectedTimeFormat.name
+                        )
+                    )
                 }
             }
             emitSideEffect(SelectMetricsContract.Effect.OpenNextScreen)

@@ -789,6 +789,7 @@ class HomeScreenViewModel @Inject constructor(
 
     private suspend fun getTipsInfo() {
         val tipsJson = remoteConfigRepository.fetchTipsJson()
+        Log.e("TIPS_JSON", tipsJson)
         if (tipsJson != sharedPreferencesRepository.getTipsJson() || databaseRepository.getAllTips()
                 .isEmpty()
         ) {
@@ -836,12 +837,15 @@ class HomeScreenViewModel @Inject constructor(
                 }
             }
         }
-        val tips = databaseRepository.getAllTips().sortedBy {
-            it.isViewed
-        }
-        Log.e("TIPS_LIST", tips.toString())
+        val updatedTips = databaseRepository.getAllTips()
+
+        val unlockedTips = updatedTips.filter { !it.isLocked }
+        val lockedTips = updatedTips.filter { it.isLocked }.take(2)
+        val finalTipsList = (unlockedTips + lockedTips).sortedBy { it.isViewed }
+
+        Log.e("TIPS_LIST", finalTipsList.toString())
         updateUiState {
-            copy(tipsList = tips)
+            copy(tipsList = finalTipsList)
         }
     }
 

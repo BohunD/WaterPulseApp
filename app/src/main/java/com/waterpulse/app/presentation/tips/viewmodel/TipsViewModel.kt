@@ -3,6 +3,7 @@ package com.waterpulse.app.presentation.tips.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
@@ -34,13 +35,16 @@ class TipsViewModel @Inject constructor(
     }
     private fun getInfoFromDb(){
         viewModelScope.launch(Dispatchers.IO) {
+            val user = databaseRepository.getUser()
+            val isProUser = user?.subscriptionType==SubscriptionType.PAID
+            updateUiState { copy(isProUser = isProUser) }
              state.value.currentTip?.let {
                  databaseRepository.updateTip(it.copy(isViewed = true))
                  val images = mutableListOf<String>()
                  for(i in 0..<it.images.size){
 
-                     if(i==1 && !state.value.adShowed) {
-                         images.add("AD")
+                     if(i==1 && !state.value.isProUser) {
+                         images.add(AD)
                          updateUiState { copy(adShowed = true) }
                      }
                      images.add(it.images[i])

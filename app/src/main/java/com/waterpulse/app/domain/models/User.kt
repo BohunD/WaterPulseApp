@@ -18,9 +18,9 @@ data class User(
     val accountUpdatedDateTime: String="",
     val currentChallenge: Challenge = Challenge(null, null, null, null),
     val completedChallenges: List<Challenge> = emptyList(),
-    val waterMeasure: String = "",
-    val weightMeasure: String = "",
-    val timeFormat: String = ""
+    val waterMeasure: String = WaterMeasure.LITERS.name,
+    val weightMeasure: String = WeightMeasure.KILOGRAMS.name,
+    val timeFormat: String = TimeFormat.TWENTY_FOUR.name
 )
 val gson = Gson()
 

@@ -73,6 +73,7 @@ import com.google.android.gms.ads.nativead.NativeAdView
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
+import com.waterpulse.app.presentation.tips.viewmodel.AD
 import com.waterpulse.app.presentation.tips.viewmodel.TipsContract
 import com.waterpulse.app.presentation.tips.viewmodel.TipsViewModel
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
@@ -87,7 +88,7 @@ import java.io.FileOutputStream
 import java.net.URL
 
 
-private const val AD = "AD"
+
 
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
@@ -184,7 +185,7 @@ fun TipsScreen(
                                 isPaused = false
 
                                 val pressDuration = System.currentTimeMillis() - pressStartTime
-                                if (pressDuration <= 100) {
+                                if (pressDuration <= 500) {
                                     if (offset.x < size.width / 5) {
                                         if (currentImageIndex > 0) {
                                             currentImageIndex--
@@ -236,6 +237,10 @@ fun TipsScreen(
                 Spacer(modifier = Modifier.height(10.dp))
                 Box(modifier = Modifier.weight(1f)) {
 
+                    LaunchedEffect(currentImageIndex) {
+                        if(currentImageIndex == 2 && !state.isProUser)
+                            mainActivityViewModel.loadNativeAd()
+                    }
                     AsyncImage(
                         model = if(state.tipImagesList[currentImageIndex] == AD) R.drawable.sponsored_tip else state.tipImagesList[currentImageIndex],
                         contentDescription = null,

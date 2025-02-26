@@ -4,6 +4,7 @@ package com.waterpulse.app.presentation.tips.viewmodel
 import com.waterpulse.app.domain.models.TipInfo
 import javax.annotation.concurrent.Immutable
 
+const val AD = "AD"
 
 interface TipsContract {
     @Immutable

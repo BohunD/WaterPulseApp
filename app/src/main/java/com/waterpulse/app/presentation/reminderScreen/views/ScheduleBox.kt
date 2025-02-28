@@ -120,7 +120,7 @@ fun ScheduleColumn(
                 fontSize = 18.sp,
                 lineHeight = 24.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                fontWeight = FontWeight(900),
+                fontWeight = FontWeight(1000),
                 color = headerTextColor,
             )
         )
@@ -224,8 +224,8 @@ private fun RowWithDropdownMenu(
                 text = headerText,
                 style = TextStyle(
                     fontSize = 16.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                    fontWeight = FontWeight(700),
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(800),
                     color = headerTextColor,
                 )
             )
@@ -312,7 +312,7 @@ private fun ScheduleDropdownMenu(
                 style = TextStyle(
                     fontSize = 16.sp,
                     lineHeight = 24.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                    fontFamily = FontFamily(Font(R.font.nunito)),
                     fontWeight = FontWeight(800),
                     color = textColor,
                 ),
@@ -359,7 +359,7 @@ private fun ScheduleDropdownMenu(
                             fontSize = 16.sp,
                             lineHeight = 24.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
-                            fontWeight = FontWeight(700),
+                            fontWeight = FontWeight(600),
                             color = textColor,
                         ),
                         modifier = Modifier

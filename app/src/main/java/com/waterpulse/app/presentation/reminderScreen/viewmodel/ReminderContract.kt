@@ -29,7 +29,8 @@ interface ReminderContract {
         val showDisableEnergySavingToggle: Boolean = false,
         val showDisableEnergySavingMessage: Boolean = false,
         val disableEnergySavingChecked: Boolean = false,
-
+        val showMuteNotificationsDialog: Boolean = false,
+        val muteDuration: String = ""
     )
 
     sealed interface Event {
@@ -48,7 +49,11 @@ interface ReminderContract {
         data class SetIsPlaying(val playing:Boolean): Event
         data class ChangeTurnOnNotificationsDialogVisibility(val visible:Boolean): Event
         data object SaveAndApply: Event
-
+        data class SetDisableEnergySavingChecked(val checked: Boolean): Event
+        data class SetIsEnergySavingModeActive(val active:Boolean): Event
+        data class ChangeMuteNotificationsDialogVisibility(val visible:Boolean): Event
+        data class MuteNotificationsFor(val hours: Long): Event
+        data object HideDisableEnergySavingMessage: Event
     }
 
     sealed interface Effect{

@@ -10,6 +10,7 @@ import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.TimeFormat
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.ReminderRepository
+import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
@@ -23,6 +24,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ReminderViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
+    private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val reminderRepository: ReminderRepository,
 ) : ViewModel(),
     UnidirectionalViewModel<ReminderContract.State, ReminderContract.Event, ReminderContract.Effect> by mvi(
@@ -31,7 +33,18 @@ class ReminderViewModel @Inject constructor(
 
     override fun event(event: ReminderContract.Event) = when (event) {
         is ReminderContract.Event.EnableNotifications -> {
-            enableNotifications(event.enabled)
+            if(!event.enabled && !state.value.showMuteNotificationsDialog)
+                updateUiState { copy(showMuteNotificationsDialog = true) }
+            else if(!event.enabled && state.value.showMuteNotificationsDialog){
+                enableNotifications(false)
+                sharedPreferencesRepository.saveMuteNotificationsDuration("")
+                updateUiState { copy(showMuteNotificationsDialog = false) }
+            }
+            else {
+                enableNotifications(event.enabled)
+                sharedPreferencesRepository.saveMuteNotificationsDuration("")
+            }
+            getData()
         }
 
         ReminderContract.Event.GetInfoFromDb -> {
@@ -95,8 +108,49 @@ class ReminderViewModel @Inject constructor(
         }
 
         ReminderContract.Event.SaveAndApply -> saveAndApply()
+        is ReminderContract.Event.SetDisableEnergySavingChecked -> {
+            updateUiState {
+                copy(disableEnergySavingChecked = event.checked)
+            }
+        }
+
+        is ReminderContract.Event.SetIsEnergySavingModeActive -> {
+            updateUiState {
+                copy(showDisableEnergySavingToggle = event.active&&notificationsEnabled&&muteDuration.isEmpty(), showDisableEnergySavingMessage =  event.active&&notificationsEnabled, disableEnergySavingChecked = !event.active)
+            }
+        }
+
+        is ReminderContract.Event.ChangeMuteNotificationsDialogVisibility -> {
+            updateUiState {
+                copy(showMuteNotificationsDialog = event.visible)
+            }
+        }
+
+        is ReminderContract.Event.MuteNotificationsFor -> {
+            muteFor(event.hours)
+        }
+
+        ReminderContract.Event.HideDisableEnergySavingMessage -> {
+            updateUiState { copy(showDisableEnergySavingMessage = false) }
+        }
     }
 
+    private fun muteFor(hours: Long){
+        viewModelScope.launch {
+            val selectedSound = state.value.selectedSound
+            val soundUri =
+                if (selectedSound?.uri != null && selectedSound.uri.isNotEmpty()) selectedSound.uri else if (selectedSound?.resId != null) selectedSound.resId.toString() else ""
+            sharedPreferencesRepository.saveMuteNotificationsDuration(hours.toString())
+            state.value.currentAppSettings?.let {
+                with(it){
+                    reminderRepository.rescheduleNotificationAfterHours(hours, notificationsStart, notificationsEnd, notificationsIntervalMillis, customNotificationMessage, soundUri)
+
+                }
+            }
+
+        }
+        getData()
+    }
     private fun getData() {
         viewModelScope.launch(Dispatchers.IO) {
             val appSettings = databaseRepository.getAppSettings()
@@ -121,6 +175,16 @@ class ReminderViewModel @Inject constructor(
 
             val isPro = user?.let {
                 it.subscriptionType == SubscriptionType.PAID
+            }
+            val muteDuration = sharedPreferencesRepository.getMuteNotificationsDuration()
+            val muteDurationFormatted = when(muteDuration){
+                "72" -> {
+                    "3 days"
+                }
+                ""-> ""
+                else -> {
+                    "$muteDuration hours"
+                }
             }
             withContext(Dispatchers.Main) {
                 updateUiState {
@@ -158,11 +222,17 @@ class ReminderViewModel @Inject constructor(
                             )
                         } ?: 3600000f,
                         selectedSound = selectedSound,
-                        timeFormat = TimeFormat.valueOf(
+                        timeFormat = try{TimeFormat.valueOf(
                             user?.timeFormat ?: TimeFormat.TWENTY_FOUR.name
-                        )
+                        )}catch (e:Exception){
+                            TimeFormat.TWENTY_FOUR
+                        },
+                        muteDuration = muteDurationFormatted
                     )
                 }
+            }
+            if(muteDuration.isNotEmpty()){
+                updateUiState { copy(showDisableEnergySavingToggle = false) }
             }
         }
     }

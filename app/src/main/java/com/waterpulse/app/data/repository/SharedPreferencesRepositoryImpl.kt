@@ -26,7 +26,8 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val TIPS_JSON_KEY = "tips_json"
         private const val WELCOME_PAGE_SHOWED_KEY = "welcome_page_showed"
         private const val ONBOARDING_ANSWERS_KEY = "onboarding_answers"
-        private val CHALLENGE_FINISHED_DIALOG_SHOWED_KEY = "challenge_finished_dialog_showed"
+        private const val CHALLENGE_FINISHED_DIALOG_SHOWED_KEY = "challenge_finished_dialog_showed"
+        private const val NOTIFICATIONS_MUTE_DURATION_KEY = "challenge_finished_dialog_showed"
 
 
         private const val APP_THEME_AUTO = -1
@@ -239,6 +240,19 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
             showed
         } catch (e: IllegalArgumentException) {
             false
+        }
+    }
+
+    override fun saveMuteNotificationsDuration(duration: String) {
+        sharedPreferences.edit().putString(NOTIFICATIONS_MUTE_DURATION_KEY, duration).apply()
+    }
+
+    override fun getMuteNotificationsDuration(): String {
+        val duration = sharedPreferences.getString(NOTIFICATIONS_MUTE_DURATION_KEY, "")
+        return try {
+            duration ?: ""
+        } catch (e: IllegalArgumentException) {
+            ""
         }
     }
 

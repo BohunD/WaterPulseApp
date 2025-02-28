@@ -337,5 +337,17 @@
     <string name="_days_free_pro">%1$s days Free Pro</string>
     <string name="units">Units</string>
     <string name="please_select_metrics">Please select metrics</string>
+    <string name="disable_energy_saving">Disable energy saving</string>
+    <string name="keeps_push_notifications_timely_by_disabling_energy_saving">Keeps push notifications timely by disabling energy saving</string>
+    <string name="never_miss_a_push_ensure_instant_notifications">Never miss a push. Ensure instant notifications!</string>
+    <string name="mute_notifications">Mute notifications</string>
+    <string name="notify_me">Notify Me</string>
+    <string name="for_hour">For hour</string>
+    <string name="for_8_hours">For 8 hours</string>
+    <string name="for_3_days">For 3 days</string>
+    <string name="mute_forever">Mute forever</string>
+    <string name="you_can_miss_important_messages">You can miss important messages</string>
+    <string name="muted_for">Muted for %1$s</string>
+    <string name="change_snooze_notifications_settings">Change snooze notifications settings</string>
 
 </resources>

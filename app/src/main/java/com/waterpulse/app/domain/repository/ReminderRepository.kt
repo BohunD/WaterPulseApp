@@ -11,4 +11,13 @@ interface ReminderRepository {
     )
 
     fun cancelNotifications()
+
+    fun rescheduleNotificationAfterHours(
+        hours: Long,
+        startTime: String,
+        endTime: String,
+        intervalMillis: Long,
+        customMessage: String,
+        soundUri: String,
+    )
 }

@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
@@ -17,21 +18,27 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -59,15 +67,18 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.presentation.common.CustomSwitchButton
 import com.waterpulse.app.presentation.common.EditMessageDialog
-import com.waterpulse.app.presentation.profileScreen.ProfileButton
 import com.waterpulse.app.presentation.reminderScreen.soundsScreen.playSystemSound
 import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderContract
 import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderViewModel
 import com.waterpulse.app.presentation.reminderScreen.views.MessageBox
+import com.waterpulse.app.presentation.reminderScreen.views.MuteNotificationsDialog
 import com.waterpulse.app.presentation.reminderScreen.views.NotificationSoundBox
 import com.waterpulse.app.presentation.reminderScreen.views.ScheduleColumn
 import com.waterpulse.app.presentation.reminderScreen.views.TurnOnNotificationsDialog
@@ -78,19 +89,22 @@ import com.waterpulse.app.ui.mvi.use
 @Composable
 fun ReminderScreen(
     onSounds: () -> Unit,
-    onJoinPro: () ->Unit
+    onJoinPro: () -> Unit,
 ) {
     val viewModel = hiltViewModel<ReminderViewModel>()
     val (state, event) = use(viewModel)
     val context = LocalContext.current
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
     var permissionRequested by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
         event(ReminderContract.Event.GetInfoFromDb)
+        event(ReminderContract.Event.SetIsEnergySavingModeActive(isEnergySavingModeEnabled(context)))
+
     }
     val bottomBarHeight = with(LocalDensity.current) {
         WindowInsetsCompat.toWindowInsetsCompat(
-            androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+            LocalView.current.rootView.rootWindowInsets
         ).systemWindowInsetBottom.toDp()
     }
     val requestPermissionLauncher = rememberLauncherForActivityResult(
@@ -156,9 +170,47 @@ fun ReminderScreen(
             modifier = Modifier.padding(top = 70.dp)
         )
         Spacer(modifier = Modifier.height(20.dp))
-        Column(modifier = Modifier/*.padding(16.dp)*/) {
+        Column(
+            modifier = Modifier
+                .clip(RoundedCornerShape(16.dp))
+                .background(colorResource(R.color.ThemeRelatedMain))
+        ) {
             NotificationToggleRow(state, context, event, requestPermissionLauncher)
+            if (state.muteDuration.isNotEmpty()) {
+                HorizontalDivider(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .fillMaxWidth(),
+                    color = colorResource(R.color.ThemeRelatedLines),
+                    thickness = 1.dp
+                )
+                Text(
+                    text = stringResource(R.string.change_snooze_notifications_settings),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(800),
+                        color = colorResource(R.color.PrimaryColorPrimary),
+                    ),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(colorResource(R.color.ThemeRelatedMain))
+                        .clickable {
+                            event(ReminderContract.Event.ChangeMuteNotificationsDialogVisibility(true))
+                        }
+                        .padding(16.dp)
 
+                )
+            } else if (state.showDisableEnergySavingToggle) {
+                HorizontalDivider(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .fillMaxWidth(),
+                    color = colorResource(R.color.ThemeRelatedLines),
+                    thickness = 1.dp
+                )
+                EnergySavingToggleRow(context, state, event)
+            }
         }
         Spacer(modifier = Modifier.height(12.dp))
         ScheduleColumn(
@@ -169,13 +221,13 @@ fun ReminderScreen(
             state.isProUser,
             state.currentMessage, isActive = state.notificationsEnabled,
 
-        onClick =  {
-            if ( state.isProUser) {
-                event(ReminderContract.Event.ChangeEditMessageDialogVisibility(true))
-                }else{
+            onClick = {
+                if (state.isProUser) {
+                    event(ReminderContract.Event.ChangeEditMessageDialogVisibility(true))
+                } else {
                     onJoinPro()
-            }
-        },
+                }
+            },
             onContainerClicked = {
                 onJoinPro()
             })
@@ -187,7 +239,7 @@ fun ReminderScreen(
                 isPlaying = state.isPlaying,
                 onPlay = { playSound() },
                 onChangeSound = { onSounds() },
-                onContainerClicked = {onJoinPro()})
+                onContainerClicked = { onJoinPro() })
         }
         Spacer(modifier = Modifier.height(bottomBarHeight + 116.dp))
     }
@@ -208,7 +260,7 @@ fun ReminderScreen(
             }
         )
     }
-    if(state.showTurnOnNotificationsDialog){
+    if (state.showTurnOnNotificationsDialog) {
         TurnOnNotificationsDialog(
             onOpenSettings = {
                 event(ReminderContract.Event.ChangeTurnOnNotificationsDialogVisibility(false))
@@ -217,10 +269,38 @@ fun ReminderScreen(
                 }
                 context.startActivity(intent)
             },
-            onDismiss = {event(ReminderContract.Event.ChangeTurnOnNotificationsDialogVisibility(false))}
+            onDismiss = {
+                event(
+                    ReminderContract.Event.ChangeTurnOnNotificationsDialogVisibility(
+                        false
+                    )
+                )
+            }
         )
-
     }
+    if (state.showMuteNotificationsDialog) {
+        MuteNotificationsDialog(
+            onNotify = {
+                event(ReminderContract.Event.EnableNotifications(true))
+                event(ReminderContract.Event.ChangeMuteNotificationsDialogVisibility(false))
+            },
+            onMuteForHour = {
+                event(ReminderContract.Event.MuteNotificationsFor(1L))
+            },
+            onMuteFor8Hours = {
+                event(ReminderContract.Event.MuteNotificationsFor(8L))
+            },
+            onMuteFor3Days = {
+                event(ReminderContract.Event.MuteNotificationsFor(72L))
+            },
+            onMuteForever = {
+                event(ReminderContract.Event.EnableNotifications(false))
+            }
+        ) {
+            event(ReminderContract.Event.ChangeMuteNotificationsDialogVisibility(false))
+        }
+    }
+
 }
 
 @Composable
@@ -232,11 +312,18 @@ private fun NotificationToggleRow(
 ) {
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         if (!state.notificationsEnabled) {
-            AllowNotificationsBox(modifier = Modifier.padding(top = 25.dp))
+            AllowNotificationsBox(
+                modifier = Modifier.padding(top = 25.dp),
+                R.drawable.ic_notifications,
+                stringResource(R.string.allow_notification),
+                stringResource(R.string.we_will_help_you_not_forget_about_your_water_balance)
+            )
         }
-        Box(
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
                 .then(
                     if (!state.notificationsEnabled) Modifier.shadow(
                         elevation = 5.dp,
@@ -244,22 +331,50 @@ private fun NotificationToggleRow(
                         spotColor = Color.Black,
                     ) else Modifier
                 )
+                .background(colorResource(R.color.ThemeRelatedMain))
+
+                .padding(vertical = 16.dp)
+
         ) {
-            ProfileButton(
-                containerColorId = R.color.ThemeRelatedMain,
-                textColorId = R.color.ThemeRelatedContent,
-                leftIconId = if (state.notificationsEnabled) R.drawable.ic_notifications else R.drawable.ic_notifications_off,
-                leftIconSize = if (state.notificationsEnabled) 24.dp else 19.dp,
-                text = stringResource(R.string.notifications),
-                showRightIcon = false,
-                isClickable = false,
-                rightIconTintId = R.color.ThemeRelatedTertiary,
-            ) { }
+            Icon(
+                painter = painterResource(if (state.notificationsEnabled) R.drawable.ic_notifications else R.drawable.ic_notifications_off),
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(start = 16.dp)
+                    .size(if (state.notificationsEnabled) 24.dp else 20.dp),
+                tint = Color.Unspecified
+            )
+            Spacer(Modifier.width(8.dp))
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = stringResource(R.string.notifications),
+                    style = TextStyle(
+                        fontSize = 18.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                        fontWeight = FontWeight(700),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                    ),
+
+                    )
+                if (state.muteDuration.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.muted_for, state.muteDuration),
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(500),
+                            color = colorResource(R.color.ThemeRelatedSecondary),
+                        )
+                    )
+                }
+            }
             CustomSwitchButton(
                 modifier = Modifier
-                    .align(Alignment.CenterEnd)
                     .padding(end = 16.dp),
-                isChecked = state.notificationsEnabled,
+                isChecked = state.notificationsEnabled && state.muteDuration.isEmpty(),
                 thumbColor = Color.White,
                 onCheckedChange = { isChecked ->
                     if (isChecked) {
@@ -286,11 +401,93 @@ private fun NotificationToggleRow(
     }
 }
 
+
+@Composable
+private fun EnergySavingToggleRow(
+    context: Context,
+    state: ReminderContract.State,
+    event: (ReminderContract.Event) -> Unit,
+) {
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        if (state.showDisableEnergySavingMessage) {
+            AllowNotificationsBox(
+                modifier = Modifier.padding(top = 65.dp),
+                R.drawable.ic_alert_disable_energy_saving,
+                stringResource(R.string.disable_energy_saving),
+                stringResource(R.string.never_miss_a_push_ensure_instant_notifications),
+                showCloseIcon = true,
+                onClose = {
+                    event(ReminderContract.Event.HideDisableEnergySavingMessage)
+                }
+            )
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(colorResource(R.color.ThemeRelatedMain))
+                .padding(vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_energy_saving), contentDescription = null,
+                modifier = Modifier
+                    .padding(start = 16.dp)
+                    .size(24.dp), tint = Color.Unspecified
+            )
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.disable_energy_saving),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                        fontWeight = FontWeight(700),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                    )
+                )
+                Text(
+                    text = stringResource(R.string.keeps_push_notifications_timely_by_disabling_energy_saving),
+                    style = TextStyle(
+                        fontSize = 14.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(500),
+                        color = colorResource(R.color.ThemeRelatedSecondary),
+                    )
+                )
+            }
+            Spacer(
+                Modifier
+                    .defaultMinSize(minWidth = 12.dp)
+            )
+            CustomSwitchButton(
+                modifier = Modifier
+                    .padding(end = 16.dp),
+                isChecked = state.disableEnergySavingChecked,
+                thumbColor = Color.White,
+                onCheckedChange = { isChecked ->
+                    event(ReminderContract.Event.SetDisableEnergySavingChecked(isChecked))
+                    if (isChecked) {
+                        val intent = Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)
+                        context.startActivity(intent)
+                    }
+                })
+        }
+    }
+}
+
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-fun handleNotificationRequest(context: Context, requestPermissionLauncher: ManagedActivityResultLauncher<String, Boolean>, event: (ReminderContract.Event)->Unit) {
+fun handleNotificationRequest(
+    context: Context,
+    requestPermissionLauncher: ManagedActivityResultLauncher<String, Boolean>,
+    event: (ReminderContract.Event) -> Unit,
+) {
     val permission = Manifest.permission.POST_NOTIFICATIONS
     when {
-        ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED -> {
+        ContextCompat.checkSelfPermission(
+            context,
+            permission
+        ) == PackageManager.PERMISSION_GRANTED -> {
             event(ReminderContract.Event.EnableNotifications(true))
         }
 
@@ -306,7 +503,14 @@ fun handleNotificationRequest(context: Context, requestPermissionLauncher: Manag
 
 
 @Composable
-fun AllowNotificationsBox(modifier: Modifier) {
+fun AllowNotificationsBox(
+    modifier: Modifier,
+    iconId: Int,
+    headerText: String,
+    bodyText: String,
+    showCloseIcon: Boolean = false,
+    onClose: () -> Unit = {},
+) {
     Box(
         modifier = modifier
             .shadow(
@@ -325,8 +529,21 @@ fun AllowNotificationsBox(modifier: Modifier) {
             ),
         contentAlignment = Alignment.TopCenter
     ) {
+        if (showCloseIcon) {
+            Icon(
+                painter = painterResource(R.drawable.ic_cross),
+                tint = colorResource(R.color.white),
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(top = 42.dp, start = 12.dp)
+                    .clip(CircleShape)
+                    .size(30.dp)
+                    .align(Alignment.TopStart)
+                    .clickable { onClose() }
+            )
+        }
         Icon(
-            painter = painterResource(R.drawable.ic_notifications),
+            painter = painterResource(iconId),
             tint = colorResource(R.color.white),
             contentDescription = null,
             modifier = Modifier
@@ -342,7 +559,7 @@ fun AllowNotificationsBox(modifier: Modifier) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
-                    text = stringResource(R.string.allow_notification),
+                    text = headerText,
                     style = TextStyle(
                         fontSize = 18.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
@@ -365,14 +582,15 @@ fun AllowNotificationsBox(modifier: Modifier) {
                 Spacer(modifier = Modifier.weight(0.2f))
             }
             Text(
-                text = stringResource(R.string.we_will_help_you_not_forget_about_your_water_balance),
+                text = bodyText,
                 style = TextStyle(
                     fontSize = 14.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
                     fontWeight = FontWeight(500),
                     color = colorResource(R.color.NeurtalsAlphaL50),
                     textAlign = TextAlign.Center,
-                )
+                ),
+                modifier = Modifier.padding(horizontal = 55.dp)
             )
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -381,4 +599,10 @@ fun AllowNotificationsBox(modifier: Modifier) {
 
     }
 }
+
+fun isEnergySavingModeEnabled(context: Context): Boolean {
+    val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+    return powerManager.isPowerSaveMode
+}
+
 

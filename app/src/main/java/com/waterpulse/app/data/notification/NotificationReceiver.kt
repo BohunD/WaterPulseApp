@@ -69,6 +69,7 @@ class NotificationReceiver : BroadcastReceiver {
             EntryPointAccessors.fromApplication(context, NotificationReceiverEntryPoint::class.java)
         databaseRepository = entryPoint.getDatabaseRepository()
         sharedPreferencesRepository = entryPoint.sharedPreferencesRepository()
+        Log.d(TAG, "OnReceive")
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val userInfo = databaseRepository.getUser()
@@ -173,6 +174,7 @@ class NotificationReceiver : BroadcastReceiver {
                             message,
                             soundUri ?: ""
                         )
+                        sharedPreferencesRepository.saveMuteNotificationsDuration("")
                     }
                 }
             } catch (e: Exception) {

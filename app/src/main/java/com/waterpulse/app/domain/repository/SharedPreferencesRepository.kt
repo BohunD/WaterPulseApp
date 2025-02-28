@@ -65,15 +65,7 @@ interface SharedPreferencesRepository {
 
     fun getChallengeFinishedDialogShowed(): Boolean
 
-    /*fun saveWaterMeasure(waterMeasure: WaterMeasure)
+    fun saveMuteNotificationsDuration(duration: String)
 
-    fun getWaterMeasure(): WaterMeasure?
-
-    fun saveWeightMeasure(weightMeasure: WeightMeasure)
-
-    fun getWeightMeasure(): WeightMeasure?
-
-    fun saveTimeFormat(timeFormat: TimeFormat)
-
-    fun getTimeFormat(): TimeFormat?*/
+    fun getMuteNotificationsDuration(): String
 }

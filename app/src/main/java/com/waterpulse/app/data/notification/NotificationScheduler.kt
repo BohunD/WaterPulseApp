@@ -129,6 +129,7 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
             Log.d(TAG, "Current reminder canceled.")
         }
 
+
         scheduleNextNotification(
             startTime = startTime,
             endTime = endTime,
@@ -138,6 +139,89 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
             isSkipped = true
         )
     }
+
+    fun rescheduleNotificationAfterHours(
+        hours: Long,
+        startTime: String,
+        endTime: String,
+        intervalMillis: Long,
+        customMessage: String,
+        soundUri: String
+    ) {
+        val entryPoint = EntryPointAccessors.fromApplication(
+            context,
+            NotificationReceiverEntryPoint::class.java
+        )
+        sharedPreferencesRepository = entryPoint.sharedPreferencesRepository()
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, NotificationReceiver::class.java).apply {
+            putExtra(MESSAGE, customMessage)
+            putExtra(SOUND_URI, soundUri)
+            putExtra(START_TIME, startTime)
+            putExtra(END_TIME, endTime)
+            putExtra(INTERVAL_MILLIS, intervalMillis)
+        }
+
+
+
+        val now = LocalDateTime.now()
+        var newTime = now.plusHours(hours)
+        val needToRound = ( newTime.minute % 15 != 0)
+        if (needToRound) newTime = getPreviousQuarterHour(
+            newTime,
+            intervalMillis
+        )
+        Log.e(TAG, "NOW: $now, NEW_TIME: $newTime, HOURS: $hours")
+        val (nextNotificationTimeMillis, isWithinRange) =
+            calculateNextNotificationTime(
+                startTime,
+                intervalMillis,
+                endTime,
+                newTime.withSecond(0).withNano(0)
+            )
+
+        if (isWithinRange) {
+                sharedPreferencesRepository.saveNextReminder(nextNotificationTimeMillis)
+        } else {
+            val localStartTime = LocalTime.parse(startTime)
+
+            val startMillis = newTime.plusDays(1).with(localStartTime)
+                .atZone(ZoneId.systemDefault())
+                .toInstant()
+                .toEpochMilli()
+            sharedPreferencesRepository.saveNextReminder(startMillis)
+        }
+        intent.putExtra(IS_WITHIN_RANGE, isWithinRange)
+
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val nextTimeMillis = sharedPreferencesRepository.getNextReminder()
+
+        try {
+            alarmManager.setExact(
+                AlarmManager.RTC_WAKEUP,
+                nextTimeMillis,
+                pendingIntent
+            )
+            Log.d(
+                TAG,
+                "Scheduling next notification at: $nextTimeMillis, soundUri = $soundUri"
+            )
+        }catch (e:Exception){
+            Log.e(
+                TAG,
+                "Scheduling next notification error: ${e.message}"
+            )
+        }
+    }
+
+
+
 
 
     private fun calculateNextNotificationTime(
@@ -151,7 +235,7 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
         val nowMillis = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 
         val notificationTimes = getNotificationTimes(startTime, endTime)
-        Log.d(TAG, "ow.hour in notificationTimes : ${now.hour in notificationTimes}")
+        Log.d(TAG, "nowMillis: $nowMillis")
         return Pair(nowMillis + intervalMillis, now.hour in notificationTimes)
     }
 

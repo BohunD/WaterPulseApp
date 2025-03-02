@@ -33,6 +33,8 @@ class ReminderViewModel @Inject constructor(
 
     override fun event(event: ReminderContract.Event) = when (event) {
         is ReminderContract.Event.EnableNotifications -> {
+            Log.d("NOTIFICATIONS_OFF2","is ReminderContract.Event.EnableNotifications" )
+
             if(!event.enabled && !state.value.showMuteNotificationsDialog)
                 updateUiState { copy(showMuteNotificationsDialog = true) }
             else if(!event.enabled && state.value.showMuteNotificationsDialog){
@@ -44,7 +46,6 @@ class ReminderViewModel @Inject constructor(
                 enableNotifications(event.enabled)
                 sharedPreferencesRepository.saveMuteNotificationsDuration("")
             }
-            getData()
         }
 
         ReminderContract.Event.GetInfoFromDb -> {

@@ -45,9 +45,11 @@ class OnboardingViewModel @Inject constructor(
     }
 
     private fun fetchData() {
-        try {
-            viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(Dispatchers.IO) {
+
+            try {
                 val questionsJson = remoteConfigRepository.fetchOnboardingQuestionsJson()
+                //val questionsJson = "[   {\"advice\":\"\uD83D\uDCA1 Even if you feel great, proper hydration keeps your energy level steady!\",\"optionsList\":[{\"first\":\"Full of energy, no complaints\",\"second\":\"\uD83D\uDCAA\"},{\"first\":\"Sometimes tired, but mostly okay\",\"second\":\"\uD83D\uDE0E\"},{\"first\":\"Often sluggish or drained\",\"second\":\"\uD83D\uDE12\"},{\"first\":\"Struggle with focus or headaches\",\"second\":\"\uD83E\uDD75\"},{\"first\":\"Hard to answer\",\"second\":\"\uD83E\uDD28\"}],\"question\":\"How do you usually feel throughout the day?\",\"title\":\"How Do You Feel Daily?\"},   {\"advice\":\"\uD83D\uDCA1 Hydration plays a huge role in your energy and focus throughout the day\",\"optionsList\":[{\"first\":\"I wake up feeling refreshed and ready to go\",\"second\":\"\uD83E\uDD29\"},{\"first\":\"I need coffee or tea to feel awake\",\"second\":\"☕\uFE0F\"},{\"first\":\"I feel slow in the morning and get tired by afternoon\",\"second\":\"\uD83D\uDC22\"},{\"first\":\"I often feel drained by the end of the day\",\"second\":\"\uD83D\uDE2E\u200D\uD83D\uDCA8\"},{\"first\":\"I don’t know\",\"second\":\"\uD83E\uDDD0\"}],\"question\":\"Which of these sounds most like you?\",\"title\":\"Your Daily Habits\"},   {\"advice\":\"\uD83D\uDCA1More water, more energy, more you. Let\\u0027s make your hydration easier\",\"optionsList\":[{\"first\":\"Regularly, I stay well-hydrated\",\"second\":\"\uD83E\uDEF6\"},{\"first\":\"I try but sometimes forget\",\"second\":\"\uD83D\uDE2C\uFE0F\"},{\"first\":\"I mostly drink other beverages\",\"second\":\"\uD83D\uDE42\u200D\"},{\"first\":\"I rarely think about it\",\"second\":\"\uD83E\uDD7A\"},{\"first\":\"Not sure\",\"second\":\"\uD83E\uDD2A\"}],\"question\":\"How often do you drink water?\",\"title\":\"How\\u0027s Your Water Intake?\"} ]"
 
                 val type = object : TypeToken<List<OnboardingQuestion>>() {}.type
                 val questions: List<OnboardingQuestion> = gson.fromJson(questionsJson, type)
@@ -57,9 +59,9 @@ class OnboardingViewModel @Inject constructor(
                         copy(allQuestions = questions, buttonEnabled = true)
                     }
                 }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
-        }catch (e:Exception){
-            e.printStackTrace()
         }
     }
 

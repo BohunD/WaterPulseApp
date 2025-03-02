@@ -103,6 +103,7 @@ import com.waterpulse.app.presentation.homeScreen.views.HistorySectionWithConten
 import com.waterpulse.app.presentation.homeScreen.views.HydrationChallengeDialog
 import com.waterpulse.app.presentation.homeScreen.views.IntakeCarousel
 import com.waterpulse.app.presentation.homeScreen.views.NotLoggedInNotification
+import com.waterpulse.app.presentation.homeScreen.views.NotificationsOffDialog
 import com.waterpulse.app.presentation.homeScreen.views.ShowRandomProDialog
 import com.waterpulse.app.presentation.homeScreen.views.StatisticsChart
 import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionsSection
@@ -112,6 +113,7 @@ import com.waterpulse.app.presentation.homeScreen.views.TotalDrankView
 import com.waterpulse.app.presentation.homeScreen.views.UnlockTipDialog
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.views.LoginBottomSheet
+import com.waterpulse.app.presentation.profileScreen.views.RateUsDialog
 import com.waterpulse.app.presentation.util.ShareView
 import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.presentation.util.gradientBackground
@@ -132,7 +134,7 @@ import java.util.Locale
 fun HomeScreen(
     mainViewModel: MainActivityViewModel,
     onHistoryReminders: () -> Unit,
-    onReminderScreen: () -> Unit,
+    onReminderScreen: (Boolean) -> Unit,
     onGetPro: () -> Unit,
     onTips: (TipInfo) -> Unit,
     onHydrationTrack: () -> Unit,
@@ -334,7 +336,7 @@ fun HomeScreen(
                 },
                 onHistoryReminders = onHistoryReminders,
                 onReminderScreen = {
-                    onReminderScreen()
+                    onReminderScreen(false)
                 },
                 onTipsCollectionClicked = {
                     if (it.isLocked) {
@@ -479,7 +481,6 @@ fun HomeScreen(
                 onWatchAd = {
                     mainViewModel.showRewardedAd(activity as Activity) {
                         val unlockedTip = tip.copy(isLocked = false)
-                        Log.e("UPDATE_TIP_00", tip.toString())
                         event(Event.UpdateTip(unlockedTip))
                         onTips(unlockedTip)
                     }
@@ -511,6 +512,30 @@ fun HomeScreen(
                 event(Event.SelectChallenge(challenge))
             }
         )
+    }
+    if (state.showRateUsDialog) {
+        RateUsDialog(selectedRate = state.selectedRating,
+            onSelectRating = { event(Event.SelectRating(it)) },
+            onRate = { event(Event.ChangeRateUsDialogVisibility(false, true)) },
+            onDismiss = { event(Event.ChangeRateUsDialogVisibility(false, false)) })
+    }
+    val notificationsAreOffDialogShowed =
+        mainViewModel.showNotificationsAreOffDialog.collectAsState()
+    if (notificationsAreOffDialogShowed.value && !state.notificationsEnabled) {
+        var showDialog by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            delay(400)
+            showDialog = true
+        }
+        if (showDialog && notificationsAreOffDialogShowed.value) {
+            NotificationsOffDialog({
+                mainViewModel.setShowNotificationsAreOffDialog(false)
+                onReminderScreen(true)
+            }
+            ) {
+                mainViewModel.setShowNotificationsAreOffDialog(false)
+            }
+        }
     }
 
 }

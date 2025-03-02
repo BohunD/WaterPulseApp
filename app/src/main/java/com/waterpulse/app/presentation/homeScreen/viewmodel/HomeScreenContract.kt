@@ -65,6 +65,8 @@ interface HomeScreenContract {
         val showChallengeFinishedDialog: Boolean = false,
         val finishedChallengeDuration: Int = 0,
         val finishedChallengeReward: Int = 0,
+        val showRateUsDialog: Boolean = false,
+        val selectedRating: Int = 0,
 
     )
 
@@ -107,6 +109,9 @@ interface HomeScreenContract {
         data object StartChallenge: Event
         data class SelectChallenge (val challenge: Challenge): Event
         data class ChangeChallengeFinishedDialogVisibility(val visible: Boolean): Event
+        data object EnableNotifications: Event
+        data class ChangeRateUsDialogVisibility(val visible: Boolean, val rated: Boolean): Event
+        data class SelectRating(val rating: Int): Event
     }
 
     sealed interface Effect {

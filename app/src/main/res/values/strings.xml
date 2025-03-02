@@ -349,5 +349,8 @@
     <string name="you_can_miss_important_messages">You can miss important messages</string>
     <string name="muted_for">Muted for %1$s</string>
     <string name="change_snooze_notifications_settings">Change snooze notifications settings</string>
+    <string name="notifications_are_off">Notifications are\nOFF</string>
+    <string name="enable_notifications_to_set_up_your_hydration_schedule_and_receive_timely_reminders_to_stay_on_track">Enable notifications to set up your hydration schedule and receive timely reminders to stay on track.</string>
+    <string name="later">Later</string>
 
 </resources>

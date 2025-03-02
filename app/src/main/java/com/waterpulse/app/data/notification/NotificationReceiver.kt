@@ -75,7 +75,7 @@ class NotificationReceiver : BroadcastReceiver {
                 val userInfo = databaseRepository.getUser()
                 val appSettings = databaseRepository.getAppSettings()
                 val notificationsEnabled = appSettings?.notificationsEnabled
-                if(notificationsEnabled == true) {
+                if (notificationsEnabled == true) {
                     val isProUser =
                         userInfo?.subscriptionType == SubscriptionType.PAID
                     val dailyGoal = userInfo?.dailyGoal
@@ -205,19 +205,21 @@ class NotificationReceiver : BroadcastReceiver {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT
         )
 
-        val notification = NotificationCompat.Builder(context, channelId)
+        val notificationBuilder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.notification_logo, 1)
             .setContentTitle("")
             .setContentText("")
             .setCustomContentView(customSmallLayout)
-            .setCustomBigContentView(customLayout)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             //.setSilent(true)
             .setContentIntent(openAppPendingIntent)
-            //.setDeleteIntent(dismissPendingIntent)
-            .build()
+        //.setDeleteIntent(dismissPendingIntent)
+        customLayout?.let {
+            notificationBuilder.setCustomBigContentView(it)
+        } ?: notificationBuilder.setStyle(NotificationCompat.DecoratedCustomViewStyle())
 
+        val notification = notificationBuilder.build()
         notificationManager.notify(1, notification)
     }
 
@@ -250,10 +252,9 @@ class NotificationReceiver : BroadcastReceiver {
     }
 
 
-
     private fun getSoundUri(
         soundUri: String?,
-        context: Context
+        context: Context,
     ): Uri? {
         return when {
             soundUri.isNullOrEmpty() -> {
@@ -288,7 +289,6 @@ class NotificationReceiver : BroadcastReceiver {
             }
         }
     }
-
 
 
     private fun getProgressImage(progress: Float): Int {

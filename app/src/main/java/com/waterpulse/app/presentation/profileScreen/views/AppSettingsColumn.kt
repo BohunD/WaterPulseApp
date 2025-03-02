@@ -20,6 +20,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,13 +33,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.common.CustomSwitchButton
 import com.waterpulse.app.presentation.common.formatNumberWithSpaces
 import com.waterpulse.app.presentation.profileScreen.ProfileButton
 import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenContract
+import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderContract
+import com.waterpulse.app.presentation.reminderScreen.views.TurnOnNotificationsDialog
 import com.waterpulse.app.presentation.util.UnitConverter
 import java.util.Locale
 
@@ -51,15 +58,39 @@ internal fun AppSettingsColumn(
 ) {
     val context = LocalContext.current
     var showPermissionDialog by remember { mutableStateOf(false) }
+    var openedSettings by remember { mutableStateOf(false) }
+    var wasPermissionRequested by remember { mutableStateOf(false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
 
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                if (openedSettings) {
+                    openedSettings = false
+                    if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+                        event(ProfileScreenContract.Event.EnableNotifications(true))
+                    }
+                }
+            }
+        }
+
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
     val requestPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
         onResult = { isGranted ->
             if (isGranted) {
                 event(ProfileScreenContract.Event.EnableNotifications(true))
             } else {
-                showPermissionDialog = true
+                if(wasPermissionRequested)
+
+                    showPermissionDialog = true
             }
+            wasPermissionRequested = true
         }
     )
     Column(
@@ -183,26 +214,18 @@ internal fun AppSettingsColumn(
         })
     }
     if (showPermissionDialog) {
-        AlertDialog(
-            onDismissRequest = { showPermissionDialog = false },
-            title = { Text(stringResource(R.string.permission_required)) },
-            text = { Text(stringResource(R.string.you_need_to_enable_notifications_in_settings)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showPermissionDialog = false
-                    val intent = Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.parse("package:${context.packageName}")
-                    )
-                    context.startActivity(intent)
-                }) {
-                    Text(stringResource(R.string.go_to_settings))
+        TurnOnNotificationsDialog(
+            onOpenSettings = {
+                showPermissionDialog = false
+                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                    putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
                 }
+                openedSettings = true
+                context.startActivity(intent)
             },
-            dismissButton = {
-                TextButton(onClick = { showPermissionDialog = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
+            onDismiss = {
+                showPermissionDialog = false
+
             }
         )
     }

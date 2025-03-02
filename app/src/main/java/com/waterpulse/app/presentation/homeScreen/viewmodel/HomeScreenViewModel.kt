@@ -253,6 +253,35 @@ class HomeScreenViewModel @Inject constructor(
         is HomeScreenContract.Event.ChangeChallengeFinishedDialogVisibility -> {
             updateUiState { copy(showChallengeFinishedDialog = event.visible) }
         }
+
+        HomeScreenContract.Event.EnableNotifications -> {
+            enableNotifications()
+        }
+
+        is HomeScreenContract.Event.ChangeRateUsDialogVisibility -> {
+            updateUiState {
+                copy(showRateUsDialog = event.visible)
+            }
+            if (event.rated)
+                sharedPreferencesRepository.saveUserRatedUs(true)
+            else {
+            }
+        }
+
+        is HomeScreenContract.Event.SelectRating -> {
+            updateUiState {
+                copy(selectedRating = event.rating)
+            }
+        }
+    }
+
+    private fun enableNotifications() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val appSettings = databaseRepository.getAppSettings()
+            appSettings?.let {
+                databaseRepository.updateAppSettings(it.copy(notificationsEnabled = true))
+            }
+        }
     }
 
     private fun updateTipsInfo() {
@@ -401,13 +430,17 @@ class HomeScreenViewModel @Inject constructor(
                     val daysDifference = ChronoUnit.DAYS.between(challengeStart, today).toInt()
 
                     val yesterdayRecords = databaseRepository.getRecordsForDay(today.minusDays(1))
-                    val dayBeforeYesterdayRecords = databaseRepository.getRecordsForDay(today.minusDays(2))
+                    val dayBeforeYesterdayRecords =
+                        databaseRepository.getRecordsForDay(today.minusDays(2))
 
-                    if (yesterdayRecords.size < 3 && dayBeforeYesterdayRecords.size < 3 &&daysDifference>=2) {
+                    if (yesterdayRecords.size < 3 && dayBeforeYesterdayRecords.size < 3 && daysDifference >= 2) {
                         stopChallenge()
                         return@launch
                     }
-                    for (i in 0..ChronoUnit.DAYS.between(challengeStart.toLocalDate(), today.toLocalDate())) {
+                    for (i in 0..ChronoUnit.DAYS.between(
+                        challengeStart.toLocalDate(),
+                        today.toLocalDate()
+                    )) {
                         val day = today.minusDays(i.toLong())
                         if (databaseRepository.getRecordsForDay(day).size >= 3) {
                             validDaysCount++
@@ -426,7 +459,7 @@ class HomeScreenViewModel @Inject constructor(
                         completeChallenge()
                     }
 
-                        Log.e("CHECK_CHALLENGE2", "daysOfChallenge: ${state.value.daysOfChallenge}")
+                    Log.e("CHECK_CHALLENGE2", "daysOfChallenge: ${state.value.daysOfChallenge}")
 
                 }
             } else {
@@ -466,7 +499,15 @@ class HomeScreenViewModel @Inject constructor(
         val completedChallenges = user?.completedChallenges ?: emptyList()
         val newList = mutableListOf<Challenge>()
         completedChallenges.forEach { newList.add(it) }
-        user?.currentChallenge?.let { newList.add(it.copy(finishDateTime = today.format(dateTimeFormatter))) }
+        user?.currentChallenge?.let {
+            newList.add(
+                it.copy(
+                    finishDateTime = today.format(
+                        dateTimeFormatter
+                    )
+                )
+            )
+        }
         updateUiState {
             copy(
                 challengeIsActive = false,
@@ -670,6 +711,9 @@ class HomeScreenViewModel @Inject constructor(
             try {
                 val user = userDeferred.await()
                 val allRecords = recordsDeferred.await()
+                if (state.value.currentSessionSavedIntakes.isNotEmpty() && allRecords != null && allRecords.size % 5 == 0 && !sharedPreferencesRepository.getUserRatedUs()) {
+                    updateUiState { copy(showRateUsDialog = true) }
+                }
                 if (user != null && user.waterMeasure == WaterMeasure.OUNCES.name) {
                     withContext(Dispatchers.IO) {
                         updateUiState {
@@ -701,7 +745,6 @@ class HomeScreenViewModel @Inject constructor(
 
                 val currentIntake = todayRecords?.sumOf { it.volume } ?: 0
                 val dailyGoal = user?.dailyGoal ?: 0
-                Log.e("DAILY_GOAL", dailyGoal.toString())
                 var currentPercentage = if (dailyGoal > 0) {
                     currentIntake.toFloat() / dailyGoal.toFloat()
                 } else {
@@ -789,7 +832,6 @@ class HomeScreenViewModel @Inject constructor(
 
     private suspend fun getTipsInfo() {
         val tipsJson = remoteConfigRepository.fetchTipsJson()
-        Log.e("TIPS_JSON", tipsJson)
         if (tipsJson != sharedPreferencesRepository.getTipsJson() || databaseRepository.getAllTips()
                 .isEmpty()
         ) {
@@ -1006,7 +1048,7 @@ class HomeScreenViewModel @Inject constructor(
             viewModelScope.launch {
                 val defaultVolume = sharedPreferencesRepository.getDefaultWaterVolume()
                 if (defaultVolume == 0)
-                    updateUiState { copy(defaultIntakeVolume =  150 ) }
+                    updateUiState { copy(defaultIntakeVolume = 150) }
                 else
                     updateUiState { copy(defaultIntakeVolume = defaultVolume) }
             }

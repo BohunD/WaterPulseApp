@@ -11,7 +11,6 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
-import android.widget.Toast
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -64,6 +63,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -74,6 +74,7 @@ import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.presentation.common.CustomSwitchButton
 import com.waterpulse.app.presentation.common.EditMessageDialog
+import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenContract
 import com.waterpulse.app.presentation.reminderScreen.soundsScreen.playSystemSound
 import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderContract
 import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderViewModel
@@ -88,6 +89,7 @@ import com.waterpulse.app.ui.mvi.use
 
 @Composable
 fun ReminderScreen(
+    needToEnableNotifications: Boolean = false,
     onSounds: () -> Unit,
     onJoinPro: () -> Unit,
 ) {
@@ -95,7 +97,6 @@ fun ReminderScreen(
     val (state, event) = use(viewModel)
     val context = LocalContext.current
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
-    var permissionRequested by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         event(ReminderContract.Event.GetInfoFromDb)
@@ -107,19 +108,64 @@ fun ReminderScreen(
             LocalView.current.rootView.rootWindowInsets
         ).systemWindowInsetBottom.toDp()
     }
+    var wasPermissionRequested by remember { mutableStateOf(false) }
+    var openedSettings by remember { mutableStateOf(false) }
+
     val requestPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
         onResult = { isGranted ->
             if (isGranted) {
+                Log.d("OPENED LAUNCHED333", "")
                 event(ReminderContract.Event.EnableNotifications(true))
-            } else {
-                Toast.makeText(context, "Permission denied for notifications", Toast.LENGTH_SHORT)
-                    .show()
-            }
-            permissionRequested = true
+            }else{
+                if(wasPermissionRequested)
+                    event(ReminderContract.Event.ChangeTurnOnNotificationsDialogVisibility(true))
 
+            }
+            wasPermissionRequested = true
         }
     )
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    LaunchedEffect(Unit) {
+        if(needToEnableNotifications){
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val permission = Manifest.permission.POST_NOTIFICATIONS
+                if (ContextCompat.checkSelfPermission(
+                        context,
+                        permission
+                    ) == PackageManager.PERMISSION_GRANTED
+                ) {
+                    event(ReminderContract.Event.EnableNotifications(true))
+                } else {
+                    requestPermissionLauncher.launch(permission)
+                }
+            } else {
+                event(ReminderContract.Event.EnableNotifications(true))
+            }
+        }
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                if (openedSettings) {
+                    openedSettings = false
+                    if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+                        event(ReminderContract.Event.EnableNotifications(true))
+                    }
+                }
+            }
+        }
+
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+
 
     val playSound: () -> Unit = {
         if (mediaPlayer?.isPlaying == true) {
@@ -267,6 +313,7 @@ fun ReminderScreen(
                 val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
                     putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
                 }
+                openedSettings = true
                 context.startActivity(intent)
             },
             onDismiss = {
@@ -388,7 +435,7 @@ private fun NotificationToggleRow(
                             ) {
                                 event(ReminderContract.Event.EnableNotifications(true))
                             } else {
-                                handleNotificationRequest(context, requestPermissionLauncher, event)
+                                requestPermissionLauncher.launch(permission)
                             }
                         } else {
                             event(ReminderContract.Event.EnableNotifications(true))
@@ -396,6 +443,7 @@ private fun NotificationToggleRow(
                     } else {
                         event(ReminderContract.Event.EnableNotifications(false))
                     }
+
                 })
         }
     }
@@ -483,6 +531,7 @@ fun handleNotificationRequest(
     event: (ReminderContract.Event) -> Unit,
 ) {
     val permission = Manifest.permission.POST_NOTIFICATIONS
+
     when {
         ContextCompat.checkSelfPermission(
             context,
@@ -491,7 +540,7 @@ fun handleNotificationRequest(
             event(ReminderContract.Event.EnableNotifications(true))
         }
 
-        ActivityCompat.shouldShowRequestPermissionRationale(context as Activity, permission) -> {
+        (ActivityCompat.shouldShowRequestPermissionRationale(context as Activity, permission)) -> {
             requestPermissionLauncher.launch(permission)
         }
 

@@ -95,8 +95,8 @@ fun NavigationBarScreen(
     onAboutApp: () -> Unit,
     onHistoryReminders: () -> Unit,
     onTips: (TipInfo) -> Unit,
-    onHydrationTrack: ()->Unit,
-    onUnits: ()->Unit,
+    onHydrationTrack: () -> Unit,
+    onUnits: () -> Unit,
 ) {
     val bottomBarHeight = with(LocalDensity.current) {
         WindowInsetsCompat.toWindowInsetsCompat(
@@ -121,16 +121,17 @@ fun NavigationBarScreen(
                 onHistoryReminders = { onHistoryReminders() },
                 onReminderScreen = {
                     selectedTabIndex = 1
-                    navController.navigateToReminderScreen()
+                    navController.navigateToReminderScreen(it)
                 },
                 onGetPro = { onGetPro(HOME_SCREEN_ROUTE) },
                 onTips = { onTips(it) },
-                onHydrationTrack = {onHydrationTrack()}
+                onHydrationTrack = { onHydrationTrack() }
             )
-            reminderScreen(onSounds, onHomeScreen = {
-                navController.navigateToHomeScreen()
-                selectedTabIndex = 0
-            },
+            reminderScreen(
+                onSounds = onSounds, onHomeScreen = {
+                    navController.navigateToHomeScreen()
+                    selectedTabIndex = 0
+                },
                 onJoinProScreen = { onGetPro(REMINDER_SCREEN_ROUTE) })
             profileScreen(
                 mainActivityViewModel,
@@ -170,13 +171,19 @@ fun NavigationBarScreen(
             },
             onChangeTabIndex = { selectedTabIndex = it }
         )
-        Box(Modifier.align(Alignment.BottomCenter).height( bottomBarHeight + 30.dp).fillMaxWidth().gradientBackground(
-            colors = listOf(
-                Color.Transparent,
-                colorResource(R.color.ThemeRelatedMain)
-            ),
-            angle = 270f
-        ))
+        Box(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .height(bottomBarHeight + 30.dp)
+                .fillMaxWidth()
+                .gradientBackground(
+                    colors = listOf(
+                        Color.Transparent,
+                        colorResource(R.color.ThemeRelatedMain)
+                    ),
+                    angle = 270f
+                )
+        )
     }
 
 }
@@ -193,19 +200,22 @@ fun BottomNavigation(
     onChangeTabIndex: (Int) -> Unit,
 ) {
 
-    Box(modifier = modifier
-        .padding(horizontal = 14.dp)
-        .fillMaxWidth().height(68.dp)
-        .clip(RoundedCornerShape(56.dp))
-        .gradientBackground(
-        colors = listOf(
-            colorResource(R.color.ThemeRelatedSecondary),
-            colorResource(R.color.NavBarGradient1),
-            colorResource(R.color.NavBarGradient2),
-        ),
-        angle = 270f
-    )
-        .padding(0.7.dp)) {
+    Box(
+        modifier = modifier
+            .padding(horizontal = 14.dp)
+            .fillMaxWidth()
+            .height(68.dp)
+            .clip(RoundedCornerShape(56.dp))
+            .gradientBackground(
+                colors = listOf(
+                    colorResource(R.color.ThemeRelatedSecondary),
+                    colorResource(R.color.NavBarGradient1),
+                    colorResource(R.color.NavBarGradient2),
+                ),
+                angle = 270f
+            )
+            .padding(0.7.dp)
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -275,9 +285,12 @@ private fun BottomNavigationItem(
             .then(
                 if (isSelected)
                     Modifier
-                        .shadow(elevation = 4.dp, spotColor = Color(0x801675FF), ambientColor = Color(0x801675FF), shape = RoundedCornerShape(size = 44.dp))
-
-
+                        .shadow(
+                            elevation = 4.dp,
+                            spotColor = Color(0x801675FF),
+                            ambientColor = Color(0x801675FF),
+                            shape = RoundedCornerShape(size = 44.dp)
+                        )
                 else Modifier
             )
             .clip(RoundedCornerShape(44.dp))
@@ -299,7 +312,9 @@ private fun BottomNavigationItem(
         Icon(
             painter = painterResource(iconId), contentDescription = null,
             tint = colorResource(if (isSelected) R.color.white else R.color.StaticSecondary),
-            modifier = Modifier.padding(1.dp).size(24.dp)
+            modifier = Modifier
+                .padding(1.dp)
+                .size(24.dp)
         )
         Spacer(Modifier.width(6.dp))
         Text(
@@ -308,7 +323,7 @@ private fun BottomNavigationItem(
                 fontSize = 12.sp,
                 fontFamily = FontFamily(Font(R.font.sf_pro)),
                 fontWeight = FontWeight(500),
-                color = colorResource(if(isSelected) R.color.white else R.color.StaticSecondary),
+                color = colorResource(if (isSelected) R.color.white else R.color.StaticSecondary),
                 letterSpacing = 0.1.sp,
             )
         )

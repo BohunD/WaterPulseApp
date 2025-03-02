@@ -16,7 +16,7 @@ fun NavController.navigateToHomeScreen() = navigate(HOME_SCREEN_ROUTE)
 fun NavGraphBuilder.homeScreen(
     mainActivityViewModel: MainActivityViewModel,
     onHistoryReminders: () -> Unit,
-    onReminderScreen: () -> Unit,
+    onReminderScreen: (Boolean) -> Unit,
     onGetPro: () -> Unit,
     onTips: (TipInfo) -> Unit,
     onHydrationTrack: () -> Unit,

@@ -28,6 +28,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val ONBOARDING_ANSWERS_KEY = "onboarding_answers"
         private const val CHALLENGE_FINISHED_DIALOG_SHOWED_KEY = "challenge_finished_dialog_showed"
         private const val NOTIFICATIONS_MUTE_DURATION_KEY = "challenge_finished_dialog_showed"
+        private const val USER_RATED_US_KEY = "user_rated_us"
 
 
         private const val APP_THEME_AUTO = -1
@@ -255,5 +256,17 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
             ""
         }
     }
+
+    override fun saveUserRatedUs(rated: Boolean) {
+        sharedPreferences.edit().putBoolean(USER_RATED_US_KEY, rated).apply()
+    }
+
+    override fun getUserRatedUs(): Boolean {
+        val rated = sharedPreferences.getBoolean(USER_RATED_US_KEY, false)
+        return try {
+            rated
+        } catch (e: IllegalArgumentException) {
+            false
+        }    }
 
 }

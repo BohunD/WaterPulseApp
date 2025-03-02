@@ -68,4 +68,8 @@ interface SharedPreferencesRepository {
     fun saveMuteNotificationsDuration(duration: String)
 
     fun getMuteNotificationsDuration(): String
+
+    fun saveUserRatedUs(rated: Boolean)
+
+    fun getUserRatedUs(): Boolean
 }

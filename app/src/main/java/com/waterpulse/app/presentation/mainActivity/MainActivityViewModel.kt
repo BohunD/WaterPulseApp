@@ -41,6 +41,13 @@ class MainActivityViewModel @Inject constructor(
     val isBannerAdLoaded: StateFlow<Boolean> = _isBannerAdLoaded.asStateFlow()
     private val _bannerAd = MutableStateFlow<AdView?>(null)
     val bannerAd: StateFlow<AdView?> = _bannerAd.asStateFlow()
+
+    private val _showNotificationsAreOffDialog = MutableStateFlow(true)
+    val showNotificationsAreOffDialog: StateFlow<Boolean> = _showNotificationsAreOffDialog.asStateFlow()
+
+    fun setShowNotificationsAreOffDialog(showed: Boolean){
+        _showNotificationsAreOffDialog.value = showed
+    }
     init {
         loadAllAds()
     }

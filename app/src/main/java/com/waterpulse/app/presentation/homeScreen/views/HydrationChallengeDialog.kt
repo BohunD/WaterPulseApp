@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -209,6 +210,13 @@ private fun DialogContent(
             ) {
                 onSelectChallenge(it)
             }
+            HorizontalDivider(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxWidth(),
+                thickness = 1.dp,
+                color = colorResource(R.color.ThemeRelatedLines)
+            )
             BonusRow(
                 7,
                 14,
@@ -218,6 +226,14 @@ private fun DialogContent(
             ) {
                 onSelectChallenge(it)
             }
+            HorizontalDivider(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxWidth(),
+                thickness = 1.dp,
+                color = colorResource(R.color.ThemeRelatedLines)
+            )
+
             BonusRow(
                 30,
                 90,
@@ -371,7 +387,7 @@ private fun BonusRow(
                 Text(
                     text = annotatedText,
                     style = TextStyle(
-                        fontSize = 16.sp,
+                        fontSize = 14.sp,
                         lineHeight = 24.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
                         fontWeight = FontWeight(600),

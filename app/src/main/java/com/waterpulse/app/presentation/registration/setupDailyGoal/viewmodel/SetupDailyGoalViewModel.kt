@@ -20,9 +20,9 @@ import kotlin.coroutines.cancellation.CancellationException
 
 const val GOAL_STEP = 100
 
- const val GOAL_MIN_VALUE = GOAL_STEP
+const val GOAL_MIN_VALUE = GOAL_STEP
 
- const val GOAL_MAX_VALUE = 15000
+const val GOAL_MAX_VALUE = 15000
 
 private const val GOAL_MAX_LENGTH = 5
 
@@ -64,19 +64,32 @@ class SetupDailyGoalViewModel @Inject constructor(
 
             withContext(Dispatchers.Main) {
                 if (user != null && user.dailyGoal != 0) {
-                    updateUiState { copy(currentDailyGoal = user.dailyGoal.toString()) }
+                    updateUiState {
+                        copy(
+                            currentDailyGoal =
+                            if (user.waterMeasure == WaterMeasure.OUNCES.name)
+                                UnitConverter.millilitersToOunces(user.dailyGoal).toString()
+                            else
+                                user.dailyGoal.toString()
+                        )
+                    }
                 }
             }
             val age = user?.age
-            val waterMeasure = user?.waterMeasure?: WaterMeasure.LITERS.name
+            val waterMeasure = user?.waterMeasure ?: WaterMeasure.LITERS.name
             if (weight != null && age != null) {
                 val recommendedGoal =
-                     calculateDailyWaterIntake(
-                         user.waterMeasure,
+                    calculateDailyWaterIntake(
+                        user.waterMeasure,
                         weight,
                         age
                     )
-                updateUiState { copy(recommendedDailyGoal = recommendedGoal.toString(), waterMeasureName = waterMeasure) }
+                updateUiState {
+                    copy(
+                        recommendedDailyGoal = recommendedGoal.toString(),
+                        waterMeasureName = waterMeasure
+                    )
+                }
             }
         }
     }
@@ -88,7 +101,7 @@ class SetupDailyGoalViewModel @Inject constructor(
                     val user = databaseRepository.getUser()
                     user?.let {
                         var currentGoal = goal?.toInt() ?: state.value.currentDailyGoal.toInt()
-                        if(state.value.waterMeasureName == WaterMeasure.OUNCES.name)
+                        if (state.value.waterMeasureName == WaterMeasure.OUNCES.name)
                             currentGoal = UnitConverter.ouncesToMilliliters(currentGoal.toDouble())
                         val updatedUser = user.copy(
                             dailyGoal = currentGoal
@@ -177,9 +190,9 @@ class SetupDailyGoalViewModel @Inject constructor(
             else -> 35
         }
         Log.e("WATER_CALCULATE", "weightKg * waterPerKg: $weightKg * $waterPerKg")
-        return if(waterMeasureName == WaterMeasure.OUNCES.name)
+        return if (waterMeasureName == WaterMeasure.OUNCES.name)
             UnitConverter.millilitersToOunces(weightKg * waterPerKg)
-            else weightKg * waterPerKg
+        else weightKg * waterPerKg
     }
 
 }

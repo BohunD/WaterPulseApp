@@ -58,9 +58,15 @@ class SelectMetricsViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
             if (user != null) {
-                val waterMeasure = user.waterMeasure
-                val weightMeasure = user.weightMeasure
-                val timeFormat = user.timeFormat
+                var waterMeasure = user.waterMeasure
+                var weightMeasure = user.weightMeasure
+                var timeFormat = user.timeFormat
+                if(weightMeasure.isEmpty())
+                    weightMeasure = WeightMeasure.KILOGRAMS.name
+                if(waterMeasure.isEmpty())
+                    waterMeasure = WaterMeasure.LITERS.name
+                if(timeFormat.isEmpty())
+                    timeFormat = TimeFormat.TWENTY_FOUR.name
                 updateUiState{
                     copy(selectedWaterMeasure = WaterMeasure.valueOf(waterMeasure),
                         selectedWeightMeasure = WeightMeasure.valueOf(weightMeasure),

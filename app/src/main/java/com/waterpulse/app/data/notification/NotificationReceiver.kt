@@ -15,9 +15,11 @@ import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.SubscriptionType
+import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import com.waterpulse.app.presentation.mainActivity.MainActivity
+import com.waterpulse.app.presentation.util.UnitConverter
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -78,7 +80,8 @@ class NotificationReceiver : BroadcastReceiver {
                 if (notificationsEnabled == true) {
                     val isProUser =
                         userInfo?.subscriptionType == SubscriptionType.PAID
-                    val dailyGoal = userInfo?.dailyGoal
+                    val waterMetricsName = userInfo?.waterMeasure
+                    var dailyGoal = userInfo?.dailyGoal
                     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
                     val allRecords =
                         async(Dispatchers.IO) { databaseRepository.getAllRecords() }.await()
@@ -96,13 +99,20 @@ class NotificationReceiver : BroadcastReceiver {
                     }?.sortedByDescending { record ->
                         LocalDateTime.parse(record.dateTime, formatter)
                     }
-                    val currentIntake = todayRecords?.sumOf { it.volume } ?: 0
+                    var currentIntake = todayRecords?.sumOf { it.volume } ?: 0
+                    if(waterMetricsName == WaterMeasure.OUNCES.name){
+                        dailyGoal = dailyGoal?.let { UnitConverter.millilitersToOunces(it) }
+                        currentIntake = UnitConverter.millilitersToOunces(currentIntake)
+                    }
                     val percentage = if (dailyGoal != null && dailyGoal > 0) {
                         (currentIntake.toFloat() / dailyGoal.toFloat()) * 100
                     } else {
                         0f
                     }
-                    val defaultVolume = sharedPreferencesRepository.getDefaultWaterVolume()
+                    var defaultVolume =  sharedPreferencesRepository.getDefaultWaterVolume()
+                    if(waterMetricsName == WaterMeasure.OUNCES.name){
+                        defaultVolume = UnitConverter.millilitersToOunces(defaultVolume)
+                    }
 
 
                     withContext(Dispatchers.Main) {
@@ -130,12 +140,12 @@ class NotificationReceiver : BroadcastReceiver {
                                 R.id.water_percentage_text,
                                 "${percentage.toInt()}%"
                             )
-                            customLayout.setTextViewText(R.id.tv_daily_goal, "/${dailyGoal} mL")
+                            customLayout.setTextViewText(R.id.tv_daily_goal, "/${dailyGoal} "+ if(waterMetricsName == WaterMeasure.OUNCES.name) "Oz" else "mL")
                             customLayout.setTextViewText(
                                 R.id.tv_current_intake,
-                                "${currentIntake} mL"
+                                "$currentIntake " + if(waterMetricsName == WaterMeasure.OUNCES.name) "Oz" else "mL"
                             )
-                            customLayout.setTextViewText(R.id.tv_ml_left, "$mlLeftStr mL left")
+                            customLayout.setTextViewText(R.id.tv_ml_left, mlLeftStr + if(waterMetricsName == WaterMeasure.OUNCES.name) " Oz " else " mL "+ "left")
                             customLayout.setTextViewText(R.id.glasses_number, " $glassesLeft")
                             customLayout.setImageViewResource(
                                 R.id.iv_progress,

@@ -74,7 +74,6 @@ import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.presentation.common.CustomSwitchButton
 import com.waterpulse.app.presentation.common.EditMessageDialog
-import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenContract
 import com.waterpulse.app.presentation.reminderScreen.soundsScreen.playSystemSound
 import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderContract
 import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderViewModel
@@ -98,11 +97,7 @@ fun ReminderScreen(
     val context = LocalContext.current
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
 
-    LaunchedEffect(Unit) {
-        event(ReminderContract.Event.GetInfoFromDb)
-        event(ReminderContract.Event.SetIsEnergySavingModeActive(isEnergySavingModeEnabled(context)))
 
-    }
     val bottomBarHeight = with(LocalDensity.current) {
         WindowInsetsCompat.toWindowInsetsCompat(
             LocalView.current.rootView.rootWindowInsets
@@ -128,7 +123,10 @@ fun ReminderScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
 
     LaunchedEffect(Unit) {
+        Log.d("NEED_TO_ENABLE0", "")
+
         if(needToEnableNotifications){
+            Log.d("NEED_TO_ENABLE1", "if(needToEnableNotifications)")
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val permission = Manifest.permission.POST_NOTIFICATIONS
@@ -143,9 +141,16 @@ fun ReminderScreen(
                 }
             } else {
                 event(ReminderContract.Event.EnableNotifications(true))
+                Log.d("NEED_TO_ENABLE2", "event(ReminderContract.Event.EnableNotifications(true))")
             }
+
+        }else{
+            event(ReminderContract.Event.GetInfoFromDb)
         }
+        event(ReminderContract.Event.SetIsEnergySavingModeActive(isEnergySavingModeEnabled(context)))
+
     }
+
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {

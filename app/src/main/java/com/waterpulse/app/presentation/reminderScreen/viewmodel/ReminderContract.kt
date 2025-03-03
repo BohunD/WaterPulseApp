@@ -11,7 +11,7 @@ interface ReminderContract {
     data class State(
         val isProUser: Boolean = false,
         val currentAppSettings: AppSettings?=null,
-        val notificationsEnabled: Boolean = true,
+        val notificationsEnabled: Boolean = false,
         val selectedStartTime: String = "08:00",
         val isStartTimeMenuExpanded: Boolean = false,
         val selectedEndTime: String = "22:00",

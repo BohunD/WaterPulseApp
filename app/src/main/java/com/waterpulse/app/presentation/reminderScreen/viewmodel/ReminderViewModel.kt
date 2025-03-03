@@ -33,16 +33,13 @@ class ReminderViewModel @Inject constructor(
 
     override fun event(event: ReminderContract.Event) = when (event) {
         is ReminderContract.Event.EnableNotifications -> {
-            Log.d("NOTIFICATIONS_OFF2","is ReminderContract.Event.EnableNotifications" )
-
-            if(!event.enabled && !state.value.showMuteNotificationsDialog)
+            if (!event.enabled && !state.value.showMuteNotificationsDialog)
                 updateUiState { copy(showMuteNotificationsDialog = true) }
-            else if(!event.enabled && state.value.showMuteNotificationsDialog){
+            else if (!event.enabled && state.value.showMuteNotificationsDialog) {
                 enableNotifications(false)
                 sharedPreferencesRepository.saveMuteNotificationsDuration("")
                 updateUiState { copy(showMuteNotificationsDialog = false) }
-            }
-            else {
+            } else {
                 enableNotifications(event.enabled)
                 sharedPreferencesRepository.saveMuteNotificationsDuration("")
             }
@@ -117,7 +114,11 @@ class ReminderViewModel @Inject constructor(
 
         is ReminderContract.Event.SetIsEnergySavingModeActive -> {
             updateUiState {
-                copy(showDisableEnergySavingToggle = event.active&&notificationsEnabled&&muteDuration.isEmpty(), showDisableEnergySavingMessage =  event.active&&notificationsEnabled, disableEnergySavingChecked = !event.active)
+                copy(
+                    showDisableEnergySavingToggle = event.active && notificationsEnabled && muteDuration.isEmpty(),
+                    showDisableEnergySavingMessage = event.active && notificationsEnabled,
+                    disableEnergySavingChecked = !event.active
+                )
             }
         }
 
@@ -136,15 +137,22 @@ class ReminderViewModel @Inject constructor(
         }
     }
 
-    private fun muteFor(hours: Long){
+    private fun muteFor(hours: Long) {
         viewModelScope.launch {
             val selectedSound = state.value.selectedSound
             val soundUri =
                 if (selectedSound?.uri != null && selectedSound.uri.isNotEmpty()) selectedSound.uri else if (selectedSound?.resId != null) selectedSound.resId.toString() else ""
             sharedPreferencesRepository.saveMuteNotificationsDuration(hours.toString())
             state.value.currentAppSettings?.let {
-                with(it){
-                    reminderRepository.rescheduleNotificationAfterHours(hours, notificationsStart, notificationsEnd, notificationsIntervalMillis, customNotificationMessage, soundUri)
+                with(it) {
+                    reminderRepository.rescheduleNotificationAfterHours(
+                        hours,
+                        notificationsStart,
+                        notificationsEnd,
+                        notificationsIntervalMillis,
+                        customNotificationMessage,
+                        soundUri
+                    )
 
                 }
             }
@@ -152,6 +160,7 @@ class ReminderViewModel @Inject constructor(
         }
         getData()
     }
+
     private fun getData() {
         viewModelScope.launch(Dispatchers.IO) {
             val appSettings = databaseRepository.getAppSettings()
@@ -178,61 +187,60 @@ class ReminderViewModel @Inject constructor(
                 it.subscriptionType == SubscriptionType.PAID
             }
             val muteDuration = sharedPreferencesRepository.getMuteNotificationsDuration()
-            val muteDurationFormatted = when(muteDuration){
+            val muteDurationFormatted = when (muteDuration) {
                 "72" -> {
                     "3 days"
                 }
-                ""-> ""
+
+                "" -> ""
                 else -> {
                     "$muteDuration hours"
                 }
             }
-            withContext(Dispatchers.Main) {
-                updateUiState {
-                    copy(
-                        currentAppSettings = appSettings?.copy(selectedSoundJson = soundJson),
-                        isProUser = isPro ?: false,
-                        currentMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "It’s time to drink water",
-                        tempMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "It’s time to drink water",
-                        notificationsEnabled = appSettings?.notificationsEnabled ?: true,
-                        selectedStartTime = if (appSettings?.notificationsStart != null && appSettings.notificationsStart.isNotEmpty()){
-                            if(appSettings.notificationsStart.length<=5 && user?.timeFormat == TimeFormat.TWELVE.name){
-                                UnitConverter.convertTimeFormat(appSettings.notificationsStart)
-                            }else appSettings.notificationsStart
-                        }
-                        else {
-                            if(user?.timeFormat == TimeFormat.TWELVE.name){
-                                Log.e("TIME_FORMAT", user.timeFormat.toString())
-                                UnitConverter.convertTimeFormat("08:00")
-                            }else "08:00"
+            updateUiState {
+                copy(
+                    currentAppSettings = appSettings?.copy(selectedSoundJson = soundJson),
+                    isProUser = isPro ?: false,
+                    currentMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "It’s time to drink water",
+                    tempMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "It’s time to drink water",
+                    notificationsEnabled = appSettings?.notificationsEnabled ?: true,
+                    selectedStartTime = if (appSettings?.notificationsStart != null && appSettings.notificationsStart.isNotEmpty()) {
+                        if (appSettings.notificationsStart.length <= 5 && user?.timeFormat == TimeFormat.TWELVE.name) {
+                            UnitConverter.convertTimeFormat(appSettings.notificationsStart)
+                        } else appSettings.notificationsStart
+                    } else {
+                        if (user?.timeFormat == TimeFormat.TWELVE.name) {
+                            Log.e("TIME_FORMAT", user.timeFormat.toString())
+                            UnitConverter.convertTimeFormat("08:00")
+                        } else "08:00"
 
-                        },
-                        selectedEndTime = if (appSettings?.notificationsEnd != null && appSettings.notificationsEnd.isNotEmpty()) {
-                            if(appSettings.notificationsEnd.length<=5 && user?.timeFormat == TimeFormat.TWELVE.name){
-                                UnitConverter.convertTimeFormat(appSettings.notificationsEnd)
-                            }else appSettings.notificationsEnd
-                        }else
-                         {
-                            if(user?.timeFormat == TimeFormat.TWELVE.name){
-                                UnitConverter.convertTimeFormat("22:00")
-                            }else "22:00"
-                            },
-                        selectedInterval = appSettings?.notificationsIntervalMillis?.let {
-                            millisToHours(
-                                it
-                            )
-                        } ?: 3600000f,
-                        selectedSound = selectedSound,
-                        timeFormat = try{TimeFormat.valueOf(
+                    },
+                    selectedEndTime = if (appSettings?.notificationsEnd != null && appSettings.notificationsEnd.isNotEmpty()) {
+                        if (appSettings.notificationsEnd.length <= 5 && user?.timeFormat == TimeFormat.TWELVE.name) {
+                            UnitConverter.convertTimeFormat(appSettings.notificationsEnd)
+                        } else appSettings.notificationsEnd
+                    } else {
+                        if (user?.timeFormat == TimeFormat.TWELVE.name) {
+                            UnitConverter.convertTimeFormat("22:00")
+                        } else "22:00"
+                    },
+                    selectedInterval = appSettings?.notificationsIntervalMillis?.let {
+                        millisToHours(
+                            it
+                        )
+                    } ?: 3600000f,
+                    selectedSound = selectedSound,
+                    timeFormat = try {
+                        TimeFormat.valueOf(
                             user?.timeFormat ?: TimeFormat.TWENTY_FOUR.name
-                        )}catch (e:Exception){
-                            TimeFormat.TWENTY_FOUR
-                        },
-                        muteDuration = muteDurationFormatted
-                    )
-                }
+                        )
+                    } catch (e: Exception) {
+                        TimeFormat.TWENTY_FOUR
+                    },
+                    muteDuration = muteDurationFormatted
+                )
             }
-            if(muteDuration.isNotEmpty()){
+            if (muteDuration.isNotEmpty()) {
                 updateUiState { copy(showDisableEnergySavingToggle = false) }
             }
         }
@@ -258,15 +266,20 @@ class ReminderViewModel @Inject constructor(
     }
 
     private fun enableNotifications(enabled: Boolean) {
+        Log.d("NEED_TO_ENABLE3", "fun enableNotifications(enabled: Boolean): $enabled")
+
         updateUiState { copy(notificationsEnabled = enabled) }
         viewModelScope.launch {
-            state.value.currentAppSettings?.let {
+            val appSettings = databaseRepository.getAppSettings()
+            appSettings?.let {
                 databaseRepository.addAppSettings(it.copy(notificationsEnabled = enabled))
             }
+
             if (enabled)
                 resetNotifications()
             else
                 reminderRepository.cancelNotifications()
+            getData()
         }
     }
 

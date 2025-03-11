@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 
 const val SETUP_DAILY_GOAL_ROUTE = "setup_daily_goal/{is_calculated}/{from_profile}"
+const val SETUP_DAILY_GOAL_ROUTE_NO_ARGUMENTS = "setup_daily_goal"
 const val IS_CALCULATED = "is_calculated"
 const val FROM_PROFILE = "from_profile"
 

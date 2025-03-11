@@ -63,6 +63,7 @@ fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
             androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
         ).systemWindowInsetBottom.toDp()
     }
+    val keyboardController = LocalSoftwareKeyboardController.current
     Column(
         modifier = Modifier
             .lightGradientBackground()
@@ -139,6 +140,7 @@ fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
                     text = stringResource(R.string.next),
                 ) {
                     if (state.buttonEnabled) {
+                        keyboardController?.hide()
                         event(SetupDailyGoalContract.Event.SaveDailyGoal())
                         onNext()
                     }
@@ -166,6 +168,7 @@ fun SetupDailyGoalScreen(isCalculated: Boolean, onNext: () -> Unit) {
             state.waterMeasureName,
             recommendedGoal = recommendedGoal,
             onContinue = {
+                keyboardController?.hide()
             onNext()
             event(SetupDailyGoalContract.Event.SaveDailyGoal(recommendedGoal))
         },

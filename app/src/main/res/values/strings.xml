@@ -163,6 +163,7 @@
     <string name="monthly">1 month</string>
     <string name="_2_99">$2.99 </string>
     <string name="_6_months">6 months</string>
+    <string name="_12_months">12 months</string>
     <string name="_9_99">$9.99 </string>
     <string name="then_9_99_per_6_months_cancel_anytime">then $9.99 per 6 months. Cancel anytime</string>
     <string name="lifetime">Lifetime</string>
@@ -352,5 +353,23 @@
     <string name="notifications_are_off">Notifications are\nOFF</string>
     <string name="enable_notifications_to_set_up_your_hydration_schedule_and_receive_timely_reminders_to_stay_on_track">Enable notifications to set up your hydration schedule and receive timely reminders to stay on track.</string>
     <string name="later">Later</string>
+    <string name="elevate_your">"Elevate Your "</string>
+    <string name="hydration_game">\nHydration Game!</string>
+    <string name="gain_deeper_insights_unlock_premium_features_and_stay_on_top_of_your_water_intake_effortlessly">Gain deeper insights, unlock premium features, and stay on top of your water intake effortlessly.</string>
+    <string name="unlock_pro_stay">Unlock Pro – Stay</string>
+    <string name="hydrated_like_a_pro">\nHydrated Like a Pro!</string>
+    <string name="master_your_daily_water_intake_with_smart_tracking_and_exclusive_insights_tailored_just_for_you">Master your daily water intake with smart tracking and exclusive insights tailored just for you.</string>
+    <string name="stay_on_track_">Stay on Track,</string>
+    <string name="stay_healthy">\nStay Healthy!</string>
+    <string name="let_waterpulse_pro_handle_your_hydration_needs_while_you_focus_on_what_truly_matters">Let WaterPulse Pro handle your hydration needs while you focus on what truly matters.</string>
+    <string name="periodicity_plans">Periodicity Plans</string>
+    <string name="save_32_1">Save 32.1%</string>
+    <string name="months">months</string>
+    <string name="best_offer">Best Offer</string>
+    <string name="save_16_8">Save 16.8%</string>
+    <string name="limited_offer">LIMITED OFFER</string>
+    <string name="purchase_lifetime_plan">Purchase Lifetime Plan</string>
+    <string name="lifetime_plan_">Lifetime Plan</string>
+    <string name="pay_once_pro_plan_forever">Pay Once, Pro Plan forever</string>
 
 </resources>

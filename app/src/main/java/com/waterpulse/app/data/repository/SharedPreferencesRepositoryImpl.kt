@@ -29,6 +29,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val CHALLENGE_FINISHED_DIALOG_SHOWED_KEY = "challenge_finished_dialog_showed"
         private const val NOTIFICATIONS_MUTE_DURATION_KEY = "challenge_finished_dialog_showed"
         private const val USER_RATED_US_KEY = "user_rated_us"
+        private const val INSTALL_DATE_TIME_KEY = "install_date_time"
 
 
         private const val APP_THEME_AUTO = -1
@@ -267,6 +268,20 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
             rated
         } catch (e: IllegalArgumentException) {
             false
-        }    }
+        }
+    }
+
+    override fun saveInstallDateTime(dateTime: String) {
+        sharedPreferences.edit().putString(INSTALL_DATE_TIME_KEY, dateTime).apply()
+    }
+
+    override fun getInstallDateTime(): String {
+        val dateTime = sharedPreferences.getString(INSTALL_DATE_TIME_KEY, "")?: ""
+        return try {
+            dateTime
+        } catch (e: IllegalArgumentException) {
+            ""
+        }
+    }
 
 }

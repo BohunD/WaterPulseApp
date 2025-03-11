@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -82,8 +81,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.CustomSwitchButton
-import com.waterpulse.app.presentation.joinPro.viewmodel.JoinProContract
 import com.waterpulse.app.presentation.joinPro.viewmodel.JoinProViewModel
+import com.waterpulse.app.presentation.joinPro.viewmodel.JoinProContract
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.use
 import kotlinx.coroutines.delay
@@ -91,6 +90,8 @@ import kotlinx.coroutines.delay
 private const val LIFETIME_PLAN = "Lifetime"
 
 private const val SIX_MONTHS_PLAN = "6"
+
+private const val TWELVE_MONTHS_PLAN = "12"
 
 private const val ONE_MONTH_PLAN = "1"
 
@@ -512,7 +513,7 @@ fun Modifier.shimmerEffect(): Modifier{
 }
 
 @Composable
-private fun StartButton(selectedPlan: String?, trialSelected: Boolean, onClick: () -> Unit) {
+fun StartButton(selectedPlan: String?, trialSelected: Boolean, onClick: () -> Unit) {
 
     val annotatedString = if(selectedPlan == LIFETIME_PLAN && !trialSelected) {
             buildAnnotatedString {
@@ -563,6 +564,22 @@ private fun StartButton(selectedPlan: String?, trialSelected: Boolean, onClick: 
 
             }
         }
+    else if(selectedPlan == TWELVE_MONTHS_PLAN && !trialSelected) {
+        buildAnnotatedString {
+            append(stringResource(R.string.continue_with))
+
+            withStyle(
+                style = SpanStyle(
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(700),
+                    color = Color.White,
+                )
+            ) {
+                append(stringResource(R.string._12_months))
+            }
+
+        }
+    }
 
         else  {
             buildAnnotatedString {
@@ -614,7 +631,7 @@ private fun StartButton(selectedPlan: String?, trialSelected: Boolean, onClick: 
 
 
 @Composable
-fun PlanItem(
+private fun PlanItem(
     modifier: Modifier,
     bottomAdditionalText: String,
     topAdditionalText: String,

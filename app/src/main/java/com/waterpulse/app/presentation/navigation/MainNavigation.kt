@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.rememberNavController
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.aboutApp.aboutAppScreen
 import com.waterpulse.app.presentation.aboutApp.navigateToAboutAppScreen
@@ -17,6 +16,8 @@ import com.waterpulse.app.presentation.hydrationChallenge.hydrationTrack.hydrati
 import com.waterpulse.app.presentation.hydrationChallenge.hydrationTrack.navigateToHydrationTrackScreen
 import com.waterpulse.app.presentation.joinPro.joinProScreen
 import com.waterpulse.app.presentation.joinPro.navigateToJoinProScreen
+import com.waterpulse.app.presentation.joinPro2.joinPro2Screen
+import com.waterpulse.app.presentation.joinPro2.navigateToJoinPro2Screen
 import com.waterpulse.app.presentation.login.loginScreen
 import com.waterpulse.app.presentation.login.navigateToLogin
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
@@ -40,6 +41,7 @@ import com.waterpulse.app.presentation.registration.enterName.navigateToEnterNam
 import com.waterpulse.app.presentation.registration.enterWeight.ENTER_WEIGHT_ROUTE
 import com.waterpulse.app.presentation.registration.enterWeight.enterWeightScreen
 import com.waterpulse.app.presentation.registration.enterWeight.navigateToEnterWeight
+import com.waterpulse.app.presentation.registration.setupDailyGoal.SETUP_DAILY_GOAL_ROUTE_NO_ARGUMENTS
 import com.waterpulse.app.presentation.registration.setupDailyGoal.navigateToSetupDailyGoal
 import com.waterpulse.app.presentation.registration.setupDailyGoal.setupDailyGoalScreen
 import com.waterpulse.app.presentation.reminderScreen.soundsScreen.navigateToSoundsScreen
@@ -91,7 +93,7 @@ fun MainNavigation(
         )
         setupDailyGoalScreen(
             onNext = {
-                navController.navigateToNavigationBar()
+                navController.navigateToJoinPro2Screen(SETUP_DAILY_GOAL_ROUTE_NO_ARGUMENTS)
             },
             onProfile = {
                 navController.popBackStack(NAVIGATION_BAR_ROUTE, true)
@@ -192,5 +194,11 @@ fun MainNavigation(
                 navController.navigateToEnterName()
 
         }
+        joinPro2Screen(onClose = {navController.popBackStack()},
+            onStart = {navController.navigateToNavigationBar()},
+            onOnboarding = {navController.navigateToOnboarding()},
+            onLogin = {navController.navigateToLogin()},
+            onSetupDailyGoal = {navController.navigateToSetupDailyGoal(false,false)}
+            )
     }
 }

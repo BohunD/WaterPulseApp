@@ -13,6 +13,8 @@ import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
 @HiltViewModel
@@ -138,6 +140,9 @@ class SplashScreenViewModel @Inject constructor(
     }
 
     private suspend fun saveAppSettingsToDb() {
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+        val formattedDateTime = LocalDateTime.now().format(formatter).toString()
+        sharedPreferencesRepository.saveInstallDateTime(formattedDateTime)
         val appSettings = AppSettings(
             id = 1,
             notificationsEnabled = false,

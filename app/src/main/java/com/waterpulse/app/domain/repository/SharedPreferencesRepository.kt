@@ -72,4 +72,8 @@ interface SharedPreferencesRepository {
     fun saveUserRatedUs(rated: Boolean)
 
     fun getUserRatedUs(): Boolean
+
+    fun saveInstallDateTime(dateTime: String)
+
+    fun getInstallDateTime(): String
 }

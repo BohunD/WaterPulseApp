@@ -95,7 +95,7 @@ private fun DialogContent(
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Icon(
-                painter = painterResource(R.drawable.ic_logo), contentDescription = null,
+                painter = painterResource(R.drawable.ic_logo_smile), contentDescription = null,
                 modifier = Modifier.size(58.dp), tint = Color.Unspecified
             )
         }

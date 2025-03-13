@@ -299,7 +299,7 @@ fun GuestHeader(onLogin: () -> Unit) {
 
     ) {
         Image(
-            painter = painterResource(R.drawable.ic_logo), contentDescription = null,
+            painter = painterResource(R.drawable.ic_logo_smile), contentDescription = null,
             contentScale = ContentScale.FillBounds,
             modifier = Modifier
                 .padding(top = 46.dp)

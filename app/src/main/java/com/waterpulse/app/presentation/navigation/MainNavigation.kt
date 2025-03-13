@@ -96,8 +96,8 @@ fun MainNavigation(
                 navController.navigateToJoinPro2Screen(SETUP_DAILY_GOAL_ROUTE_NO_ARGUMENTS)
             },
             onProfile = {
-                navController.popBackStack(NAVIGATION_BAR_ROUTE, true)
-                navController.navigateToNavigationBar(startRoute = PROFILE_SCREEN_ROUTE)
+                navController.popBackStack()
+
             })
         calculatingGoalScreen(
             mainActivityViewModel = mainActivityViewModel,

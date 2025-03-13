@@ -71,7 +71,7 @@ fun HistoryRemindersScreen(
 
         HistoryReminderRow(
             modifier = Modifier,
-            iconId = R.drawable.ic_alarm_black,
+            iconId = R.drawable.ic_next_reminder,
             text = stringResource(R.string.next_reminder),
             time = state.nextReminderTime,
         ) {
@@ -84,21 +84,21 @@ fun HistoryRemindersScreen(
                     .height(14.dp)
             )
             val historyText = if (state.waterMeasureName == WaterMeasure.LITERS.name)
-                "+ " + record.volume.toString() + " " + stringResource(R.string.ml)
-            else "+ " + UnitConverter.millilitersToOunces(record.volume).toString() + " " + stringResource(R.string.oz)
+                "+" + record.volume.toString() + " " + stringResource(R.string.ml)
+            else "+" + UnitConverter.millilitersToOunces(record.volume).toString() + " " + stringResource(R.string.oz)
 
             HistoryReminderRow(
                 modifier = Modifier,
                 iconId = R.drawable.ic_drop,
-                text = historyText,
-                time = formatTo12HourTime(record.dateTime)
+                text = formatTo12HourTime(state.timeFormatName, record.dateTime),
+                time =  historyText
             ) {
                 event(HistoryRemindersContract.Event.ShowRecordOptions(record))
             }
             if (index == 3 && bannerAd != null && isBannerAdLoaded) {
                 DashedVerticalLine(
                     modifier = Modifier
-                        .padding(start = 12.dp, top = 4.dp, bottom = 4.dp)
+                        .padding(start = 20.dp, top = 4.dp, bottom = 4.dp)
                         .height(14.dp)
                 )
                 AndroidView(factory = { context ->

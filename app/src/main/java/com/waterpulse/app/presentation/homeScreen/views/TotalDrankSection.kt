@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,10 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.paint
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -66,34 +64,44 @@ fun TotalDrankSection(
             }
         }
 
-        Box(
-            contentAlignment = Alignment.Center, modifier = Modifier
-                .padding(top = 26.dp)
-                .paint(
-                    painterResource(id = R.drawable.total_drank_volume_bg),
-                    contentScale = ContentScale.FillBounds
-                )
+        Row(
+             modifier = Modifier
+                .padding(top = 26.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            val totalDrankText = if(waterMeasureName == WaterMeasure.LITERS.name)
-                stringResource(R.string.value_ml, volume)
-            else stringResource(R.string.value_oz, UnitConverter.millilitersToOunces(volume))
-            Text(
-                totalDrankText,
-                modifier = Modifier.padding(25.dp),
-                style = TextStyle(
-                    fontSize = 40.93.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                    fontWeight = FontWeight(900),
-                    brush = Brush.verticalGradient(
-                        tileMode = TileMode.Mirror,
-                        colors = listOf(
-                            colorResource(R.color.GradientFullBlue1),
-                            colorResource(R.color.GradientFullBlue2)
-                        ),
-                    ),
-                    textAlign = TextAlign.Center,
+            Icon(painter = painterResource(R.drawable.ic_logo_smile),
+                contentDescription = null,
+                modifier = Modifier.height(47.dp),
+                tint = Color.Unspecified
                 )
-            )
+            val totalDrank = if(waterMeasureName == WaterMeasure.LITERS.name)
+                 volume
+            else  UnitConverter.millilitersToOunces(volume)
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(
+                    totalDrank.toString(),
+                    modifier = Modifier.padding(start = 12.dp),
+                    style = TextStyle(
+                        fontSize = 48.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(700),
+
+                        textAlign = TextAlign.Center,
+                    )
+                )
+                Spacer(Modifier.width(3.dp))
+                Text(
+                    text = stringResource(if(waterMeasureName == WaterMeasure.LITERS.name) R.string.ml else R.string.oz),
+                    style = TextStyle(
+                        fontSize = 14.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(700),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                        textAlign = TextAlign.Center,
+                    ),
+                    modifier = Modifier.padding(bottom = 12.dp)
+                )
+            }
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,

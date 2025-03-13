@@ -196,7 +196,7 @@ fun ChallengeFinishedDialog(
                         }
                     }
                     Image(
-                        painter = painterResource(R.drawable.ic_logo),
+                        painter = painterResource(R.drawable.ic_logo_smile),
                         contentDescription = null,
                         modifier = Modifier
                             .align(Alignment.TopCenter)

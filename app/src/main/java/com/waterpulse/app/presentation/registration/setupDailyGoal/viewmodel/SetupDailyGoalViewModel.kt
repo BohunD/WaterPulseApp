@@ -64,15 +64,23 @@ class SetupDailyGoalViewModel @Inject constructor(
 
             withContext(Dispatchers.Main) {
                 if (user != null && user.dailyGoal != 0) {
-                    updateUiState {
-                        copy(
-                            currentDailyGoal =
-                            if (user.waterMeasure == WaterMeasure.OUNCES.name)
-                                UnitConverter.millilitersToOunces(user.dailyGoal).toString()
-                            else
-                                user.dailyGoal.toString()
-                        )
-                    }
+
+                    if (user.waterMeasure == WaterMeasure.OUNCES.name)
+                        updateUiState {
+                            copy(
+                                currentDailyGoal = UnitConverter.millilitersToOunces(user.dailyGoal)
+                                    .toString(),
+                                goalStep = 1,
+                                goalMinValue = UnitConverter.millilitersToOunces(GOAL_MIN_VALUE),
+                                goalMaxValue = UnitConverter.millilitersToOunces(GOAL_MAX_VALUE),
+                            )
+                        }
+                    else
+                        updateUiState {
+                            copy(
+                                currentDailyGoal = user.dailyGoal.toString()
+                            )
+                        }
                 }
             }
             val age = user?.age

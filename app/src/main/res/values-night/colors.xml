@@ -39,5 +39,8 @@
     <color name="WaterIntakeTodaySecondWave2">#32374B</color>
     <color name="BlueBorderDialogs">#19417D</color>
 
+    <color name="HomeGradient1">#0B5881</color>
+    <color name="HomeGradient2">#800B5881</color>
+
 
 </resources>

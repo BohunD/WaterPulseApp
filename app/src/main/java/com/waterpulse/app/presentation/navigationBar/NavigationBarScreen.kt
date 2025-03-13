@@ -125,7 +125,8 @@ fun NavigationBarScreen(
                 },
                 onGetPro = { onGetPro(HOME_SCREEN_ROUTE) },
                 onTips = { onTips(it) },
-                onHydrationTrack = { onHydrationTrack() }
+                onHydrationTrack = { onHydrationTrack() },
+                onSetupDailyGoal = {onSetupDailyGoal()}
             )
             reminderScreen(
                 onSounds = onSounds, onHomeScreen = {

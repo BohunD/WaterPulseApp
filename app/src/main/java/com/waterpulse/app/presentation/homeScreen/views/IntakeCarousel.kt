@@ -1,11 +1,9 @@
 package com.waterpulse.app.presentation.homeScreen.views
 
-import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Text
@@ -20,12 +18,15 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.util.UnitConverter
 import kotlinx.coroutines.launch
+
 @Composable
 fun IntakeCarousel(waterMeasureName: String, defaultIntake: Int, onSelectIntake: (Int) -> Unit) {
     val intakeValues = listOf(150, 250, 350, 500)
@@ -52,33 +53,36 @@ fun IntakeCarousel(waterMeasureName: String, defaultIntake: Int, onSelectIntake:
 
     LaunchedEffect(pagerState.currentPage) {
         if (userInteracted.value) {
-            Log.e("SELECT_INTAKE", intakeValues[pagerState.currentPage].toString())
             onSelectIntake(intakeValues[pagerState.currentPage])
         }
     }
-
     HorizontalPager(
         state = pagerState,
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = (LocalConfiguration.current.screenWidthDp * 0.37).dp)
-    ) { page ->
+        pageSpacing = 0.dp,
+        contentPadding = PaddingValues(horizontal = (LocalConfiguration.current.screenWidthDp * 0.33).dp),
+         ) { page ->
         val isSelected = pagerState.currentPage == page
 
-        val fontSize = if (isSelected) 24.sp else 20.sp
-        val font = if (isSelected) Font(R.font.nunito_bold) else Font(R.font.nunito)
+        val fontSize = if (isSelected) 40.sp else 20.sp
+        val font = Font(R.font.nunito)
+        val fontWeight = if (isSelected) FontWeight.W800 else FontWeight.W500
         val fontColor =
-            if (isSelected) colorResource(R.color.white) else colorResource(R.color.NeurtalsAlphaL30)
+            if (isSelected) colorResource(R.color.ThemeRelatedContent) else colorResource(R.color.StaticSecondary)
 
         Text(
             text = stringResource(
                 if (waterMeasureName == WaterMeasure.LITERS.name) R.string.value_ml_lower else R.string.value_oz_lower,
                 if (waterMeasureName == WaterMeasure.LITERS.name) intakeValues[page].toString() else UnitConverter.millilitersToOunces(intakeValues[page])
             ),
+            maxLines = 1,
             fontSize = fontSize,
+            fontWeight = fontWeight,
             fontFamily = FontFamily(font),
             color = fontColor,
+            textAlign = TextAlign.Center,
             modifier = Modifier
-                .padding(start = 10.dp)
+                .fillMaxWidth()
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null
@@ -90,4 +94,5 @@ fun IntakeCarousel(waterMeasureName: String, defaultIntake: Int, onSelectIntake:
                 }
         )
     }
+
 }

@@ -80,7 +80,7 @@ fun AboutAppScreen(
         Spacer(Modifier.height(20.dp))
 
         Image(
-            painter = painterResource(R.drawable.ic_logo),
+            painter = painterResource(R.drawable.ic_logo_smile),
             contentDescription = null,
             modifier = Modifier
                 .size(58.dp)

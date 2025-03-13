@@ -6,7 +6,7 @@ import java.util.Locale
 fun formatNumberWithSpaces(number: String): String {
     return try {
         val formattedNumber = NumberFormat.getNumberInstance(Locale.US).format(number.toLong())
-        formattedNumber.replace(",", " ")
+        formattedNumber.replace(",", "")
     } catch (e: NumberFormatException) {
         number
     }

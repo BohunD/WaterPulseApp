@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -72,7 +71,6 @@ fun StatisticsChart(
     onContinueFromDataStoredDeeply: () -> Unit,
     addAvailableWeek: (String) -> Unit,
 ) {
-    Log.d("Daily goal", statistics.toString())
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val activity = context as? Activity
@@ -87,12 +85,7 @@ fun StatisticsChart(
             )
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(colorResource(R.color.ThemeRelatedWhiteOnWhite))
-            .border(
-                1.5.dp,
-                color = colorResource(R.color.ThemeRelatedLines),
-                shape = RoundedCornerShape(16.dp)
-            ),
+            .background(colorResource(R.color.ThemeRelatedWhiteOnWhite)),
         horizontalAlignment = Alignment.CenterHorizontally
 
     ) {
@@ -108,8 +101,10 @@ fun StatisticsChart(
                 ),
                 modifier = Modifier
                     .padding(start = 16.dp)
-                    .size(36.dp)
+                    .size(40.dp)
                     .clip(CircleShape)
+                    .border(color = colorResource(R.color.ThemeRelatedLines), width = 1.dp, shape = CircleShape)
+                    .padding(2.dp)
                     .then(
                         if (showDataStoredDeeply) {
                             Modifier
@@ -131,11 +126,12 @@ fun StatisticsChart(
                         fontSize = 18.sp,
                         lineHeight = 24.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(700),
+                        fontWeight = FontWeight(800),
                         color = colorResource(R.color.ThemeRelatedContent),
                         textAlign = TextAlign.Center,
                     )
                 )
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text = stringResource(
                         if (waterMeasureName == WaterMeasure.LITERS.name) R.string.in_average_l else R.string.on_average_oz,
@@ -143,8 +139,8 @@ fun StatisticsChart(
                     ),
                     style = TextStyle(
                         fontSize = 14.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(400),
+                        fontFamily = FontFamily(Font(R.font.nunito_light)),
+                        fontWeight = FontWeight(600),
                         color = colorResource(R.color.ThemeRelatedSecondary),
                         textAlign = TextAlign.Center,
                     )
@@ -159,8 +155,10 @@ fun StatisticsChart(
                 ),
                 modifier = Modifier
                     .padding(end = 16.dp)
-                    .size(36.dp)
+                    .size(40.dp)
                     .clip(CircleShape)
+                    .border(color = colorResource(R.color.ThemeRelatedLines), width = 1.dp, shape = CircleShape)
+                    .padding(2.dp)
                     .then(
                         if (nextButtonEnabled) {
                             Modifier.clickable {
@@ -181,13 +179,6 @@ fun StatisticsChart(
 
         Spacer(Modifier.height(8.dp))
 
-        HorizontalDivider(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .fillMaxWidth(),
-            thickness = 1.5.dp,
-            color = colorResource(R.color.ThemeRelatedLines)
-        )
 
 
 

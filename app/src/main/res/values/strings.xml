@@ -179,7 +179,7 @@
     <string name="restore">Restore</string>
     <string name="terms_of_use">Terms of use</string>
     <string name="your_today_s_water_intake_progress">Your water intake\nprogress today:</string>
-    <string name="add_water_intake">+ Add water intake</string>
+    <string name="plus_add_water_intake">+ Add water intake</string>
     <string name="_1500_ml_left_5">1500 mL left </string>
     <string name="glass_of_water">"glass of water"</string>
     <string name="tilda">~</string>
@@ -371,5 +371,10 @@
     <string name="purchase_lifetime_plan">Purchase Lifetime Plan</string>
     <string name="lifetime_plan_">Lifetime Plan</string>
     <string name="pay_once_pro_plan_forever">Pay Once, Pro Plan forever</string>
+    <string name="hydration_goal">Hydration Goal</string>
+    <string name="edit">Edit</string>
+    <string name="from_goal">"% from goal"</string>
+    <string name="welcome">"Welcome "</string>
+    <string name="add_water_intake">Add water intake</string>
 
 </resources>

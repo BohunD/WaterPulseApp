@@ -122,7 +122,7 @@ fun AboutAppScreen(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_contact_email),
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.size(24.dp),
                 contentDescription = null,
                 tint = Color.Unspecified
             )
@@ -134,10 +134,11 @@ fun AboutAppScreen(
                         fontSize = 14.sp,
                         lineHeight = 24.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(800),
+                        fontWeight = FontWeight(500),
                         color = colorResource(R.color.ThemeRelatedContent),
                     )
                 )
+                Spacer(Modifier.height(2.dp))
                 Text(
                     text = stringResource(R.string.waterpulse_gmail_com),
                     style = TextStyle(
@@ -169,7 +170,7 @@ fun AboutAppScreen(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_contact_email),
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.size(24.dp),
                 contentDescription = null,
                 tint = Color.Unspecified
             )
@@ -180,7 +181,7 @@ fun AboutAppScreen(
                         fontSize = 14.sp,
                         lineHeight = 24.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(800),
+                        fontWeight = FontWeight(600),
                         color = colorResource(R.color.ThemeRelatedContent),
                     )
                 )
@@ -205,7 +206,7 @@ fun AboutAppScreen(
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_contact_email),
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.size(24.dp),
                 contentDescription = null,
                 tint = Color.Unspecified
             )
@@ -216,7 +217,7 @@ fun AboutAppScreen(
                     fontSize = 14.sp,
                     lineHeight = 24.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(800),
+                    fontWeight = FontWeight(600),
                     color = colorResource(R.color.ThemeRelatedContent),
                 )
             )

@@ -8,7 +8,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -45,12 +44,10 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
-
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -128,12 +125,17 @@ fun ProfileScreen(
             }
         }
     }
+    val statusBarHeight = with (LocalDensity.current){
+        WindowInsetsCompat.toWindowInsetsCompat(
+            androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+        ).systemWindowInsetTop.toDp()}
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .background(colorResource(R.color.ThemeRelatedBG))
     ) {
+        Spacer(Modifier.height(56.dp+statusBarHeight))
         if (state.loggedIn == true && state.user != null) {
             AuthorizedUserHeader(
                 state.user.username,
@@ -150,9 +152,34 @@ fun ProfileScreen(
         if(state.loggedIn == false) {
             Spacer(modifier = Modifier.size(16.dp))
         }
-            GetProButton {
-                onGetPro()
+        if(state.user?.subscriptionType != SubscriptionType.PAID) {
+            Image(modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp)).clickable { onGetPro() },
+                painter = painterResource(R.drawable.profile_pro_button),
+                contentDescription = null,
+                contentScale = ContentScale.FillWidth,
+            )
+
+            Spacer(Modifier.height(10.dp))
+        }
+        if(state.loggedIn==true) {
+            ProfileButton(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(colorResource(R.color.ThemeRelatedMain)),
+                containerColorId = R.color.Transparent,
+                textColorId = R.color.ThemeRelatedContent,
+                leftIconId = R.drawable.ic_settings,
+                leftIconSize = 24.dp,
+                text = stringResource(R.string.profile_settings),
+                rightIconTintId = R.color.ThemeRelatedTertiary,
+                showRightIcon = true
+            ) {
+                onProfileSettingsScreen()
             }
+        }
+
         Spacer(modifier = Modifier.height(10.dp))
         AppSettingsColumn(state, event, onUnits = {onUnits()}, onSetupDailyGoal =  {
             onSetupDailyGoal()
@@ -172,25 +199,18 @@ fun ProfileScreen(
                 leftIconSize = 24.dp,
                 text = stringResource(R.string.log_out),
                 rightIconTintId = R.color.ThemeRelatedTertiary,
-                showRightIcon = false
+                showRightIcon = true
             ) {
                 event(ProfileScreenContract.Event.ChangeLogoutDialogVisibility(true))
             }
         }
-        val inflater = android.view.LayoutInflater.from(context)
-       // val adView = inflater.inflate(R.layout.native_ad_layout, null) as NativeAdView
-        //Spacer(modifier = Modifier.height(16.dp))
-        /*Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            nativeAd?.let { ad ->
-                NativeAdView(adView, ad)
-            }
-        }*/
+
         val bottomBarHeight = with(LocalDensity.current) {
             WindowInsetsCompat.toWindowInsetsCompat(
                 androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
             ).systemWindowInsetBottom.toDp()
         }
-        Spacer(Modifier.height(bottomBarHeight+100.dp))
+        Spacer(Modifier.height(bottomBarHeight+151.dp))
 
     }
 
@@ -288,12 +308,6 @@ fun GuestHeader(onLogin: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .gradientBackground(
-                colors = listOf(
-                    colorResource(R.color.GradientFullBlue1),
-                    colorResource(R.color.GradientFullBlue2)
-                ), angle = 270f
-            )
             .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
 
@@ -302,7 +316,6 @@ fun GuestHeader(onLogin: () -> Unit) {
             painter = painterResource(R.drawable.ic_logo_smile), contentDescription = null,
             contentScale = ContentScale.FillBounds,
             modifier = Modifier
-                .padding(top = 46.dp)
                 .height(69.dp)
                 .width(58.dp)
         )
@@ -313,7 +326,7 @@ fun GuestHeader(onLogin: () -> Unit) {
                 fontSize = 32.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
                 fontWeight = FontWeight(800),
-                color = colorResource(R.color.white),
+                color = colorResource(R.color.ThemeRelatedContent),
                 textAlign = TextAlign.Center,
             )
         )
@@ -325,7 +338,7 @@ fun GuestHeader(onLogin: () -> Unit) {
                 lineHeight = 24.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
                 fontWeight = FontWeight(600),
-                color = colorResource(R.color.white),
+                color = colorResource(R.color.ThemeRelatedSecondary),
                 textAlign = TextAlign.Center,
             )
         )
@@ -345,36 +358,11 @@ fun GuestHeader(onLogin: () -> Unit) {
 fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSettings: () -> Unit) {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .gradientBackground(
-                colors = listOf(
-                    colorResource(R.color.GradientFullBlue1),
-                    colorResource(R.color.GradientFullBlue2)
-                ), angle = 270f
-            )
-
+            .fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = stringResource(R.string.my_profile),
-            modifier = Modifier.padding(start = 16.dp, top = 70.dp),
-            style = TextStyle(
-                fontSize = 40.sp,
-                fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                fontWeight = FontWeight(700),
-                color = colorResource(R.color.white),
-            )
-        )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    top = if (isPro) 10.dp else 18.dp,
-                    start = if (isPro) 10.dp else 16.dp,
-                    end = 16.dp
-                ),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box {
+
+            Box(modifier = Modifier.padding(end = if(isPro) 18.dp else 0.dp)) {
                 Icon(
                     painter = painterResource(R.drawable.ic_user_avatar),
                     contentDescription = null,
@@ -382,10 +370,10 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(
-                            top = if (isPro) 16.dp else 0.dp,
-                            start = if (isPro) 6.dp else 0.dp
+                            top = if (isPro) 22.dp else 0.dp,
+                            start = if (isPro) 16.dp else 0.dp
                         )
-                        .size(48.dp)
+                        .size(64.dp)
                 )
                 if (isPro) {
                     Icon(
@@ -393,76 +381,46 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
                         contentDescription = null,
                         modifier = Modifier
                             .align(Alignment.TopStart)
-                            .size(24.dp),
+                            .size(38.dp),
                         tint = Color.Unspecified
                     )
                 }
             }
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(
-                modifier = Modifier.padding(
-                    top = if (isPro) 16.dp else 0.dp
-                ),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = username,
-                    style = TextStyle(
-                        fontSize = 20.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(700),
-                        color = colorResource(R.color.white),
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically){
+            Text(
+                text = username,
+                style = TextStyle(
+                    fontSize = 24.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(800),
+                    color = colorResource(R.color.ThemeRelatedContent),
+                    textAlign = TextAlign.Center,
                 )
-                Text(
-                    text = email,
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(400),
-                        color = colorResource(R.color.NeurtalsAlphaL50),
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            )
             if (isPro) {
-                Column(modifier = Modifier.height(50.dp)) {
                     Icon(
                         painter = painterResource(R.drawable.ic_pro_label),
                         contentDescription = "pro",
                         modifier = Modifier
-                            .padding(top = 6.dp, start = 4.dp)
+                            .padding( start = 4.dp)
                             .width(34.dp)
                             .height(20.dp),
                         tint = Color.Unspecified
                     )
-                }
-            }
-            Spacer(modifier = Modifier.weight(1f))
-            Spacer(modifier = Modifier.width(12.dp))
-            Box(
-                modifier = Modifier
-                    .padding(
-                        top = if (isPro) 16.dp else 0.dp
-                    )
-                    .size(50.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(
-                        colorResource(R.color.NeurtalsAlphaL20)
-                    )
-                    .clickable { onSettings() },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_settings), contentDescription = null,
-                    tint = Color.Unspecified, modifier = Modifier.size(24.dp)
-                )
             }
         }
-        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = email,
+            style = TextStyle(
+                fontSize = 14.sp,
+                fontFamily = FontFamily(Font(R.font.nunito_light)),
+                fontWeight = FontWeight(500),
+                color = colorResource(R.color.ThemeRelatedSecondary),
+                textAlign = TextAlign.Center,
+            )
+        )
+        Spacer(Modifier.height(24.dp))
 
     }
 }
@@ -492,7 +450,7 @@ fun ProfileButton(
     ) {
         Icon(
             painter = painterResource(leftIconId), contentDescription = null,
-            modifier = Modifier.size(leftIconSize), tint = Color.Unspecified
+            modifier = Modifier.size(leftIconSize), tint = colorResource(R.color.ThemeRelatedContent)
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(

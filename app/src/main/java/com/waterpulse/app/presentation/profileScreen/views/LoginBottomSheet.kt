@@ -1,6 +1,9 @@
 package com.waterpulse.app.presentation.profileScreen.views
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
@@ -33,8 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.CloseButtonRounded
-import com.waterpulse.app.presentation.common.RoundedButton
-import com.waterpulse.app.presentation.login.lightGradientBackground
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,8 +59,9 @@ fun LoginBottomSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                .lightGradientBackground(whiteParts = 3)
-                .padding(start = 16.dp, end = 16.dp)
+                .background(colorResource(R.color.ThemeRelatedMain))
+                .padding(start = 16.dp, end = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.height(25.dp))
             Box(Modifier.fillMaxWidth()) {
@@ -75,47 +78,108 @@ fun LoginBottomSheet(
                     paddingValues = PaddingValues(end = 8.dp)
                 ) { onDismiss() }
             }
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(38.dp))
 
             Text(
-                text = "Login to your account",
+                text = stringResource(R.string.let_s_get_started),
                 style = TextStyle(
-                    fontSize = 50.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                    fontSize = 32.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
                     fontWeight = FontWeight(900),
                     color = colorResource(R.color.ThemeRelatedContent),
                     textAlign = TextAlign.Center,
                 )
             )
-            Spacer(modifier = Modifier.height(33.dp))
+            Spacer(modifier = Modifier.height(13.dp))
+            Text(
+                text = stringResource(R.string.login_to_your_account_to_continue),
+                style = TextStyle(
+                    fontSize = 16.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(600),
+                    color = colorResource(R.color.ThemeRelatedContent),
+                    textAlign = TextAlign.Center,
+                )
+            )
+            Spacer(Modifier.height(33.dp))
 
-            RoundedButton(
-                text = stringResource(R.string.continue_with_google),
-                iconId = R.drawable.ic_google,
-                containerColorId = R.color.RedGoogleBtn,
-                textColorId = R.color.white,
-                paddingValues = PaddingValues(),
-                iconWidth = 20.dp,
-                iconHeight = 20.5.dp,
-                iconPaddingStart = 26.dp
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 15.dp)
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .clip(RoundedCornerShape(46.dp))
+                    .border(color = colorResource(R.color.ThemeRelatedLines), width = 1.dp, shape = RoundedCornerShape(46.dp))
+                    .background(colorResource(R.color.ThemeRelatedMain))
+                    .clickable {
+                        onContinueWithGoogle()
+                        onDismiss()
+                    }
+                    ,
+                contentAlignment = Alignment.Center
             ) {
-                onContinueWithGoogle()
-                onDismiss()
-            }
+                    Icon(
+                        painter = painterResource(R.drawable.ic_google),
+                        tint = colorResource(R.color.RedGoogleBtn),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .padding(start = 26.dp)
+                            .align(Alignment.CenterStart)
+                            .height(20.5.dp)
+                            .width(26.dp)
+                    )
 
-            RoundedButton(
-                text = stringResource(R.string.continue_with_facebook),
-                iconId = R.drawable.ic_facebook,
-                containerColorId = R.color.BlueFacebookBtn,
-                textColorId = R.color.white,
-                paddingValues = PaddingValues(top = 16.dp, bottom = 64.dp),
-                iconHeight = 22.dp,
-                iconWidth = 12.dp,
-                iconPaddingStart = 30.dp
-            ) {
-                onContinueWithFacebook()
-                onDismiss()
+                Text(
+                    text = stringResource(R.string.continue_with_google),
+                    style =  TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(700),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                    ),
+                )
             }
+            Spacer(Modifier.height(10.dp))
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 15.dp)
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .clip(RoundedCornerShape(46.dp))
+                    .border(color = colorResource(R.color.ThemeRelatedLines), width = 1.dp, shape = RoundedCornerShape(46.dp))
+                    .background(colorResource(R.color.ThemeRelatedMain))
+                    .clickable {
+                        onContinueWithGoogle()
+                        onDismiss()
+                    }
+                ,
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_facebook),
+                    tint = colorResource(R.color.BlueFacebookBtn),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(start = 26.dp)
+                        .align(Alignment.CenterStart)
+                        .height(25.dp)
+                        .width(12.dp)
+                )
+
+                Text(
+                    text = stringResource(R.string.continue_with_facebook),
+                    style =  TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(700),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                    ),
+                )
+            }
+            Spacer(Modifier.height(92.dp))
+
 
         }
     }

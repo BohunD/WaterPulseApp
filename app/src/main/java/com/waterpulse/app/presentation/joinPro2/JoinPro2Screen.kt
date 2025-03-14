@@ -526,7 +526,7 @@ private fun BottomColumn(modifier: Modifier, remainingTime: String, onPurchase: 
                         fontSize = 14.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_bold)),
                         fontWeight = FontWeight(600),
-                        color = colorResource(R.color.ThemeRelatedContent),
+                        color = colorResource(R.color.dark),
                         textAlign = TextAlign.Center
                     ),
                     modifier = Modifier

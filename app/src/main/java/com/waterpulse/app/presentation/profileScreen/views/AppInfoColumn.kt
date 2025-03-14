@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.profileScreen.views
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -17,12 +19,18 @@ import com.waterpulse.app.R
 import com.waterpulse.app.presentation.profileScreen.ProfileButton
 import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenContract
 
+private const val APP_LINK_TEXT = "\uD83D\uDCA7 I’m tracking my water intake with WaterPulse!\n" +
+        "Stay hydrated and hit your daily goal easily.\n" +
+        "\uD83D\uDCF2 Try it now: [App Link]"
+
 @Composable
 internal fun AppInfoColumn(
     state: ProfileScreenContract.State,
     event: (ProfileScreenContract.Event) -> Unit,
     onAboutApp: ()->Unit
 ) {
+    val context = LocalContext.current
+
     Column(
         modifier = Modifier
             .padding(horizontal = 16.dp)
@@ -45,6 +53,31 @@ internal fun AppInfoColumn(
             onAboutApp()
         }
         HorizontalDivider(
+           modifier = Modifier
+               .padding(horizontal = 16.dp)
+               .fillMaxWidth(),
+           color = colorResource(R.color.ThemeRelatedLines),
+           thickness = 1.5.dp
+       )
+
+        ProfileButton(
+            containerColorId = R.color.ThemeRelatedMain,
+            textColorId = R.color.ThemeRelatedContent,
+            leftIconId = R.drawable.ic_profile_share,
+            leftIconSize = 24.dp,
+            text = stringResource(R.string.share_with_friend),
+            showRightIcon = true,
+            rightIconTintId = R.color.ThemeRelatedTertiary,
+        ) {
+
+            val sendIntent = Intent().apply {
+                action = Intent.ACTION_SEND
+                putExtra(Intent.EXTRA_TEXT, APP_LINK_TEXT)
+                type = "text/plain"
+            }
+            val shareIntent = Intent.createChooser(sendIntent, context.getString(R.string.share_with_friend))
+            context.startActivity(shareIntent)        }
+        HorizontalDivider(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
                 .fillMaxWidth(),
@@ -55,30 +88,14 @@ internal fun AppInfoColumn(
         ProfileButton(
             containerColorId = R.color.ThemeRelatedMain,
             textColorId = R.color.ThemeRelatedContent,
-            leftIconId = R.drawable.ic_profile_rate_us,
+            leftIconId = R.drawable.ic_profile_leave_review,
             leftIconSize = 24.dp,
-            text = stringResource(R.string.rate_us),
+            text = stringResource(R.string.leave_review),
             showRightIcon = true,
             rightIconTintId = R.color.ThemeRelatedTertiary,
         ) {
             event(ProfileScreenContract.Event.ChangeRateUsDialogVisibility(true))
         }
-        /*HorizontalDivider(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .fillMaxWidth(),
-            color = colorResource(R.color.ThemeRelatedLines),
-            thickness = 1.5.dp
-        )*/
 
-        /*ProfileButton(
-            containerColorId = R.color.ThemeRelatedMain,
-            textColorId = R.color.ThemeRelatedContent,
-            leftIconId = R.drawable.ic_profile_support_us,
-            leftIconSize = 24.dp,
-            text = stringResource(R.string.support_us),
-            showRightIcon = true,
-            rightIconTintId = R.color.ThemeRelatedTertiary,
-        ) { }*/
     }
 }

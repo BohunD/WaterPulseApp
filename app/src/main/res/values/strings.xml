@@ -74,6 +74,7 @@
     <string name="yearly">Yearly</string>
     <string name="all">All</string>
     <string name="share_with_friends">Share with friends</string>
+    <string name="share_with_friend">Share with Friend</string>
     <string name="value_ml">%1$s mL</string>
     <string name="value_oz">%1$s Oz</string>
     <string name="value_ml_lower">%1$s ml</string>
@@ -376,5 +377,8 @@
     <string name="from_goal">"% from goal"</string>
     <string name="welcome">"Welcome "</string>
     <string name="add_water_intake">Add water intake</string>
+    <string name="leave_review">Leave Review</string>
+    <string name="let_s_get_started">Let’s get started</string>
+    <string name="login_to_your_account_to_continue">Login to your account to continue</string>
 
 </resources>

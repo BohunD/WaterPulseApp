@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.aboutApp.aboutAppScreen
 import com.waterpulse.app.presentation.aboutApp.navigateToAboutAppScreen
+import com.waterpulse.app.presentation.historyReminders.HISTORY_REMINDERS_SCREEN_ROUTE
 import com.waterpulse.app.presentation.historyReminders.historyRemindersScreen
 import com.waterpulse.app.presentation.historyReminders.navigateToHistoryReminders
 import com.waterpulse.app.presentation.hydrationChallenge.challengeHistory.challengeHistoryScreen
@@ -155,7 +156,10 @@ fun MainNavigation(
         )
         historyRemindersScreen(
             mainActivityViewModel = mainActivityViewModel,
-            onBack = { navController.popBackStack() })
+            onBack = { navController.popBackStack() },
+            onReminderScreen = {
+                navController.navigateToNavigationBar(previousDestination = HISTORY_REMINDERS_SCREEN_ROUTE)
+            })
         splashScreen(
             mainActivityViewModel = mainActivityViewModel,
             onOnboarding = { navController.navigateToOnboarding(0) },

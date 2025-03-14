@@ -32,6 +32,7 @@ import com.waterpulse.app.presentation.historyReminders.viewmodel.HistoryReminde
 import com.waterpulse.app.presentation.historyReminders.viewmodel.HistoryRemindersViewModel
 import com.waterpulse.app.presentation.homeScreen.views.DashedVerticalLine
 import com.waterpulse.app.presentation.homeScreen.views.HistoryReminderRow
+import com.waterpulse.app.presentation.homeScreen.views.TurnOnNotificationsMessage
 import com.waterpulse.app.presentation.homeScreen.views.formatTo12HourTime
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.util.UnitConverter
@@ -41,6 +42,7 @@ import com.waterpulse.app.ui.mvi.use
 fun HistoryRemindersScreen(
     mainViewModel: MainActivityViewModel,
     onBackPressed: () -> Unit,
+    onTurnOnNotificationsClicked: () -> Unit
 ) {
     val viewModel: HistoryRemindersViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
@@ -77,10 +79,13 @@ fun HistoryRemindersScreen(
         ) {
             event(HistoryRemindersContract.Event.ShowRemoveReminderBottomSheet(true))
         }
+        if (!state.showNextReminder) {
+            TurnOnNotificationsMessage(20.dp, onTurnOnNotificationsClicked)
+        }
         state.todayIntakesList.forEachIndexed { index, record ->
             DashedVerticalLine(
                 modifier = Modifier
-                    .padding(start = 12.dp, top = 4.dp, bottom = 4.dp)
+                    .padding(start = 20.dp, top = if(state.showNextReminder) 4.dp else 0.dp, bottom = 4.dp)
                     .height(14.dp)
             )
             val historyText = if (state.waterMeasureName == WaterMeasure.LITERS.name)

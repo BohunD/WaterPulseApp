@@ -9,11 +9,13 @@ import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.presentation.homeScreen.HOME_SCREEN_ROUTE
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 
-const val NAVIGATION_BAR_ROUTE = "navigation_bar/{start_route}"
+const val NAVIGATION_BAR_ROUTE = "navigation_bar/{start_route}/{previous_route}"
 const val START_ROUTE = "start_route"
+const val PREVIOUS_ROUTE = "previous_route"
 
-fun NavController.navigateToNavigationBar(startRoute: String = HOME_SCREEN_ROUTE) =
-    navigate("navigation_bar/$startRoute")
+fun NavController.navigateToNavigationBar(startRoute: String = HOME_SCREEN_ROUTE, previousDestination: String = "") {
+    navigate("navigation_bar/$startRoute/$previousDestination")
+}
 
 fun NavGraphBuilder.navigationBarScreen(
     mainActivityViewModel: MainActivityViewModel,
@@ -32,13 +34,17 @@ fun NavGraphBuilder.navigationBarScreen(
     composable(
         route = NAVIGATION_BAR_ROUTE,
         arguments = listOf(
-            navArgument(START_ROUTE) { defaultValue = HOME_SCREEN_ROUTE; type = NavType.StringType }
+            navArgument(START_ROUTE) { defaultValue = HOME_SCREEN_ROUTE; type = NavType.StringType },
+            navArgument(PREVIOUS_ROUTE) { defaultValue = ""; type = NavType.StringType }
         )
     ) {
         val startRoute = it.arguments?.getString(START_ROUTE) ?: HOME_SCREEN_ROUTE
+        val previousRoute = it.arguments?.getString(PREVIOUS_ROUTE) ?: ""
+
         NavigationBarScreen(
             mainActivityViewModel,
             startRoute,
+            previousRoute,
             onSetupDailyGoal,
             onProfileSettingsScreen,
             onLogOut,

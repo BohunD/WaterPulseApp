@@ -32,6 +32,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
@@ -64,7 +65,7 @@ fun HistorySectionWithContent(
                 onReminderDotsClicked()
             }
             if (!state.showNextReminder) {
-                TurnOnNotificationsMessage(onTurnOnNotificationsClicked)
+                TurnOnNotificationsMessage{onTurnOnNotificationsClicked()}
             }
             state.todayIntakesList.forEachIndexed { index, record ->
                 val historyText = if (state.waterMeasureName == WaterMeasure.LITERS.name)
@@ -108,10 +109,10 @@ fun HistorySectionWithContent(
 }
 
 @Composable
-fun TurnOnNotificationsMessage(onClick: () -> Unit) {
+fun TurnOnNotificationsMessage(paddingStart: Dp = 36.dp, onClick: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth()) {
         DashedVerticalLine(modifier = Modifier
-            .padding(top = 4.dp, start = 36.dp)
+            .padding(top = 4.dp, start = paddingStart)
             .height(43.dp))
         Box(
             modifier = Modifier

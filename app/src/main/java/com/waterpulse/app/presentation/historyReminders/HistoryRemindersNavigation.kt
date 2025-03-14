@@ -12,11 +12,12 @@ fun NavController.navigateToHistoryReminders() = navigate(HISTORY_REMINDERS_SCRE
 
 fun NavGraphBuilder.historyRemindersScreen(
     mainActivityViewModel: MainActivityViewModel,
-    onBack: ()->Unit
+    onBack: ()->Unit,
+    onReminderScreen: () -> Unit
 ) {
     composable(
         route = HISTORY_REMINDERS_SCREEN_ROUTE,
     ) {
-        HistoryRemindersScreen(mainActivityViewModel, onBack)
+        HistoryRemindersScreen(mainActivityViewModel, onBack, onReminderScreen)
     }
 }

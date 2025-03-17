@@ -76,8 +76,6 @@ fun MainNavigation(
             },
             onHomeScreen = { navController.navigateToNavigationBar() },
             onExploreAsGuest = { navController.navigateToSelectMetricsScreen() },
-            onTermsAndConditions = {},
-            onPrivacyPolicy = {}
         )
         enterNameScreen { navController.navigateToEnterAge() }
         enterAgeScreen { navController.navigateToEnterWeight() }

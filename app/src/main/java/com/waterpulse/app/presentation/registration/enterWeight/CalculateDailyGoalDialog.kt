@@ -5,15 +5,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,23 +40,21 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowInsetsCompat
 import com.waterpulse.app.R
-import com.waterpulse.app.presentation.common.RoundedButton
-import com.waterpulse.app.presentation.common.RoundedButtonCenterContent
-import com.waterpulse.app.presentation.login.lightGradientBackground
 import com.waterpulse.app.presentation.util.gradientBackground
 
 @Composable
 internal fun CalculateDailyGoalDialog(
-    onDismiss: ()->Unit,
-    onWatchAd: ()->Unit,
-    onGetPro: ()-> Unit,
-    onEnterManually: ()-> Unit
+    onDismiss: () -> Unit,
+    onWatchAd: () -> Unit,
+    onGetPro: () -> Unit,
+    onEnterManually: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
     Dialog(
         onDismissRequest = {
-            onDismiss()},
+            onDismiss()
+        },
         properties = DialogProperties().let {
             DialogProperties(
                 dismissOnBackPress = it.dismissOnBackPress,
@@ -80,16 +79,16 @@ internal fun CalculateDailyGoalDialog(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(0.9f)
-                            .fillMaxHeight(0.7f)
-                            .clip(RoundedCornerShape(24.dp))
+                            .clip(RoundedCornerShape(topEnd = 24.dp, topStart = 24.dp, bottomEnd = 32.dp, bottomStart = 32.dp))
                             .gradientBackground(
                                 colors = listOf(
-                                    colorResource(R.color.CalculateDailyGoalBGTop),
+                                    colorResource(R.color.CalculateDailyGoalBGBottom),
                                     colorResource(R.color.CalculateDailyGoalBGBottom)
                                 ), angle = 270f
                             )
                             .padding(4.dp)
-                            .clip(RoundedCornerShape(20.dp))
+                            .clip(RoundedCornerShape(topEnd = 20.dp, topStart = 20.dp, bottomEnd = 28.dp, bottomStart = 28.dp))
+
                             .align(Alignment.BottomCenter)
                     ) {
                         DialogContent(onWatchAd, onGetPro, onEnterManually)
@@ -115,9 +114,8 @@ private fun DialogContent(
     }
     Column(
         modifier = Modifier
-            .lightGradientBackground(whiteParts = 3)
-            .fillMaxSize()
-            .padding(16.dp)
+            .background(colorResource(R.color.ThemeRelatedMain))
+            .fillMaxWidth()
             .clickable(
                 interactionSource = interactionSource,
                 indication = null
@@ -126,14 +124,14 @@ private fun DialogContent(
         horizontalAlignment = Alignment.CenterHorizontally
 
     ) {
-        Spacer(modifier = Modifier.weight(3.1f))
+        Spacer(modifier = Modifier.height(42.dp))
         Icon(
-            painter = painterResource(R.drawable.ic_drop),
+            painter = painterResource(R.drawable.ic_logo_smile),
             contentDescription = null,
             tint = Color.Unspecified,
-            modifier = Modifier.size(65.dp)
+            modifier = Modifier.size(75.dp)
         )
-        Spacer(modifier = Modifier.weight(3.5f))
+        Spacer(modifier = Modifier.height(30.dp))
 
         Text(
             text = stringResource(R.string.calculate_your_water_daily_goal),
@@ -143,9 +141,11 @@ private fun DialogContent(
                 fontWeight = FontWeight(900),
                 color = colorResource(R.color.ThemeRelatedContent),
                 textAlign = TextAlign.Center,
-            )
+            ),
+            modifier = Modifier.padding(horizontal = 22.dp)
+
         )
-        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.height(10.dp))
 
         Text(
             text = stringResource(R.string.we_will_calculate_your_daily_water_goal_on_our_servers_with_ai_assistant),
@@ -156,51 +156,108 @@ private fun DialogContent(
                 fontWeight = FontWeight(600),
                 color = colorResource(R.color.ThemeRelatedContent),
                 textAlign = TextAlign.Center,
-            )
-        )
-        Spacer(modifier = Modifier.weight(3.6f))
-        RoundedButton (
-            //modifier = Modifier.background(colorResource(R.color.PrimaryColorPrimary)),
-            text = stringResource(R.string.watch_add_calculate_free) ,
-            textColorId = R.color.white,
-            paddingValues = PaddingValues(),
-            iconId = R.drawable.ic_play,
-            iconWidth = 24.dp, iconHeight = 24.dp,
-            containerColorId = R.color.PrimaryColorPrimary
-        ) { onWatchAdd() }
-        Spacer(modifier = Modifier.weight(1f))
-
-        RoundedButtonCenterContent(
-            modifier = Modifier.gradientBackground(
-                colors = listOf(
-                    colorResource(R.color.YellowGradientStart),
-                    colorResource(R.color.YellowGradientEnd)
-                ),
-                angle = 0f
             ),
+            modifier = Modifier.padding(horizontal = 22.dp)
+
+        )
+        Spacer(modifier = Modifier.height(39.dp))
+        DialogButton(
+            iconId = R.drawable.ic_play_rounded_outlined,
+            text = stringResource(R.string.watch_add_calculate_free),
+            showLimitedOffer = false,
+            showDivider = true
+        ) { onWatchAdd() }
+
+        DialogButton(
+            iconId = R.drawable.ic_crown_default,
             text = stringResource(R.string.get_pro),
-            textColorId = R.color.ThemeRelatedContent,
-            paddingValues = PaddingValues(),
-            iconId = R.drawable.ic_crown,
-            iconWidth = 24.dp, iconHeight = 24.dp,
+            showLimitedOffer = true,
+            showDivider = true
         ) { onGetPro() }
-        Spacer(modifier = Modifier.weight(1f))
-        Box(
+
+        DialogButton(
+            iconId = R.drawable.ic_edit_pen,
+            text = stringResource(R.string.enter_manually),
+            showLimitedOffer = false,
+            showDivider = false
+        ) { onEnterManually() }
+        Spacer(Modifier.height(32.dp))
+    }
+}
+
+@Composable
+private fun DialogButton(
+    iconId: Int,
+    text: String,
+    showLimitedOffer: Boolean = false,
+    showDivider: Boolean,
+    onClick: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }) {
+        Spacer(modifier = Modifier.height(16.dp))
+        Row(
             modifier = Modifier
-                .height(56.dp)
-                .clip(RoundedCornerShape(46.dp))
-                .background(colorResource(R.color.ThemeRelatedLines))
-                .padding(2.dp),
-            contentAlignment = Alignment.Center
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            RoundedButtonCenterContent(
-                modifier = Modifier.background(colorResource(R.color.MainBG)),
-                text = stringResource(R.string.enter_manually),
-                textColorId = R.color.ThemeRelatedContent,
-                paddingValues = PaddingValues(),
-                iconId = R.drawable.ic_edit,
-                iconWidth = 24.dp, iconHeight = 24.dp,
-            ) { onEnterManually() }
+            Icon(
+                painter = painterResource(iconId),
+                contentDescription = null,
+                tint = Color.Unspecified,
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = text,
+                style = TextStyle(
+                    fontSize = 16.sp,
+                    lineHeight = 24.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(600),
+                    color = colorResource(R.color.ThemeRelatedContent),
+                )
+            )
+            Spacer(Modifier.weight(1f))
+            if (showLimitedOffer) {
+                Text(
+                    text = stringResource(R.string.limited_offer),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 20.sp,
+                        fontFamily = FontFamily(Font(R.font.sf_pro)),
+                        fontWeight = FontWeight(800),
+                        color = Color(0xFFFFFFFF),
+                    ),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(
+                            color = Color(0xFFFF455E),
+                            shape = RoundedCornerShape(size = 6.dp)
+                        )
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+            }
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_next_gray),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = colorResource(R.color.ThemeRelatedTertiary)
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        if (showDivider) {
+            HorizontalDivider(
+                modifier = Modifier
+                    .padding(start = 48.dp)
+                    .fillMaxWidth(),
+                thickness = 1.dp,
+                color = colorResource(R.color.ThemeRelatedLines)
+            )
         }
     }
 }

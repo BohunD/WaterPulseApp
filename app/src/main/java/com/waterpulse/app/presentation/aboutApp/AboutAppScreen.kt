@@ -97,7 +97,7 @@ fun AboutAppScreen(
         )
         Spacer(Modifier.height(11.dp))
         Text(
-            text = stringResource(R.string.waterpulse_helps_you_stay_hydrated_and_healthy_by_tracking_your_daily_water_intake_with_personalized_reminders_and_easy_to_use_features_it_s_your_perfect_companion_for_maintaining_optimal_hydration_every_day),
+            text = stringResource(R.string.hydroguru_helps_you_stay_hydrated_and_healthy_by_tracking_your_daily_water_intake_with_personalized_reminders_and_easy_to_use_features_it_s_your_perfect_companion_for_maintaining_optimal_hydration_every_day),
             modifier = Modifier.padding(start = 3.dp),
             style = TextStyle(
                 fontSize = 14.sp,

@@ -41,6 +41,7 @@
 
     <color name="HomeGradient1">#0B5881</color>
     <color name="HomeGradient2">#800B5881</color>
+    <color name="ThemeRelatedBg2">#000000</color>
 
 
 </resources>

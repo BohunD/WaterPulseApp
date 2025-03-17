@@ -313,7 +313,8 @@ fun HomeScreen(
                     })
             }
         },
-            headerButton = {
+            headerButton = {if(state.todayIntakesList.isEmpty() && !state.showNextReminder) {
+            }else{
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50.dp))
@@ -341,6 +342,7 @@ fun HomeScreen(
                         tint = Color.White
                     )
                 }
+            }
             })
 
         Spacer(modifier = Modifier.size(8.dp))
@@ -1070,25 +1072,26 @@ private fun GetMoreInsightsTooltip(onClose: () -> Unit) {
 
 @Composable
 private fun FrameContentWithoutData(imageId: Int, text: String) {
-    Spacer(modifier = Modifier.size(29.dp))
+    Spacer(modifier = Modifier.size(24.dp))
+    Spacer(modifier = Modifier.size(40.dp))
     Image(
         painter = painterResource(imageId),
         contentDescription = null,
-        modifier = Modifier.size(134.dp)
+        modifier = Modifier.size(60.dp)
     )
-    Spacer(modifier = Modifier.size(8.dp))
+    Spacer(modifier = Modifier.size(14.dp))
     Text(
         text = text,
         style = TextStyle(
             fontSize = 16.sp,
             lineHeight = 24.sp,
-            fontFamily = FontFamily(Font(R.font.nunito)),
-            fontWeight = FontWeight(400),
-            color = colorResource(R.color.ThemeRelatedContent),
+            fontFamily = FontFamily(Font(R.font.nunito_light)),
+            fontWeight = FontWeight(500),
+            color = colorResource(R.color.ThemeRelatedSecondary),
             textAlign = TextAlign.Center,
         )
     )
-    Spacer(modifier = Modifier.size(29.dp))
+    Spacer(modifier = Modifier.size(64.dp))
 }
 
 @Composable

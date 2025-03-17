@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
@@ -32,10 +32,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowInsetsCompat
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.common.RoundedButtonCenterContent
+import com.waterpulse.app.presentation.common.formatNumberAddSpace
 
 @Composable
 fun RecommendedAmountOfWaterDialog(waterMeasureName: String, recommendedGoal: String, onContinue: () -> Unit, onSetupOwn: () -> Unit) {
@@ -66,15 +68,20 @@ fun RecommendedAmountOfWaterDialog(waterMeasureName: String, recommendedGoal: St
                         onSetupOwn()
                     },
                 content = {
+                    val bottomBarHeight = with(LocalDensity.current) {
+                        WindowInsetsCompat.toWindowInsetsCompat(
+                            LocalView.current.rootView.rootWindowInsets
+                        ).systemWindowInsetBottom.toDp()
+                    }
                     Box(
                         modifier = Modifier
+                            .padding(bottom = bottomBarHeight+24.dp)
                             .fillMaxWidth(0.9f)
-                            .fillMaxHeight(0.6f)
                             .clip(RoundedCornerShape(24.dp))
                             .background(colorResource(R.color.RecommendedGoalBlueBG))
                             .padding(4.dp)
                             .clip(RoundedCornerShape(20.dp))
-                            .align(Alignment.Center)
+                            .align(Alignment.BottomCenter),
                     ) {
                         DialogContent(waterMeasureName, recommendedGoal, { onContinue() }) { onSetupOwn() }
                     }
@@ -87,6 +94,7 @@ fun RecommendedAmountOfWaterDialog(waterMeasureName: String, recommendedGoal: St
 
 @Composable
 private fun DialogContent(waterMeasureName: String, recommendedGoal: String, onContinue: () -> Unit, onSetupOwn: () -> Unit) {
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -95,18 +103,10 @@ private fun DialogContent(waterMeasureName: String, recommendedGoal: String, onC
             .padding(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(126.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(
-                    colorResource(R.color.RecommendedGoalBlueBG)
-                ),
-            contentAlignment = Alignment.Center
-        ) {
+
+        Spacer(Modifier.height(59.dp))
             Text(
-                text = recommendedGoal + " "+ if (waterMeasureName == WaterMeasure.LITERS.name) stringResource(R.string.ml) else stringResource(
+                text = formatNumberAddSpace( recommendedGoal) + " "+ if (waterMeasureName == WaterMeasure.LITERS.name) stringResource(R.string.ml) else stringResource(
                     R.string.oz
                 ),
                 style = TextStyle(
@@ -117,8 +117,8 @@ private fun DialogContent(waterMeasureName: String, recommendedGoal: String, onC
                     textAlign = TextAlign.Center,
                 )
             )
-        }
-        Spacer(modifier = Modifier.weight(24f))
+
+        Spacer(Modifier.height(44.dp))
         Text(
             text = stringResource(R.string.recommended_daily_amount_of_water),
             style = TextStyle(
@@ -129,7 +129,7 @@ private fun DialogContent(waterMeasureName: String, recommendedGoal: String, onC
                 textAlign = TextAlign.Center,
             )
         )
-        Spacer(modifier = Modifier.weight(1f))
+        Spacer(Modifier.height(10.dp))
         Text(
             text = stringResource(R.string.based_on_your_age_and_weight),
             style = TextStyle(
@@ -141,7 +141,7 @@ private fun DialogContent(waterMeasureName: String, recommendedGoal: String, onC
                 textAlign = TextAlign.Center,
             )
         )
-        Spacer(modifier = Modifier.weight(32f))
+        Spacer(Modifier.height(32.dp))
         RoundedButton(
             text = stringResource(R.string.continue_with_recommended),
             textColorId = R.color.white, containerColorId = R.color.PrimaryColorPrimary,
@@ -149,24 +149,16 @@ private fun DialogContent(waterMeasureName: String, recommendedGoal: String, onC
         ) {
             onContinue()
         }
-        Spacer(modifier = Modifier.weight(16f))
-        Box(
-            modifier = Modifier
-                .height(56.dp)
-                .clip(RoundedCornerShape(46.dp))
-                .background(colorResource(R.color.ThemeRelatedLines))
-                .padding(2.dp),
-            contentAlignment = Alignment.Center
-        ) {
+        Spacer(Modifier.height(16.dp))
+
             RoundedButtonCenterContent(
-                modifier = Modifier.background(colorResource(R.color.MainBG)),
+                modifier = Modifier.background(colorResource(R.color.ThemeRelatedGrayOnWhite)),
                 text = stringResource(R.string.setup_my_own),
                 textColorId = R.color.ThemeRelatedContent,
                 paddingValues = PaddingValues(),
                 iconId = R.drawable.ic_edit,
                 iconWidth = 24.dp, iconHeight = 24.dp,
             ) { onSetupOwn() }
-        }
-        Spacer(modifier = Modifier.weight(15f))
+        Spacer(Modifier.height(15.dp))
     }
 }

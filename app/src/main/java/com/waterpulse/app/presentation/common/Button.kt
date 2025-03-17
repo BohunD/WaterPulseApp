@@ -44,6 +44,7 @@ fun RoundedButton(
     iconPaddingStart: Dp? = null,
     textStyle: TextStyle? = null,
     height: Dp = 56.dp,
+    fontWeight: FontWeight = FontWeight(700),
 
     onClick: () -> Unit,
 ) {
@@ -77,7 +78,7 @@ fun RoundedButton(
                 fontSize = textSize,
                 lineHeight = 24.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
-                fontWeight = FontWeight(700),
+                fontWeight = fontWeight,
                 color = colorResource(textColorId),
             ),
         )

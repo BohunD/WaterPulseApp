@@ -11,3 +11,12 @@ fun formatNumberWithSpaces(number: String): String {
         number
     }
 }
+
+fun formatNumberAddSpace(number: String): String {
+    return try {
+        val formattedNumber = NumberFormat.getNumberInstance(Locale.US).format(number.toLong())
+        formattedNumber.replace(",", " ")
+    } catch (e: NumberFormatException) {
+        number
+    }
+}

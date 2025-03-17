@@ -5,16 +5,17 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -24,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -50,7 +52,6 @@ import com.waterpulse.app.domain.models.TimeFormat
 import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.domain.models.WeightMeasure
 import com.waterpulse.app.presentation.common.RoundedButton
-import com.waterpulse.app.presentation.login.lightGradientBackground
 import com.waterpulse.app.presentation.selectMetrics.viewmodel.SelectMetricsContract
 import com.waterpulse.app.presentation.selectMetrics.viewmodel.SelectMetricsViewModel
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
@@ -71,52 +72,77 @@ fun SelectMetricsScreen(routeFrom: String, onNext: () -> Unit) {
             }
         }
     }
-    Box(
+
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .lightGradientBackground()
-            .padding(horizontal = 24.dp)
+            .verticalScroll(rememberScrollState())
+        .background(Color.Black)
     ) {
+        val statusBarHeight = with(LocalDensity.current) {
+            WindowInsetsCompat.toWindowInsetsCompat(
+                androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+            ).systemWindowInsetTop.toDp()
+        }
+        Spacer(Modifier.height(statusBarHeight + 23.dp))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 50.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Spacer(Modifier.width(33.dp))
+            Icon(
+                modifier = Modifier.size(56.dp),
+                contentDescription = null,
+                painter = painterResource(R.drawable.ic_calculator),
+                tint = Color.Unspecified
+            )
+            Icon(
+                modifier = Modifier
+                    .height(40.dp)
+                    .alpha(0.15f),
+                contentDescription = null,
+                painter = painterResource(R.drawable.ic_logo_smile),
+                tint = Color.Unspecified
+            )
+        }
+        Spacer(Modifier.height(17.dp))
+
+
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+                .background(colorResource(R.color.ThemeRelatedBg2))
+                .padding(horizontal = 22.dp)
+                .fillMaxHeight(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            val statusBarHeight = with(LocalDensity.current) {
-                WindowInsetsCompat.toWindowInsetsCompat(
-                    androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
-                ).systemWindowInsetTop.toDp()
-            }
+
             val bottomBarHeight = with(LocalDensity.current) {
                 WindowInsetsCompat.toWindowInsetsCompat(
                     androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
                 ).systemWindowInsetBottom.toDp()
             }
 
-            Spacer(Modifier.height(statusBarHeight + 33.dp))
-            Icon(
-                painter = painterResource(R.drawable.ic_calculator),
-                contentDescription = null, tint = Color.Unspecified,
-                modifier = Modifier
-                    .padding(1.dp)
-                    .size(40.dp)
-            )
-            Spacer(Modifier.height(5.dp))
+            Spacer(Modifier.height(25.dp))
             Text(
                 text = stringResource(R.string.what_will_work_better_for_you),
                 style = TextStyle(
                     fontSize = 32.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                    fontWeight = FontWeight(900),
+                    fontWeight = FontWeight(1000),
                     color = colorResource(R.color.ThemeRelatedContent),
                     textAlign = TextAlign.Center
                 ),
-                modifier = Modifier.padding(horizontal = 15.dp)
+                modifier = Modifier.padding(horizontal = 5.dp)
             )
             Spacer(Modifier.height(5.dp))
             Text(
-                text = stringResource(R.string.please_select_metrics),
+                text = stringResource(R.string.please_select_units_of_measurement),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -154,7 +180,7 @@ fun SelectMetricsScreen(routeFrom: String, onNext: () -> Unit) {
             MetricsSwitch(
                 leftOption = waterMetricsMap[WaterMeasure.LITERS] ?: Pair("", ""),
                 rightOption = waterMetricsMap[WaterMeasure.OUNCES] ?: Pair("", ""),
-                selectedOption = waterMetricsMap[state.selectedWaterMeasure] ?: Pair("", "")
+                selectedOption = waterMetricsMap[state.selectedWaterMeasure]  ?: Pair("", "")
             ) { pair ->
                 waterMetricsMap.entries.find { it.value == pair }?.key?.let {
                     SelectMetricsContract.Event.SelectWaterMeasure(
@@ -224,7 +250,8 @@ fun SelectMetricsScreen(routeFrom: String, onNext: () -> Unit) {
             MetricsSwitch(
                 leftOption = timeFormatMap[TimeFormat.TWENTY_FOUR] ?: Pair("", ""),
                 rightOption = timeFormatMap[TimeFormat.TWELVE] ?: Pair("", ""),
-                selectedOption = timeFormatMap[state.selectedTimeFormat] ?: Pair("", "")
+                selectedOption = timeFormatMap[state.selectedTimeFormat]
+                    ?: Pair("", "")
             ) { pair ->
                 timeFormatMap.entries.find { it.value == pair }?.key?.let {
                     SelectMetricsContract.Event.SelectTimeFormat(
@@ -247,7 +274,7 @@ fun SelectMetricsScreen(routeFrom: String, onNext: () -> Unit) {
             ) {
                 event(SelectMetricsContract.Event.SaveData)
             }
-            Spacer(Modifier.height(bottomBarHeight+32.dp))
+            Spacer(Modifier.height(bottomBarHeight + 32.dp))
 
         }
     }
@@ -393,8 +420,10 @@ private fun MetricsSwitch(
     }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
 private fun SelectMetricsPreview() {
-    SelectMetricsScreen("") { }
+    SelectMetricsScreen("") {
+
+    }
 }

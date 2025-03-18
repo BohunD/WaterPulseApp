@@ -150,7 +150,7 @@ fun LoginBottomSheet(
                     .border(color = colorResource(R.color.ThemeRelatedLines), width = 1.dp, shape = RoundedCornerShape(46.dp))
                     .background(colorResource(R.color.ThemeRelatedMain))
                     .clickable {
-                        onContinueWithGoogle()
+                        onContinueWithFacebook()
                         onDismiss()
                     }
                 ,

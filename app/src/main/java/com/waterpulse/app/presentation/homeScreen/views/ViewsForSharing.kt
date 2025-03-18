@@ -89,7 +89,7 @@ fun TotalDrankView(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_logo),
+                    painter = painterResource(R.drawable.ic_logo_smile),
                     contentDescription = null,
                     tint = Color.Unspecified,
                     modifier = Modifier.size(24.dp)
@@ -248,7 +248,7 @@ fun DailyGoalAchievedDialogView(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.ic_logo),
+                            painter = painterResource(R.drawable.ic_logo_smile),
                             contentDescription = null,
                             tint = Color.Unspecified,
                             modifier = Modifier.size(24.dp)

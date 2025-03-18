@@ -1,5 +1,7 @@
 package com.waterpulse.app.presentation.registration.enterName
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,10 +15,10 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -25,6 +27,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -45,7 +51,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.RoundedButton
-import com.waterpulse.app.presentation.login.lightGradientBackground
 import com.waterpulse.app.presentation.registration.enterName.viewmodel.EnterNameContract
 import com.waterpulse.app.presentation.registration.enterName.viewmodel.EnterNameViewModel
 import com.waterpulse.app.ui.mvi.use
@@ -59,81 +64,151 @@ fun EnterNameScreen(onNext: () -> Unit) {
             androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
         ).systemWindowInsetBottom.toDp()
     }
-
-
-    Column(
-        modifier = Modifier
-            .lightGradientBackground()
-            .fillMaxSize()
-            .padding(start = 24.dp, end = 24.dp, top = 72.dp)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_person_circle),
-            tint = Color.Unspecified,
-            contentDescription = null,
+    Box(modifier = Modifier.fillMaxSize()) {
+        val statusBarHeight = with(LocalDensity.current) {
+            WindowInsetsCompat.toWindowInsetsCompat(
+                androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+            ).systemWindowInsetTop.toDp()
+        }
+        Column(
             modifier = Modifier
-                .size(40.dp)
-        )
-        Text(
-            text = stringResource(R.string.complete_registration),
-            modifier = Modifier.padding(top = 14.dp),
-            style = TextStyle(
-                fontSize = 32.sp,
-                fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                fontWeight = FontWeight(900),
-                color = colorResource(R.color.ThemeRelatedContent),
-                textAlign = TextAlign.Center,
-            )
-        )
-        Text(
-            text = stringResource(R.string.enter_your_name),
-            style = TextStyle(
-                fontSize = 16.sp,
-                fontFamily = FontFamily(Font(R.font.nunito)),
-                fontWeight = FontWeight(600),
-                color = colorResource(R.color.ThemeRelatedContent),
-                textAlign = TextAlign.Center,
-            )
-        )
-
-        Spacer(Modifier.weight(0.7f))
-        InputNameTextField(state, event)
-        Spacer(Modifier.weight(1f))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .imePadding()
+                .fillMaxSize()
+                .background(Color.Black)
         ) {
-            Spacer(modifier = Modifier.weight(1f))
-            Box(Modifier.weight(4f)) {
-                RoundedButton(
-                    paddingValues = PaddingValues(
-                        start = 24.dp,
-                        top = 8.dp,
-                        end = 24.dp,
-                        //bottom = 40.dp
-                    ),
-                    containerColorId = if (state.buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
-                    textColorId = if (state.buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
-                    text = stringResource(R.string.next),
-                ) {
-                    if (state.buttonEnabled) {
-                        onNext()
-                        event(EnterNameContract.Event.SaveName)
-                    }
-                }
+
+            Spacer(Modifier.height(statusBarHeight + 23.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 50.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Icon(
+                    modifier = Modifier
+                        .height(40.dp)
+                        .alpha(0.2f),
+                    contentDescription = null,
+                    painter = painterResource(R.drawable.ic_calculator),
+                    tint = Color.White
+                )
+                Icon(
+                    modifier = Modifier.size(56.dp),
+                    contentDescription = null,
+                    painter = painterResource(R.drawable.ic_logo_smile),
+                    tint = Color.Unspecified
+                )
+                Icon(
+                    modifier = Modifier
+                        .height(40.dp)
+                        .alpha(0.2f),
+                    contentDescription = null,
+                    painter = painterResource(R.drawable.ic_calendar_outlined),
+                    tint = Color.White
+                )
             }
+            Spacer(Modifier.height(19.dp))
 
-            Spacer(modifier = Modifier.weight(1f))
 
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+                    .background(colorResource(R.color.ThemeRelatedBg2))
+                    .padding(horizontal = 22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(Modifier.height(24.dp))
+
+                Text(
+                    text = stringResource(R.string.complete_registration),
+                    modifier = Modifier.padding(top = 14.dp),
+                    style = TextStyle(
+                        fontSize = 32.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                        fontWeight = FontWeight(1000),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                        textAlign = TextAlign.Center,
+                    )
+                )
+                Text(
+                    text = stringResource(R.string.enter_your_name),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(600),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                        textAlign = TextAlign.Center,
+                    )
+                )
+
+                Spacer(Modifier.weight(1f))
+                InputNameTextField(state, event)
+                Spacer(Modifier.weight(1f))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .imePadding()
+                ) {
+                    Spacer(modifier = Modifier.weight(1f))
+                    Box(Modifier.weight(4f)) {
+                        RoundedButton(
+                            paddingValues = PaddingValues(
+                                start = 24.dp,
+                                top = 8.dp,
+                                end = 24.dp,
+                                //bottom = 40.dp
+                            ),
+                            containerColorId = if (state.buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
+                            textColorId = if (state.buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
+                            text = stringResource(R.string.next),
+                        ) {
+                            if (state.buttonEnabled) {
+                                onNext()
+                                event(EnterNameContract.Event.SaveName)
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.weight(1f))
+
+                }
+                Spacer(modifier = Modifier.height(24.dp))
+                if (!isKeyboardOpen()) {
+                    Spacer(modifier = Modifier.height(bottomBarHeight))
+                }
+
+            }
         }
-        Spacer(modifier = Modifier.height(24.dp))
-        if(!isKeyboardOpen() ){
-            Spacer(modifier = Modifier.height(bottomBarHeight))
-        }
+        Box(modifier = Modifier
+            .padding(top = statusBarHeight + 83.dp)
+            .align(Alignment.TopCenter)) {
 
+            Text(
+                text = stringResource(R.string._welcome),
+                style = TextStyle(
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito_light)),
+                    fontWeight = FontWeight(600),
+                    color = colorResource(R.color.ThemeRelatedContent),
+                    textAlign = TextAlign.Center,
+                ),
+                modifier = Modifier.padding(top = 3.dp)
+                    .shadow( shape = CircleShape, elevation = 4.dp, spotColor = Color.Black, ambientColor = Color.Black)
+                    //.shadow(elevation = 4.dp, spotColor = Color(0x0A000000), ambientColor = Color(0x0A000000))
+                    .clip(CircleShape)
+                    .background(colorResource(R.color.ThemeRelatedMain))
+                    .padding(horizontal = 8.dp, vertical = 3.dp)
+            )
+            Box(
+                modifier = Modifier
+                    .size(9.dp)
+                    .rotate(45f)
+                    .background(colorResource(R.color.ThemeRelatedMain))
+                    .align(Alignment.TopCenter)
+            )
+        }
     }
 }
 
@@ -166,15 +241,15 @@ private fun InputNameTextField(
         singleLine = true,
         placeholder = {
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = stringResource(R.string.your_name),
                     style = TextStyle(
                         fontSize = 32.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                        fontWeight = FontWeight(900),
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(700),
                         color = colorResource(R.color.ThemeRelatedTertiary),
                         textAlign = TextAlign.Center
                     )

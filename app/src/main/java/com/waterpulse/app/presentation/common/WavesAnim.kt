@@ -53,6 +53,34 @@ fun WavesBox(
     }
 }
 
+@Composable
+fun WavesBoxHomeScreen(
+    circleSize: Dp,
+    heightPercentage: Float,
+    firstWaveColor: Color,
+    secondWaveColor: Color,
+    backgroundColor: Color = colorResource(R.color.MainBG),
+    firstWaveColor2: Color? = null,
+    secondWaveColor2: Color? = null,
+) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Transparent),
+        contentAlignment = Alignment.BottomCenter
+    ) {
+        SlidingWave(
+            heightPercentage,
+            firstWaveColor,
+            secondWaveColor,
+            firstWaveColor2,
+            secondWaveColor2,
+            15.dp,
+            300.dp
+        )
+    }
+}
+
 
 @Composable
 fun SlidingWave(
@@ -61,6 +89,8 @@ fun SlidingWave(
     secondWaveColor: Color,
     firstWaveColor2: Color?,
     secondWaveColor2: Color?,
+    waveHeight: Dp = 60.dp,
+    waveLength: Dp = 400.dp
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "waveTransition")
 
@@ -90,8 +120,6 @@ fun SlidingWave(
         )
     )
 
-    val waveHeight = 60.dp
-    val waveLength = 400.dp
 
     Canvas(modifier = Modifier.fillMaxSize()) {
         val waveHeightPx = waveHeight.toPx()

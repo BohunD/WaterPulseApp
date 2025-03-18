@@ -4,6 +4,7 @@ import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.firebase.auth.AuthCredential
 import com.waterpulse.app.domain.models.Challenge
 import com.waterpulse.app.domain.models.Record
+import com.waterpulse.app.domain.models.TimeFormat
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.models.WaterMeasure
 import java.time.LocalDateTime
@@ -17,6 +18,7 @@ interface HomeScreenContract {
         val showNotLoggedInNotification: Boolean = false,
         val showLoginDialog: Boolean = false,
         val currentIntake: String = "",
+        val username: String = "",
         val goalIntake: String = "",
         val animationPercentage: Float = 0f,
         val defaultIntakeVolume: Int = 150,
@@ -67,6 +69,7 @@ interface HomeScreenContract {
         val finishedChallengeReward: Int = 0,
         val showRateUsDialog: Boolean = false,
         val selectedRating: Int = 0,
+        val userTimeFormat: String = TimeFormat.TWENTY_FOUR.name
 
     )
 

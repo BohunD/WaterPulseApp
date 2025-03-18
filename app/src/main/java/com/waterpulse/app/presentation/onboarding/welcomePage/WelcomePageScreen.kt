@@ -69,7 +69,7 @@ fun WelcomePageScreen(
     Column(modifier = Modifier
         .fillMaxSize()
         .background(colorResource(R.color.ThemeRelatedMain))) {
-        Image(painter = painterResource(R.drawable.welcome_page),
+        Image(painter = painterResource(R.drawable.ic_logo_smile),
             contentDescription = null,
             modifier = Modifier.fillMaxWidth()
                 .gradientBackground(gradientBgColors, 270f),
@@ -88,7 +88,7 @@ fun WelcomePageScreen(
         Spacer(Modifier.weight(12f))
 
         Text(
-            text = stringResource(R.string.with_waterpulse_tracking_your_water_intake_has_never_been_easier_let_s_hydrate_smart),
+            text = stringResource(R.string.with_hudroguru_tracking_your_water_intake_has_never_been_easier_let_s_hydrate_smart),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,

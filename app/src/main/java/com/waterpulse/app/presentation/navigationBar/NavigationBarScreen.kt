@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,6 +42,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.TipInfo
+import com.waterpulse.app.presentation.historyReminders.HISTORY_REMINDERS_SCREEN_ROUTE
 import com.waterpulse.app.presentation.homeScreen.HOME_SCREEN_ROUTE
 import com.waterpulse.app.presentation.homeScreen.homeScreen
 import com.waterpulse.app.presentation.homeScreen.navigateToHomeScreen
@@ -86,6 +88,7 @@ sealed class BottomNavItem(
 fun NavigationBarScreen(
     mainActivityViewModel: MainActivityViewModel,
     startRoute: String,
+    previousRoute: String,
     onSetupDailyGoal: () -> Unit,
     onProfileScreen: () -> Unit,
     onLogOut: () -> Unit,
@@ -113,78 +116,88 @@ fun NavigationBarScreen(
             }
         )
     }
+
     val navController = rememberNavController()
-    Box(modifier = Modifier.fillMaxSize()) {
-        NavHost(navController = navController, startDestination = startRoute) {
-            homeScreen(
-                mainActivityViewModel = mainActivityViewModel,
-                onHistoryReminders = { onHistoryReminders() },
-                onReminderScreen = {
-                    selectedTabIndex = 1
-                    navController.navigateToReminderScreen(it)
-                },
-                onGetPro = { onGetPro(HOME_SCREEN_ROUTE) },
-                onTips = { onTips(it) },
-                onHydrationTrack = { onHydrationTrack() }
-            )
-            reminderScreen(
-                onSounds = onSounds, onHomeScreen = {
-                    navController.navigateToHomeScreen()
-                    selectedTabIndex = 0
-                },
-                onJoinProScreen = { onGetPro(REMINDER_SCREEN_ROUTE) })
-            profileScreen(
-                mainActivityViewModel,
-                onSetupDailyGoal,
-                onProfileScreen,
-                onLogOut,
-                onRegistration,
-                onGetPro = {
-                    onGetPro(
-                        PROFILE_SCREEN_ROUTE
-                    )
-                },
-                onAboutApp,
+    LaunchedEffect(previousRoute) {
+        if (previousRoute == HISTORY_REMINDERS_SCREEN_ROUTE) {
+            navController.navigateToReminderScreen(true)
+            selectedTabIndex = 1
+        }
+    }
+        Box(modifier = Modifier.fillMaxSize()) {
+            NavHost(navController = navController, startDestination = startRoute) {
+                homeScreen(
+                    mainActivityViewModel = mainActivityViewModel,
+                    onHistoryReminders = { onHistoryReminders() },
+                    onReminderScreen = {
+                        selectedTabIndex = 1
+                        navController.navigateToReminderScreen(it)
+                    },
+                    onGetPro = { onGetPro(HOME_SCREEN_ROUTE) },
+                    onTips = { onTips(it) },
+                    onHydrationTrack = { onHydrationTrack() },
+                    onSetupDailyGoal = { onSetupDailyGoal() }
+                )
+                reminderScreen(
+                    onSounds = onSounds, onHomeScreen = {
+                        navController.navigateToHomeScreen()
+                        selectedTabIndex = 0
+                    },
+                    onJoinProScreen = { onGetPro(REMINDER_SCREEN_ROUTE) })
+                profileScreen(
+                    mainActivityViewModel,
+                    onSetupDailyGoal,
+                    onProfileScreen,
+                    onLogOut,
+                    onRegistration,
+                    onGetPro = {
+                        onGetPro(
+                            PROFILE_SCREEN_ROUTE
+                        )
+                    },
+                    onAboutApp,
+                    onHomeScreen = {
+                        navController.navigateToHomeScreen()
+                        selectedTabIndex = 0
+                    },
+                    onUnits = onUnits
+                )
+            }
+
+            BottomNavigation(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = bottomBarHeight + 30.dp),
+                navItems = BottomNavItem.items,
+                selectedTabIndex = selectedTabIndex,
                 onHomeScreen = {
                     navController.navigateToHomeScreen()
-                    selectedTabIndex = 0
                 },
-                onUnits = onUnits
+                onReminderScreen = {
+
+                    navController.navigateToReminderScreen()
+
+                },
+                onProfileScreen = {
+                    navController.navigateToProfileScreen()
+                },
+                onChangeTabIndex = { selectedTabIndex = it }
+            )
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .height(bottomBarHeight + 30.dp)
+                    .fillMaxWidth()
+                    .gradientBackground(
+                        colors = listOf(
+                            Color.Transparent,
+                            colorResource(R.color.ThemeRelatedMain)
+                        ),
+                        angle = 270f
+                    )
             )
         }
 
-        BottomNavigation(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = bottomBarHeight + 30.dp),
-            navItems = BottomNavItem.items,
-            selectedTabIndex = selectedTabIndex,
-            onHomeScreen = {
-                navController.navigateToHomeScreen()
-            },
-            onReminderScreen = {
-                navController.navigateToReminderScreen()
-
-            },
-            onProfileScreen = {
-                navController.navigateToProfileScreen()
-            },
-            onChangeTabIndex = { selectedTabIndex = it }
-        )
-        Box(
-            Modifier
-                .align(Alignment.BottomCenter)
-                .height(bottomBarHeight + 30.dp)
-                .fillMaxWidth()
-                .gradientBackground(
-                    colors = listOf(
-                        Color.Transparent,
-                        colorResource(R.color.ThemeRelatedMain)
-                    ),
-                    angle = 270f
-                )
-        )
-    }
 
 }
 

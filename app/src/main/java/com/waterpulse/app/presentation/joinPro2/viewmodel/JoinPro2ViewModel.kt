@@ -1,6 +1,7 @@
 package com.waterpulse.app.presentation.joinPro2.viewmodel
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waterpulse.app.domain.models.SubscriptionType
@@ -42,6 +43,7 @@ class JoinPro2ViewModel @Inject constructor(
 
     override fun event(event: JoinPro2Contract.Event) = when(event) {
         is JoinPro2Contract.Event.TryTrial -> {
+            Log.d("TRY_TRIAL", "")
             tryTrial(event.onComplete)
         }
 

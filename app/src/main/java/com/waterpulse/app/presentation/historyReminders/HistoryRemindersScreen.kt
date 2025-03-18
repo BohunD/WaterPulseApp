@@ -32,6 +32,7 @@ import com.waterpulse.app.presentation.historyReminders.viewmodel.HistoryReminde
 import com.waterpulse.app.presentation.historyReminders.viewmodel.HistoryRemindersViewModel
 import com.waterpulse.app.presentation.homeScreen.views.DashedVerticalLine
 import com.waterpulse.app.presentation.homeScreen.views.HistoryReminderRow
+import com.waterpulse.app.presentation.homeScreen.views.TurnOnNotificationsMessage
 import com.waterpulse.app.presentation.homeScreen.views.formatTo12HourTime
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.util.UnitConverter
@@ -41,6 +42,7 @@ import com.waterpulse.app.ui.mvi.use
 fun HistoryRemindersScreen(
     mainViewModel: MainActivityViewModel,
     onBackPressed: () -> Unit,
+    onTurnOnNotificationsClicked: () -> Unit
 ) {
     val viewModel: HistoryRemindersViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
@@ -71,34 +73,37 @@ fun HistoryRemindersScreen(
 
         HistoryReminderRow(
             modifier = Modifier,
-            iconId = R.drawable.ic_alarm_black,
+            iconId = R.drawable.ic_next_reminder,
             text = stringResource(R.string.next_reminder),
             time = state.nextReminderTime,
         ) {
             event(HistoryRemindersContract.Event.ShowRemoveReminderBottomSheet(true))
         }
+        if (!state.showNextReminder) {
+            TurnOnNotificationsMessage(20.dp, onTurnOnNotificationsClicked)
+        }
         state.todayIntakesList.forEachIndexed { index, record ->
             DashedVerticalLine(
                 modifier = Modifier
-                    .padding(start = 12.dp, top = 4.dp, bottom = 4.dp)
+                    .padding(start = 20.dp, top = if(state.showNextReminder) 4.dp else 0.dp, bottom = 4.dp)
                     .height(14.dp)
             )
             val historyText = if (state.waterMeasureName == WaterMeasure.LITERS.name)
-                "+ " + record.volume.toString() + " " + stringResource(R.string.ml)
-            else "+ " + UnitConverter.millilitersToOunces(record.volume).toString() + " " + stringResource(R.string.oz)
+                "+" + record.volume.toString() + " " + stringResource(R.string.ml)
+            else "+" + UnitConverter.millilitersToOunces(record.volume).toString() + " " + stringResource(R.string.oz)
 
             HistoryReminderRow(
                 modifier = Modifier,
                 iconId = R.drawable.ic_drop,
-                text = historyText,
-                time = formatTo12HourTime(record.dateTime)
+                text = formatTo12HourTime(state.timeFormatName, record.dateTime),
+                time =  historyText
             ) {
                 event(HistoryRemindersContract.Event.ShowRecordOptions(record))
             }
             if (index == 3 && bannerAd != null && isBannerAdLoaded) {
                 DashedVerticalLine(
                     modifier = Modifier
-                        .padding(start = 12.dp, top = 4.dp, bottom = 4.dp)
+                        .padding(start = 20.dp, top = 4.dp, bottom = 4.dp)
                         .height(14.dp)
                 )
                 AndroidView(factory = { context ->

@@ -72,7 +72,7 @@ internal fun HistorySharingView(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_logo),
+                    painter = painterResource(R.drawable.ic_logo_smile),
                     contentDescription = null,
                     tint = Color.Unspecified,
                     modifier = Modifier.size(22.dp)

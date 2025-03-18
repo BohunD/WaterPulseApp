@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waterpulse.app.data.notification.NotificationScheduler
 import com.waterpulse.app.domain.models.Record
+import com.waterpulse.app.domain.models.TimeFormat
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
@@ -107,6 +108,13 @@ class HistoryRemindersViewModel @Inject constructor(
                         )
                     }
                 }
+                if(user?.timeFormat?.isEmpty() == false){
+                    updateUiState {
+                        copy(
+                            timeFormatName = user.timeFormat
+                        )
+                    }
+                }
                 val todayRecords = allRecords?.filter { record ->
                     try {
                         val recordDate = LocalDateTime.parse(record.dateTime, dateTimeFormatter)
@@ -179,7 +187,12 @@ class HistoryRemindersViewModel @Inject constructor(
 
     private fun convertMillisToTimeString(millis: Long): String {
         val date = Date(millis)
-        val format = SimpleDateFormat("hh:mm a", Locale.getDefault())
+        val format =  if(state.value.timeFormatName == TimeFormat.TWELVE.name) {
+            SimpleDateFormat("hh:mm a", Locale.getDefault())
+        }else{
+            SimpleDateFormat("HH:mm", Locale.getDefault())
+
+        }
         return format.format(date)
     }
 }

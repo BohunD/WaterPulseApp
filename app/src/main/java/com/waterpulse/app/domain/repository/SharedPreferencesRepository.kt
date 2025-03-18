@@ -76,4 +76,6 @@ interface SharedPreferencesRepository {
     fun saveInstallDateTime(dateTime: String)
 
     fun getInstallDateTime(): String
+
+    fun clearData()
 }

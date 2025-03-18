@@ -90,6 +90,15 @@
     <color name="SharingHistoryItem7DaysBg">#2991E7</color>
     <color name="AccentsO100">#FA8231</color>
     <color name="AccentsV100">#8E44AD</color>
+    <color name="HomeGradient1">#00A7FF</color>
+    <color name="HomeGradient2">#80D3FF</color>
+    <color name="HomeWave1">#4C00A1F7</color>
+    <color name="HomeWave2">#2F00A1F7</color>
+    <color name="HomeHydrationGoalContainer">#058CFA</color>
+    <color name="AccentsC100">#0FB9B1</color>
+
+    <color name="ThemeRelatedBg2">#FFFFFF</color>
+
 
 
 </resources>

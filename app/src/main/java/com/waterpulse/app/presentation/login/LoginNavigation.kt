@@ -15,8 +15,6 @@ fun NavGraphBuilder.loginScreen(
     onContinueWithGoogle: ()->Unit,
     onHomeScreen: ()->Unit,
     onExploreAsGuest: ()->Unit,
-    onTermsAndConditions: ()->Unit,
-    onPrivacyPolicy: ()->Unit
 ) {
 
     composable(
@@ -31,8 +29,6 @@ fun NavGraphBuilder.loginScreen(
             onContinueWithGoogle,
             onHomeScreen,
             onExploreAsGuest,
-            onTermsAndConditions,
-            onPrivacyPolicy
         )
     }
 }

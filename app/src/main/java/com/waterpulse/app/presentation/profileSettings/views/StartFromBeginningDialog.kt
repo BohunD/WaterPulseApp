@@ -61,17 +61,24 @@ internal fun StartFromBeginningDialog(
             val dialogWindowProvider = LocalView.current.parent as DialogWindowProvider
             dialogWindowProvider.window.setGravity(Gravity.BOTTOM)
             (LocalView.current.parent as DialogWindowProvider).window.setDimAmount(0.8f)
-
             Box(
                 modifier = Modifier
                     .padding(bottom = 40.dp)
                     .fillMaxWidth(0.9f)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(colorResource(R.color.BlueBorderDialogs))
-                    .padding(3.dp)
+                    .background(colorResource(R.color.ThemeRelatedMain))
                     .clip(RoundedCornerShape(21.dp))
             ) {
-                DialogContent(onDismiss, onConfirm)
+                Box(
+                    modifier = Modifier
+
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Color(0x331675FF))
+                        .padding(3.dp)
+                        .clip(RoundedCornerShape(21.dp))
+                ) {
+                    DialogContent(onDismiss, onConfirm)
+                }
             }
         }
     )
@@ -87,7 +94,7 @@ private fun DialogContent(
 
     Column(
         modifier = Modifier
-            .lightGradientBackground(whiteParts = 7)
+            .background(colorResource(R.color.ThemeRelatedMain))
             .fillMaxWidth()
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -95,7 +102,7 @@ private fun DialogContent(
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Icon(
-                painter = painterResource(R.drawable.ic_logo), contentDescription = null,
+                painter = painterResource(R.drawable.ic_logo_sad), contentDescription = null,
                 modifier = Modifier.size(58.dp), tint = Color.Unspecified
             )
         }

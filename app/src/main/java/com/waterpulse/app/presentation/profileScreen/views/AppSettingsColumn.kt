@@ -4,7 +4,6 @@ package com.waterpulse.app.presentation.profileScreen.views
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -15,10 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -44,7 +40,6 @@ import com.waterpulse.app.presentation.common.CustomSwitchButton
 import com.waterpulse.app.presentation.common.formatNumberWithSpaces
 import com.waterpulse.app.presentation.profileScreen.ProfileButton
 import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenContract
-import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderContract
 import com.waterpulse.app.presentation.reminderScreen.views.TurnOnNotificationsDialog
 import com.waterpulse.app.presentation.util.UnitConverter
 import java.util.Locale
@@ -105,7 +100,7 @@ internal fun AppSettingsColumn(
             containerColorId = R.color.ThemeRelatedMain,
             textColorId = R.color.ThemeRelatedContent,
             leftIconId = R.drawable.ic_profile_daily_goal,
-            leftIconSize = 36.dp,
+            leftIconSize = 24.dp,
             text = stringResource(R.string.daily_goal),
             rightText = stringResource(
                 if (state.waterMeasureName == WaterMeasure.LITERS.name) R.string.value_ml else R.string.value_oz,
@@ -132,7 +127,7 @@ internal fun AppSettingsColumn(
                 containerColorId = R.color.ThemeRelatedMain,
                 textColorId = R.color.ThemeRelatedContent,
                 leftIconId = R.drawable.ic_profile_notifications,
-                leftIconSize = 36.dp,
+                leftIconSize = 24.dp,
                 text = stringResource(R.string.notifications),
                 showRightIcon = false,
                 isClickable = false,
@@ -144,6 +139,8 @@ internal fun AppSettingsColumn(
                     .padding(end = 16.dp),
                 isChecked = state.notificationsEnabled,
                 thumbColor = Color.White,
+                onText = "",
+                offText = "",
                 onCheckedChange = { isChecked ->
                     if (isChecked) {
 
@@ -177,7 +174,7 @@ internal fun AppSettingsColumn(
             containerColorId = R.color.ThemeRelatedMain,
             textColorId = R.color.ThemeRelatedContent,
             leftIconId = R.drawable.ic_profile_app_theme,
-            leftIconSize = 36.dp,
+            leftIconSize = 24.dp,
             text = stringResource(R.string.app_theme),
             rightText = state.currentTheme.name.lowercase(Locale.ROOT)
                 .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() },
@@ -197,7 +194,7 @@ internal fun AppSettingsColumn(
             containerColorId = R.color.ThemeRelatedMain,
             textColorId = R.color.ThemeRelatedContent,
             leftIconId = R.drawable.ic_units,
-            leftIconSize = 36.dp,
+            leftIconSize = 24.dp,
             text = stringResource(R.string.units),
             rightText = "${state.waterUnit}, ${state.weightUnit}, ${state.timeUnit}",
             showRightIcon = true,

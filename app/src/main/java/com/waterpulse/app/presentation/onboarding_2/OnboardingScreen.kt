@@ -548,7 +548,7 @@ private fun FirstOnboardingPage(
                         .fillMaxWidth()
                 )
                 Image(
-                    painter = painterResource(R.drawable.ic_logo),
+                    painter = painterResource(R.drawable.ic_logo_smile),
                     contentDescription = null,
                     contentScale = ContentScale.FillWidth,
                     modifier = Modifier

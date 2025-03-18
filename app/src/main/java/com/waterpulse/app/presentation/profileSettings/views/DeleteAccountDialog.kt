@@ -63,18 +63,25 @@ internal fun DeleteAccountDialog(
             val dialogWindowProvider = LocalView.current.parent as DialogWindowProvider
             dialogWindowProvider.window.setGravity(Gravity.BOTTOM)
             (LocalView.current.parent as DialogWindowProvider).window.setDimAmount(0.8f)
-
             Box(
                 modifier = Modifier
                     .padding(bottom = 40.dp)
                     .fillMaxWidth(0.9f)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(colorResource(R.color.BlueBorderDialogs))
+                    .background(colorResource(R.color.ThemeRelatedMain))
+                    .clip(RoundedCornerShape(21.dp))
+            ) {
+            Box(
+                modifier = Modifier
+
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(Color(0x331675FF))
                     .padding(3.dp)
                     .clip(RoundedCornerShape(21.dp))
             ) {
                 DialogContent(onDismiss, onConfirm)
             }
+                }
         }
     )
 
@@ -89,20 +96,7 @@ private fun DialogContent(
 
     Column(
         modifier = Modifier
-            .background(colorResource(R.color.MainBG))
-            .gradientBackground(
-                colors = listOf(
-                    colorResource(R.color.SuccessFail50),
-                    colorResource(R.color.MainBG),
-                    colorResource(R.color.MainBG),
-                    colorResource(R.color.MainBG),
-                    colorResource(R.color.MainBG),
-                    colorResource(R.color.MainBG),
-                    colorResource(R.color.MainBG),
-
-                    ),
-                angle = 270f
-            )
+            .background(colorResource(R.color.ThemeRelatedMain))
             .fillMaxWidth()
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -110,7 +104,7 @@ private fun DialogContent(
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             Icon(
-                painter = painterResource(R.drawable.ic_delete_account_red),
+                painter = painterResource(R.drawable.ic_logo_sad),
                 contentDescription = null,
                 modifier = Modifier.size(64.dp),
                 tint = Color.Unspecified

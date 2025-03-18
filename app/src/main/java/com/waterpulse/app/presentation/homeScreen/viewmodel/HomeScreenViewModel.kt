@@ -9,10 +9,10 @@ import com.waterpulse.app.data.notification.NotificationScheduler
 import com.waterpulse.app.domain.models.Challenge
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.SubscriptionType
+import com.waterpulse.app.domain.models.TimeFormat
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.UserType
-import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.domain.repository.AuthenticationRepository
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
@@ -662,7 +662,12 @@ class HomeScreenViewModel @Inject constructor(
 
     private fun convertMillisToTimeString(millis: Long): String {
         val date = Date(millis)
-        val format = SimpleDateFormat("hh:mm a", Locale.getDefault())
+        val format =  if(state.value.userTimeFormat == TimeFormat.TWELVE.name) {
+            SimpleDateFormat("hh:mm a", Locale.getDefault())
+        }else{
+            SimpleDateFormat("HH:mm", Locale.getDefault())
+
+        }
         return format.format(date)
     }
 
@@ -714,12 +719,23 @@ class HomeScreenViewModel @Inject constructor(
                 if (state.value.currentSessionSavedIntakes.isNotEmpty() && allRecords != null && allRecords.size % 5 == 0 && !sharedPreferencesRepository.getUserRatedUs()) {
                     updateUiState { copy(showRateUsDialog = true) }
                 }
-                if (user != null && user.waterMeasure == WaterMeasure.OUNCES.name) {
-                    withContext(Dispatchers.IO) {
+                if (user != null ) {
+                    if( user.username.isNotEmpty()) {
                         updateUiState {
-                            copy(waterMeasureName = WaterMeasure.OUNCES.name)
+                            copy(username = user.username)
                         }
                     }
+                        if( user.waterMeasure.isNotEmpty()) {
+                            updateUiState {
+                                copy(waterMeasureName = user.waterMeasure)
+                            }
+                        }
+                    if(  user.timeFormat.isNotEmpty()){
+                        updateUiState {
+                            copy(userTimeFormat = user.timeFormat)
+                        }
+                    }
+
                 }
                 val todayRecords = allRecords?.filter { record ->
                     try {

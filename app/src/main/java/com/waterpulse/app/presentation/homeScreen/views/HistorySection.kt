@@ -2,7 +2,6 @@ package com.waterpulse.app.presentation.homeScreen.views
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -33,15 +32,15 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Record
+import com.waterpulse.app.domain.models.TimeFormat
 import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.waterpulse.app.presentation.util.UnitConverter
-import com.waterpulse.app.presentation.util.gradientBackground
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -51,7 +50,6 @@ fun HistorySectionWithContent(
     state: HomeScreenContract.State,
     onDotsClicked: (Record) -> Unit,
     onReminderDotsClicked: () -> Unit,
-    onShowAllClicked: () -> Unit,
     onTurnOnNotificationsClicked: () -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxWidth()) {
@@ -60,100 +58,61 @@ fun HistorySectionWithContent(
 
 
             HistoryReminderRow(
-                iconId = R.drawable.ic_alarm_black,
+                iconId = R.drawable.ic_next_reminder,
                 text = stringResource(R.string.next_reminder),
                 time = state.nextReminderTime,
             ) {
                 onReminderDotsClicked()
             }
             if (!state.showNextReminder) {
-                TurnOnNotificationsMessage(onTurnOnNotificationsClicked)
+                TurnOnNotificationsMessage{onTurnOnNotificationsClicked()}
             }
             state.todayIntakesList.forEachIndexed { index, record ->
-                if (index <= 3) {
+                val historyText = if (state.waterMeasureName == WaterMeasure.LITERS.name)
+                    "+" + record.volume.toString() + " " + stringResource(R.string.ml)
+                else "+" + UnitConverter.millilitersToOunces(record.volume).toString() + " " + stringResource(R.string.oz)
+
+                if (index <= 2) {
                     DashedVerticalLine(
                         modifier = Modifier
                             .padding(
                                 top = if (!state.showNextReminder && index == 0) 0.dp else 4.dp,
                                 bottom = 4.dp,
-                                start = 28.dp
+                                start = 36.dp
                             )
                             .height(14.dp),
                     )
-                    val historyText = if (state.waterMeasureName == WaterMeasure.LITERS.name)
-                        "+ " + record.volume.toString() + " " + stringResource(R.string.ml)
-                    else "+ " + UnitConverter.millilitersToOunces(record.volume).toString() + " " + stringResource(R.string.oz)
 
                     HistoryReminderRow(
                         iconId = R.drawable.ic_drop,
-                        text = historyText,
-                        time = formatTo12HourTime(record.dateTime)
+                        text =  formatTo12HourTime(state.userTimeFormat, record.dateTime),
+                        time = historyText,
                     ) {
                         onDotsClicked(record)
                     }
-                } else if (index <= 4) {
+                } else if (index <= 3) {
                     DashedVerticalLine()
                     HistoryReminderRow(
                         iconId = R.drawable.ic_drop,
-                        text = "+ ${record.volume} ml",
-                        time = formatTo12HourTime(record.dateTime)
+                        text =  formatTo12HourTime(state.userTimeFormat, record.dateTime),
+                        time = historyText,
                     ) {
                         onDotsClicked(record)
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(if (state.todayIntakesList.size > 3) 8.dp else 18.dp))
+            Spacer(modifier = Modifier.height(24.dp))
         }
-        if (state.todayIntakesList.size > 3) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter)
-                    .gradientBackground(
-                        colors = listOf(
-                            Color.Transparent,
-                            colorResource(R.color.ThemeRelatedMain)
-                        ),
-                        angle = 270f
-                    )
-                    .padding(start = 16.dp, end = 16.dp)
-            ) {
-                Text(
-                    modifier = Modifier
-                        .padding(top = 70.dp, bottom = 16.dp)
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(46.dp))
-                        .background(colorResource(R.color.ThemeRelatedMain))
-                        .border(
-                            width = 1.dp,
-                            color = colorResource(R.color.ThemeRelatedLines),
-                            shape = RoundedCornerShape(46.dp)
-                        )
-                        .clickable {
-                            onShowAllClicked()
-                        }
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    text = "Show all",
-                    style = TextStyle(
-                        fontSize = 16.sp,
-                        lineHeight = 24.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(600),
-                        color = colorResource(R.color.ThemeRelatedContent),
-                        textAlign = TextAlign.Center
-                    )
-                )
-            }
-        }
+
 
     }
 }
 
 @Composable
-fun TurnOnNotificationsMessage(onClick: () -> Unit) {
+fun TurnOnNotificationsMessage(paddingStart: Dp = 36.dp, onClick: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth()) {
         DashedVerticalLine(modifier = Modifier
-            .padding(top = 4.dp, start = 28.dp)
+            .padding(top = 4.dp, start = paddingStart)
             .height(43.dp))
         Box(
             modifier = Modifier
@@ -162,11 +121,11 @@ fun TurnOnNotificationsMessage(onClick: () -> Unit) {
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_turn_notifications_pointer),
-                tint = colorResource(R.color.RecommendedGoalBlueBG),
+                tint = colorResource(R.color.HomeHydrationGoalContainer),
                 contentDescription = null,
                 modifier = Modifier
                     .offset(x = (-3.99957).dp, y = (-6.99878).dp)
-                    .padding(vertical = 1.2.dp, horizontal = 2.dp)
+                    .padding(vertical = 4.dp, horizontal = 6.dp)
                     .width(16.41725.dp)
                     .height(20.32249.dp)
             )
@@ -175,16 +134,16 @@ fun TurnOnNotificationsMessage(onClick: () -> Unit) {
                     .padding(top = 3.dp)
                     .fillMaxWidth()
                     .clip(
-                        RoundedCornerShape(6.dp)
+                        RoundedCornerShape(30.dp)
                     )
-                    .background(colorResource(R.color.RecommendedGoalBlueBG))
+                    .background(colorResource(R.color.HomeHydrationGoalContainer))
                     .clickable { onClick() }
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_notifications),
-                    tint = colorResource(R.color.PrimaryColorPrimary),
+                    tint = colorResource(R.color.white),
                     contentDescription = null,
                     modifier = Modifier.size(16.dp)
                 )
@@ -195,13 +154,13 @@ fun TurnOnNotificationsMessage(onClick: () -> Unit) {
                         fontSize = 14.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
                         fontWeight = FontWeight(600),
-                        color = colorResource(R.color.PrimaryColorPrimary),
+                        color = colorResource(R.color.white),
                     )
                 )
                 Spacer(Modifier.weight(1f))
                 Icon(
                     painter = painterResource(R.drawable.ic_arrow_next_gray),
-                    tint = colorResource(R.color.PrimaryColorPrimary),
+                    tint = colorResource(R.color.white),
                     contentDescription = null,
                     modifier = Modifier.size(16.dp)
                 )
@@ -210,10 +169,10 @@ fun TurnOnNotificationsMessage(onClick: () -> Unit) {
     }
 }
 
-fun formatTo12HourTime(inputDateTime: String): String {
+fun formatTo12HourTime(timeFormatName: String, inputDateTime: String): String {
     return try {
         val inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-        val outputFormatter = DateTimeFormatter.ofPattern("hh:mm a")
+        val outputFormatter =  if(timeFormatName == TimeFormat.TWELVE.name) DateTimeFormatter.ofPattern("hh:mm a")else DateTimeFormatter.ofPattern("HH:mm")
         val dateTime = LocalDateTime.parse(inputDateTime, inputFormatter)
         dateTime.format(outputFormatter)
     } catch (e: Exception) {
@@ -238,8 +197,8 @@ fun HistoryReminderRow(
     ) {
         Icon(
             painter = painterResource(iconId), contentDescription = null,
-            modifier = Modifier.size(24.dp),
-            tint = if (iconId == R.drawable.ic_alarm_black) colorResource(R.color.ThemeRelatedContent) else Color.Unspecified
+            modifier = Modifier.size(40.dp),
+            tint =Color.Unspecified
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(
@@ -255,10 +214,10 @@ fun HistoryReminderRow(
         Text(
             text = time,
             style = TextStyle(
-                fontSize = 14.sp,
+                fontSize = 16.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
-                fontWeight = FontWeight(400),
-                color = colorResource(R.color.ThemeRelatedSecondary),
+                fontWeight = FontWeight(800),
+                color = colorResource(R.color.ThemeRelatedContent),
             )
         )
         Spacer(modifier = Modifier.width(12.dp))
@@ -279,7 +238,7 @@ fun HistoryReminderRow(
 @Composable
 fun DashedVerticalLine(
     modifier: Modifier = Modifier
-        .padding(vertical = 4.dp, horizontal = 28.dp)
+        .padding(vertical = 4.dp, horizontal = 36.dp)
         .height(14.dp),
 ) {
     val pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 5f), 0f)

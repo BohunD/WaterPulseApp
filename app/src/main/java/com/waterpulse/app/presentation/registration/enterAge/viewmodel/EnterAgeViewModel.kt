@@ -1,6 +1,7 @@
 package com.waterpulse.app.presentation.registration.enterAge.viewmodel
 
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waterpulse.app.domain.repository.DatabaseRepository

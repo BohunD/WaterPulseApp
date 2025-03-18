@@ -23,7 +23,6 @@ fun NavGraphBuilder.splashScreen(
     composable(
         route = SPLASH_SCREEN_ROUTE,
     ) {
-
         SplashScreen(
             mainActivityViewModel,
             onOnboarding,

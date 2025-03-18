@@ -284,4 +284,8 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         }
     }
 
+    override fun clearData() {
+        sharedPreferences.edit().clear().apply()
+    }
+
 }

@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.aboutApp.aboutAppScreen
 import com.waterpulse.app.presentation.aboutApp.navigateToAboutAppScreen
+import com.waterpulse.app.presentation.historyReminders.HISTORY_REMINDERS_SCREEN_ROUTE
 import com.waterpulse.app.presentation.historyReminders.historyRemindersScreen
 import com.waterpulse.app.presentation.historyReminders.navigateToHistoryReminders
 import com.waterpulse.app.presentation.hydrationChallenge.challengeHistory.challengeHistoryScreen
@@ -75,8 +76,6 @@ fun MainNavigation(
             },
             onHomeScreen = { navController.navigateToNavigationBar() },
             onExploreAsGuest = { navController.navigateToSelectMetricsScreen() },
-            onTermsAndConditions = {},
-            onPrivacyPolicy = {}
         )
         enterNameScreen { navController.navigateToEnterAge() }
         enterAgeScreen { navController.navigateToEnterWeight() }
@@ -96,8 +95,8 @@ fun MainNavigation(
                 navController.navigateToJoinPro2Screen(SETUP_DAILY_GOAL_ROUTE_NO_ARGUMENTS)
             },
             onProfile = {
-                navController.popBackStack(NAVIGATION_BAR_ROUTE, true)
-                navController.navigateToNavigationBar(startRoute = PROFILE_SCREEN_ROUTE)
+                navController.popBackStack()
+
             })
         calculatingGoalScreen(
             mainActivityViewModel = mainActivityViewModel,
@@ -155,7 +154,10 @@ fun MainNavigation(
         )
         historyRemindersScreen(
             mainActivityViewModel = mainActivityViewModel,
-            onBack = { navController.popBackStack() })
+            onBack = { navController.popBackStack() },
+            onReminderScreen = {
+                navController.navigateToNavigationBar(previousDestination = HISTORY_REMINDERS_SCREEN_ROUTE)
+            })
         splashScreen(
             mainActivityViewModel = mainActivityViewModel,
             onOnboarding = { navController.navigateToOnboarding(0) },

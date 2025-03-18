@@ -1,3 +1,4 @@
+/*
 package com.waterpulse.app.presentation.homeScreen
 
 import android.annotation.SuppressLint
@@ -1084,3 +1085,4 @@ fun formatToShortNumber(value: Int, decimalNums: Int): Float {
 }
 
 
+*/

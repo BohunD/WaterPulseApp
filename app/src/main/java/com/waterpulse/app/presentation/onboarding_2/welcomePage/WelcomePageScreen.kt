@@ -11,7 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,7 +48,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import com.waterpulse.app.R
-import com.waterpulse.app.presentation.login.lightGradientBackground
 import com.waterpulse.app.presentation.util.gradientBackground
 import kotlinx.coroutines.delay
 
@@ -88,14 +86,21 @@ fun WelcomePageScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
-            .lightGradientBackground(whiteParts = 2)
+            .background(colorResource(R.color.ThemeRelatedMain))
+            .gradientBackground(
+                colors = listOf(
+                    Color(0xFF058CFA).copy(alpha = 0.6f),
+                    colorResource(R.color.ThemeRelatedMain),
+                    colorResource(R.color.ThemeRelatedMain),
+                ),
+                angle = 270f
+            )
             .verticalScroll(rememberScrollState())
     ) {
         Spacer(Modifier.height(statusBarHeight))
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 16.dp)
                 .graphicsLayer {
                     translationY = imageTranslationY.value
                     scaleX = imageScale.value
@@ -143,7 +148,7 @@ fun WelcomePageScreen(
             Spacer(Modifier.height(12.dp))
 
             Text(
-                text = stringResource(R.string.with_waterpulse_tracking_your_water_intake_has_never_been_easier_let_s_hydrate_smart),
+                text = stringResource(R.string.with_hudroguru_tracking_your_water_intake_has_never_been_easier_let_s_hydrate_smart),
                 style = TextStyle(
                     fontSize = 16.sp,
                     lineHeight = 24.sp,

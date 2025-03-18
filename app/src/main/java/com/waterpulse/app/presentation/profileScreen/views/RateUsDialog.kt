@@ -23,8 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -128,7 +126,7 @@ private fun DialogContent(
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = stringResource(R.string.we_are_working_to_make_waterpulse_better_please_share_your_impressions_of_using_the_application),
+            text = stringResource(R.string.we_are_working_to_make_hydroguru_better_please_share_your_impressions_of_using_the_application),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,

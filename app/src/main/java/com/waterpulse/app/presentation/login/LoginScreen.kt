@@ -1,27 +1,29 @@
 package com.waterpulse.app.presentation.login
 
-import android.content.Intent
-import android.net.Uri
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -35,9 +37,6 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
@@ -49,7 +48,6 @@ import com.waterpulse.app.presentation.common.LoadingAnimation
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.login.viewmodel.LoginContract
 import com.waterpulse.app.presentation.login.viewmodel.LoginViewModel
-import com.waterpulse.app.presentation.onboarding.toSp
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
@@ -60,8 +58,6 @@ fun LoginScreen(
     onContinueWithGoogle: () -> Unit,
     onHomeScreen: () -> Unit,
     onExploreAsGuest: () -> Unit,
-    onTermsAndConditions: () -> Unit,
-    onPrivacyPolicy: () -> Unit,
 ) {
     val context = LocalContext.current
     val viewModel: LoginViewModel = hiltViewModel()
@@ -83,61 +79,63 @@ fun LoginScreen(
             androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
         ).systemWindowInsetTop.toDp()
     }
-
-    val configuration = LocalContext.current.resources.configuration
-    val screenWidthPx = with(LocalDensity.current) { configuration.screenWidthDp.dp.toPx() }
-    val screenHeightPx = with(LocalDensity.current) { configuration.screenHeightDp.dp.toPx() }
-    val averageDimensionPx = (screenWidthPx + screenHeightPx) / 2
-    val headerFontSize = (averageDimensionPx * 0.081).toSp()
-    val bodyFontSize = (averageDimensionPx * 0.023).toSp()
-    val buttonFontSize = (averageDimensionPx * 0.026 * 18 / 16).toSp()
-    val buttonHeight = with(LocalDensity.current) {
-        (screenHeightPx * 0.07).toInt().toDp()
-    }
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .lightGradientBackground()
+            .background(color = colorResource(R.color.ThemeRelatedBg2))
             .padding(start = 24.dp, end = 24.dp),
-
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
         Spacer(Modifier.height(statusBarHeight))
-        Spacer(Modifier.weight(37f))
+        Spacer(Modifier.height(24.dp))
         Image(
-            painter = painterResource(R.drawable.ic_logo), contentDescription = null,
+            painter = painterResource(R.drawable.ic_logo_smile), contentDescription = null,
             modifier = Modifier
                 .width(57.78048.dp)
                 .height(69.dp)
         )
-        Spacer(Modifier.weight(32f))
+        Spacer(Modifier.height(32.dp))
         Text(
-            text = stringResource(R.string.login_to_continue),
+            text = stringResource(R.string.let_s_get_started),
             style = TextStyle(
-                fontSize = headerFontSize,
+                fontSize = 32.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                fontWeight = FontWeight(900),
+                fontWeight = FontWeight(800),
                 color = colorResource(R.color.ThemeRelatedContent),
-            ),
-
+                textAlign = TextAlign.Center,
             )
-        Spacer(Modifier.weight(22f))
-        GoogleSignInButton(event, buttonHeight, buttonFontSize)
+        )
+        Spacer(Modifier.height(13.dp))
+        Text(
+            text = stringResource(R.string.login_to_your_account_to_continue),
+            style = TextStyle(
+                fontSize = 16.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(600),
+                color = colorResource(R.color.ThemeRelatedContent),
+                textAlign = TextAlign.Center,
+            )
+        )
+        Spacer(Modifier.height(33.dp))
+
+        GoogleSignInButton(event)
         Spacer(Modifier.weight(16f))
-        FacebookSignInButton(event, buttonHeight, buttonFontSize)
+        FacebookSignInButton(event)
         Spacer(Modifier.weight(24f))
         DashedLine()
         Spacer(Modifier.weight(24f))
         RoundedButton(
             text = stringResource(R.string.explore_as_guest),
             iconId = R.drawable.ic_guest,
-            containerColorId = R.color.ThemeRelatedBG,
+            containerColorId = R.color.ThemeRelatedGrayOnWhite,
             textColorId = R.color.ThemeRelatedContent,
             paddingValues = PaddingValues(),
             iconHeight = 24.dp,
             iconWidth = 24.dp,
-            height = buttonHeight,
-            textSize = buttonFontSize,
-            iconPaddingStart = 24.dp
+            height = 56.dp,
+            textSize = 16.sp,
+            iconPaddingStart = 24.dp,
+            fontWeight = FontWeight(800)
         ) {
             onExploreAsGuest()
             event(LoginContract.Event.CompleteAsGuest)
@@ -149,7 +147,7 @@ fun LoginScreen(
             modifier = Modifier
                 .fillMaxWidth(),
             style = TextStyle(
-                fontSize = bodyFontSize,
+                fontSize = 14.sp,
                 lineHeight = 16.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
                 fontWeight = FontWeight(500),
@@ -169,64 +167,105 @@ fun LoginScreen(
 @Composable
 private fun FacebookSignInButton(
     event: (LoginContract.Event) -> Unit,
-    buttonHeight: Dp,
-    textSize: TextUnit,
 ) {
     val context = LocalContext.current
     val activity = context as? ComponentActivity
-    RoundedButton(
-        text = stringResource(R.string.continue_with_facebook),
-        iconId = R.drawable.ic_facebook,
-        containerColorId = R.color.BlueFacebookBtn,
-        textColorId = R.color.white,
-        paddingValues = PaddingValues(),
-        iconHeight = 22.dp,
-        iconWidth = 12.dp,
-        textSize = textSize,
-        height = buttonHeight,
-        iconPaddingStart = 30.dp
-    ) {
-        if (activity != null) {
-            FacebookAuthHelper().signIn(activity) { credential, throwable ->
-                Log.w("TAG", "FacebookSignInButton: ")
-                if (credential != null) {
-                    event.invoke(LoginContract.Event.LogInWithCredential(credential))
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .clip(RoundedCornerShape(46.dp))
+            .border(color = colorResource(R.color.ThemeRelatedLines), width = 1.dp, shape = RoundedCornerShape(46.dp))
+            .background(colorResource(R.color.ThemeRelatedMain))
+            .clickable {
+                if (activity != null) {
+                    FacebookAuthHelper().signIn(activity) { credential, throwable ->
+                        Log.w("TAG", "FacebookSignInButton: ")
+                        if (credential != null) {
+                            event.invoke(LoginContract.Event.LogInWithCredential(credential))
+                        }
+                        throwable?.printStackTrace()
+                    }
                 }
-                throwable?.printStackTrace()
             }
-        }
+        ,
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_facebook),
+            tint = colorResource(R.color.BlueFacebookBtn),
+            contentDescription = null,
+            modifier = Modifier
+                .padding(start = 26.dp)
+                .align(Alignment.CenterStart)
+                .height(25.dp)
+                .width(12.dp)
+        )
+
+        Text(
+            text = stringResource(R.string.continue_with_facebook),
+            style =  TextStyle(
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(700),
+                color = colorResource(R.color.ThemeRelatedContent),
+            ),
+        )
     }
+
+
 }
 
 @Composable
 private fun GoogleSignInButton(
     event: (LoginContract.Event) -> Unit,
-    buttonHeight: Dp,
-    textSize: TextUnit,
 ) {
     val context = LocalContext.current
     val activity = context as? ComponentActivity
-    RoundedButton(
-        text = stringResource(R.string.continue_with_google),
-        iconId = R.drawable.ic_google,
-        containerColorId = R.color.RedGoogleBtn,
-        textColorId = R.color.white,
-        paddingValues = PaddingValues(top = 22.dp),
-        iconWidth = 20.dp,
-        iconHeight = 20.5.dp,
-        height = buttonHeight,
-        textSize = textSize,
-        iconPaddingStart = 26.dp
-    ) {
-        if (activity != null) {
-            GoogleAuthHelper().signIn(activity) { credential, throwable ->
-                if (credential != null) {
-                    event.invoke(LoginContract.Event.LogInWithCredential(credential))
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .clip(RoundedCornerShape(46.dp))
+            .border(color = colorResource(R.color.ThemeRelatedLines), width = 1.dp, shape = RoundedCornerShape(46.dp))
+            .background(colorResource(R.color.ThemeRelatedMain))
+            .clickable {
+                if (activity != null) {
+                    GoogleAuthHelper().signIn(activity) { credential, throwable ->
+                        if (credential != null) {
+                            event.invoke(LoginContract.Event.LogInWithCredential(credential))
+                        }
+                        throwable?.printStackTrace()
+                    }
                 }
-                throwable?.printStackTrace()
             }
-        }
+        ,
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_google),
+            tint = colorResource(R.color.RedGoogleBtn),
+            contentDescription = null,
+            modifier = Modifier
+                .padding(start = 26.dp)
+                .align(Alignment.CenterStart)
+                .height(20.5.dp)
+                .width(26.dp)
+        )
+
+        Text(
+            text = stringResource(R.string.continue_with_google),
+            style =  TextStyle(
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(700),
+                color = colorResource(R.color.ThemeRelatedContent),
+            ),
+        )
     }
+
 }
 
 

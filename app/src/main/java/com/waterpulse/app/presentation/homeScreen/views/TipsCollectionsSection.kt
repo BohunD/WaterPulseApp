@@ -61,8 +61,8 @@ fun TipsCollectionsSection(itemsList: List<TipInfo>, onUpdateTips: () -> Unit, o
             style = TextStyle(
                 fontSize = 24.sp,
                 lineHeight = 24.sp,
-                fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                fontWeight = FontWeight(700),
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(800),
                 color = colorResource(R.color.ThemeRelatedContent),
             )
         )

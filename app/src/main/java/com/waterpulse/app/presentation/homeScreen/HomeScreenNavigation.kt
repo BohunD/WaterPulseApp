@@ -20,6 +20,7 @@ fun NavGraphBuilder.homeScreen(
     onGetPro: () -> Unit,
     onTips: (TipInfo) -> Unit,
     onHydrationTrack: () -> Unit,
+    onSetupDailyGoal: ()->Unit
 ) {
     composable(
         route = HOME_SCREEN_ROUTE,
@@ -35,7 +36,8 @@ fun NavGraphBuilder.homeScreen(
             onReminderScreen,
             onGetPro,
             onTips,
-            onHydrationTrack
+            onHydrationTrack,
+            onSetupDailyGoal,
         )
     }
 }

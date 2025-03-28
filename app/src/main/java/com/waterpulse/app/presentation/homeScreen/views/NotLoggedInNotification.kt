@@ -10,9 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,7 +19,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -35,7 +32,7 @@ import com.waterpulse.app.R
 fun NotLoggedInNotification(onClose: () -> Unit, onLogin: ()->Unit) {
     Box(
         modifier = Modifier
-            .padding(start = 10.dp, end = 16.dp, top = 27.dp, bottom = 20.dp)
+            .padding(start = 10.dp, end = 16.dp, top = 20.dp, bottom = 1.dp)
             .fillMaxWidth()
     ) {
 
@@ -44,7 +41,7 @@ fun NotLoggedInNotification(onClose: () -> Unit, onLogin: ()->Unit) {
                 .padding(start = 6.dp, top = 7.dp)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
-                .background(color = colorResource(R.color.NeurtalsAlphaL10))
+                .background(color = Color(0xFF058CFA))
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
@@ -76,7 +73,7 @@ fun NotLoggedInNotification(onClose: () -> Unit, onLogin: ()->Unit) {
                 modifier = Modifier
                     .padding(start = 20.dp)
                     .shadow(elevation = 4.dp, spotColor = Color.Gray, ambientColor = Color.Gray)
-                    .clip(RoundedCornerShape(6.dp))
+                    .clip(RoundedCornerShape(43.dp))
                     .background(colorResource(R.color.ThemeRelatedMain))
                     .clickable {
                         onLogin()
@@ -97,7 +94,7 @@ fun NotLoggedInNotification(onClose: () -> Unit, onLogin: ()->Unit) {
             }
 
         }
-        Icon(
+        /*Icon(
             painter = painterResource(R.drawable.ic_close_rounded_bold),
             contentDescription = null,
             modifier = Modifier
@@ -106,6 +103,6 @@ fun NotLoggedInNotification(onClose: () -> Unit, onLogin: ()->Unit) {
                 .clip(RoundedCornerShape(100.dp))
                 .clickable { onClose() },
             tint = colorResource(R.color.white)
-        )
+        )*/
     }
 }

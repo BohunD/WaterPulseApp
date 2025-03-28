@@ -179,6 +179,7 @@ private fun DialogContent(
             iconId = R.drawable.ic_edit_pen,
             text = stringResource(R.string.enter_manually),
             showLimitedOffer = false,
+            iconTint = colorResource(R.color.ThemeRelatedContent),
             showDivider = false
         ) { onEnterManually() }
         Spacer(Modifier.height(32.dp))
@@ -188,6 +189,7 @@ private fun DialogContent(
 @Composable
 private fun DialogButton(
     iconId: Int,
+    iconTint: Color = Color.Unspecified,
     text: String,
     showLimitedOffer: Boolean = false,
     showDivider: Boolean,
@@ -207,7 +209,7 @@ private fun DialogButton(
             Icon(
                 painter = painterResource(iconId),
                 contentDescription = null,
-                tint = Color.Unspecified,
+                tint = iconTint,
                 modifier = Modifier.size(24.dp)
             )
             Spacer(Modifier.width(8.dp))

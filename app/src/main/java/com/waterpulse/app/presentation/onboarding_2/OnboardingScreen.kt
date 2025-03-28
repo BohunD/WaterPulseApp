@@ -242,7 +242,6 @@ private fun QuestionPage(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .background(colorResource(R.color.ThemeRelatedMain))
                 .padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -262,7 +261,7 @@ private fun QuestionPage(
                         .padding(bottom = 12.dp)
                 )
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.weight(18f))
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -278,7 +277,7 @@ private fun QuestionPage(
                         .background(colorResource(R.color.PrimaryColorPrimary))
                 )
             }
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.weight(32f))
 
             Text(
                 text = state.currentQuestion?.title ?: "",
@@ -290,7 +289,7 @@ private fun QuestionPage(
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.weight(6f))
             Text(
                 text = state.currentQuestion?.question ?: "",
                 style = TextStyle(
@@ -301,7 +300,7 @@ private fun QuestionPage(
                     color = colorResource(R.color.ThemeRelatedContent),
                 ), modifier = Modifier.fillMaxWidth()
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.weight(24f))
             state.currentQuestion?.optionsList?.forEach {
                 OptionItem(it, state.selectedOption, isSelected = it == state.selectedOption) {
                     event(OnboardingContract.Event.SelectOption(it))
@@ -317,7 +316,7 @@ private fun QuestionPage(
                     color = colorResource(R.color.ThemeRelatedSecondary),
                 )
             )
-            Spacer(Modifier.height(43.dp))
+            Spacer(Modifier.weight(43f))
             Box(
                 modifier = Modifier
 
@@ -347,7 +346,8 @@ private fun QuestionPage(
                     LocalView.current.rootView.rootWindowInsets
                 ).systemWindowInsetBottom.toDp()
             }
-            Spacer(modifier = Modifier.height(bottomBarHeight + 32.dp))
+            Spacer(modifier = Modifier.height(bottomBarHeight))
+            Spacer(modifier = Modifier.weight(32f))
         }
         if (state.currentPage == state.allQuestions.size) {
             val statusBarHeight = with(LocalDensity.current) {

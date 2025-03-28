@@ -824,7 +824,7 @@ fun ButtonsRow(
                 modifier = Modifier
                     .size(64.dp)
                     .clip(CircleShape)
-                    .background(colorResource(R.color.IconLightBlue))
+                    .background(colorResource(R.color.HomeHydrationGoalContainer))
                     .clickable {
                         hapticHelper.low()
                         onBackBtnClicked()
@@ -835,7 +835,7 @@ fun ButtonsRow(
                     painter = painterResource(R.drawable.ic_back),
                     contentDescription = null,
                     tint = Color.Unspecified,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
         } else {
@@ -956,7 +956,7 @@ fun ChallengeButton(
                                     challengeDuration.toFloat() / challengeTarget.toFloat()
                                 },
                                 trackColor = colorResource(R.color.NeurtalsAlphaL30),
-                                color = colorResource(R.color.YellowProgressIndicator),
+                                color = colorResource(R.color.BlueJoinProGradient1),
                                 strokeWidth = 3.dp,
                                 strokeCap = StrokeCap.Round,
                                 gapSize = 0.dp,
@@ -970,7 +970,7 @@ fun ChallengeButton(
                                     fontSize = 14.sp,
                                     fontFamily = FontFamily(Font(R.font.nunito)),
                                     fontWeight = FontWeight(700),
-                                    color = Color(0xFFFFDD00),
+                                    color = colorResource(R.color.BlueJoinProGradient1),
                                     textAlign = TextAlign.Center
                                 ),
                             )

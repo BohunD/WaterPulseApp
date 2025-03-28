@@ -574,13 +574,7 @@ fun AllowNotificationsBox(
             )
             .fillMaxWidth()
             .clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
-            .gradientBackground(
-                colors = listOf(
-                    colorResource(R.color.GradientFullBlue1),
-                    colorResource(R.color.GradientFullBlue2)
-                ),
-                angle = 270f
-            ),
+            .background(color = Color(0xFF058CFA)),
         contentAlignment = Alignment.TopCenter
     ) {
         if (showCloseIcon) {
@@ -639,8 +633,8 @@ fun AllowNotificationsBox(
                 text = bodyText,
                 style = TextStyle(
                     fontSize = 14.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(500),
+                    fontFamily = FontFamily(Font(R.font.nunito_light)),
+                    fontWeight = FontWeight(600),
                     color = colorResource(R.color.NeurtalsAlphaL50),
                     textAlign = TextAlign.Center,
                 ),

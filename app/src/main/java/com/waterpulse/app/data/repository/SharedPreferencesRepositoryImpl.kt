@@ -27,7 +27,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val WELCOME_PAGE_SHOWED_KEY = "welcome_page_showed"
         private const val ONBOARDING_ANSWERS_KEY = "onboarding_answers"
         private const val CHALLENGE_FINISHED_DIALOG_SHOWED_KEY = "challenge_finished_dialog_showed"
-        private const val NOTIFICATIONS_MUTE_DURATION_KEY = "challenge_finished_dialog_showed"
+        private const val NOTIFICATIONS_MUTE_DURATION_KEY = "notifications_mute_duration"
         private const val USER_RATED_US_KEY = "user_rated_us"
         private const val INSTALL_DATE_TIME_KEY = "install_date_time"
 
@@ -250,10 +250,11 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
     }
 
     override fun getMuteNotificationsDuration(): String {
-        val duration = sharedPreferences.getString(NOTIFICATIONS_MUTE_DURATION_KEY, "")
         return try {
+            val duration = sharedPreferences.getString(NOTIFICATIONS_MUTE_DURATION_KEY, "")
             duration ?: ""
         } catch (e: IllegalArgumentException) {
+            e.printStackTrace()
             ""
         }
     }
@@ -263,8 +264,8 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
     }
 
     override fun getUserRatedUs(): Boolean {
-        val rated = sharedPreferences.getBoolean(USER_RATED_US_KEY, false)
         return try {
+            val rated = sharedPreferences.getBoolean(USER_RATED_US_KEY, false)
             rated
         } catch (e: IllegalArgumentException) {
             false
@@ -276,8 +277,8 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
     }
 
     override fun getInstallDateTime(): String {
-        val dateTime = sharedPreferences.getString(INSTALL_DATE_TIME_KEY, "")?: ""
         return try {
+            val dateTime = sharedPreferences.getString(INSTALL_DATE_TIME_KEY, "")?: ""
             dateTime
         } catch (e: IllegalArgumentException) {
             ""

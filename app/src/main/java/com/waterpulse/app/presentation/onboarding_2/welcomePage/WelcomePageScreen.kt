@@ -18,9 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -95,9 +93,8 @@ fun WelcomePageScreen(
                 ),
                 angle = 270f
             )
-            .verticalScroll(rememberScrollState())
     ) {
-        Spacer(Modifier.height(statusBarHeight))
+        Spacer(Modifier.weight(statusBarHeight.value.toFloat()))
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -132,7 +129,7 @@ fun WelcomePageScreen(
         ) {
 
 
-            Spacer(Modifier.height(23.dp))
+            Spacer(Modifier.weight(23f))
             Text(
                 text = "Welcome aboard!",
                 style = TextStyle(
@@ -145,7 +142,7 @@ fun WelcomePageScreen(
                     .padding(horizontal = 24.dp)
                     .fillMaxWidth()
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.weight(12f))
 
             Text(
                 text = stringResource(R.string.with_hudroguru_tracking_your_water_intake_has_never_been_easier_let_s_hydrate_smart),
@@ -160,7 +157,7 @@ fun WelcomePageScreen(
                     .padding(horizontal = 24.dp)
                     .fillMaxWidth()
             )
-            Spacer(Modifier.height(59.dp))
+            Spacer(Modifier.weight(59f))
             Box(
                 modifier = Modifier
 
@@ -185,7 +182,7 @@ fun WelcomePageScreen(
                     ),
                 )
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.weight(12f))
             BottomText(14.sp, onTermsAndConditions = {
                 val intent = Intent(
                     Intent.ACTION_VIEW,

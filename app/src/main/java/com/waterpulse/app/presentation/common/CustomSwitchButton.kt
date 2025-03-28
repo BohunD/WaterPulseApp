@@ -22,8 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -34,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
+import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 
 @SuppressLint("UseOfNonLambdaOffsetOverload")
@@ -44,7 +43,7 @@ fun CustomSwitchButton(
     onCheckedChange: (Boolean) -> Unit,
     thumbColor: Color = Color.White,
     offText: String = stringResource(R.string.off),
-    onText: String = stringResource(R.string.on)
+    onText: String = stringResource(R.string.on),
 ) {
     val thumbSize = 24.dp
     val width = 57.dp
@@ -56,18 +55,29 @@ fun CustomSwitchButton(
         animationSpec = TweenSpec(durationMillis = 200), label = ""
     )
     val hapticHelper = rememberHapticFeedbackHelper()
-    Box (
+    Box(
         modifier = modifier
             .width(width)
             .height(height)
             .clip(RoundedCornerShape(24.dp))
-            .background(if (isChecked) checkedColor else uncheckedColor)
+            .then(
+                if (!isChecked)
+                    Modifier.background(uncheckedColor)
+                else
+                    Modifier.gradientBackground(
+                        colors = listOf(
+                            Color(0xFF218FF6),
+                            Color(0xFF0A4EF4)
+                        ),
+                        angle = 270f
+                    )
+            )
             .clickable {
                 hapticHelper.medium()
                 onCheckedChange(!isChecked)
             },
     ) {
-        if(isChecked) {
+        if (isChecked) {
             Text(
                 text = onText,
                 modifier = Modifier
@@ -82,9 +92,9 @@ fun CustomSwitchButton(
                 )
             )
         }
-        if(!isChecked) {
+        if (!isChecked) {
             Text(
-                text =offText,
+                text = offText,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .padding(end = 10.dp),

@@ -437,6 +437,7 @@ fun ProfileButton(
     showRightIcon: Boolean,
     isClickable: Boolean = true,
     rightIconTintId: Int,
+    leftIconTint: Color = colorResource(R.color.ThemeRelatedContent),
     onClick: () -> Unit,
 ) {
     Row(
@@ -450,7 +451,7 @@ fun ProfileButton(
     ) {
         Icon(
             painter = painterResource(leftIconId), contentDescription = null,
-            modifier = Modifier.size(leftIconSize), tint = colorResource(R.color.ThemeRelatedContent)
+            modifier = Modifier.size(leftIconSize), tint = leftIconTint
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(

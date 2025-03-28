@@ -93,7 +93,7 @@ fun JoinPro2Screen(
 ) {
     var bottomVisible by remember { mutableStateOf(false) }
     val bottomHeight by animateFloatAsState(
-        targetValue = if (bottomVisible) 1.4f else 0.001f,
+        targetValue = if (bottomVisible) 1.8f else 0.001f,
         animationSpec = tween(durationMillis = 500),
         label = "BottomColumn Animation"
     )
@@ -335,92 +335,94 @@ private fun TopColumn(
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(18.dp))
-        Row(
-            modifier = Modifier
-                .padding(horizontal = 20.dp)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = stringResource(R.string.terms_of_use),
+        if(!bottomVisible) {
+            Row(
                 modifier = Modifier
-                    //.weight(1f)
-                    .height(24.dp)
-                    .clickable {
-                        val intent = Intent(
-                            Intent.ACTION_VIEW,
-                            Uri.parse(context.getString(R.string.terms_of_use_url))
-                        )
-                        context.startActivity(intent)
-                    }
-                    .wrapContentHeight(align = Alignment.CenterVertically),
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = FontFamily(Font(R.font.raleway)),
-                    fontWeight = FontWeight(500),
-                    color = colorResource(R.color.ThemeRelatedSecondary),
-                    textAlign = TextAlign.Center,
+                    .padding(horizontal = 20.dp)
+                    .fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = stringResource(R.string.terms_of_use),
+                    modifier = Modifier
+                        //.weight(1f)
+                        .height(24.dp)
+                        .clickable {
+                            val intent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse(context.getString(R.string.terms_of_use_url))
+                            )
+                            context.startActivity(intent)
+                        }
+                        .wrapContentHeight(align = Alignment.CenterVertically),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.raleway)),
+                        fontWeight = FontWeight(500),
+                        color = colorResource(R.color.ThemeRelatedSecondary),
+                        textAlign = TextAlign.Center,
+                    )
                 )
-            )
-            VerticalDivider(
-                thickness = 1.dp,
-                color = colorResource(R.color.ThemeRelatedLines),
-                modifier = Modifier.height(24.dp)
-            )
-            Text(
-                text = stringResource(R.string.privacy_policy),
-                modifier = Modifier
-                    // .weight(1f)
-                    .height(24.dp)
-                    .clickable {
-                        val intent = Intent(
-                            Intent.ACTION_VIEW,
-                            Uri.parse(context.getString(R.string.privacy_policy_url))
-                        )
-                        context.startActivity(intent)
-                    }
-                    .wrapContentHeight(align = Alignment.CenterVertically),
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = FontFamily(Font(R.font.raleway)),
-                    fontWeight = FontWeight(500),
-                    color = colorResource(R.color.ThemeRelatedSecondary),
-                    textAlign = TextAlign.Center,
+                VerticalDivider(
+                    thickness = 1.dp,
+                    color = colorResource(R.color.ThemeRelatedLines),
+                    modifier = Modifier.height(24.dp)
                 )
-            )
-            VerticalDivider(
-                thickness = 1.dp,
-                color = colorResource(R.color.ThemeRelatedLines),
-                modifier = Modifier.height(24.dp)
-            )
-            Text(
-                text = stringResource(R.string.manage_subscription),
-                modifier = Modifier
-                    //.weight(1f)
-                    .height(24.dp)
-                    .clickable { }
-                    .wrapContentHeight(align = Alignment.CenterVertically),
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = FontFamily(Font(R.font.raleway)),
-                    fontWeight = FontWeight(500),
-                    color = colorResource(R.color.ThemeRelatedSecondary),
-                    textAlign = TextAlign.Center,
-                ),
-                overflow = TextOverflow.Ellipsis
-            )
+                Text(
+                    text = stringResource(R.string.privacy_policy),
+                    modifier = Modifier
+                        // .weight(1f)
+                        .height(24.dp)
+                        .clickable {
+                            val intent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse(context.getString(R.string.privacy_policy_url))
+                            )
+                            context.startActivity(intent)
+                        }
+                        .wrapContentHeight(align = Alignment.CenterVertically),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.raleway)),
+                        fontWeight = FontWeight(500),
+                        color = colorResource(R.color.ThemeRelatedSecondary),
+                        textAlign = TextAlign.Center,
+                    )
+                )
+                VerticalDivider(
+                    thickness = 1.dp,
+                    color = colorResource(R.color.ThemeRelatedLines),
+                    modifier = Modifier.height(24.dp)
+                )
+                Text(
+                    text = stringResource(R.string.manage_subscription),
+                    modifier = Modifier
+                        //.weight(1f)
+                        .height(24.dp)
+                        .clickable { }
+                        .wrapContentHeight(align = Alignment.CenterVertically),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.raleway)),
+                        fontWeight = FontWeight(500),
+                        color = colorResource(R.color.ThemeRelatedSecondary),
+                        textAlign = TextAlign.Center,
+                    ),
+                    overflow = TextOverflow.Ellipsis
+                )
 
+            }
         }
         val bottomBarHeight = with(LocalDensity.current) {
             WindowInsetsCompat.toWindowInsetsCompat(
                 LocalView.current.rootView.rootWindowInsets
             ).systemWindowInsetBottom.toDp()
         }
-        Spacer(Modifier.height(if(bottomVisible) 22.dp else bottomBarHeight + 22.dp))
+        Spacer(Modifier.height(if(bottomVisible) 12.dp else bottomBarHeight + 12.dp))
 
     }
 }
@@ -442,109 +444,193 @@ private fun getRemainingTime(installTime: LocalDateTime): String {
 
 @Composable
 private fun BottomColumn(modifier: Modifier, remainingTime: String, onPurchase: ()->Unit) {
-
-        Column(
-            modifier = modifier
-                .verticalScroll(rememberScrollState())
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(topEnd = 24.dp, topStart = 24.dp))
-                .background(Color(0xFF1E1E1E))
-                .padding(16.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+    val context = LocalContext.current
+        Box(modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(topEnd = 24.dp, topStart = 24.dp))
+            .gradientBackground(colors = listOf(Color(0xFF656565), Color(0xFF1E1E1E)), angle = 270f)
+            .padding(1.dp)) {
+            Column(
+                modifier = modifier
+                    .verticalScroll(rememberScrollState())
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(topEnd = 23.dp, topStart = 23.dp))
+                    .background(Color(0xFF1E1E1E))
+                    .padding(16.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.lifetime_plan_),
-                    style = TextStyle(
-                        fontSize = 18.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(700),
-                        color = Color.White,
-                    )
-                )
-
-                Spacer(Modifier.weight(1f))
-                Text(
-                    text = stringResource(R.string.limited_offer),
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        lineHeight = 20.sp,
-                        fontFamily = FontFamily(Font(R.font.sf_pro)),
-                        fontWeight = FontWeight(800),
-                        color = Color(0xFFFFFFFF),
-                    ),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(
-                            color = Color(0xFFFF455E),
-                            shape = RoundedCornerShape(size = 6.dp)
-                        )
-                        .padding(horizontal = 8.dp, vertical = 2.dp)
-                )
-            }
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = remainingTime,
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(600),
-                    color = Color.White.copy(alpha = 0.4f),
-                )
-            )
-            Spacer(Modifier.height(24.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        text = "$32.00",
+                        text = stringResource(R.string.lifetime_plan_),
                         style = TextStyle(
-                            fontSize = 24.sp,
+                            fontSize = 18.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
                             fontWeight = FontWeight(700),
                             color = Color.White,
                         )
                     )
-                    Spacer(Modifier.height(4.dp))
+
+                    Spacer(Modifier.weight(1f))
                     Text(
-                        text = stringResource(R.string.pay_once_pro_plan_forever),
+                        text = stringResource(R.string.limited_offer),
                         style = TextStyle(
                             fontSize = 12.sp,
-                            fontFamily = FontFamily(Font(R.font.nunito)),
-                            fontWeight = FontWeight(400),
-                            color = Color.White.copy(alpha = 0.4f),
-                        )
+                            lineHeight = 20.sp,
+                            fontFamily = FontFamily(Font(R.font.sf_pro)),
+                            fontWeight = FontWeight(800),
+                            color = Color(0xFFFFFFFF),
+                        ),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(
+                                color = Color(0xFFFF455E),
+                                shape = RoundedCornerShape(size = 6.dp)
+                            )
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
                     )
                 }
+                Spacer(Modifier.height(2.dp))
                 Text(
-                    text = stringResource(R.string.purchase_lifetime_plan),
+                    text = remainingTime,
                     style = TextStyle(
-                        fontSize = 14.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
                         fontWeight = FontWeight(600),
-                        color = colorResource(R.color.dark),
-                        textAlign = TextAlign.Center
-                    ),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(200.dp))
-                        .background(Color.White)
-                        .clickable {
-                            onPurchase()
-                        }
-                        .padding(8.dp)
+                        color = Color.White.copy(alpha = 0.4f),
+                    )
                 )
-            }
-            val bottomBarHeight = with(LocalDensity.current) {
-                WindowInsetsCompat.toWindowInsetsCompat(
-                    LocalView.current.rootView.rootWindowInsets
-                ).systemWindowInsetBottom.toDp()
-            }
+                Spacer(Modifier.height(24.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
+                        Text(
+                            text = "$32.00",
+                            style = TextStyle(
+                                fontSize = 24.sp,
+                                fontFamily = FontFamily(Font(R.font.nunito)),
+                                fontWeight = FontWeight(700),
+                                color = Color.White,
+                            )
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(R.string.pay_once_pro_plan_forever),
+                            style = TextStyle(
+                                fontSize = 12.sp,
+                                fontFamily = FontFamily(Font(R.font.nunito)),
+                                fontWeight = FontWeight(400),
+                                color = Color.White.copy(alpha = 0.4f),
+                            )
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.purchase_lifetime_plan),
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                            fontWeight = FontWeight(600),
+                            color = colorResource(R.color.dark),
+                            textAlign = TextAlign.Center
+                        ),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(200.dp))
+                            .background(Color.White)
+                            .clickable {
+                                onPurchase()
+                            }
+                            .padding(8.dp)
+                    )
+                }
+                val bottomBarHeight = with(LocalDensity.current) {
+                    WindowInsetsCompat.toWindowInsetsCompat(
+                        LocalView.current.rootView.rootWindowInsets
+                    ).systemWindowInsetBottom.toDp()
+                }
+                Spacer(Modifier.height(20.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = stringResource(R.string.terms_of_use),
+                        modifier = Modifier
+                            //.weight(1f)
+                            .height(24.dp)
+                            .clickable {
+                                val intent = Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse(context.getString(R.string.terms_of_use_url))
+                                )
+                                context.startActivity(intent)
+                            }
+                            .wrapContentHeight(align = Alignment.CenterVertically),
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            lineHeight = 24.sp,
+                            fontFamily = FontFamily(Font(R.font.raleway)),
+                            fontWeight = FontWeight(500),
+                            color = colorResource(R.color.ThemeRelatedSecondary),
+                            textAlign = TextAlign.Start,
+                        )
+                    )
+                    VerticalDivider(
+                        thickness = 1.dp,
+                        color = colorResource(R.color.ThemeRelatedLines),
+                        modifier = Modifier.height(24.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.privacy_policy),
+                        modifier = Modifier
+                            // .weight(1f)
+                            .height(24.dp)
+                            .clickable {
+                                val intent = Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse(context.getString(R.string.privacy_policy_url))
+                                )
+                                context.startActivity(intent)
+                            }
+                            .wrapContentHeight(align = Alignment.CenterVertically),
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            lineHeight = 24.sp,
+                            fontFamily = FontFamily(Font(R.font.raleway)),
+                            fontWeight = FontWeight(500),
+                            color = colorResource(R.color.ThemeRelatedSecondary),
+                            textAlign = TextAlign.Center,
+                        )
+                    )
+                    VerticalDivider(
+                        thickness = 1.dp,
+                        color = colorResource(R.color.ThemeRelatedLines),
+                        modifier = Modifier.height(24.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.manage_subscription),
+                        modifier = Modifier
+                            //.weight(1f)
+                            .height(24.dp)
+                            .clickable { }
+                            .wrapContentHeight(align = Alignment.CenterVertically),
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            lineHeight = 24.sp,
+                            fontFamily = FontFamily(Font(R.font.raleway)),
+                            fontWeight = FontWeight(500),
+                            color = colorResource(R.color.ThemeRelatedSecondary),
+                            textAlign = TextAlign.End,
+                        ),
+                        overflow = TextOverflow.Ellipsis
+                    )
 
-            Spacer(Modifier.height(bottomBarHeight + 10.dp))
+                }
+
+                Spacer(Modifier.height(bottomBarHeight + 10.dp))
+            }
         }
 }
 

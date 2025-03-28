@@ -85,7 +85,7 @@ fun TotalDrankSection(
                         fontSize = 48.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
                         fontWeight = FontWeight(700),
-
+                        color = colorResource(R.color.ThemeRelatedContent),
                         textAlign = TextAlign.Center,
                     )
                 )

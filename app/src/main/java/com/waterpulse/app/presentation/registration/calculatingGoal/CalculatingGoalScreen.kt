@@ -134,7 +134,7 @@ Box(modifier = Modifier.fillMaxSize()) {
                     fontSize = 70.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
                     fontWeight = FontWeight(900),
-                    color = Color(0xFF0a4df4),
+                    color = Color(0xFF058CFA),
                     textAlign = TextAlign.Center,
                 )
             )

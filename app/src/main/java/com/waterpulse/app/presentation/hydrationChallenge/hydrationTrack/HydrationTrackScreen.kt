@@ -158,7 +158,8 @@ fun HydrationTrackScreen(
                     text = stringResource(R.string.challenge_history),
                     rightText = state.completedChallenges.toString(),
                     rightIconTintId = R.color.ThemeRelatedTertiary,
-                    showRightIcon = true
+                    showRightIcon = true,
+                    leftIconTint = Color.Unspecified
                 ) {
                     onHistory()
                 }

@@ -6,7 +6,8 @@ interface EnterAgeContract {
     @Immutable
     data class State(
         val currentAge: String = "20",
-        val buttonEnabled: Boolean = true
+        val buttonEnabled: Boolean = true,
+        val bodyText: String = "This helps us calculate your optimal hydration goal"
     )
 
     sealed interface Event{

@@ -135,14 +135,15 @@ fun EnterAgeScreen(onNext: () -> Unit) {
                 )
             )
             Text(
-                text = stringResource(R.string.this_amount_we_will_use_to_motivate_you_and_count_success),
+                text = state.bodyText,
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
                     fontWeight = FontWeight(600),
                     color = colorResource(R.color.ThemeRelatedContent),
                     textAlign = TextAlign.Center,
-                )
+                ),
+                modifier = Modifier.padding(horizontal = 12.dp)
             )
 
             Spacer(Modifier.weight(0.7f))

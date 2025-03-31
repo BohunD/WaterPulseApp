@@ -82,6 +82,23 @@ class SetupDailyGoalViewModel @Inject constructor(
                             )
                         }
                 }
+                else{
+                    if (user?.waterMeasure == WaterMeasure.OUNCES.name)
+                        updateUiState {
+                            copy(
+                                currentDailyGoal = "35",
+                                goalStep = 1,
+                                goalMinValue = UnitConverter.millilitersToOunces(GOAL_MIN_VALUE),
+                                goalMaxValue = UnitConverter.millilitersToOunces(GOAL_MAX_VALUE),
+                            )
+                        }
+                    else
+                        updateUiState {
+                            copy(
+                                currentDailyGoal = "1000"
+                            )
+                        }
+                }
             }
             val age = user?.age
             val waterMeasure = user?.waterMeasure ?: WaterMeasure.LITERS.name

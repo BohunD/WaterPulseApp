@@ -478,13 +478,15 @@ class HomeScreenViewModel @Inject constructor(
                         user = it
                     )
                 }
-                val firebaseUser = firebaseDatabaseRepository.getUserInfo()
-                firebaseUser?.let {
-                    firebaseDatabaseRepository.updateUser(
-                        it.copy(
-                            currentChallenge = Challenge(null, null, null, null),
+                if(firebaseDatabaseRepository.isUserLoggedIn()) {
+                    val firebaseUser = firebaseDatabaseRepository.getUserInfo()
+                    firebaseUser?.let {
+                        firebaseDatabaseRepository.updateUser(
+                            it.copy(
+                                currentChallenge = Challenge(null, null, null, null),
+                            )
                         )
-                    )
+                    }
                 }
             }
             Log.e("CHECK_CHALLENGE3", "daysOfChallenge: ${state.value.daysOfChallenge}")
@@ -526,15 +528,18 @@ class HomeScreenViewModel @Inject constructor(
                 user = it
             )
         }
-        val firebaseUser = firebaseDatabaseRepository.getUserInfo()
-        firebaseUser?.let {
+        if(firebaseDatabaseRepository.isUserLoggedIn()) {
 
-            firebaseDatabaseRepository.updateUser(
-                it.copy(
-                    currentChallenge = Challenge(null, null, null, null),
-                    completedChallenges = newList
+            val firebaseUser = firebaseDatabaseRepository.getUserInfo()
+            firebaseUser?.let {
+
+                firebaseDatabaseRepository.updateUser(
+                    it.copy(
+                        currentChallenge = Challenge(null, null, null, null),
+                        completedChallenges = newList
+                    )
                 )
-            )
+            }
         }
     }
 

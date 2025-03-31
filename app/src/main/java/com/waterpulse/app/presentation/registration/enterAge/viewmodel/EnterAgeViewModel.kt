@@ -82,7 +82,9 @@ class EnterAgeViewModel @Inject constructor(private val databaseRepository: Data
                 updateUiState {
                     copy(
                         currentAge = (currentAge.toInt() - 1).toString(),
-                        buttonEnabled = state.value.currentAge.toInt() in AGE_MIN_VALUE..AGE_MAX_VALUE
+                        buttonEnabled = state.value.currentAge.toInt() in AGE_MIN_VALUE..AGE_MAX_VALUE,
+                        bodyText = if(state.value.currentAge.toInt() <13 ) "You must be at least 13 years old to use this app" else "This helps us calculate your optimal hydration goal"
+
                     )
                 }
             }
@@ -101,7 +103,8 @@ class EnterAgeViewModel @Inject constructor(private val databaseRepository: Data
                     if (isNumber != null) {
                         copy(
                             currentAge = age,
-                            buttonEnabled = isNumber in AGE_MIN_VALUE..AGE_MAX_VALUE
+                            buttonEnabled = isNumber in AGE_MIN_VALUE..AGE_MAX_VALUE,
+                            bodyText = if(isNumber <13 ) "You must be at least 13 years old to use this app" else "This helps us calculate your optimal hydration goal"
                         )
                     } else {
                         copy(buttonEnabled = false)

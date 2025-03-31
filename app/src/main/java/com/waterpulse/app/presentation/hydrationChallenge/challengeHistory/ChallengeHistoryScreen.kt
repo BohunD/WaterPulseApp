@@ -131,6 +131,7 @@ fun ChallengeHistoryScreen(onBack: () -> Unit) {
                     )
                     .clip(RoundedCornerShape(16.dp))
                     .clickable {
+                        event(ChallengeHistoryContract.Event.LogShareAnalytics)
                         val shareView = ShareView(context, null, 0)
                         shareView.setContent {
                             HistorySharingView(

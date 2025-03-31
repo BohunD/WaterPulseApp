@@ -6,12 +6,13 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.waterpulse.app.domain.models.GetProPlace
 
-const val JOIN_PRO_SCREEN_ROUTE = "join_pro_screen/{previous_route}"
-const val PREVIOUS_ROUTE = "previous_route"
+const val JOIN_PRO_SCREEN_ROUTE = "join_pro_screen/{getProPlaceName}"
+const val PREVIOUS_ROUTE = "getProPlaceName"
 
-fun NavController.navigateToJoinProScreen(previousRoute: String) = navigate(
-    "join_pro_screen/$previousRoute"
+fun NavController.navigateToJoinProScreen(getProPlaceName: String) = navigate(
+    "join_pro_screen/$getProPlaceName"
 )
 
 fun NavGraphBuilder.joinProScreen(
@@ -26,17 +27,21 @@ fun NavGraphBuilder.joinProScreen(
         route = JOIN_PRO_SCREEN_ROUTE,
         arguments = listOf(navArgument(PREVIOUS_ROUTE) { type = NavType.StringType })
     ) { backStackEntry ->
-        val previousRoute = backStackEntry.arguments?.getString(PREVIOUS_ROUTE) ?: ""
+        val getProPlaceName = backStackEntry.arguments?.getString(PREVIOUS_ROUTE) ?: ""
+        if(getProPlaceName.isNotEmpty()){
+            val getProPlace = GetProPlace.valueOf(getProPlaceName)
+            JoinProScreen(
+                getProPlace,
+                onClose = { onClose() },
+                onStart = { onStart() },
+                onCalculateGoal = onSetupDailyGoal,
+                onLogin = onLogin,
+                onOnboarding = onOnboarding
+            )
+        }
         BackHandler {
 
         }
-        JoinProScreen(
-            previousRoute,
-            onClose = { onClose() },
-            onStart = { onStart() },
-            onCalculateGoal = onSetupDailyGoal,
-            onLogin = onLogin,
-            onOnboarding = onOnboarding
-        )
+
     }
 }

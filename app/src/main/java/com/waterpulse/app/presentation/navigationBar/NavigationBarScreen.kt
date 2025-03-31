@@ -41,6 +41,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.models.GetProPlace
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.presentation.historyReminders.HISTORY_REMINDERS_SCREEN_ROUTE
 import com.waterpulse.app.presentation.homeScreen.HOME_SCREEN_ROUTE
@@ -133,7 +134,7 @@ fun NavigationBarScreen(
                         selectedTabIndex = 1
                         navController.navigateToReminderScreen(it)
                     },
-                    onGetPro = { onGetPro(HOME_SCREEN_ROUTE) },
+                    onGetPro = { onGetPro(GetProPlace.HOME.name) },
                     onTips = { onTips(it) },
                     onHydrationTrack = { onHydrationTrack() },
                     onSetupDailyGoal = { onSetupDailyGoal() }
@@ -143,7 +144,7 @@ fun NavigationBarScreen(
                         navController.navigateToHomeScreen()
                         selectedTabIndex = 0
                     },
-                    onJoinProScreen = { onGetPro(REMINDER_SCREEN_ROUTE) })
+                    onJoinProScreen = { onGetPro(GetProPlace.REMINDER.name) })
                 profileScreen(
                     mainActivityViewModel,
                     onSetupDailyGoal,
@@ -151,9 +152,7 @@ fun NavigationBarScreen(
                     onLogOut,
                     onRegistration,
                     onGetPro = {
-                        onGetPro(
-                            PROFILE_SCREEN_ROUTE
-                        )
+                        onGetPro(GetProPlace.PROFILE.name)
                     },
                     onAboutApp,
                     onHomeScreen = {

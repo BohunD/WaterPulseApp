@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.models.GetProPlace
 import com.waterpulse.app.presentation.common.CustomSwitchButton
 import com.waterpulse.app.presentation.joinPro.StartButton
 import com.waterpulse.app.presentation.joinPro.SubscriptionManager
@@ -87,7 +88,7 @@ private const val ONE_MONTH_PLAN = "1"
 
 @Composable
 fun JoinPro2Screen(
-    previousRoute: String,
+    getProPlace: GetProPlace,
     onClose: () -> Unit,
     onNext: () -> Unit,
 ) {
@@ -99,6 +100,11 @@ fun JoinPro2Screen(
     )
     val viewModel: JoinPro2ViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
+
+    LaunchedEffect(Unit) {
+        Log.d("GET_PRO_PLACE2", getProPlace.name)
+        event(JoinPro2Contract.Event.LogEnterScreen(getProPlace))
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -116,13 +122,14 @@ fun JoinPro2Screen(
         }
         TopColumn(
             state, event,
+            getProPlace,
             subscriptionManager,
             bottomVisible,
             Modifier
                 .fillMaxWidth()
                 .weight(5f)
         ) {
-            if (previousRoute == SETUP_DAILY_GOAL_ROUTE_NO_ARGUMENTS)
+            if (getProPlace == GetProPlace.SETUP_DAILY_GOAL)
                 onNext()
             else onClose()
         }
@@ -145,7 +152,7 @@ fun JoinPro2Screen(
             if (remainingTime.isNotEmpty()) {
                 BottomColumn(Modifier.weight(bottomHeight), remainingTime){
                     subscriptionManager?.purchaseSubscription("lifetime_plan_id")
-                    if (previousRoute == SETUP_DAILY_GOAL_ROUTE_NO_ARGUMENTS)
+                    if (getProPlace == GetProPlace.SETUP_DAILY_GOAL)
                         onNext()
                     else onClose()                }
             }
@@ -157,6 +164,7 @@ fun JoinPro2Screen(
 private fun TopColumn(
     state: JoinPro2Contract.State,
     event: (JoinPro2Contract.Event) -> Unit,
+    getProPlace: GetProPlace,
     subscriptionManager: SubscriptionManager?,
     bottomVisible: Boolean,
     modifier: Modifier,
@@ -315,6 +323,7 @@ private fun TopColumn(
             } else {
                 planId?.let {
                     subscriptionManager?.purchaseSubscription(it)
+                    event(JoinPro2Contract.Event.LogBuyClick(it, getProPlace))
                     onClose()
                 }
             }
@@ -444,10 +453,10 @@ private fun getRemainingTime(installTime: LocalDateTime): String {
 
 @Composable
 private fun BottomColumn(modifier: Modifier, remainingTime: String, onPurchase: ()->Unit) {
-    val context = LocalContext.current
         Box(modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(topEnd = 24.dp, topStart = 24.dp))
             .gradientBackground(colors = listOf(Color(0xFF656565), Color(0xFF1E1E1E)), angle = 270f)
             .padding(1.dp)) {
+            val context = LocalContext.current
             Column(
                 modifier = modifier
                     .verticalScroll(rememberScrollState())

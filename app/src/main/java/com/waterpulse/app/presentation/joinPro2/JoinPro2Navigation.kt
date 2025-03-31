@@ -12,12 +12,13 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.waterpulse.app.domain.models.GetProPlace
 
-const val JOIN_PRO2_SCREEN_ROUTE = "join_pro2_screen/{previous_route}"
-const val PREVIOUS_ROUTE = "previous_route"
+const val JOIN_PRO2_SCREEN_ROUTE = "join_pro2_screen/{getProPlaceName}"
+const val PREVIOUS_ROUTE = "getProPlaceName"
 
-fun NavController.navigateToJoinPro2Screen(previousRoute: String) = navigate(
-    "join_pro2_screen/$previousRoute"
+fun NavController.navigateToJoinPro2Screen(getProPlaceName: String) = navigate(
+    "join_pro2_screen/$getProPlaceName"
 )
 
 fun NavGraphBuilder.joinPro2Screen(
@@ -38,12 +39,14 @@ fun NavGraphBuilder.joinPro2Screen(
             ) + fadeIn(animationSpec = tween(600))
         },
     ) { backStackEntry ->
-        val previousRoute = backStackEntry.arguments?.getString(PREVIOUS_ROUTE) ?: ""
-
-        JoinPro2Screen(
-            previousRoute = previousRoute,
-            onClose = { onClose() },
-            onNext = {onStart()}
-        )
+        val getProPlaceName = backStackEntry.arguments?.getString(PREVIOUS_ROUTE) ?: ""
+        if(getProPlaceName.isNotEmpty()) {
+            val getProPlace = GetProPlace.valueOf(getProPlaceName)
+            JoinPro2Screen(
+                getProPlace = getProPlace,
+                onClose = { onClose() },
+                onNext = { onStart() }
+            )
+        }
     }
 }

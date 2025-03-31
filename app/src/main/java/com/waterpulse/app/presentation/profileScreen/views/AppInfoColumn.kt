@@ -75,8 +75,10 @@ internal fun AppInfoColumn(
                 putExtra(Intent.EXTRA_TEXT, APP_LINK_TEXT)
                 type = "text/plain"
             }
+            event(ProfileScreenContract.Event.LogShareAnalytics)
             val shareIntent = Intent.createChooser(sendIntent, context.getString(R.string.share_with_friend))
-            context.startActivity(shareIntent)        }
+            context.startActivity(shareIntent)
+        }
         HorizontalDivider(
             modifier = Modifier
                 .padding(horizontal = 16.dp)

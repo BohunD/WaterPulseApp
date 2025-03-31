@@ -14,6 +14,9 @@ import android.util.Log
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import com.waterpulse.app.R
+import com.waterpulse.app.data.analytics.AnalyticsManager
+import com.waterpulse.app.domain.models.PushAction
+import com.waterpulse.app.domain.models.PushType
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.domain.repository.DatabaseRepository
@@ -50,15 +53,20 @@ class NotificationReceiver : BroadcastReceiver {
     @Inject
     lateinit var sharedPreferencesRepository: SharedPreferencesRepository
 
+    @Inject
+    lateinit var analyticsManager: AnalyticsManager
+
     constructor()
 
     @Inject
     constructor(
         databaseRepository: DatabaseRepository,
         sharedPreferencesRepository: SharedPreferencesRepository,
+        analyticsManager: AnalyticsManager
     ) {
         this@NotificationReceiver.databaseRepository = databaseRepository
         this@NotificationReceiver.sharedPreferencesRepository = sharedPreferencesRepository
+        this@NotificationReceiver.analyticsManager = analyticsManager
     }
 
     companion object {
@@ -71,6 +79,8 @@ class NotificationReceiver : BroadcastReceiver {
             EntryPointAccessors.fromApplication(context, NotificationReceiverEntryPoint::class.java)
         databaseRepository = entryPoint.getDatabaseRepository()
         sharedPreferencesRepository = entryPoint.sharedPreferencesRepository()
+        analyticsManager = entryPoint.getAnalyticsManager()
+
         Log.d(TAG, "OnReceive")
         CoroutineScope(Dispatchers.IO).launch {
             try {
@@ -204,9 +214,12 @@ class NotificationReceiver : BroadcastReceiver {
 
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val pushType = if (customLayout != null) PushType.LARGE else PushType.SMALL
 
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra("notification_click", true)
+            putExtra("push_type", pushType.name)
         }
         val openAppPendingIntent = PendingIntent.getActivity(
             context,
@@ -231,6 +244,8 @@ class NotificationReceiver : BroadcastReceiver {
 
         val notification = notificationBuilder.build()
         notificationManager.notify(1, notification)
+
+        analyticsManager.logPushAction(action = PushAction.SHOW, type = pushType)
     }
 
     private fun getOrCreateChannel(context: Context, soundUri: String?): String {

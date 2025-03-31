@@ -21,6 +21,7 @@ interface EnterWeightContract {
         data object SaveWeight: Event
         data object IncrementWeight: Event
         data object DecrementWeight: Event
+        data object LogGetProClick
 
     }
 

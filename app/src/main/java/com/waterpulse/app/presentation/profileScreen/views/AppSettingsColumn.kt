@@ -78,6 +78,7 @@ internal fun AppSettingsColumn(
     val requestPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
         onResult = { isGranted ->
+            event(ProfileScreenContract.Event.LogPermissionGranted(isGranted))
             if (isGranted) {
                 event(ProfileScreenContract.Event.EnableNotifications(true))
             } else {

@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.models.GetProPlace
 import com.waterpulse.app.presentation.aboutApp.aboutAppScreen
 import com.waterpulse.app.presentation.aboutApp.navigateToAboutAppScreen
 import com.waterpulse.app.presentation.historyReminders.HISTORY_REMINDERS_SCREEN_ROUTE
@@ -82,7 +83,7 @@ fun MainNavigation(
         enterWeightScreen(
             mainActivityViewModel = mainActivityViewModel,
             onWatchAd = { navController.navigateToCalculatingGoal(it) },
-            onGetPro = { navController.navigateToJoinProScreen(ENTER_WEIGHT_ROUTE) },
+            onGetPro = { navController.navigateToJoinProScreen(GetProPlace.CALCULATE_GOAL_DIALOG.name) },
             /*onEnterManually = {
                 navController.navigateToSetupDailyGoal(
                     false,
@@ -92,7 +93,7 @@ fun MainNavigation(
         )
         setupDailyGoalScreen(
             onNext = {
-                navController.navigateToJoinPro2Screen(SETUP_DAILY_GOAL_ROUTE_NO_ARGUMENTS)
+                navController.navigateToJoinPro2Screen(GetProPlace.SETUP_DAILY_GOAL.name)
             },
             onProfile = {
                 navController.popBackStack()

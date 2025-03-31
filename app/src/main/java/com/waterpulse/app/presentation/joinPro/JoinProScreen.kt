@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.models.GetProPlace
 import com.waterpulse.app.presentation.common.CustomSwitchButton
 import com.waterpulse.app.presentation.joinPro.viewmodel.JoinProViewModel
 import com.waterpulse.app.presentation.joinPro.viewmodel.JoinProContract
@@ -97,7 +98,7 @@ private const val ONE_MONTH_PLAN = "1"
 
 @Composable
 fun JoinProScreen(
-    previousRoute: String,
+    getProPlace: GetProPlace,
     onClose: () -> Unit,
     onStart: () -> Unit,
     onCalculateGoal: () -> Unit,
@@ -105,6 +106,7 @@ fun JoinProScreen(
     onOnboarding: () -> Unit,
 
     ) {
+
     val viewModel: JoinProViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
     val context = LocalContext.current
@@ -118,6 +120,10 @@ fun JoinProScreen(
     val list =
         listOf(R.drawable.no_annoying_adverting, R.drawable.unlock_pro, R.drawable.stay_on_track)
     val pagerState = rememberPagerState(pageCount = { list.size }, initialPage = 0)
+    LaunchedEffect(Unit) {
+        Log.d("GET_PRO_PLACE", getProPlace.name)
+        event(JoinProContract.Event.LogEnterScreen(getProPlace))
+    }
     LaunchedEffect(pagerState) {
         while (true) {
             delay(3000)
@@ -258,7 +264,10 @@ fun JoinProScreen(
                 }
                 EnableTrialToggle(state.trialSelected) { event(JoinProContract.Event.SelectTrial(it)) }
                 Spacer(Modifier.weight(16f))
-                StartButton(selectedPlan = state.selectedPlan, trialSelected = state.trialSelected) {
+                StartButton(
+                    selectedPlan = state.selectedPlan,
+                    trialSelected = state.trialSelected
+                ) {
                     val planId = when (state.selectedPlan) {
                         ONE_MONTH_PLAN -> "monthly_plan_id"
                         SIX_MONTHS_PLAN -> "6_months_plan_id"
@@ -272,6 +281,7 @@ fun JoinProScreen(
                     } else {
                         planId?.let {
                             subscriptionManager?.purchaseSubscription(it)
+                            event(JoinProContract.Event.LogBuyClick(it, getProPlace))
                             onClose()
                         }
                     }
@@ -461,7 +471,7 @@ private fun EnableTrialToggle(
 }
 
 @Composable
-fun Modifier.shimmerEffect(): Modifier{
+fun Modifier.shimmerEffect(): Modifier {
     val infiniteTransition = rememberInfiniteTransition(label = "Shimmer Effect")
     val shimmerOffset by infiniteTransition.animateFloat(
         initialValue = -200f,
@@ -515,56 +525,52 @@ fun Modifier.shimmerEffect(): Modifier{
 @Composable
 fun StartButton(selectedPlan: String?, trialSelected: Boolean, onClick: () -> Unit) {
 
-    val annotatedString = if(selectedPlan == LIFETIME_PLAN && !trialSelected) {
-            buildAnnotatedString {
-                append(stringResource(R.string.continue_with))
+    val annotatedString = if (selectedPlan == LIFETIME_PLAN && !trialSelected) {
+        buildAnnotatedString {
+            append(stringResource(R.string.continue_with))
 
-                withStyle(
-                    style = SpanStyle(
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(700),
-                        color = Color.White,
-                    )
-                ) {
-                    append(stringResource(R.string.lifetime_plan))
-                }
-
+            withStyle(
+                style = SpanStyle(
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(700),
+                    color = Color.White,
+                )
+            ) {
+                append(stringResource(R.string.lifetime_plan))
             }
+
         }
-        else if(selectedPlan == ONE_MONTH_PLAN && !trialSelected) {
-            buildAnnotatedString {
-                append(stringResource(R.string.continue_with))
+    } else if (selectedPlan == ONE_MONTH_PLAN && !trialSelected) {
+        buildAnnotatedString {
+            append(stringResource(R.string.continue_with))
 
-                withStyle(
-                    style = SpanStyle(
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(700),
-                        color = Color.White,
-                    )
-                ) {
-                    append(stringResource(R.string._1_month))
-                }
-
+            withStyle(
+                style = SpanStyle(
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(700),
+                    color = Color.White,
+                )
+            ) {
+                append(stringResource(R.string._1_month))
             }
+
         }
+    } else if (selectedPlan == SIX_MONTHS_PLAN && !trialSelected) {
+        buildAnnotatedString {
+            append(stringResource(R.string.continue_with))
 
-    else if(selectedPlan == SIX_MONTHS_PLAN && !trialSelected) {
-            buildAnnotatedString {
-                append(stringResource(R.string.continue_with))
-
-                withStyle(
-                    style = SpanStyle(
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(700),
-                        color = Color.White,
-                    )
-                ) {
-                    append(stringResource(R.string._6_months))
-                }
-
+            withStyle(
+                style = SpanStyle(
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(700),
+                    color = Color.White,
+                )
+            ) {
+                append(stringResource(R.string._6_months))
             }
+
         }
-    else if(selectedPlan == TWELVE_MONTHS_PLAN && !trialSelected) {
+    } else if (selectedPlan == TWELVE_MONTHS_PLAN && !trialSelected) {
         buildAnnotatedString {
             append(stringResource(R.string.continue_with))
 
@@ -579,25 +585,23 @@ fun StartButton(selectedPlan: String?, trialSelected: Boolean, onClick: () -> Un
             }
 
         }
-    }
+    } else {
+        buildAnnotatedString {
+            append(stringResource(R.string.start_3_days))
 
-        else  {
-            buildAnnotatedString {
-                append(stringResource(R.string.start_3_days))
-
-                withStyle(
-                    style = SpanStyle(
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(700),
-                        color = Color.White,
-                    )
-                ) {
-                    append(stringResource(R.string.free))
-                }
-                append(stringResource(R.string.trial))
-
+            withStyle(
+                style = SpanStyle(
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(700),
+                    color = Color.White,
+                )
+            ) {
+                append(stringResource(R.string.free))
             }
+            append(stringResource(R.string.trial))
+
         }
+    }
 
     Box(
         modifier = Modifier
@@ -611,8 +615,7 @@ fun StartButton(selectedPlan: String?, trialSelected: Boolean, onClick: () -> Un
                 onClick()
             }
             .shimmerEffect()
-            .padding(vertical = 16.dp)
-        ,
+            .padding(vertical = 16.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -878,8 +881,3 @@ private fun LazyListScope.indicatorItems(
     }
 }
 
-@Preview
-@Composable
-fun JoinProScreenPrev() {
-    JoinProScreen("", {}, {}, {}, {}) { }
-}

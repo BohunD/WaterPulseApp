@@ -2,6 +2,8 @@ package com.waterpulse.app.presentation.hydrationChallenge.challengeHistory.view
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.waterpulse.app.data.analytics.AnalyticsManager
+import com.waterpulse.app.domain.models.SharePlace
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
@@ -19,6 +21,8 @@ private const val REWARD_90_DAYS = 90
 @HiltViewModel
 class ChallengeHistoryViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
+    private val analyticsManager: AnalyticsManager
+
 ) : ViewModel(),
     UnidirectionalViewModel<ChallengeHistoryContract.State, ChallengeHistoryContract.Event, ChallengeHistoryContract.Effect> by mvi(
         ChallengeHistoryContract.State(),
@@ -27,6 +31,10 @@ class ChallengeHistoryViewModel @Inject constructor(
     override fun event(event: ChallengeHistoryContract.Event) = when(event) {
         ChallengeHistoryContract.Event.GetData -> {
             getData()
+        }
+
+        ChallengeHistoryContract.Event.LogShareAnalytics -> {
+            analyticsManager.logShareClick(place = SharePlace.CHALLENGE)
         }
     }
 

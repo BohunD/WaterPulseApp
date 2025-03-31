@@ -1,6 +1,8 @@
 package com.waterpulse.app.presentation.hydrationChallenge.challengeHistory.viewmodel
 
 import com.waterpulse.app.domain.models.Challenge
+import com.waterpulse.app.domain.models.SharePlace
+import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract.Event
 import javax.annotation.concurrent.Immutable
 
 interface ChallengeHistoryContract {
@@ -15,6 +17,8 @@ interface ChallengeHistoryContract {
 
     sealed interface Event {
         data object GetData: Event
+        data object LogShareAnalytics: Event
+
     }
 
     sealed interface Effect {

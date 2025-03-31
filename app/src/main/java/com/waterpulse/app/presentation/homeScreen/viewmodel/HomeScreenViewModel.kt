@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.AuthCredential
+import com.waterpulse.app.data.analytics.AnalyticsManager
 import com.waterpulse.app.data.notification.NotificationScheduler
 import com.waterpulse.app.domain.models.Challenge
 import com.waterpulse.app.domain.models.Record
@@ -69,6 +70,7 @@ class HomeScreenViewModel @Inject constructor(
     private val notificationScheduler: NotificationScheduler,
     private val authenticationRepository: AuthenticationRepository,
     private val remoteConfigRepository: RemoteConfigRepository,
+    private val analyticsManager: AnalyticsManager
 ) : ViewModel(),
     UnidirectionalViewModel<HomeScreenContract.State, HomeScreenContract.Event, HomeScreenContract.Effect> by mvi(
         HomeScreenContract.State(),
@@ -271,6 +273,23 @@ class HomeScreenViewModel @Inject constructor(
         is HomeScreenContract.Event.SelectRating -> {
             updateUiState {
                 copy(selectedRating = event.rating)
+            }
+        }
+
+        is HomeScreenContract.Event.LogShareAnalytics -> {
+            analyticsManager.logShareClick(event.place)
+        }
+
+        is HomeScreenContract.Event.LogUnlockTipAnalytics -> {
+            analyticsManager.logTipUnlock(event.id.toString())
+        }
+        is HomeScreenContract.Event.LogViewTipAnalytics -> {
+            analyticsManager.logTipClick(event.id.toString())
+        }
+
+        is HomeScreenContract.Event.SetLoginSource -> {
+            updateUiState{
+                copy(loginSource = event.source)
             }
         }
     }
@@ -1178,6 +1197,7 @@ class HomeScreenViewModel @Inject constructor(
                 val creationDateMillis = result.getOrNull()?.metadata?.creationTimestamp.toString()
 
                 if (result.isSuccess) {
+                    state.value.loginSource?.let { analyticsManager.logLogin(it) }
                     val userInfo = firebaseDatabaseRepository.getUserInfo()
                     val userExists =
                         (userInfo != null && userInfo.id != "")

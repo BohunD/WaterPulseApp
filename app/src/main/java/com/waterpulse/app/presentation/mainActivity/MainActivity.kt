@@ -20,37 +20,49 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
+import com.waterpulse.app.data.analytics.AnalyticsManager
+import com.waterpulse.app.domain.models.PushAction
+import com.waterpulse.app.domain.models.PushType
 import com.waterpulse.app.presentation.ads.ConsentManager
 import com.waterpulse.app.presentation.navigation.MainNavigation
 import com.waterpulse.app.presentation.splashScreen.SPLASH_SCREEN_ROUTE
 import com.waterpulse.app.ui.theme.WaterPulseTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private lateinit var consentManager: ConsentManager
-
+    lateinit var analyticsManager: AnalyticsManager
 
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
+        analyticsManager = AnalyticsManager(this)
         consentManager = ConsentManager(this)
         lifecycleScope.launch {
             try {
                 consentManager.setupConsent()
-                setActivityContent()
             } catch (e: Exception) {
                 Log.e("MainActivity", "Consent form error: ${e.message}")
-                setActivityContent()
             }
+            setActivityContent()
         }
-        setActivityContent()
         super.onCreate(savedInstanceState)
 
     }
 
     private fun setActivityContent() {
+
+        if (intent.getBooleanExtra("notification_click", false)) {
+            val pushTypeName = intent.getStringExtra("push_type") ?: PushType.SMALL.name
+            val pushType = PushType.valueOf(pushTypeName)
+
+            analyticsManager.logPushAction(PushAction.CLICK, pushType)
+            Log.d("ANALYTICS", "App opened from notification: $pushType")
+        }
+
         setContent {
             val viewModel: MainActivityViewModel = hiltViewModel()
             val context = LocalContext.current

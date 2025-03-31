@@ -1,5 +1,6 @@
 package com.waterpulse.app.data.notification
 
+import com.waterpulse.app.data.analytics.AnalyticsManager
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import dagger.hilt.EntryPoint
@@ -11,4 +12,5 @@ import dagger.hilt.components.SingletonComponent
 interface NotificationReceiverEntryPoint {
     fun sharedPreferencesRepository(): SharedPreferencesRepository
     fun getDatabaseRepository(): DatabaseRepository
+    fun getAnalyticsManager(): AnalyticsManager
 }

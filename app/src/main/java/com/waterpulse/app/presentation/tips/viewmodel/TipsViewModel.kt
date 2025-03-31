@@ -3,6 +3,7 @@ package com.waterpulse.app.presentation.tips.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.waterpulse.app.data.analytics.AnalyticsManager
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
@@ -16,6 +17,7 @@ import javax.inject.Inject
 @HiltViewModel
 class TipsViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
+    private val analyticsManager: AnalyticsManager
 ) : ViewModel(),
     UnidirectionalViewModel<TipsContract.State, TipsContract.Event, TipsContract.Effect> by mvi(
         TipsContract.State(),
@@ -31,6 +33,10 @@ class TipsViewModel @Inject constructor(
 
         TipsContract.Event.GetNextTip -> {
             getNextTip()
+        }
+
+        is TipsContract.Event.LogShareAnalytics ->{
+            analyticsManager.logShareClick(event.place)
         }
     }
     private fun getInfoFromDb(){

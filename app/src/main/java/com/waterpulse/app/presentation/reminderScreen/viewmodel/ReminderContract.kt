@@ -4,6 +4,7 @@ package com.waterpulse.app.presentation.reminderScreen.viewmodel
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.domain.models.TimeFormat
+import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenContract.Event
 import javax.annotation.concurrent.Immutable
 
 interface ReminderContract {
@@ -54,6 +55,8 @@ interface ReminderContract {
         data class ChangeMuteNotificationsDialogVisibility(val visible:Boolean): Event
         data class MuteNotificationsFor(val hours: Long): Event
         data object HideDisableEnergySavingMessage: Event
+        data class LogPermissionGranted(val granted: Boolean):Event
+
     }
 
     sealed interface Effect{

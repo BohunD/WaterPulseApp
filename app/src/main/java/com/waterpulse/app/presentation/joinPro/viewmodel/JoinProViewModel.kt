@@ -3,6 +3,7 @@ package com.waterpulse.app.presentation.joinPro.viewmodel
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.waterpulse.app.data.analytics.AnalyticsManager
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
@@ -30,6 +31,8 @@ class JoinProViewModel @Inject constructor(
     val sharedPreferencesRepository: SharedPreferencesRepository,
     val databaseRepository: DatabaseRepository,
     val firebaseDatabaseRepository: FirebaseDatabaseRepository,
+    private val analyticsManager: AnalyticsManager
+
 ) : ViewModel(),
     UnidirectionalViewModel<JoinProContract.State, JoinProContract.Event, JoinProContract.Effect> by mvi(
         JoinProContract.State()
@@ -48,6 +51,14 @@ class JoinProViewModel @Inject constructor(
 
         is JoinProContract.Event.SelectTrial -> {
             selectTrial(event.checked)
+        }
+
+        is JoinProContract.Event.LogBuyClick -> {
+            analyticsManager.logBuyClick(event.subscriptionId, event.place)
+
+        }
+        is JoinProContract.Event.LogEnterScreen -> {
+            analyticsManager.logGetProClick(event.place)
         }
     }
 

@@ -3,8 +3,11 @@ package com.waterpulse.app.presentation.profileScreen.viewmodel
 import com.google.firebase.auth.AuthCredential
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.AppTheme
+import com.waterpulse.app.domain.models.LoginSource
+import com.waterpulse.app.domain.models.SharePlace
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.WaterMeasure
+import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract.Event
 import javax.annotation.concurrent.Immutable
 
 interface ProfileScreenContract {
@@ -27,6 +30,7 @@ interface ProfileScreenContract {
         val waterUnit: String = "mL",
         val weightUnit: String = "Kg",
         val timeUnit: String = "24h",
+        val loginSource: LoginSource?=null
     )
 
     sealed interface Event{
@@ -41,6 +45,10 @@ interface ProfileScreenContract {
         data class SignIn(val credential: AuthCredential): Event
         data class SelectRating(val rating: Int): Event
         data class SetEmailSenderVisibility(val visible: Boolean): Event
+        data class LogPermissionGranted(val granted: Boolean): Event
+        data object LogShareAnalytics: Event
+        data class SetLoginSource(val source: LoginSource):Event
+
 
 
     }

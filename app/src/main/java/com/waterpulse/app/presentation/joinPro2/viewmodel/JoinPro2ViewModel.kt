@@ -4,10 +4,12 @@ import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.waterpulse.app.data.analytics.AnalyticsManager
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
+import com.waterpulse.app.presentation.joinPro.viewmodel.JoinProContract
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -34,6 +36,8 @@ class JoinPro2ViewModel @Inject constructor(
     val sharedPreferencesRepository: SharedPreferencesRepository,
     val databaseRepository: DatabaseRepository,
     val firebaseDatabaseRepository: FirebaseDatabaseRepository,
+    private val analyticsManager: AnalyticsManager
+
 ) : ViewModel(),
     UnidirectionalViewModel<JoinPro2Contract.State, JoinPro2Contract.Event, JoinPro2Contract.Effect> by mvi(
         JoinPro2Contract.State()
@@ -53,6 +57,14 @@ class JoinPro2ViewModel @Inject constructor(
 
         is JoinPro2Contract.Event.SelectTrial -> {
             selectTrial(event.checked)
+        }
+
+        is JoinPro2Contract.Event.LogBuyClick -> {
+            analyticsManager.logBuyClick(event.subscriptionId, event.place)
+
+        }
+        is JoinPro2Contract.Event.LogEnterScreen -> {
+            analyticsManager.logGetProClick(event.place)
         }
     }
 

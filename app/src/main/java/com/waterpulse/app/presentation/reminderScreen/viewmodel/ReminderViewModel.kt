@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
+import com.waterpulse.app.data.analytics.AnalyticsManager
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.domain.models.SubscriptionType
@@ -26,6 +27,8 @@ class ReminderViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val reminderRepository: ReminderRepository,
+    private val analyticsManager: AnalyticsManager
+
 ) : ViewModel(),
     UnidirectionalViewModel<ReminderContract.State, ReminderContract.Event, ReminderContract.Effect> by mvi(
         ReminderContract.State(),
@@ -134,6 +137,10 @@ class ReminderViewModel @Inject constructor(
 
         ReminderContract.Event.HideDisableEnergySavingMessage -> {
             updateUiState { copy(showDisableEnergySavingMessage = false) }
+        }
+
+        is ReminderContract.Event.LogPermissionGranted -> {
+            analyticsManager.logPushPermission(event.granted)
         }
     }
 

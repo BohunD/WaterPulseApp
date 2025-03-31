@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.waterpulse.app.R
 import com.waterpulse.app.auth.FacebookAuthHelper
 import com.waterpulse.app.auth.GoogleAuthHelper
+import com.waterpulse.app.domain.models.LoginSource
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.presentation.aboutApp.OpenEmailSender
 import com.waterpulse.app.presentation.common.LoadingAnimation
@@ -250,7 +251,9 @@ fun ProfileScreen(
         LoginBottomSheet(
             onDismiss = { event(ProfileScreenContract.Event.ChangeLoginDialogVisibility(false)) },
             onContinueWithGoogle = {
+
                 if (activity != null) {
+                    event(ProfileScreenContract.Event.SetLoginSource(LoginSource.GOOGLE))
                     GoogleAuthHelper().signIn(activity) { credential, throwable ->
                         if (credential != null) {
                             event.invoke(ProfileScreenContract.Event.SignIn(credential))
@@ -261,6 +264,7 @@ fun ProfileScreen(
             },
             onContinueWithFacebook = {
                 if (activity != null) {
+                    event(ProfileScreenContract.Event.SetLoginSource(LoginSource.FACEBOOK))
                     FacebookAuthHelper().signIn(activity) { credential, throwable ->
                         Log.w("TAG", "FacebookSignInButton: ")
                         if (credential != null) {

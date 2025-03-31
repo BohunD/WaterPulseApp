@@ -8,6 +8,7 @@ import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.ktx.remoteConfig
 import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
+import com.waterpulse.app.data.analytics.AnalyticsManager
 import com.waterpulse.app.data.db.AppDatabase
 import com.waterpulse.app.data.notification.BootReceiver
 import com.waterpulse.app.data.notification.NotificationScheduler
@@ -128,6 +129,11 @@ object AppModule {
         return RemoteConfigRepositoryImpl(remoteConfig)
     }
 
+    @Provides
+    @Singleton
+    fun provideAnalyticsManager(@ApplicationContext context: Context): AnalyticsManager {
+        return AnalyticsManager(context)
+    }
 
 
 }

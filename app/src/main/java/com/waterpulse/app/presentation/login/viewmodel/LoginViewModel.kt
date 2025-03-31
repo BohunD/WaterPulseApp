@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.AuthCredential
+import com.waterpulse.app.data.analytics.AnalyticsManager
 import com.waterpulse.app.domain.models.Challenge
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.User
@@ -23,6 +24,8 @@ class LoginViewModel @Inject constructor(
     private val authenticationRepository: AuthenticationRepository,
     private val databaseRepository: DatabaseRepository,
     private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
+    private val analyticsManager: AnalyticsManager
+
 ) : ViewModel(),
     UnidirectionalViewModel<LoginContract.State, LoginContract.Event, LoginContract.Effect> by mvi(
         LoginContract.State(),
@@ -34,17 +37,21 @@ class LoginViewModel @Inject constructor(
         is LoginContract.Event.SetIsLoading -> {
             updateUiState { copy(isLoading = event.isLoading) }
         }
+
+        is LoginContract.Event.SetLoginSource -> {
+            updateUiState { copy(loginSource = event.source) }
+        }
     }
 
     private fun signIn(credential: AuthCredential) {
         viewModelScope.launch(Dispatchers.IO) {
             updateUiState { copy(isLoading = true) }
-            Log.d("IS_LOADING", "true")
             val result = authenticationRepository.signInWithCredential(credential)
             val userEmail = result.getOrNull()?.email
             val creationDateMillis = result.getOrNull()?.metadata?.creationTimestamp.toString()
 
             if (result.isSuccess) {
+                state.value.loginSource?.let { analyticsManager.logLogin(it) }
                 val userInfo = firebaseDatabaseRepository.getUserInfo()
                 val userHasRecords =
                     (userInfo != null && userInfo.id != "")

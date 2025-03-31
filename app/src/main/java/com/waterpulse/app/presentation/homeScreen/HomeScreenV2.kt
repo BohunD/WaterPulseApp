@@ -78,6 +78,8 @@ import com.waterpulse.app.R
 import com.waterpulse.app.auth.FacebookAuthHelper
 import com.waterpulse.app.auth.GoogleAuthHelper
 import com.waterpulse.app.domain.models.Challenge
+import com.waterpulse.app.domain.models.LoginSource
+import com.waterpulse.app.domain.models.SharePlace
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.common.ConfirmDeleteModalBottomSheet
@@ -293,6 +295,7 @@ fun HomeScreen(
                 event(Event.ChangeUnlockTipDialogVisibility(true))
             } else {
                 onTips(it)
+                event(Event.LogViewTipAnalytics(it.id))
             }
         }
         Spacer(Modifier.height(20.dp))
@@ -465,6 +468,7 @@ fun HomeScreen(
                                 }
                             }
                         }
+                        event(Event.LogShareAnalytics(SharePlace.TOTAL_DRANK))
                     }
                 )
             } else {
@@ -592,6 +596,7 @@ private fun ManageDialogs(
                     }
                 }
             }
+            event(Event.LogShareAnalytics(SharePlace.HALF_GOAL_ACHIEVED_DIALOG))
         }
     }
     if (state.showFullGoalAchieved == true) {
@@ -624,6 +629,7 @@ private fun ManageDialogs(
                     }
                 }
             }
+            event(Event.LogShareAnalytics(SharePlace.GOAL_ACHIEVED_DIALOG))
         }
     }
     if (state.showSalesDialog && state.isProUser == false) {
@@ -655,6 +661,7 @@ private fun ManageDialogs(
             onDismiss = { event(Event.ChangeLoginDialogVisibility(false)) },
             onContinueWithGoogle = {
                 if (activity != null) {
+                    event(Event.SetLoginSource(LoginSource.GOOGLE))
                     GoogleAuthHelper().signIn(activity) { credential, throwable ->
                         if (credential != null) {
                             event.invoke(Event.SignIn(credential))
@@ -664,6 +671,7 @@ private fun ManageDialogs(
                 }
             },
             onContinueWithFacebook = {
+                event(Event.SetLoginSource(LoginSource.FACEBOOK))
                 if (activity != null) {
                     FacebookAuthHelper().signIn(activity) { credential, throwable ->
                         if (credential != null) {
@@ -743,6 +751,7 @@ private fun ManageDialogs(
                     mainViewModel.showRewardedAd(activity as Activity) {
                         val unlockedTip = tip.copy(isLocked = false)
                         event(Event.UpdateTip(unlockedTip))
+                        event(Event.LogUnlockTipAnalytics(tip.id))
                         onTips(unlockedTip)
                     }
                 },

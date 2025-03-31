@@ -71,6 +71,7 @@ import com.google.android.gms.ads.nativead.AdChoicesView
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
 import com.waterpulse.app.R
+import com.waterpulse.app.domain.models.SharePlace
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.tips.viewmodel.AD
@@ -327,6 +328,7 @@ fun TipsScreen(
                             .clip(CircleShape)
                             .clickable {
                                 shareImage(context, state.tipImagesList[currentImageIndex])
+                                event(TipsContract.Event.LogShareAnalytics(SharePlace.TIPS))
                             })
 
 
@@ -440,9 +442,11 @@ private fun shareImage(context: Context, imageUrl: String) {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             context.startActivity(Intent.createChooser(shareIntent, "Share Image"))
+
         } catch (e: Exception) {
             Log.e("Share", "Error sharing image", e)
         }
+
     }
 }
 

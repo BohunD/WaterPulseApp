@@ -5,9 +5,11 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.AuthCredential
+import com.waterpulse.app.data.analytics.AnalyticsManager
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.AppTheme
 import com.waterpulse.app.domain.models.Challenge
+import com.waterpulse.app.domain.models.SharePlace
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.TimeFormat
 import com.waterpulse.app.domain.models.User
@@ -33,6 +35,7 @@ class ProfileScreenViewModel @Inject constructor(
     private val authenticationRepository: AuthenticationRepository,
     private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
     private val sharedPreferencesRepository: SharedPreferencesRepository,
+    private val analyticsManager: AnalyticsManager
 ) : ViewModel(),
     UnidirectionalViewModel<ProfileScreenContract.State, ProfileScreenContract.Event, ProfileScreenContract.Effect> by mvi(
         ProfileScreenContract.State(),
@@ -85,6 +88,20 @@ class ProfileScreenViewModel @Inject constructor(
                 copy(showEmailSender = event.visible)
             }
         }
+
+        ProfileScreenContract.Event.LogShareAnalytics -> {
+            analyticsManager.logShareClick(place = SharePlace.PROFILE)
+        }
+
+        is ProfileScreenContract.Event.SetLoginSource -> {
+            updateUiState {
+                copy(loginSource = event.source)
+            }
+        }
+
+        is ProfileScreenContract.Event.LogPermissionGranted -> {
+            analyticsManager.logPushPermission(event.granted)
+        }
     }
 
     private fun signIn(credential: AuthCredential) {
@@ -98,6 +115,7 @@ class ProfileScreenViewModel @Inject constructor(
                 val creationDateMillis = result.getOrNull()?.metadata?.creationTimestamp.toString()
 
                 if (result.isSuccess) {
+                    state.value.loginSource?.let { analyticsManager.logLogin(it) }
                     val userInfo = firebaseDatabaseRepository.getUserInfo()
                     val userHasRecords =
                         (userInfo != null && userInfo.id != "")

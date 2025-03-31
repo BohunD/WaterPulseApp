@@ -1,6 +1,7 @@
 package com.waterpulse.app.presentation.tips.viewmodel
 
 
+import com.waterpulse.app.domain.models.SharePlace
 import com.waterpulse.app.domain.models.TipInfo
 import javax.annotation.concurrent.Immutable
 
@@ -20,6 +21,8 @@ interface TipsContract {
         data object GetInfoFromDb : Event
         data class SetTip(val tip: TipInfo): Event
         data object GetNextTip:Event
+        data class LogShareAnalytics(val place: SharePlace): Event
+
     }
 
     sealed interface Effect{

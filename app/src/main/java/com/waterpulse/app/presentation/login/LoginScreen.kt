@@ -44,6 +44,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.auth.FacebookAuthHelper
 import com.waterpulse.app.auth.GoogleAuthHelper
+import com.waterpulse.app.domain.models.LoginSource
 import com.waterpulse.app.presentation.common.LoadingAnimation
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.login.viewmodel.LoginContract
@@ -181,6 +182,7 @@ private fun FacebookSignInButton(
                 if (activity != null) {
                     FacebookAuthHelper().signIn(activity) { credential, throwable ->
                         Log.w("TAG", "FacebookSignInButton: ")
+                        event(LoginContract.Event.SetLoginSource(LoginSource.FACEBOOK))
                         if (credential != null) {
                             event.invoke(LoginContract.Event.LogInWithCredential(credential))
                         }
@@ -233,6 +235,8 @@ private fun GoogleSignInButton(
             .clickable {
                 if (activity != null) {
                     GoogleAuthHelper().signIn(activity) { credential, throwable ->
+                        event(LoginContract.Event.SetLoginSource(LoginSource.GOOGLE))
+
                         if (credential != null) {
                             event.invoke(LoginContract.Event.LogInWithCredential(credential))
                         }

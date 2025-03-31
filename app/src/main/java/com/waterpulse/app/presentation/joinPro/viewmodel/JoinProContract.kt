@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.joinPro.viewmodel
 
+import com.waterpulse.app.domain.models.GetProPlace
 import javax.annotation.concurrent.Immutable
 
 interface JoinProContract {
@@ -15,6 +16,8 @@ interface JoinProContract {
         data class TryTrial(val onComplete: ()->Unit): Event
         data class SelectPlan(val planDuration: String): Event
         data class SelectTrial(val checked: Boolean): Event
+        data class LogEnterScreen(val place: GetProPlace): Event
+        data class LogBuyClick(val subscriptionId: String, val place: GetProPlace): Event
 
     }
 

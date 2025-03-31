@@ -3,10 +3,13 @@ package com.waterpulse.app.presentation.homeScreen.viewmodel
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.firebase.auth.AuthCredential
 import com.waterpulse.app.domain.models.Challenge
+import com.waterpulse.app.domain.models.LoginSource
 import com.waterpulse.app.domain.models.Record
+import com.waterpulse.app.domain.models.SharePlace
 import com.waterpulse.app.domain.models.TimeFormat
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.models.WaterMeasure
+import com.waterpulse.app.presentation.login.viewmodel.LoginContract.Event
 import java.time.LocalDateTime
 import javax.annotation.concurrent.Immutable
 
@@ -69,7 +72,8 @@ interface HomeScreenContract {
         val finishedChallengeReward: Int = 0,
         val showRateUsDialog: Boolean = false,
         val selectedRating: Int = 0,
-        val userTimeFormat: String = TimeFormat.TWENTY_FOUR.name
+        val userTimeFormat: String = TimeFormat.TWENTY_FOUR.name,
+        val loginSource: LoginSource?=null,
 
     )
 
@@ -115,6 +119,11 @@ interface HomeScreenContract {
         data object EnableNotifications: Event
         data class ChangeRateUsDialogVisibility(val visible: Boolean, val rated: Boolean): Event
         data class SelectRating(val rating: Int): Event
+        data class LogShareAnalytics(val place: SharePlace):Event
+        data class LogViewTipAnalytics(val id: Int):Event
+        data class LogUnlockTipAnalytics(val id: Int):Event
+        data class SetLoginSource(val source: LoginSource): Event
+
     }
 
     sealed interface Effect {

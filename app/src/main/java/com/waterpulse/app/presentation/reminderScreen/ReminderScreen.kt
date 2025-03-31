@@ -109,6 +109,7 @@ fun ReminderScreen(
     val requestPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
         onResult = { isGranted ->
+            event(ReminderContract.Event.LogPermissionGranted(isGranted))
             if (isGranted) {
                 Log.d("OPENED LAUNCHED333", "")
                 event(ReminderContract.Event.EnableNotifications(true))

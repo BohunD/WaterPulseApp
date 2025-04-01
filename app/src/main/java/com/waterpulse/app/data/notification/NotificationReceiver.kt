@@ -214,12 +214,11 @@ class NotificationReceiver : BroadcastReceiver {
 
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val pushType = if (customLayout != null) PushType.LARGE else PushType.SMALL
 
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             putExtra("notification_click", true)
-            putExtra("push_type", pushType.name)
+            putExtra("push_type", PushType.DRINK.name)
         }
         val openAppPendingIntent = PendingIntent.getActivity(
             context,
@@ -245,7 +244,7 @@ class NotificationReceiver : BroadcastReceiver {
         val notification = notificationBuilder.build()
         notificationManager.notify(1, notification)
 
-        analyticsManager.logPushAction(action = PushAction.SHOW, type = pushType)
+        analyticsManager.logPushAction(action = PushAction.SHOW, type = PushType.DRINK)
     }
 
     private fun getOrCreateChannel(context: Context, soundUri: String?): String {

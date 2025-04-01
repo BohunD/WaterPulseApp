@@ -2,7 +2,7 @@ package com.waterpulse.app.domain.models
 
 enum class PushAction { CLICK, SHOW }
 
-enum class PushType { SMALL, LARGE }
+enum class PushType { DRINK, CHALLENGE, TIPS }
 
 enum class LoginSource {
     GOOGLE, FACEBOOK

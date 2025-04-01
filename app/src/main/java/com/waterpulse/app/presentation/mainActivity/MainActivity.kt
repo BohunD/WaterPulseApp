@@ -56,7 +56,7 @@ class MainActivity : AppCompatActivity() {
     private fun setActivityContent() {
 
         if (intent.getBooleanExtra("notification_click", false)) {
-            val pushTypeName = intent.getStringExtra("push_type") ?: PushType.SMALL.name
+            val pushTypeName = intent.getStringExtra("push_type") ?: PushType.DRINK.name
             val pushType = PushType.valueOf(pushTypeName)
 
             analyticsManager.logPushAction(PushAction.CLICK, pushType)

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.waterpulse.app.data.analytics.AnalyticsManager
+import com.waterpulse.app.data.analytics.RemoteConfigManager
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.UserType
@@ -25,7 +26,8 @@ class SplashScreenViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
     private val firebaseRepository: FirebaseDatabaseRepository,
     private val sharedPreferencesRepository: SharedPreferencesRepository,
-    private val analyticsManager: AnalyticsManager
+    private val analyticsManager: AnalyticsManager,
+    private val remoteConfigManager: RemoteConfigManager
 ) :
     ViewModel(),
     UnidirectionalViewModel<SplashScreenContract.State, SplashScreenContract.Event, SplashScreenContract.Effect> by mvi(
@@ -54,6 +56,11 @@ class SplashScreenViewModel @Inject constructor(
 
     init {
         logStartSession()
+        try {
+            remoteConfigManager.fetchRemoteConfig()
+        }catch (e:Exception){
+            e.printStackTrace()
+        }
     }
 
     private fun logStartSession(){

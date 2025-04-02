@@ -13,6 +13,7 @@ interface EnterWeightContract {
         val weightMeasureName : String = WeightMeasure.KILOGRAMS.name,
         val weightMinValue: Int = 30,
         val weightMaxValue: Int = 255,
+        val showAd: Boolean = false,
     )
 
     sealed interface Event{
@@ -21,7 +22,6 @@ interface EnterWeightContract {
         data object SaveWeight: Event
         data object IncrementWeight: Event
         data object DecrementWeight: Event
-        data object LogGetProClick
 
     }
 

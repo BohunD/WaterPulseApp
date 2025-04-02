@@ -60,6 +60,7 @@ fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: St
     val context = LocalContext.current
     val activity = context as Activity
     val interstitialAdLoaded by mainActivityViewModel.isInterstitialLoaded.collectAsState()
+    val showAd by viewModel.showAd.collectAsState()
     LaunchedEffect(Unit) {
         viewModel.getInfo()
     }
@@ -79,7 +80,7 @@ fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: St
         }
         targetPercentage = 100f
         if(text == context.getString(R.string.configuring_manual_goal_mode) || text==context.getString(R.string.calculating_statistics)){
-            if(interstitialAdLoaded && !isProUser){
+            if(interstitialAdLoaded && !isProUser && showAd){
                 mainActivityViewModel.showInterstitialAd(activity){
                     if(text == context.getString(R.string.configuring_manual_goal_mode)) {
                         onNext(false)

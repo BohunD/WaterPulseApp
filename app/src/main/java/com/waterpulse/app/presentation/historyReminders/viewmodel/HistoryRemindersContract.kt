@@ -17,7 +17,7 @@ interface HistoryRemindersContract {
         val selectedRecordToDelete: Record? = null,
         val waterMeasureName: String = WaterMeasure.LITERS.name,
         val timeFormatName: String = TimeFormat.TWENTY_FOUR.name,
-
+        val showAd: Boolean = false
     )
 
     sealed interface Event {

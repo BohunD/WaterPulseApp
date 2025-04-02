@@ -9,7 +9,6 @@ import com.waterpulse.app.domain.models.SharePlace
 import com.waterpulse.app.domain.models.TimeFormat
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.models.WaterMeasure
-import com.waterpulse.app.presentation.login.viewmodel.LoginContract.Event
 import java.time.LocalDateTime
 import javax.annotation.concurrent.Immutable
 
@@ -74,6 +73,10 @@ interface HomeScreenContract {
         val selectedRating: Int = 0,
         val userTimeFormat: String = TimeFormat.TWENTY_FOUR.name,
         val loginSource: LoginSource?=null,
+        val showWeekStatisticsAd: Boolean = false,
+        val showTotalDrankAd: Boolean = false,
+        val showWaterLimitDialogAd: Boolean = false,
+        val showUnlockTipDialogAd: Boolean = false,
 
     )
 

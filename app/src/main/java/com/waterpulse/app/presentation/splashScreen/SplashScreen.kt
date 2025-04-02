@@ -86,7 +86,7 @@ fun SplashScreen(
                 true
             } ?: false
 
-            if (isLoaded && !state.welcomeAdShowed && state.isProUser == false) {
+            if (isLoaded && !state.welcomeAdShowed && state.isProUser == false && state.showAd) {
                 mainActivityViewModel.showInterstitialAd(activity) {
                     event(SplashScreenContract.Event.SetWelcomeAdShowed(true))
                 }

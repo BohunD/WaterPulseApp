@@ -45,6 +45,8 @@ class RemoteConfigManager @Inject constructor(
             putInt(KEY_LOCK_WATER_ADD_PER_SESSION, firebaseRemoteConfig.getLong(KEY_LOCK_WATER_ADD_PER_SESSION).toInt())
             Log.d("RemoteConfig_saveToSharedPreferences", "LOCK_WATER_ADD_PER_SESSION: ${firebaseRemoteConfig.getLong(KEY_LOCK_WATER_ADD_PER_SESSION).toInt()}" )
             putString(KEY_ADS_SHOW_LOCATIONS, firebaseRemoteConfig.getString(KEY_ADS_SHOW_LOCATIONS))
+            Log.d("RemoteConfig_saveToSharedPreferences", "KEY_ADS_SHOW_LOCATIONS: ${firebaseRemoteConfig.getString(KEY_ADS_SHOW_LOCATIONS)}" )
+
         }.apply()
     }
 

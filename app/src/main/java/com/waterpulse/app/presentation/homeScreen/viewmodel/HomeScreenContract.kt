@@ -77,6 +77,8 @@ interface HomeScreenContract {
         val showTotalDrankAd: Boolean = false,
         val showWaterLimitDialogAd: Boolean = false,
         val showUnlockTipDialogAd: Boolean = false,
+        val intakesLimitPerSession: Int = 3,
+        val getProDialogButtonText: String = "Get Pro"
 
     )
 

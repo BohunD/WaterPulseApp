@@ -62,7 +62,6 @@ private const val ALL = "All"
 
 private const val DAYS_TRIAL = 7
 
-private const val INTAKES_BEFORE_DIALOG = 3
 
 @HiltViewModel
 class HomeScreenViewModel @Inject constructor(
@@ -327,10 +326,10 @@ class HomeScreenViewModel @Inject constructor(
         updateDefaultIntake()
         updateUiState { copy(currentStatisticsDay = LocalDateTime.now()) }
         getTotalDrank(DAILY)
-        checkIfShowAd()
+        getInfoFromRemoteConfig()
     }
 
-    private fun checkIfShowAd() {
+    private fun getInfoFromRemoteConfig() {
         val adsShowLocations = remoteConfigManager.getAdsShowLocations()
         updateUiState {
             copy(
@@ -338,7 +337,8 @@ class HomeScreenViewModel @Inject constructor(
                 showTotalDrankAd = adsShowLocations.contains(AdScreenLocation.TotalDrankSection.key),
                 showWaterLimitDialogAd = adsShowLocations.contains(AdScreenLocation.WaterLimitDialog.key),
                 showUnlockTipDialogAd = adsShowLocations.contains(AdScreenLocation.UnlockTipDialog.key),
-
+                intakesLimitPerSession = remoteConfigManager.getLockWaterAddPerSession(),
+                getProDialogButtonText = if(remoteConfigManager.isPromoDialogWithBuy()) "Start 3 days free trial" else "Get Pro"
             )
         }
 
@@ -1151,7 +1151,7 @@ class HomeScreenViewModel @Inject constructor(
         Log.e("INTAKE ADD", intake.toString())
 
         if (intake != 0) {
-            if ((state.value.currentSessionSavedIntakes.size >= INTAKES_BEFORE_DIALOG) && !state.value.afterThreeIntakesAdShown && state.value.isProUser == false) {
+            if ((state.value.currentSessionSavedIntakes.size >= state.value.intakesLimitPerSession) && !state.value.afterThreeIntakesAdShown && state.value.isProUser == false && state.value.showWaterLimitDialogAd) {
                 updateUiState {
                     copy(showAfterThreeIntakesDialog = true, intakeAfterAd = intake)
                 }

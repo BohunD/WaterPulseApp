@@ -52,20 +52,11 @@ private const val IMAGE_HEIGHT_DEFAULT = -1
 
 @Composable
 fun ShowRandomProDialog(
-    randomizeButtonText: Boolean = false,
+    buttonText: String,
     onDismiss: () -> Unit,
     onGetPro: () -> Unit
 ) {
     val dialogIndex by remember { mutableStateOf(Random.nextInt(3)) }
-    val buttonText by remember {
-        mutableStateOf(
-            if (randomizeButtonText) {
-                listOf("Get Pro", "Start 3 days free trial").random()
-            } else {
-                "Get Pro"
-            }
-        )
-    }
 
     when (dialogIndex) {
         0 -> SaveTimeWithProDialog(buttonText, onDismiss, onGetPro)
@@ -469,7 +460,7 @@ private fun PersonalizeNotificationsDialogContent(
                         withStyle(
                             style = SpanStyle(
                                 fontWeight = FontWeight.Bold,
-                                color = colorResource(R.color.black)
+                                color = colorResource(R.color.ThemeRelatedContent)
                             )
                         ) {
                             append("$1.99/month")

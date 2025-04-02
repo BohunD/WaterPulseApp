@@ -169,6 +169,9 @@ fun HomeScreen(
     LaunchedEffect(Unit) {
         keyboardController?.hide()
         event(Event.GetInfoFromDB)
+
+    }
+    LaunchedEffect(state.isProUser) {
         if (state.isProUser == false) {
             event(Event.ChangeSalesDialogVisibility(true))
         }
@@ -640,7 +643,7 @@ private fun ManageDialogs(
     }
     if (state.showSalesDialog && state.isProUser == false) {
         ShowRandomProDialog(
-            randomizeButtonText = state.trialAvailable,
+            buttonText = state.getProDialogButtonText,
             onDismiss = { event(Event.ChangeSalesDialogVisibility(false)) },
             onGetPro = {
                 onGetPro()
@@ -738,7 +741,7 @@ private fun ManageDialogs(
             event(Event.ChangeAfterTwoIntakesDialogVisibility(false))
         })
     }
-    if (state.showAfterThreeIntakesDialog && state.showWaterLimitDialogAd) {
+    if (state.showAfterThreeIntakesDialog ) {
         AfterThreeIntakesDialog(
             onWatchAd = {
                 coroutineScope.launch {

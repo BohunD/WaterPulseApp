@@ -54,7 +54,7 @@ class RemoteConfigManager @Inject constructor(
         sharedPreferences.getBoolean(KEY_IS_PROMO_DIALOG_WITH_BUY, false)
 
     fun getLockWaterAddPerSession(): Int =
-        sharedPreferences.getInt(KEY_LOCK_WATER_ADD_PER_SESSION, 0)
+        sharedPreferences.getInt(KEY_LOCK_WATER_ADD_PER_SESSION, 3)
 
     fun getAdsShowLocations(): String =
         sharedPreferences.getString(KEY_ADS_SHOW_LOCATIONS, "{}") ?: "{}"

@@ -3,7 +3,9 @@ package com.waterpulse.app.presentation.historyReminders.viewmodel
 import android.annotation.SuppressLint
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.waterpulse.app.data.analytics.RemoteConfigManager
 import com.waterpulse.app.data.notification.NotificationScheduler
+import com.waterpulse.app.domain.models.AdScreenLocation
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.TimeFormat
 import com.waterpulse.app.domain.repository.DatabaseRepository
@@ -29,6 +31,7 @@ class HistoryRemindersViewModel @Inject constructor(
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val notificationScheduler: NotificationScheduler,
     private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
+    private val remoteConfigManager: RemoteConfigManager
 ) : ViewModel(),
     UnidirectionalViewModel<HistoryRemindersContract.State, HistoryRemindersContract.Event, HistoryRemindersContract.Effect> by mvi(
         HistoryRemindersContract.State(),
@@ -94,6 +97,8 @@ class HistoryRemindersViewModel @Inject constructor(
 
     private fun getInfoFromDB() {
         viewModelScope.launch {
+            val adsShowLocations = remoteConfigManager.getAdsShowLocations()
+            updateUiState { copy(showAd = adsShowLocations.contains(AdScreenLocation.HistoryRemindersScreen.key)) }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val notificationsEnabled = databaseRepository.getAppSettings()?.notificationsEnabled

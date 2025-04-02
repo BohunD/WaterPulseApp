@@ -9,8 +9,10 @@ interface SplashScreenContract {
         val isLoading: Boolean = true,
         val notificationsEnabled: Boolean = false,
         val permissionChecked: Boolean = false,
+        val showAd: Boolean = false,
         val welcomeAdShowed: Boolean = false,
-        val isProUser: Boolean? = null
+        val isProUser: Boolean? = null,
+
     )
 
     sealed interface Event {

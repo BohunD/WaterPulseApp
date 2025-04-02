@@ -3,10 +3,10 @@ package com.waterpulse.app.presentation.registration.enterWeight.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.waterpulse.app.data.analytics.AnalyticsManager
+import com.waterpulse.app.data.analytics.RemoteConfigManager
+import com.waterpulse.app.domain.models.AdScreenLocation
 import com.waterpulse.app.domain.models.WeightMeasure
 import com.waterpulse.app.domain.repository.DatabaseRepository
-import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
@@ -25,7 +25,7 @@ private const val WEIGHT_MAX_LENGTH = 3
 @HiltViewModel
 class EnterWeightViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
-    private val analyticsManager: AnalyticsManager
+    private val remoteConfigManager: RemoteConfigManager
 ) : ViewModel(),
     UnidirectionalViewModel<EnterWeightContract.State, EnterWeightContract.Event, EnterWeightContract.Effect> by mvi(
         EnterWeightContract.State(),
@@ -51,6 +51,12 @@ class EnterWeightViewModel @Inject constructor(
 
     init {
         getWeightFromDB()
+        getShowAd()
+    }
+
+    private fun getShowAd(){
+        val adsShowLocations = remoteConfigManager.getAdsShowLocations()
+        updateUiState { copy(showAd = adsShowLocations.contains(AdScreenLocation.EnterWeightScreen.key)) }
     }
 
     private fun getWeightFromDB(){

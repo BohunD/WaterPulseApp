@@ -3,9 +3,9 @@ package com.waterpulse.app.presentation.splashScreen.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.waterpulse.app.data.analytics.AnalyticsManager
 import com.waterpulse.app.data.analytics.RemoteConfigManager
+import com.waterpulse.app.domain.models.AdScreenLocation
 import com.waterpulse.app.domain.models.AppSettings
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.UserType
@@ -15,7 +15,6 @@ import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -58,6 +57,10 @@ class SplashScreenViewModel @Inject constructor(
         logStartSession()
         try {
             remoteConfigManager.fetchRemoteConfig()
+            val showAdsLocations = remoteConfigManager.getAdsShowLocations()
+            updateUiState {
+                copy(showAd = showAdsLocations.contains(AdScreenLocation.SplashScreen.key))
+            }
         }catch (e:Exception){
             e.printStackTrace()
         }

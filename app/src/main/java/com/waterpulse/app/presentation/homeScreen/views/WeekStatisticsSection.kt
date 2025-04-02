@@ -66,6 +66,7 @@ fun StatisticsChart(
     dailyGoal: String,
     nextButtonEnabled: Boolean,
     showDataStoredDeeply: Boolean,
+    showAd: Boolean,
     onBackBtnClicked: () -> Unit,
     onNextBtnClicked: () -> Unit,
     onContinueFromDataStoredDeeply: () -> Unit,
@@ -184,7 +185,7 @@ fun StatisticsChart(
 
         if (showDataStoredDeeply) {
             DataStoredDeeply(isRewardedAdLoaded) {
-                if (isProUser == false) {
+                if (isProUser == false && showAd) {
                     coroutineScope.launch {
                         activity?.let {
                             mainViewModel.showRewardedAd(it) { success ->

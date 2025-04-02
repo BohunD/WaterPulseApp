@@ -100,7 +100,7 @@ fun HistoryRemindersScreen(
             ) {
                 event(HistoryRemindersContract.Event.ShowRecordOptions(record))
             }
-            if (index == 3 && bannerAd != null && isBannerAdLoaded) {
+            if (index == 3 && bannerAd != null && isBannerAdLoaded && state.showAd) {
                 DashedVerticalLine(
                     modifier = Modifier
                         .padding(start = 20.dp, top = 4.dp, bottom = 4.dp)

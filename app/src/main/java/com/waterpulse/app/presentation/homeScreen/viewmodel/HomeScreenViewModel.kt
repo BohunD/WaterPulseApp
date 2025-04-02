@@ -6,7 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.AuthCredential
 import com.waterpulse.app.data.analytics.AnalyticsManager
+import com.waterpulse.app.data.analytics.RemoteConfigManager
 import com.waterpulse.app.data.notification.NotificationScheduler
+import com.waterpulse.app.domain.models.AdScreenLocation
 import com.waterpulse.app.domain.models.Challenge
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.SubscriptionType
@@ -70,7 +72,8 @@ class HomeScreenViewModel @Inject constructor(
     private val notificationScheduler: NotificationScheduler,
     private val authenticationRepository: AuthenticationRepository,
     private val remoteConfigRepository: RemoteConfigRepository,
-    private val analyticsManager: AnalyticsManager
+    private val analyticsManager: AnalyticsManager,
+    private val remoteConfigManager: RemoteConfigManager,
 ) : ViewModel(),
     UnidirectionalViewModel<HomeScreenContract.State, HomeScreenContract.Event, HomeScreenContract.Effect> by mvi(
         HomeScreenContract.State(),
@@ -283,12 +286,13 @@ class HomeScreenViewModel @Inject constructor(
         is HomeScreenContract.Event.LogUnlockTipAnalytics -> {
             analyticsManager.logTipUnlock(event.id.toString())
         }
+
         is HomeScreenContract.Event.LogViewTipAnalytics -> {
             analyticsManager.logTipClick(event.id.toString())
         }
 
         is HomeScreenContract.Event.SetLoginSource -> {
-            updateUiState{
+            updateUiState {
                 copy(loginSource = event.source)
             }
         }
@@ -323,6 +327,21 @@ class HomeScreenViewModel @Inject constructor(
         updateDefaultIntake()
         updateUiState { copy(currentStatisticsDay = LocalDateTime.now()) }
         getTotalDrank(DAILY)
+        checkIfShowAd()
+    }
+
+    private fun checkIfShowAd() {
+        val adsShowLocations = remoteConfigManager.getAdsShowLocations()
+        updateUiState {
+            copy(
+                showWeekStatisticsAd = adsShowLocations.contains(AdScreenLocation.WeekStatisticsSection.key),
+                showTotalDrankAd = adsShowLocations.contains(AdScreenLocation.TotalDrankSection.key),
+                showWaterLimitDialogAd = adsShowLocations.contains(AdScreenLocation.WaterLimitDialog.key),
+                showUnlockTipDialogAd = adsShowLocations.contains(AdScreenLocation.UnlockTipDialog.key),
+
+            )
+        }
+
     }
 
     private fun updateTip(tip: TipInfo) {
@@ -497,7 +516,7 @@ class HomeScreenViewModel @Inject constructor(
                         user = it
                     )
                 }
-                if(firebaseDatabaseRepository.isUserLoggedIn()) {
+                if (firebaseDatabaseRepository.isUserLoggedIn()) {
                     val firebaseUser = firebaseDatabaseRepository.getUserInfo()
                     firebaseUser?.let {
                         firebaseDatabaseRepository.updateUser(
@@ -547,7 +566,7 @@ class HomeScreenViewModel @Inject constructor(
                 user = it
             )
         }
-        if(firebaseDatabaseRepository.isUserLoggedIn()) {
+        if (firebaseDatabaseRepository.isUserLoggedIn()) {
 
             val firebaseUser = firebaseDatabaseRepository.getUserInfo()
             firebaseUser?.let {
@@ -584,7 +603,7 @@ class HomeScreenViewModel @Inject constructor(
                 else -> 0
             }
             withContext(Dispatchers.IO) {
-                updateUiState { copy(totalDrank = totalVolume) }
+                updateUiState { copy(totalDrank = totalVolume, ) }
             }
         }
     }
@@ -686,9 +705,9 @@ class HomeScreenViewModel @Inject constructor(
 
     private fun convertMillisToTimeString(millis: Long): String {
         val date = Date(millis)
-        val format =  if(state.value.userTimeFormat == TimeFormat.TWELVE.name) {
+        val format = if (state.value.userTimeFormat == TimeFormat.TWELVE.name) {
             SimpleDateFormat("hh:mm a", Locale.getDefault())
-        }else{
+        } else {
             SimpleDateFormat("HH:mm", Locale.getDefault())
 
         }
@@ -743,18 +762,18 @@ class HomeScreenViewModel @Inject constructor(
                 if (state.value.currentSessionSavedIntakes.isNotEmpty() && allRecords != null && allRecords.size % 5 == 0 && !sharedPreferencesRepository.getUserRatedUs()) {
                     updateUiState { copy(showRateUsDialog = true) }
                 }
-                if (user != null ) {
-                    if( user.username.isNotEmpty()) {
+                if (user != null) {
+                    if (user.username.isNotEmpty()) {
                         updateUiState {
                             copy(username = user.username)
                         }
                     }
-                        if( user.waterMeasure.isNotEmpty()) {
-                            updateUiState {
-                                copy(waterMeasureName = user.waterMeasure)
-                            }
+                    if (user.waterMeasure.isNotEmpty()) {
+                        updateUiState {
+                            copy(waterMeasureName = user.waterMeasure)
                         }
-                    if(  user.timeFormat.isNotEmpty()){
+                    }
+                    if (user.timeFormat.isNotEmpty()) {
                         updateUiState {
                             copy(userTimeFormat = user.timeFormat)
                         }

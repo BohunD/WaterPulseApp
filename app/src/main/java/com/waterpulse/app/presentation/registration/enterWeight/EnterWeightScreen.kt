@@ -187,12 +187,18 @@ fun EnterWeightScreen(mainActivityViewModel: MainActivityViewModel, onCalculatin
                     event(EnterWeightContract.Event.SaveWeight)
                 },
                 onWatchAd = {
-                    mainActivityViewModel.showRewardedAd(activity) {
-                        if (it) {
-                            event(EnterWeightContract.Event.ChangeDialogVisibility(false))
-                            event(EnterWeightContract.Event.SaveWeight)
-                            onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
+                    if(state.showAd) {
+                        mainActivityViewModel.showRewardedAd(activity) {
+                            if (it) {
+                                event(EnterWeightContract.Event.ChangeDialogVisibility(false))
+                                event(EnterWeightContract.Event.SaveWeight)
+                                onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
+                            }
                         }
+                    }else{
+                        event(EnterWeightContract.Event.ChangeDialogVisibility(false))
+                        event(EnterWeightContract.Event.SaveWeight)
+                        onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
                     }
                 },
                 onGetPro = {

@@ -207,9 +207,11 @@ fun HomeScreen(
 
 
         Spacer(Modifier.height(16.dp))
-        Row(modifier = Modifier
-            .padding(horizontal = 17.dp)
-            .fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier
+                .padding(horizontal = 17.dp)
+                .fillMaxWidth(), verticalAlignment = Alignment.CenterVertically
+        ) {
             Column {
                 Text(
                     text = stringResource(R.string.welcome),
@@ -232,10 +234,12 @@ fun HomeScreen(
                 )
             }
             Spacer(Modifier.weight(1f))
-            Icon(painter = painterResource(R.drawable.ic_logo_smile),
+            Icon(
+                painter = painterResource(R.drawable.ic_logo_smile),
                 contentDescription = null,
                 tint = Color.Unspecified,
-                modifier = Modifier.height(44.dp))
+                modifier = Modifier.height(44.dp)
+            )
         }
         Spacer(Modifier.height(18.dp))
         TodayIntakeSection(
@@ -316,36 +320,37 @@ fun HomeScreen(
                     })
             }
         },
-            headerButton = {if(state.todayIntakesList.isEmpty() && !state.showNextReminder) {
-            }else{
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50.dp))
-                        .background(colorResource(R.color.HomeHydrationGoalContainer))
-                        .clickable {
-                            onHistoryReminders()
-                        }
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.all),
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            fontFamily = FontFamily(Font(R.font.nunito)),
-                            fontWeight = FontWeight(700),
-                            color = Color.White,
+            headerButton = {
+                if (state.todayIntakesList.isEmpty() && !state.showNextReminder) {
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50.dp))
+                            .background(colorResource(R.color.HomeHydrationGoalContainer))
+                            .clickable {
+                                onHistoryReminders()
+                            }
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.all),
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontFamily = FontFamily(Font(R.font.nunito)),
+                                fontWeight = FontWeight(700),
+                                color = Color.White,
+                            )
                         )
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Icon(
-                        painter = painterResource(R.drawable.ic_arrow_next_gray),
-                        modifier = Modifier.size(16.dp),
-                        contentDescription = null,
-                        tint = Color.White
-                    )
+                        Spacer(Modifier.width(4.dp))
+                        Icon(
+                            painter = painterResource(R.drawable.ic_arrow_next_gray),
+                            modifier = Modifier.size(16.dp),
+                            contentDescription = null,
+                            tint = Color.White
+                        )
+                    }
                 }
-            }
             })
 
         Spacer(modifier = Modifier.size(8.dp))
@@ -388,6 +393,7 @@ fun HomeScreen(
                     dailyGoal = state.goalIntake,
                     nextButtonEnabled = state.nextWeekBtnEnabled,
                     showDataStoredDeeply = state.showDataStoredDeeply,
+                    showAd = state.showWeekStatisticsAd,
                     onBackBtnClicked = {
                         if (state.availableWeeks.contains(headerText) && state.availableWeeks.indexOf(
                                 headerText
@@ -702,15 +708,22 @@ private fun ManageDialogs(
                 event(Event.ChangeTotalDrankBottomSheetVisibility(false))
             },
             onSeeSuccess = {
-                coroutineScope.launch {
-                    activity?.let {
-                        mainViewModel.showRewardedAd(it) { success ->
-                            if (success) {
-                                event(Event.GetTotalDrank(selectedPeriod))
-                                event(Event.ChangeTotalDrankBottomSheetVisibility(false))
+                if (state.showTotalDrankAd) {
+                    coroutineScope.launch {
+                        activity?.let {
+                            mainViewModel.showRewardedAd(it) { success ->
+                                if (success) {
+                                    event(Event.GetTotalDrank(selectedPeriod))
+                                    event(Event.ChangeTotalDrankBottomSheetVisibility(false))
+                                    event(Event.AddAvailableDrankPeriod(selectedPeriod))
+                                }
                             }
                         }
                     }
+                } else {
+                    event(Event.GetTotalDrank(selectedPeriod))
+                    event(Event.ChangeTotalDrankBottomSheetVisibility(false))
+                    event(Event.AddAvailableDrankPeriod(selectedPeriod))
                 }
             }
         )
@@ -725,7 +738,7 @@ private fun ManageDialogs(
             event(Event.ChangeAfterTwoIntakesDialogVisibility(false))
         })
     }
-    if (state.showAfterThreeIntakesDialog) {
+    if (state.showAfterThreeIntakesDialog && state.showWaterLimitDialogAd) {
         AfterThreeIntakesDialog(
             onWatchAd = {
                 coroutineScope.launch {
@@ -748,7 +761,14 @@ private fun ManageDialogs(
             UnlockTipDialog(
                 tip,
                 onWatchAd = {
-                    mainViewModel.showRewardedAd(activity as Activity) {
+                    if(state.showUnlockTipDialogAd) {
+                        mainViewModel.showRewardedAd(activity as Activity) {
+                            val unlockedTip = tip.copy(isLocked = false)
+                            event(Event.UpdateTip(unlockedTip))
+                            event(Event.LogUnlockTipAnalytics(tip.id))
+                            onTips(unlockedTip)
+                        }
+                    }else{
                         val unlockedTip = tip.copy(isLocked = false)
                         event(Event.UpdateTip(unlockedTip))
                         event(Event.LogUnlockTipAnalytics(tip.id))

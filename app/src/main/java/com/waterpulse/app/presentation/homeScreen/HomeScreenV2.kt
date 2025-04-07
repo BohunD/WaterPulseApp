@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -53,9 +54,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -153,18 +156,6 @@ fun HomeScreen(
             }
         }
     }
-    val gradientBgColors =
-        listOf(
-            colorResource(R.color.HomeGradient1),
-            colorResource(R.color.HomeGradient2),
-            colorResource(R.color.ThemeRelatedBG),
-            colorResource(R.color.ThemeRelatedBG),
-            colorResource(R.color.ThemeRelatedBG),
-            colorResource(R.color.ThemeRelatedBG),
-            colorResource(R.color.ThemeRelatedBG),
-            colorResource(R.color.ThemeRelatedBG),
-            colorResource(R.color.ThemeRelatedBG),
-        )
 
     LaunchedEffect(Unit) {
         keyboardController?.hide()
@@ -198,304 +189,349 @@ fun HomeScreen(
         ).systemWindowInsetTop.toDp()
     }
     var selectedPeriod by remember { mutableStateOf("") }
-    Column(
+    val configuration = LocalConfiguration.current
+    val density = LocalDensity.current
+    val screenWidthPx =  with(density) { configuration.screenWidthDp.dp.toPx().toInt() }
+    Box(
         modifier = Modifier
-            .verticalScroll(rememberScrollState())
             .fillMaxSize()
-            .gradientBackground(gradientBgColors, angle = 270f),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .background(colorResource(R.color.ThemeRelatedBg2))
+            .gradientBackground(colors = listOf(
+                Color(0xFF5FEEF2).copy(alpha = 0.7f),
+                Color(0xFF5FEEF2).copy(alpha = 0.7f),
+                colorResource(R.color.transparent),
+                colorResource(R.color.transparent),
+                colorResource(R.color.transparent),
+                colorResource(R.color.transparent),
+                colorResource(R.color.transparent),
+                ),
+                angle = 270f)
+            .verticalScroll(rememberScrollState())
     ) {
-
-        Spacer(Modifier.height(statusBarHeight))
-
-
-        Spacer(Modifier.height(16.dp))
-        Row(
+        Box(
             modifier = Modifier
-                .padding(horizontal = 17.dp)
-                .fillMaxWidth(), verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(
-                    text = stringResource(R.string.welcome),
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito_light)),
-                        fontWeight = FontWeight(400),
-                        color = colorResource(R.color.white),
-                    )
+                .height(400.dp)
+                .fillMaxWidth()
+                .align(Alignment.TopEnd)
+                .offset(x = 150.dp, y = (-20).dp)
+                .background(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFF058CFA).copy(alpha = 0.5f),
+                            Color(0xFF058CFA).copy(alpha = 0.5f),
+                            Color(0xFF058CFA).copy(alpha = 0.3f),
+                            Color.Transparent
+                        ),
+                        radius = 500f
+                    ),
+                    shape = CircleShape
                 )
-                Text(
-                    text = state.username,
-                    style = TextStyle(
-                        fontSize = 32.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(800),
-                        color = Color.White,
-                        textAlign = TextAlign.Center,
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Color.Transparent
+                ),
+
+
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+
+            Spacer(Modifier.height(statusBarHeight))
+
+
+            Spacer(Modifier.height(16.dp))
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 17.dp)
+                    .fillMaxWidth(), verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = stringResource(R.string.welcome),
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito_light)),
+                            fontWeight = FontWeight(400),
+                            color = colorResource(R.color.ThemeRelatedContent),
+                        )
                     )
+                    Text(
+                        text = state.username,
+                        style = TextStyle(
+                            fontSize = 32.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(800),
+                            color = colorResource(R.color.ThemeRelatedContent),
+                            textAlign = TextAlign.Center,
+                        )
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                Icon(
+                    painter = painterResource(R.drawable.ic_logo_smile),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.height(44.dp)
                 )
             }
-            Spacer(Modifier.weight(1f))
-            Icon(
-                painter = painterResource(R.drawable.ic_logo_smile),
-                contentDescription = null,
-                tint = Color.Unspecified,
-                modifier = Modifier.height(44.dp)
+            Spacer(Modifier.height(18.dp))
+            TodayIntakeSection(
+                state.currentIntake,
+                state.goalIntake,
+                state.animationPercentage,
+                state.waterMeasureName
+            ) {
+                onSetupDailyGoal()
+            }
+            Spacer(modifier = Modifier.height(27.dp))
+
+            Text(
+                text = stringResource(R.string.add_water_intake),
+                style = TextStyle(
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(500),
+                    color = colorResource(R.color.StaticSecondary)
+                ),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
             )
-        }
-        Spacer(Modifier.height(18.dp))
-        TodayIntakeSection(
-            state.currentIntake,
-            state.goalIntake,
-            state.animationPercentage,
-            state.waterMeasureName
-        ) {
-            onSetupDailyGoal()
-        }
-        Spacer(modifier = Modifier.height(27.dp))
+            Spacer(modifier = Modifier.height(20.dp))
+            IntakeCarousel(state.waterMeasureName, state.defaultIntakeVolume) {
+                event(Event.LockDefaultWaterIntake(it))
+            }
+            Spacer(modifier = Modifier.size(20.dp))
 
-        Text(
-            text = stringResource(R.string.add_water_intake),
-            style = TextStyle(
-                fontSize = 14.sp,
-                fontFamily = FontFamily(Font(R.font.nunito)),
-                fontWeight = FontWeight(500),
-                color = colorResource(R.color.StaticSecondary)
-            ),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(20.dp))
-        IntakeCarousel(state.waterMeasureName, state.defaultIntakeVolume) {
-            event(Event.LockDefaultWaterIntake(it))
-        }
-        Spacer(modifier = Modifier.size(20.dp))
-
-        ButtonsRow(
-            showBackBtn = !state.backButtonLocked,
-            isDefaultVolumeSelected = true,
-            challengeIsActive = state.challengeIsActive,
-            challengeDuration = state.daysOfChallenge,
-            challengeTarget = state.challengeTargetDays,
-            onBackBtnClicked = { event(Event.ClickBack) },
-            onPlusBtnClicked = { event(Event.AddWaterIntake) },
-            onChallengeButtonClicked = {
-                if (state.challengeIsActive)
-                    onHydrationTrack()
-                else
-                    event(Event.ChangeChallengeDialogVisibility(true))
+            ButtonsRow(
+                showBackBtn = !state.backButtonLocked,
+                isDefaultVolumeSelected = true,
+                challengeIsActive = state.challengeIsActive,
+                challengeDuration = state.daysOfChallenge,
+                challengeTarget = state.challengeTargetDays,
+                onBackBtnClicked = { event(Event.ClickBack) },
+                onPlusBtnClicked = { event(Event.AddWaterIntake) },
+                onChallengeButtonClicked = {
+                    if (state.challengeIsActive)
+                        onHydrationTrack()
+                    else
+                        event(Event.ChangeChallengeDialogVisibility(true))
+                }
+            )
+            if (state.showNotLoggedInNotification) {
+                NotLoggedInNotification(onClose = {
+                    event(Event.HideNotLoggedInNotification)
+                }, onLogin = {
+                    event(Event.ChangeLoginDialogVisibility(true))
+                })
             }
-        )
-        if (state.showNotLoggedInNotification) {
-            NotLoggedInNotification(onClose = {
-                event(Event.HideNotLoggedInNotification)
-            }, onLogin = {
-                event(Event.ChangeLoginDialogVisibility(true))
-            })
-        }
-        TipsCollectionsSection(itemsList = state.tipsList, onUpdateTips = {
-            event(Event.UpdateTipsInfo)
-        }) {
-            if (it.isLocked) {
-                event(Event.SelectTip(it))
-                event(Event.ChangeUnlockTipDialogVisibility(true))
-            } else {
-                onTips(it)
-                event(Event.LogViewTipAnalytics(it.id))
-            }
-        }
-        Spacer(Modifier.height(20.dp))
-        StatisticsFrameRounded(headerText = stringResource(R.string.history_reminders), content = {
-            if (state.todayIntakesList.isEmpty() && !state.showNextReminder) {
-                FrameContentWithoutData(
-                    R.drawable.no_history_of_water_intake,
-                    stringResource(R.string.you_have_no_history_of_water_intake_today)
-                )
-            } else {
-                HistorySectionWithContent(state,
-                    onDotsClicked = {
-                        event(Event.ShowRecordOptions(it))
-                    },
-                    onReminderDotsClicked = { event(Event.ShowRemoveReminderBottomSheet(true)) },
-                    onTurnOnNotificationsClicked = {
-                        onReminderScreen(true)
-                    })
-            }
-        },
-            headerButton = {
-                if (state.todayIntakesList.isEmpty() && !state.showNextReminder) {
+            TipsCollectionsSection(itemsList = state.tipsList, onUpdateTips = {
+                event(Event.UpdateTipsInfo)
+            }) {
+                if (it.isLocked) {
+                    event(Event.SelectTip(it))
+                    event(Event.ChangeUnlockTipDialogVisibility(true))
                 } else {
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50.dp))
-                            .background(colorResource(R.color.HomeHydrationGoalContainer))
-                            .clickable {
-                                onHistoryReminders()
-                            }
-                            .padding(horizontal = 16.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.all),
-                            style = TextStyle(
-                                fontSize = 14.sp,
-                                fontFamily = FontFamily(Font(R.font.nunito)),
-                                fontWeight = FontWeight(700),
-                                color = Color.White,
-                            )
+                    onTips(it)
+                    event(Event.LogViewTipAnalytics(it.id))
+                }
+            }
+            Spacer(Modifier.height(20.dp))
+            StatisticsFrameRounded(headerText = stringResource(R.string.history_reminders),
+                content = {
+                    if (state.todayIntakesList.isEmpty() && !state.showNextReminder) {
+                        FrameContentWithoutData(
+                            R.drawable.no_history_of_water_intake,
+                            stringResource(R.string.you_have_no_history_of_water_intake_today)
                         )
-                        Spacer(Modifier.width(4.dp))
-                        Icon(
-                            painter = painterResource(R.drawable.ic_arrow_next_gray),
-                            modifier = Modifier.size(16.dp),
-                            contentDescription = null,
-                            tint = Color.White
-                        )
+                    } else {
+                        HistorySectionWithContent(state,
+                            onDotsClicked = {
+                                event(Event.ShowRecordOptions(it))
+                            },
+                            onReminderDotsClicked = { event(Event.ShowRemoveReminderBottomSheet(true)) },
+                            onTurnOnNotificationsClicked = {
+                                onReminderScreen(true)
+                            })
                     }
+                },
+                headerButton = {
+                    if (state.todayIntakesList.isEmpty() && !state.showNextReminder) {
+                    } else {
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50.dp))
+                                .background(colorResource(R.color.HomeHydrationGoalContainer))
+                                .clickable {
+                                    onHistoryReminders()
+                                }
+                                .padding(horizontal = 16.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.all),
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontFamily = FontFamily(Font(R.font.nunito)),
+                                    fontWeight = FontWeight(700),
+                                    color = Color.White,
+                                )
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Icon(
+                                painter = painterResource(R.drawable.ic_arrow_next_gray),
+                                modifier = Modifier.size(16.dp),
+                                contentDescription = null,
+                                tint = Color.White
+                            )
+                        }
+                    }
+                })
+
+            Spacer(modifier = Modifier.size(8.dp))
+
+            if (!state.dbHasRecords) {
+                StatisticsFrameRounded(headerText = stringResource(R.string.statistics), content = {
+                    FrameContentWithoutData(
+                        R.drawable.no_statistics_of_water_intake,
+                        stringResource(R.string.you_have_no_statistics_of_water_intake_yet)
+                    )
+                })
+            } else {
+                val headerText = if (!state.nextWeekBtnEnabled) {
+                    stringResource(R.string.this_week)
+                } else extractDayAndMonth(state.startAndEndOfWeek?.first) +
+                        "-" + extractDayAndMonth(state.startAndEndOfWeek?.second)
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    StatisticsChart(
+                        mainViewModel = mainViewModel,
+                        waterMeasureName = state.waterMeasureName,
+                        isRewardedAdLoaded = isRewardedAdLoaded,
+                        isProUser = state.isProUser,
+                        headerText = headerText,
+                        averageVolume = if (state.waterMeasureName == WaterMeasure.LITERS.name) formatToShortNumber(
+                            state.averageWeekVolume,
+                            2
+                        ) else formatToShortNumber(
+                            UnitConverter.litersToOunces(state.averageWeekVolume.toFloat()).toInt(),
+                            2
+                        ),
+                        statistics = state.weekStatisticsList.map {
+                            Pair(
+                                it.first,
+                                if (state.waterMeasureName == WaterMeasure.LITERS.name) {
+                                    formatToShortNumber(it.second, 1)
+                                } else {
+                                    it.second.toFloat()
+                                }
+                            )
+                        },
+                        dailyGoal = state.goalIntake,
+                        nextButtonEnabled = state.nextWeekBtnEnabled,
+                        showDataStoredDeeply = state.showDataStoredDeeply,
+                        showAd = state.showWeekStatisticsAd,
+                        onBackBtnClicked = {
+                            if (state.availableWeeks.contains(headerText) && state.availableWeeks.indexOf(
+                                    headerText
+                                ) != state.availableWeeks.size - 1
+                            ) {
+                                event(Event.ShowPreviousWeekStatistics)
+                                event(Event.ChangeDataStoredDeeplyVisibility(false))
+                            } else {
+                                event(Event.ChangeDataStoredDeeplyVisibility(!state.showDataStoredDeeply))
+                            }
+                            event(Event.ChangeGetMoreInsightsVisibility(false))
+                        },
+
+                        onNextBtnClicked = {
+                            if (!state.showDataStoredDeeply)
+                                event(Event.ShowNextWeekStatistics)
+                            event(Event.ChangeDataStoredDeeplyVisibility(false))
+                        },
+                        onContinueFromDataStoredDeeply = {
+                            event(Event.ShowPreviousWeekStatistics)
+                            event(Event.ChangeDataStoredDeeplyVisibility(false))
+                        },
+                        addAvailableWeek = { event(Event.AddAvailableWeek(it)) }
+                    )
+                    if (state.showGetMoreInsights)
+                        GetMoreInsightsTooltip() {
+                            event(Event.ChangeGetMoreInsightsVisibility(false))
+                        }
+                }
+            }
+            var heightTotalDrank by remember { mutableStateOf<Int?>(null) }
+            var widthTotalDrank by remember { mutableStateOf<Int?>(null) }
+
+            StatisticsFrameRounded(headerText = stringResource(R.string.total_drank), content = {
+                if (state.dbHasRecords) {
+                    TotalDrankSection(
+                        state.totalDrank,
+                        state.selectedPeriod,
+                        state.waterMeasureName,
+                        onSelectPeriod = {
+                            if (!state.availableDrankPeriods.contains(it) && state.isProUser == false) {
+                                if (it == context.getString(R.string.yearly) || it == context.getString(
+                                        R.string.all
+                                    )
+                                ) {
+                                    event(Event.ChangeTotalDrankBottomSheetVisibility(true))
+                                    selectedPeriod = it
+                                }
+                            } else {
+                                event(Event.GetTotalDrank(it))
+                            }
+                        },
+                        onShareWithFriends = {
+                            val shareView = ShareView(context, null, 0)
+                            shareView.setContent {
+                                TotalDrankView(
+                                    state.totalDrank,
+                                    state.selectedPeriod,
+                                    state.totalDrankPeriodInterval,
+                                    state.waterMeasureName
+                                ) { width, height ->
+                                    heightTotalDrank = height
+                                    widthTotalDrank = width
+                                }
+                            }
+
+                            val rootView =
+                                (context as? Activity)?.findViewById<ViewGroup>(android.R.id.content)
+                            rootView?.addView(shareView)
+
+                            shareView.post {
+                                if (heightTotalDrank != null && widthTotalDrank != null) {
+                                    shareView.setDimensions(heightTotalDrank!!, widthTotalDrank!!)
+
+                                    shareView.post {
+                                        shareView.run { captureAndShare(context.getString(R.string.sharing_text)) }
+                                        rootView?.removeView(shareView)
+                                    }
+                                }
+                            }
+                            event(Event.LogShareAnalytics(SharePlace.TOTAL_DRANK))
+                        }
+                    )
+                } else {
+                    FrameContentWithoutData(
+                        R.drawable.no_statistics_of_total_drank,
+                        stringResource(R.string.you_have_no_statistics_of_water_intake_yet)
+                    )
                 }
             })
 
-        Spacer(modifier = Modifier.size(8.dp))
-
-        if (!state.dbHasRecords) {
-            StatisticsFrameRounded(headerText = stringResource(R.string.statistics), content = {
-                FrameContentWithoutData(
-                    R.drawable.no_statistics_of_water_intake,
-                    stringResource(R.string.you_have_no_statistics_of_water_intake_yet)
-                )
-            })
-        } else {
-            val headerText = if (!state.nextWeekBtnEnabled) {
-                stringResource(R.string.this_week)
-            } else extractDayAndMonth(state.startAndEndOfWeek?.first) +
-                    "-" + extractDayAndMonth(state.startAndEndOfWeek?.second)
-            Box(modifier = Modifier.fillMaxWidth()) {
-                StatisticsChart(
-                    mainViewModel = mainViewModel,
-                    waterMeasureName = state.waterMeasureName,
-                    isRewardedAdLoaded = isRewardedAdLoaded,
-                    isProUser = state.isProUser,
-                    headerText = headerText,
-                    averageVolume = if (state.waterMeasureName == WaterMeasure.LITERS.name) formatToShortNumber(
-                        state.averageWeekVolume,
-                        2
-                    ) else formatToShortNumber(
-                        UnitConverter.litersToOunces(state.averageWeekVolume.toFloat()).toInt(), 2
-                    ),
-                    statistics = state.weekStatisticsList.map {
-                        Pair(
-                            it.first,
-                            if (state.waterMeasureName == WaterMeasure.LITERS.name) {
-                                formatToShortNumber(it.second, 1)
-                            } else {
-                                it.second.toFloat()
-                            }
-                        )
-                    },
-                    dailyGoal = state.goalIntake,
-                    nextButtonEnabled = state.nextWeekBtnEnabled,
-                    showDataStoredDeeply = state.showDataStoredDeeply,
-                    showAd = state.showWeekStatisticsAd,
-                    onBackBtnClicked = {
-                        if (state.availableWeeks.contains(headerText) && state.availableWeeks.indexOf(
-                                headerText
-                            ) != state.availableWeeks.size - 1
-                        ) {
-                            event(Event.ShowPreviousWeekStatistics)
-                            event(Event.ChangeDataStoredDeeplyVisibility(false))
-                        } else {
-                            event(Event.ChangeDataStoredDeeplyVisibility(!state.showDataStoredDeeply))
-                        }
-                        event(Event.ChangeGetMoreInsightsVisibility(false))
-                    },
-
-                    onNextBtnClicked = {
-                        if (!state.showDataStoredDeeply)
-                            event(Event.ShowNextWeekStatistics)
-                        event(Event.ChangeDataStoredDeeplyVisibility(false))
-                    },
-                    onContinueFromDataStoredDeeply = {
-                        event(Event.ShowPreviousWeekStatistics)
-                        event(Event.ChangeDataStoredDeeplyVisibility(false))
-                    },
-                    addAvailableWeek = { event(Event.AddAvailableWeek(it)) }
-                )
-                if (state.showGetMoreInsights)
-                    GetMoreInsightsTooltip() {
-                        event(Event.ChangeGetMoreInsightsVisibility(false))
-                    }
+            val bottomBarHeight = with(LocalDensity.current) {
+                WindowInsetsCompat.toWindowInsetsCompat(
+                    androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+                ).systemWindowInsetBottom.toDp()
             }
+
+            Spacer(modifier = Modifier.height(bottomBarHeight + 151.dp))
+
         }
-        var heightTotalDrank by remember { mutableStateOf<Int?>(null) }
-        var widthTotalDrank by remember { mutableStateOf<Int?>(null) }
-
-        StatisticsFrameRounded(headerText = stringResource(R.string.total_drank), content = {
-            if (state.dbHasRecords) {
-                TotalDrankSection(
-                    state.totalDrank,
-                    state.selectedPeriod,
-                    state.waterMeasureName,
-                    onSelectPeriod = {
-                        if (!state.availableDrankPeriods.contains(it) && state.isProUser == false) {
-                            if (it == context.getString(R.string.yearly) || it == context.getString(
-                                    R.string.all
-                                )
-                            ) {
-                                event(Event.ChangeTotalDrankBottomSheetVisibility(true))
-                                selectedPeriod = it
-                            }
-                        } else {
-                            event(Event.GetTotalDrank(it))
-                        }
-                    },
-                    onShareWithFriends = {
-                        val shareView = ShareView(context, null, 0)
-                        shareView.setContent {
-                            TotalDrankView(
-                                state.totalDrank,
-                                state.selectedPeriod,
-                                state.totalDrankPeriodInterval,
-                                state.waterMeasureName
-                            ) { width, height ->
-                                heightTotalDrank = height
-                                widthTotalDrank = width
-                            }
-                        }
-
-                        val rootView =
-                            (context as? Activity)?.findViewById<ViewGroup>(android.R.id.content)
-                        rootView?.addView(shareView)
-
-                        shareView.post {
-                            if (heightTotalDrank != null && widthTotalDrank != null) {
-                                shareView.setDimensions(heightTotalDrank!!, widthTotalDrank!!)
-
-                                shareView.post {
-                                    shareView.run { captureAndShare(context.getString(R.string.sharing_text)) }
-                                    rootView?.removeView(shareView)
-                                }
-                            }
-                        }
-                        event(Event.LogShareAnalytics(SharePlace.TOTAL_DRANK))
-                    }
-                )
-            } else {
-                FrameContentWithoutData(
-                    R.drawable.no_statistics_of_total_drank,
-                    stringResource(R.string.you_have_no_statistics_of_water_intake_yet)
-                )
-            }
-        })
-
-        val bottomBarHeight = with(LocalDensity.current) {
-            WindowInsetsCompat.toWindowInsetsCompat(
-                androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
-            ).systemWindowInsetBottom.toDp()
-        }
-
-        Spacer(modifier = Modifier.height(bottomBarHeight + 151.dp))
-
     }
     /*BottomSheetScaffold(
         scaffoldState = scaffoldState,

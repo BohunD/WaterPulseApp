@@ -72,7 +72,7 @@ internal fun RateUsDialog(
                     .padding(bottom = 40.dp)
                     .fillMaxWidth(0.9f)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(colorResource(R.color.BlueBorderDialogs))
+                    .background(colorResource(R.color.BlueBorderDialogs).copy(alpha = 0.2f))
                     .padding(3.dp)
                     .clip(RoundedCornerShape(21.dp))
             ) {
@@ -94,7 +94,7 @@ private fun DialogContent(
     val hapticHelper = rememberHapticFeedbackHelper()
     Column(
         modifier = Modifier
-            .lightGradientBackground(whiteParts = 6)
+            .background(colorResource(R.color.ThemeRelatedMain))
             .fillMaxWidth()
             .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally

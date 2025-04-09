@@ -13,6 +13,9 @@ interface RecordDao {
     suspend fun insert(entity: RecordEntity)
 
     @Query("SELECT * FROM record")
+    fun observeAllRecords(): kotlinx.coroutines.flow.Flow<List<RecordEntity>>
+
+    @Query("SELECT * FROM record")
     suspend fun getAllRecords(): List<RecordEntity>?
 
     @Query("SELECT * FROM record WHERE id = (SELECT MAX(id) FROM record LIMIT 1)")

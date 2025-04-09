@@ -65,7 +65,10 @@ dependencies {
     implementation(libs.androidx.datastore.core.android)
     implementation(libs.androidx.runtime.livedata)
     implementation(libs.firebase.config.ktx)
+    implementation(libs.androidx.glance.appwidget)
     ksp (libs.dagger.hilt.compiler)
+
+    implementation(libs.androidx.glance)
 
     //firebase
     implementation(platform(libs.firebase.bom.v3370))

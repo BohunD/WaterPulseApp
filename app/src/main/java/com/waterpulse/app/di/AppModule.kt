@@ -44,19 +44,16 @@ object AppModule {
             AppDatabase::class.java,
             "water_pulse_database"
         )
-            //.addMigrations(AppDatabase.MIGRATION_3_4)
-            /*.addMigrations(AppDatabase.MIGRATION_4_5)
-            .addMigrations(AppDatabase.MIGRATION_5_6)*/
-            //.addMigrations(AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_6_7)
             .fallbackToDestructiveMigration()
             .build()
     }
 
     @Provides
-    @Singleton
     fun provideDatabaseRepository(
         database: AppDatabase,
-    ): DatabaseRepository = DatabaseRepositoryImpl(database)
+        @ApplicationContext context: Context
+    ): DatabaseRepository = DatabaseRepositoryImpl(database, context)
+
 
     @Provides
     @Singleton
@@ -144,4 +141,16 @@ object AppModule {
         return RemoteConfigManager( sharedPreferences)
     }
 
+    /*@Provides
+    fun provideWidgetRepository(database: AppDatabase): WidgetRepository {
+        return WidgetRepository(database.recordDao())
+    }
+    @Provides
+    @Singleton
+    fun provideWidgetUpdater(
+        @ApplicationContext context: Context,
+        widgetRepository: WidgetRepository
+    ): WidgetUpdater {
+        return WidgetUpdater(context, widgetRepository)
+    }*/
 }

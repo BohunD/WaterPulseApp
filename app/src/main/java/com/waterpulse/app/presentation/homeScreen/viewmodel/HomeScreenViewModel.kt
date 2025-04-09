@@ -1,9 +1,12 @@
 package com.waterpulse.app.presentation.homeScreen.viewmodel
 
 import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.firebase.auth.AuthCredential
 import com.waterpulse.app.data.analytics.AnalyticsManager
 import com.waterpulse.app.data.analytics.RemoteConfigManager
@@ -23,9 +26,11 @@ import com.waterpulse.app.domain.repository.RemoteConfigRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import com.waterpulse.app.presentation.common.formatNumberWithSpaces
 import com.waterpulse.app.presentation.util.convertJsonToTipInfoList
+import com.waterpulse.app.presentation.widget.AppWidget
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
@@ -73,6 +78,7 @@ class HomeScreenViewModel @Inject constructor(
     private val remoteConfigRepository: RemoteConfigRepository,
     private val analyticsManager: AnalyticsManager,
     private val remoteConfigManager: RemoteConfigManager,
+    @ApplicationContext private val context: Context
 ) : ViewModel(),
     UnidirectionalViewModel<HomeScreenContract.State, HomeScreenContract.Event, HomeScreenContract.Effect> by mvi(
         HomeScreenContract.State(),
@@ -1180,6 +1186,8 @@ class HomeScreenViewModel @Inject constructor(
                     databaseRepository.addRecord(
                         record
                     )
+                    val intent = Intent(AppWidget.UPDATE_ACTION)
+                    LocalBroadcastManager.getInstance(context).sendBroadcast(intent)
                     state.value.currentSessionSavedIntakes.add(intake)
                     getInfoFromDB()
                     if (firebaseDatabaseRepository.isUserLoggedIn()) {

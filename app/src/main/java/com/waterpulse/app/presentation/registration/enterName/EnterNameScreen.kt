@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -25,11 +26,13 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -49,6 +52,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.registration.enterName.viewmodel.EnterNameContract
@@ -93,11 +101,24 @@ fun EnterNameScreen(onNext: () -> Unit) {
                     painter = painterResource(R.drawable.ic_calculator),
                     tint = Color.White
                 )
-                Icon(
-                    modifier = Modifier.size(56.dp),
-                    contentDescription = null,
-                    painter = painterResource(R.drawable.ic_logo_smile),
-                    tint = Color.Unspecified
+                val preloaderLottieComposition by rememberLottieComposition(
+                    LottieCompositionSpec.RawRes(
+                        R.raw.smiling
+                    )
+                )
+
+
+                val preloaderProgress by animateLottieCompositionAsState(
+                    preloaderLottieComposition,
+                    iterations = LottieConstants.IterateForever,
+                    isPlaying = true
+                )
+                LottieAnimation(
+                    composition = preloaderLottieComposition,
+                    progress = preloaderProgress,
+                    modifier = Modifier
+                        .scale(1.6f)
+                        .size(56.dp)
                 )
                 Icon(
                     modifier = Modifier

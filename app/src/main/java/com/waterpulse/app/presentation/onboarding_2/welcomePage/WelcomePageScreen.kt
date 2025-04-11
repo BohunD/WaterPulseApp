@@ -5,7 +5,6 @@ import android.net.Uri
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,17 +21,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -45,6 +45,11 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.util.gradientBackground
 import kotlinx.coroutines.delay
@@ -94,8 +99,29 @@ fun WelcomePageScreen(
                 angle = 270f
             )
     ) {
+        val screenHeight = with(LocalDensity.current){
+            LocalConfiguration.current.screenHeightDp.toDp().toPx()
+        }
         Spacer(Modifier.weight(statusBarHeight.value.toFloat()))
-        Box(
+        val preloaderLottieComposition by rememberLottieComposition(
+            LottieCompositionSpec.RawRes(
+                R.raw.smiling
+            )
+        )
+
+
+        val preloaderProgress by animateLottieCompositionAsState(
+            preloaderLottieComposition,
+            iterations = LottieConstants.IterateForever,
+            isPlaying = true
+        )
+        LottieAnimation(
+            composition = preloaderLottieComposition,
+            progress = preloaderProgress,
+            modifier = Modifier.fillMaxWidth().height((screenHeight*0.7).dp).scale(1.2f),
+            contentScale = ContentScale.FillWidth
+        )
+        /*Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .graphicsLayer {
@@ -104,12 +130,25 @@ fun WelcomePageScreen(
                     scaleY = imageScale.value
                 }
         ) {
-            Image(
-                painter = painterResource(R.drawable.welcome_abroad),
-                contentDescription = null,
-                modifier = Modifier.fillMaxWidth(),
+            val preloaderLottieComposition by rememberLottieComposition(
+                LottieCompositionSpec.RawRes(
+                    R.raw.smiling
+                )
+            )
+
+
+            val preloaderProgress by animateLottieCompositionAsState(
+                preloaderLottieComposition,
+                iterations = LottieConstants.IterateForever,
+                isPlaying = true
+            )
+            LottieAnimation(
+                composition = preloaderLottieComposition,
+                progress = preloaderProgress,
+                modifier = Modifier.fillMaxWidth().height((screenHeight*0.7).dp).scale(1.2f),
                 contentScale = ContentScale.FillWidth
             )
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -120,7 +159,7 @@ fun WelcomePageScreen(
                         angle = 270f
                     )
             )
-        }
+        }*/
         Column(
             modifier = Modifier
                 .fillMaxSize()

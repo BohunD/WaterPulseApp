@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -20,9 +21,11 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.colorResource
@@ -35,6 +38,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.CloseButtonRounded
 
@@ -65,14 +73,25 @@ fun LoginBottomSheet(
         ) {
             Spacer(modifier = Modifier.height(25.dp))
             Box(Modifier.fillMaxWidth()) {
-                Image(
-                    painter = painterResource(R.drawable.ic_logo_smile), contentDescription = null,
-                    contentScale = ContentScale.FillBounds,
+                val preloaderLottieComposition by rememberLottieComposition(
+                    LottieCompositionSpec.RawRes(
+                        R.raw.side_looking
+                    )
+                )
+                val preloaderProgress by animateLottieCompositionAsState(
+                    preloaderLottieComposition,
+                    iterations = LottieConstants.IterateForever,
+                    isPlaying = true
+                )
+                LottieAnimation(
+                    composition = preloaderLottieComposition,
+                    progress = preloaderProgress,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
-                        .height(69.dp)
-                        .width(58.dp)
+                        .scale(1.8f)
+                        .size(69.dp)
                 )
+
                 CloseButtonRounded(
                     modifier = Modifier.align(Alignment.TopEnd),
                     paddingValues = PaddingValues(end = 8.dp)

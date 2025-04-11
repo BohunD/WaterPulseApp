@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -60,6 +61,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.waterpulse.app.R
@@ -547,14 +549,26 @@ private fun FirstOnboardingPage(
                         .aspectRatio(1f)
                         .fillMaxWidth()
                 )
-                Image(
-                    painter = painterResource(R.drawable.ic_logo_smile),
-                    contentDescription = null,
-                    contentScale = ContentScale.FillWidth,
-                    modifier = Modifier
-                        .padding(bottom = 12.dp)
-                        .width(81.dp)
+                val preloaderSmileComposition by rememberLottieComposition(
+                    LottieCompositionSpec.RawRes(
+                        R.raw.side_looking
+                    )
                 )
+                val preloaderSmileProgress by animateLottieCompositionAsState(
+                    preloaderLottieComposition,
+                    iterations = LottieConstants.IterateForever,
+                    isPlaying = true
+                )
+                LottieAnimation(
+                    composition = preloaderSmileComposition,
+                    progress = preloaderSmileProgress,
+                    modifier = Modifier
+                        .scale(1.8f)
+                        .width(79.85052.dp)
+                        .height(96.45682.dp)
+                )
+
+
             }
         }
         Text(

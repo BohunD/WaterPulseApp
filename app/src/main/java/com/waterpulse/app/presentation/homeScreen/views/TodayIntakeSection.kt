@@ -1,5 +1,16 @@
 package com.waterpulse.app.presentation.homeScreen.views
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,6 +31,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +55,7 @@ import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.common.WavesBoxHomeScreen
 import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.presentation.util.gradientBackground
+import kotlinx.coroutines.delay
 
 @Composable
 internal fun TodayIntakeSection(
@@ -47,6 +64,11 @@ internal fun TodayIntakeSection(
 ) {
     val gradientColors =
         listOf(Color(0xFF78CAF6), Color(0xFF50BAF3), Color(0xFF2AAAF0), Color(0xFF4DB9F3))
+    var mlLeftStr = ""
+    if(dailyGoal.isNotEmpty() && currentIntake.isNotEmpty()) {
+        val mlLeft = dailyGoal.toInt().minus(currentIntake.toInt())
+        mlLeftStr = if (mlLeft > 0) mlLeft.toString() else "0"
+    }
     Row(
         modifier = Modifier
             .height(298.dp)
@@ -59,71 +81,71 @@ internal fun TodayIntakeSection(
                 .fillMaxHeight()
         ) {
 
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(color = colorResource(R.color.ThemeRelatedMain))
-                        .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(color = colorResource(R.color.ThemeRelatedMain))
+                    .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = stringResource(R.string.hydration_goal),
-                            style = TextStyle(
-                                fontSize = 14.sp,
-                                fontFamily = FontFamily(Font(R.font.nunito)),
-                                fontWeight = FontWeight(500),
-                                color = colorResource(R.color.ThemeRelatedContent),
-                            )
+                    Text(
+                        text = stringResource(R.string.hydration_goal),
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(500),
+                            color = colorResource(R.color.ThemeRelatedContent),
                         )
+                    )
+                    Text(
+                        text = stringResource(R.string.edit),
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(600),
+                            color = colorResource(R.color.ThemeRelatedMain),
+                        ),
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(color = colorResource(R.color.ThemeRelatedContent))
+                            .clickable { onEdit() }
+                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                Row(verticalAlignment = Alignment.Bottom) {
+                    if (dailyGoal.isNotEmpty()) {
                         Text(
-                            text = stringResource(R.string.edit),
+                            text = if (waterMeasureName == WaterMeasure.OUNCES.name) UnitConverter.millilitersToOunces(
+                                dailyGoal.toInt()
+                            ).toString() else dailyGoal,
                             style = TextStyle(
-                                fontSize = 14.sp,
-                                fontFamily = FontFamily(Font(R.font.nunito)),
-                                fontWeight = FontWeight(600),
-                                color = colorResource(R.color.ThemeRelatedMain),
-                            ),
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(color = colorResource(R.color.ThemeRelatedContent))
-                                .clickable { onEdit() }
-                                .padding(horizontal = 16.dp, vertical = 6.dp)
-                        )
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        if (dailyGoal.isNotEmpty()) {
-                            Text(
-                                text = if (waterMeasureName == WaterMeasure.OUNCES.name) UnitConverter.millilitersToOunces(
-                                    dailyGoal.toInt()
-                                ).toString() else dailyGoal,
-                                style = TextStyle(
-                                    fontSize = 48.sp,
-                                    fontFamily = FontFamily(Font(R.font.nunito)),
-                                    fontWeight = FontWeight(600),
-                                    color = colorResource(R.color.ThemeRelatedContent),
-                                )
-                            )
-                        }
-                        Spacer(Modifier.width(3.dp))
-                        Text(
-                            text = stringResource(if (waterMeasureName == WaterMeasure.OUNCES.name) R.string.oz else R.string.ml),
-                            style = TextStyle(
-                                fontSize = 14.sp,
+                                fontSize = 48.sp,
                                 fontFamily = FontFamily(Font(R.font.nunito)),
                                 fontWeight = FontWeight(600),
                                 color = colorResource(R.color.ThemeRelatedContent),
-                                textAlign = TextAlign.Center,
-                            ),
-                            modifier = Modifier.padding(bottom = 12.dp)
+                            )
                         )
                     }
+                    Spacer(Modifier.width(3.dp))
+                    Text(
+                        text = stringResource(if (waterMeasureName == WaterMeasure.OUNCES.name) R.string.oz else R.string.ml),
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(600),
+                            color = colorResource(R.color.ThemeRelatedContent),
+                            textAlign = TextAlign.Center,
+                        ),
+                        modifier = Modifier.padding(bottom = 12.dp)
+                    )
+                }
             }
             Spacer(Modifier.height(8.dp))
             Box(
@@ -144,9 +166,9 @@ internal fun TodayIntakeSection(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
+                        .clip(RoundedCornerShape(22.dp))
                         .background(color = colorResource(R.color.HomeHydrationGoalContainer))
-                        .padding(20.dp)
+                        .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 16.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.water_intake_today),
@@ -160,31 +182,42 @@ internal fun TodayIntakeSection(
                     Spacer(Modifier.weight(1f))
                     val goalAchieved = percentage >= 1f
                     Row(verticalAlignment = Alignment.Bottom) {
-                        if (goalAchieved) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_checkmark),
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .align(Alignment.CenterVertically),
-                                tint = colorResource(R.color.white)
-                            )
-                            Spacer(Modifier.width(6.dp))
+                        AnimatedVisibility(
+                            modifier = Modifier.align(Alignment.CenterVertically),
+                            visible = goalAchieved,
+                            enter = fadeIn(animationSpec = tween(300)) + slideInHorizontally(
+                                animationSpec = tween(300)
+                            ) { -it },
+                            exit = fadeOut(animationSpec = tween(300)) + slideOutHorizontally(
+                                animationSpec = tween(300)
+                            ) { -it }
+                        ) {
+                            Row(modifier = Modifier.align(Alignment.CenterVertically)) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_checkmark),
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .align(Alignment.CenterVertically),
+                                    tint = colorResource(R.color.white)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                            }
                         }
                         if (currentIntake.isNotEmpty()) {
-                            Text(
-                                text = if (waterMeasureName == WaterMeasure.OUNCES.name) UnitConverter.millilitersToOunces(
-                                    currentIntake.toInt()
-                                ).toString() else currentIntake,
-
+                            AnimatedIntake(
+                                modifier = Modifier,
                                 style = TextStyle(
                                     fontSize = 48.sp,
                                     fontFamily = FontFamily(Font(R.font.nunito)),
                                     fontWeight = FontWeight(600),
                                     color = colorResource(R.color.white),
                                 ),
-                                textAlign = TextAlign.Justify,
+                                intake = if (waterMeasureName == WaterMeasure.OUNCES.name) UnitConverter.millilitersToOunces(
+                                    currentIntake.toInt()
+                                ) else currentIntake.toInt()
                             )
+
                         }
                         Spacer(Modifier.width(3.dp))
                         Text(
@@ -201,7 +234,9 @@ internal fun TodayIntakeSection(
                     }
                     Text(
                         text = (percentage * 100).toInt()
-                            .toString() + stringResource(R.string.from_goal),
+                            .toString() + stringResource(R.string.from_goal) + " • " + mlLeftStr + " "+stringResource(
+                            if (waterMeasureName == WaterMeasure.OUNCES.name) R.string.oz else R.string.ml
+                        ) + " left",
                         style = TextStyle(
                             fontSize = 12.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -254,9 +289,10 @@ private fun TodayIntakeCircleContent(
             secondWaveColor2 = colorResource(R.color.HomeWave2),
         )
         if (dayGoalIntake.isNotEmpty()) {
-            val goal = if (waterMeasureName == WaterMeasure.OUNCES.name) UnitConverter.millilitersToOunces(
-                dayGoalIntake.toInt()
-            ).toString() else dayGoalIntake
+            val goal =
+                if (waterMeasureName == WaterMeasure.OUNCES.name) UnitConverter.millilitersToOunces(
+                    dayGoalIntake.toInt()
+                ).toString() else dayGoalIntake
             val stepsList = getStepsList(goal.toInt()).reversed()
 
             Column(
@@ -285,3 +321,50 @@ fun getStepsList(target: Int, steps: Int = 11): List<Int> {
     return (0 until steps).map { (it * target).toFloat() / (steps - 1) }.map { it.toInt() }
 }
 
+@Composable
+fun AnimatedIntake(
+    modifier: Modifier,
+    intake: Int,
+    style: TextStyle,
+) {
+    val intakeString = intake.toString()
+    val digitCount = intakeString.length
+    val widthPerDigit = 32.dp
+    val targetWidth = widthPerDigit * digitCount
+
+    val animatedWidth by animateDpAsState(
+        targetValue = targetWidth,
+        animationSpec = tween(durationMillis = 500),
+        label = "WidthAnimation"
+    )
+
+    Row(
+        modifier = modifier
+            .width(animatedWidth)
+    ) {
+        intakeString.forEachIndexed { index, char ->
+            var currentChar by remember { mutableStateOf(' ') }
+            var animationKey by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+
+            LaunchedEffect(intake) {
+                delay(100L * index)
+                currentChar = char
+                animationKey += 1
+            }
+
+            AnimatedContent(
+                targetState = Pair(currentChar, animationKey),
+                transitionSpec = {
+                    slideInVertically { -it * 2 } togetherWith slideOutVertically { it * 2 }
+                },
+                label = "DigitAnimation"
+            ) { (ch, _) ->
+                Text(
+                    text = ch.toString(),
+                    style = style,
+                    softWrap = false
+                )
+            }
+        }
+    }
+}

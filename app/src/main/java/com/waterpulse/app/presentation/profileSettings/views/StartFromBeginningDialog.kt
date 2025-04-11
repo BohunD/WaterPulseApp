@@ -14,16 +14,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -35,9 +35,13 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.RoundedButton
-import com.waterpulse.app.presentation.login.lightGradientBackground
 
 @Composable
 internal fun StartFromBeginningDialog(
@@ -101,10 +105,24 @@ private fun DialogContent(
 
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            Icon(
-                painter = painterResource(R.drawable.ic_logo_sad), contentDescription = null,
-                modifier = Modifier.size(58.dp), tint = Color.Unspecified
+            val preloaderLottieComposition by rememberLottieComposition(
+                LottieCompositionSpec.RawRes(
+                    R.raw.sad
+                )
             )
+            val preloaderProgress by animateLottieCompositionAsState(
+                preloaderLottieComposition,
+                iterations = LottieConstants.IterateForever,
+                isPlaying = true
+            )
+            LottieAnimation(
+                composition = preloaderLottieComposition,
+                progress = preloaderProgress,
+                modifier = Modifier
+                    .scale(1.8f)
+                    .size(58.dp)
+            )
+
         }
         Spacer(modifier = Modifier.height(21.dp))
 

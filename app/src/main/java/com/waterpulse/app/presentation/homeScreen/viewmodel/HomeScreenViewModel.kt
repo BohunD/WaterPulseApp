@@ -301,6 +301,18 @@ class HomeScreenViewModel @Inject constructor(
                 copy(loginSource = event.source)
             }
         }
+
+        is HomeScreenContract.Event.SelectTab -> {
+            updateUiState {
+                copy(selectedTab = event.tab)
+            }
+        }
+
+        is HomeScreenContract.Event.ChangeIntakeAddedToastVisibility -> {
+            updateUiState {
+                copy(showIntakeAddedToast = event.visible)
+            }
+        }
     }
 
     private fun enableNotifications() {
@@ -1081,7 +1093,7 @@ class HomeScreenViewModel @Inject constructor(
                         Log.e("DELETE_INTAKE", "Error during deletion: ${e.message}")
                     }
                 }
-                updateUiState { copy(backButtonLocked = state.value.currentSessionSavedIntakes.isEmpty()) }
+                updateUiState { copy(backButtonLocked = state.value.currentSessionSavedIntakes.isEmpty(), showIntakeAddedToast = false) }
             }
         }
     }
@@ -1169,6 +1181,7 @@ class HomeScreenViewModel @Inject constructor(
                 }
                 viewModelScope.launch(Dispatchers.IO) {
                     val nextReminderTimeMillis = sharedPreferencesRepository.getNextReminder()
+                    updateUiState { copy(showIntakeAddedToast = true) }
                     val currentInterval =
                         databaseRepository.getAppSettings()?.notificationsIntervalMillis
                     val nowDate = LocalDateTime.now()

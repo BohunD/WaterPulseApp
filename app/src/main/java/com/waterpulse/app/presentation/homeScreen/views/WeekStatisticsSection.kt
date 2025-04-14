@@ -218,7 +218,6 @@ fun StatisticsChart(
 fun WeeklyBarChart(waterMeasureName: String, statistics: List<Pair<String, Float>>, dailyGoal: Int) {
     val maxValue = statistics.maxOfOrNull { it.second } ?: 1f
     val goal = if(waterMeasureName == WaterMeasure.LITERS.name) formatToShortNumber(dailyGoal, 1) else dailyGoal.toFloat()
-    Log.d("DAILY_GOAL", "dailyGoal: $dailyGoal, goal: $goal" )
     Row(
         modifier = Modifier
             .padding(vertical = 16.dp, horizontal = 11.dp)

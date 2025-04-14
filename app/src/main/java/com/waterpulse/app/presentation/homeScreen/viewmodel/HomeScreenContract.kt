@@ -2,6 +2,7 @@ package com.waterpulse.app.presentation.homeScreen.viewmodel
 
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.firebase.auth.AuthCredential
+import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Challenge
 import com.waterpulse.app.domain.models.LoginSource
 import com.waterpulse.app.domain.models.Record
@@ -11,6 +12,12 @@ import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.models.WaterMeasure
 import java.time.LocalDateTime
 import javax.annotation.concurrent.Immutable
+
+enum class HomeScreenTab(val iconId: Int, val text: String){
+    CALENDAR(R.drawable.ic_calendar, "Calendar"),
+    HISTORY(R.drawable.ic_tab_history, "History"),
+    STATISTICS(R.drawable.ic_tab_statistics, "Statistics"),
+}
 
 interface HomeScreenContract {
     @Immutable
@@ -78,7 +85,9 @@ interface HomeScreenContract {
         val showWaterLimitDialogAd: Boolean = false,
         val showUnlockTipDialogAd: Boolean = false,
         val intakesLimitPerSession: Int = 3,
-        val getProDialogButtonText: String = "Get Pro"
+        val getProDialogButtonText: String = "Get Pro",
+        val selectedTab: HomeScreenTab = HomeScreenTab.CALENDAR,
+        val showIntakeAddedToast: Boolean = false
 
     )
 
@@ -128,6 +137,8 @@ interface HomeScreenContract {
         data class LogViewTipAnalytics(val id: Int):Event
         data class LogUnlockTipAnalytics(val id: Int):Event
         data class SetLoginSource(val source: LoginSource): Event
+        data class SelectTab(val tab: HomeScreenTab): Event
+        data class ChangeIntakeAddedToastVisibility(val visible: Boolean): Event
 
     }
 

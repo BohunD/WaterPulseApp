@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,7 +54,9 @@ fun DailyGoalAchievedDialog(
     onShare: () -> Unit,
 ) {
     val hapticHelper = rememberHapticFeedbackHelper()
-    hapticHelper.medium()
+    SideEffect {
+        hapticHelper.medium()
+    }
     Dialog(
         onDismissRequest = {
         },

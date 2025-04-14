@@ -33,6 +33,9 @@ interface RecordDao {
     @Query("SELECT * FROM record WHERE dateTime BETWEEN DATE(:startOfWeek) AND DATE(:endOfWeek)")
     suspend fun getRecordsForWeek(startOfWeek: String, endOfWeek: String): List<RecordEntity>
 
+    @Query("SELECT * FROM record WHERE strftime('%Y', dateTime) = :year AND strftime('%m', dateTime) = :month")
+    suspend fun getRecordsForMonth(year: String, month: String): List<RecordEntity>
+
     @Query("SELECT COUNT(*) FROM record")
     suspend fun hasRecords(): Boolean
 

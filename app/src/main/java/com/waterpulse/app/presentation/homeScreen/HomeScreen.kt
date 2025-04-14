@@ -11,7 +11,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -62,9 +61,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -106,23 +102,20 @@ import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenViewModel
 import com.waterpulse.app.presentation.homeScreen.views.AfterThreeIntakesDialog
 import com.waterpulse.app.presentation.homeScreen.views.AfterTwoIntakesDialog
 import com.waterpulse.app.presentation.homeScreen.views.CalculateTotalDrankBottomSheet
+import com.waterpulse.app.presentation.homeScreen.views.CalendarView
 import com.waterpulse.app.presentation.homeScreen.views.ChallengeFinishedDialog
 import com.waterpulse.app.presentation.homeScreen.views.DailyGoalAchievedDialog
 import com.waterpulse.app.presentation.homeScreen.views.DailyGoalAchievedDialogView
-import com.waterpulse.app.presentation.homeScreen.views.HistorySectionWithContent
 import com.waterpulse.app.presentation.homeScreen.views.HistoryTabContent
 import com.waterpulse.app.presentation.homeScreen.views.HydrationChallengeDialog
 import com.waterpulse.app.presentation.homeScreen.views.IntakeCarousel
 import com.waterpulse.app.presentation.homeScreen.views.NotLoggedInNotification
 import com.waterpulse.app.presentation.homeScreen.views.NotificationsOffDialog
 import com.waterpulse.app.presentation.homeScreen.views.ShowRandomProDialog
-import com.waterpulse.app.presentation.homeScreen.views.StatisticsChart
 import com.waterpulse.app.presentation.homeScreen.views.StatisticsTabContent
 import com.waterpulse.app.presentation.homeScreen.views.TabView
 import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionsSection
 import com.waterpulse.app.presentation.homeScreen.views.TodayIntakeSection
-import com.waterpulse.app.presentation.homeScreen.views.TotalDrankSection
-import com.waterpulse.app.presentation.homeScreen.views.TotalDrankView
 import com.waterpulse.app.presentation.homeScreen.views.UnlockTipDialog
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.views.LoginBottomSheet
@@ -139,6 +132,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -147,7 +141,7 @@ import java.util.Locale
 @Composable
 fun HomeScreen(
     mainViewModel: MainActivityViewModel,
-    onHistoryReminders: () -> Unit,
+    onHistoryReminders: (LocalDate) -> Unit,
     onReminderScreen: (Boolean) -> Unit,
     onGetPro: () -> Unit,
     onTips: (TipInfo) -> Unit,
@@ -406,11 +400,24 @@ fun HomeScreen(
                 Column(Modifier.fillMaxWidth()) {
                     when (state.selectedTab) {
                         HomeScreenTab.CALENDAR -> {
-
+                            state.currentStatisticsDay?.let {
+                                CalendarView(
+                                    selectedDate = it,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    showDataStoredDeeply = false,
+                                    headerText = state.currentCalendarMonth,
+                                    nextButtonEnabled = state.nextMonthBtnEnabled,
+                                    state.goalIntake,
+                                    state.monthStatisticsList,
+                                    event
+                                ){
+                                    onHistoryReminders(it)
+                                }
+                            }
                         }
 
                         HomeScreenTab.HISTORY -> {
-                            HistoryTabContent(state, event, onReminderScreen, onHistoryReminders)
+                            HistoryTabContent(state, event, onReminderScreen){ onHistoryReminders(LocalDate.now())}
                         }
 
                         HomeScreenTab.STATISTICS -> {
@@ -425,7 +432,7 @@ fun HomeScreen(
 
             }
         }
-        if(state.showIntakeAddedToast) {
+        if (state.showIntakeAddedToast) {
             IntakeAddedToast(
                 Modifier.align(Alignment.BottomCenter),
                 bottomBarHeight, state, event
@@ -450,6 +457,7 @@ fun HomeScreen(
     )
 
 }
+
 @Composable
 private fun IntakeAddedToast(
     modifier: Modifier,
@@ -1208,5 +1216,3 @@ fun formatToShortNumber(value: Int, decimalNums: Int): Float {
         0f
     }
 }
-
-

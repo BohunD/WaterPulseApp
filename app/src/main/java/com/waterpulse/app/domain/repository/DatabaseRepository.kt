@@ -22,6 +22,8 @@ interface DatabaseRepository {
 
     suspend fun getRecordsForWeek(startOfWeek: String, endOfWeek: String): List<Record>
 
+    suspend fun getRecordsForMonth(year: String, month: String): List<Record>
+
     suspend fun hasRecords(): Boolean
 
     suspend fun getRecordsForDay(date: LocalDateTime): List<Record>

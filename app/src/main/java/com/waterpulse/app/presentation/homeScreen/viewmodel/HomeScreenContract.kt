@@ -37,11 +37,12 @@ interface HomeScreenContract {
         val selectedRecordToDelete: Record? = null,
         val showRemoveRecordBottomSheet: Boolean = false,
         val showRemoveReminderBottomSheet: Boolean = false,
-        val weekStatisticsList: MutableList<Pair<String, Int>> = mutableListOf(),
+        val monthStatisticsList: MutableList<Pair<String, Int>> = mutableListOf(),
         val averageWeekVolume: Int = 0,
         val currentStatisticsDay: LocalDateTime? = null,
-        val startAndEndOfWeek: Pair<LocalDateTime, LocalDateTime>?=null,
-        val nextWeekBtnEnabled: Boolean = false,
+        val startAndEndOfMonth: Pair<LocalDateTime, LocalDateTime>?=null,
+        val nextMonthBtnEnabled: Boolean = false,
+        val currentCalendarMonth: String = "",
         val showDataStoredDeeply: Boolean = false,
         val totalDrank: Int = 0,
         val selectedPeriod: String = DAILY,
@@ -103,8 +104,8 @@ interface HomeScreenContract {
         data object HideRecordOptions : Event
         data object ClickBack : Event
         data object GetInfoFromDB : Event
-        data object ShowPreviousWeekStatistics : Event
-        data object ShowNextWeekStatistics : Event
+        data object ShowPreviousMonthStatistics : Event
+        data object ShowNextMonthStatistics : Event
         data class ChangeDataStoredDeeplyVisibility(val visible: Boolean) : Event
         data object CancelNextReminder: Event
         data object UpdateNextReminder: Event

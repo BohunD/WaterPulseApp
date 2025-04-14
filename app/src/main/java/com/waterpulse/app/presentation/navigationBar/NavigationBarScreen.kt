@@ -56,6 +56,7 @@ import com.waterpulse.app.presentation.reminderScreen.navigateToReminderScreen
 import com.waterpulse.app.presentation.reminderScreen.reminderScreen
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
+import java.time.LocalDate
 
 sealed class BottomNavItem(
     val name: String,
@@ -97,7 +98,7 @@ fun NavigationBarScreen(
     onSounds: () -> Unit,
     onGetPro: (String) -> Unit,
     onAboutApp: () -> Unit,
-    onHistoryReminders: () -> Unit,
+    onHistoryReminders: (LocalDate) -> Unit,
     onTips: (TipInfo) -> Unit,
     onHydrationTrack: () -> Unit,
     onUnits: () -> Unit,
@@ -129,7 +130,7 @@ fun NavigationBarScreen(
             NavHost(navController = navController, startDestination = startRoute) {
                 homeScreen(
                     mainActivityViewModel = mainActivityViewModel,
-                    onHistoryReminders = { onHistoryReminders() },
+                    onHistoryReminders = { onHistoryReminders(it) },
                     onReminderScreen = {
                         selectedTabIndex = 1
                         navController.navigateToReminderScreen(it)

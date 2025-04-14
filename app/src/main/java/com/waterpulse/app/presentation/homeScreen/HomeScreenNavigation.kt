@@ -8,6 +8,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
+import java.time.LocalDate
 
 const val HOME_SCREEN_ROUTE = "home_screen"
 
@@ -15,7 +16,7 @@ fun NavController.navigateToHomeScreen() = navigate(HOME_SCREEN_ROUTE)
 
 fun NavGraphBuilder.homeScreen(
     mainActivityViewModel: MainActivityViewModel,
-    onHistoryReminders: () -> Unit,
+    onHistoryReminders: (LocalDate) -> Unit,
     onReminderScreen: (Boolean) -> Unit,
     onGetPro: () -> Unit,
     onTips: (TipInfo) -> Unit,

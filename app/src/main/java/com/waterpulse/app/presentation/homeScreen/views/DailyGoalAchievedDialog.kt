@@ -54,7 +54,7 @@ fun DailyGoalAchievedDialog(
     onShare: () -> Unit,
 ) {
     val hapticHelper = rememberHapticFeedbackHelper()
-    SideEffect {
+    LaunchedEffect(Unit) {
         hapticHelper.medium()
     }
     Dialog(

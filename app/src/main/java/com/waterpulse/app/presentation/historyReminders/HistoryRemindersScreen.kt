@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -41,6 +42,7 @@ import com.waterpulse.app.ui.mvi.use
 @Composable
 fun HistoryRemindersScreen(
     mainViewModel: MainActivityViewModel,
+    date: String,
     onBackPressed: () -> Unit,
     onTurnOnNotificationsClicked: () -> Unit
 ) {
@@ -48,6 +50,9 @@ fun HistoryRemindersScreen(
     val (state, event) = use(viewModel)
     val isBannerAdLoaded by mainViewModel.isBannerAdLoaded.collectAsState()
     val bannerAd by mainViewModel.bannerAd.collectAsState()
+    LaunchedEffect(Unit) {
+        event(HistoryRemindersContract.Event.SetDate(date))
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()

@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
@@ -64,11 +65,12 @@ class HistoryRemindersViewModel @Inject constructor(
             }
         }
 
+        is HistoryRemindersContract.Event.SetDate -> {
+            updateUiState { copy(date = event.date) }
+            getInfoFromDB()
+        }
     }
 
-    init {
-        getInfoFromDB()
-    }
 
     @SuppressLint("NewApi")
     private fun deleteRecord() {
@@ -103,57 +105,60 @@ class HistoryRemindersViewModel @Inject constructor(
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val notificationsEnabled = databaseRepository.getAppSettings()?.notificationsEnabled
             updateUiState { copy(notificationsEnabled = notificationsEnabled ?: false) }
-            try {
-                val allRecords = recordsDeferred.await()
-                val user = userDeferred.await()
-                user?.waterMeasure?.let {
-                    updateUiState {
-                        copy(
-                            waterMeasureName = it
-                        )
-                    }
-                }
-                if(user?.timeFormat?.isEmpty() == false){
-                    updateUiState {
-                        copy(
-                            timeFormatName = user.timeFormat
-                        )
-                    }
-                }
-                val todayRecords = allRecords?.filter { record ->
-                    try {
-                        val recordDate = LocalDateTime.parse(record.dateTime, dateTimeFormatter)
-                        recordDate.year == today.year &&
-                                recordDate.month == today.month &&
-                                recordDate.dayOfMonth == today.dayOfMonth
-                    } catch (e: DateTimeParseException) {
-                        e.printStackTrace()
-                        false
-                    }
-                }?.sortedByDescending { record ->
-                    LocalDateTime.parse(record.dateTime, dateTimeFormatter)
-                }
-
-                todayRecords?.let { records ->
-                    updateUiState {
-                        copy(
-                            todayIntakesList = records
-                        )
-                    }
-                }
-                val nextReminder = sharedPreferencesRepository.getNextReminder()
-                if (nextReminder != 0L) {
-                    updateUiState {
-                        copy(
-                            nextReminderTime = convertMillisToTimeString(
-                                nextReminder
+            if (state.value.date.isNotEmpty()) {
+                val localDate = LocalDate.parse(state.value.date)
+                try {
+                    val allRecords = recordsDeferred.await()
+                    val user = userDeferred.await()
+                    user?.waterMeasure?.let {
+                        updateUiState {
+                            copy(
+                                waterMeasureName = it
                             )
-                        )
+                        }
                     }
-                }
+                    if (user?.timeFormat?.isEmpty() == false) {
+                        updateUiState {
+                            copy(
+                                timeFormatName = user.timeFormat
+                            )
+                        }
+                    }
+                    val todayRecords = allRecords?.filter { record ->
+                        try {
+                            val recordDate = LocalDateTime.parse(record.dateTime, dateTimeFormatter)
+                            recordDate.year == localDate.year &&
+                                    recordDate.month == localDate.month &&
+                                    recordDate.dayOfMonth == localDate.dayOfMonth
+                        } catch (e: DateTimeParseException) {
+                            e.printStackTrace()
+                            false
+                        }
+                    }?.sortedByDescending { record ->
+                        LocalDateTime.parse(record.dateTime, dateTimeFormatter)
+                    }
 
-            } catch (e: Exception) {
-                e.printStackTrace()
+                    todayRecords?.let { records ->
+                        updateUiState {
+                            copy(
+                                todayIntakesList = records
+                            )
+                        }
+                    }
+                    val nextReminder = sharedPreferencesRepository.getNextReminder()
+                    if (nextReminder != 0L) {
+                        updateUiState {
+                            copy(
+                                nextReminderTime = convertMillisToTimeString(
+                                    nextReminder
+                                )
+                            )
+                        }
+                    }
+
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
             }
         }
     }

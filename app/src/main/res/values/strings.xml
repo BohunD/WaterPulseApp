@@ -382,5 +382,8 @@
     <string name="login_to_your_account_to_continue">Login to your account to continue</string>
     <string name="please_select_units_of_measurement">Please select units of measurement</string>
     <string name="_welcome">👋 Welcome</string>
+    <string name="more_useful_widgets_are_coming_soon">More useful widgets are\ncoming soon...</string>
+    <string name="added">%1$s %2$s added</string>
+    <string name="undo">Undo</string>
 
 </resources>

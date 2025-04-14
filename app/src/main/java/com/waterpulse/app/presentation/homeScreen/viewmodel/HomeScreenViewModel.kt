@@ -116,11 +116,11 @@ class HomeScreenViewModel @Inject constructor(
             hideRecordOptions()
         }
 
-        HomeScreenContract.Event.ShowNextWeekStatistics -> {
+        HomeScreenContract.Event.ShowNextMonthStatistics -> {
             showNextWeekStatistics()
         }
 
-        HomeScreenContract.Event.ShowPreviousWeekStatistics -> {
+        HomeScreenContract.Event.ShowPreviousMonthStatistics -> {
             showPreviousWeekStatistics()
         }
 
@@ -299,6 +299,18 @@ class HomeScreenViewModel @Inject constructor(
         is HomeScreenContract.Event.SetLoginSource -> {
             updateUiState {
                 copy(loginSource = event.source)
+            }
+        }
+
+        is HomeScreenContract.Event.SelectTab -> {
+            updateUiState {
+                copy(selectedTab = event.tab)
+            }
+        }
+
+        is HomeScreenContract.Event.ChangeIntakeAddedToastVisibility -> {
+            updateUiState {
+                copy(showIntakeAddedToast = event.visible)
             }
         }
     }
@@ -880,7 +892,7 @@ class HomeScreenViewModel @Inject constructor(
                 }
                 if (state.value.currentIntake.isNotEmpty() && state.value.goalIntake.isNotEmpty())
                     manageGoalDialogVisibility()
-                getRecordsForWeek(today)
+                getRecordsForMonth(today)
                 getTotalDrank(state.value.selectedPeriod)
                 val notificationsEnabled =
                     databaseRepository.getAppSettings()?.notificationsEnabled == true
@@ -978,12 +990,12 @@ class HomeScreenViewModel @Inject constructor(
 
     private fun showPreviousWeekStatistics() {
         state.value.currentStatisticsDay?.let { currentDay ->
-            val previousWeekDay = currentDay.minusDays(7)
-            getRecordsForWeek(previousWeekDay)
+            val previousMonthDay = currentDay.minusMonths(1)
+            getRecordsForMonth(previousMonthDay)
             updateUiState {
                 copy(
-                    currentStatisticsDay = previousWeekDay,
-                    nextWeekBtnEnabled = canShowNextWeekStatistics(previousWeekDay)
+                    currentStatisticsDay = previousMonthDay,
+                    nextMonthBtnEnabled = canShowNextWeekStatistics(previousMonthDay)
                 )
             }
         }
@@ -994,12 +1006,12 @@ class HomeScreenViewModel @Inject constructor(
             if (!canShowNextWeekStatistics(currentDay)) {
                 return
             }
-            val nextWeekDay = currentDay.plusDays(7)
-            getRecordsForWeek(nextWeekDay)
+            val nextMonthDay = currentDay.plusMonths(1)
+            getRecordsForMonth(nextMonthDay)
             updateUiState {
                 copy(
-                    currentStatisticsDay = nextWeekDay,
-                    nextWeekBtnEnabled = canShowNextWeekStatistics(nextWeekDay)
+                    currentStatisticsDay = nextMonthDay,
+                    nextMonthBtnEnabled = canShowNextWeekStatistics(nextMonthDay)
                 )
             }
         }
@@ -1013,44 +1025,44 @@ class HomeScreenViewModel @Inject constructor(
     }
 
 
-    private fun getRecordsForWeek(day: LocalDateTime) {
-        val (firstDay, lastDay) = getWeekRange(day)
-        updateUiState { copy(startAndEndOfWeek = Pair(firstDay, lastDay)) }
-        var totalVolumeForWeek = 0
+    private fun getRecordsForMonth(day: LocalDateTime) {
+        val firstDayOfMonth = day.withDayOfMonth(1)
+        val lastDayOfMonth = firstDayOfMonth.plusMonths(1).minusDays(1)
+        val monthFormatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())
+        val formattedMonth = firstDayOfMonth.format(monthFormatter)
+        updateUiState { copy(startAndEndOfMonth = Pair(firstDayOfMonth, lastDayOfMonth), currentCalendarMonth = formattedMonth) }
+        var totalVolumeForMonth = 0
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val records =
-                    databaseRepository.getRecordsForWeek(
-                        firstDay.toString(),
-                        lastDay.plusDays(1).toString()
-                    )
+                val year = firstDayOfMonth.year.toString()
+                val month = firstDayOfMonth.monthValue.toString().padStart(2, '0')
+                val records = databaseRepository.getRecordsForMonth(year, month)
 
-                val daysOfWeek = listOf("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su")
+                val daysInMonth = lastDayOfMonth.dayOfMonth
+                val daysOfMonth = (1..daysInMonth).map { it.toString().padStart(2, '0') }
 
-                val weeklyStatistics = records
+                val monthlyStatistics = records
                     .groupBy { record ->
-                        LocalDateTime.parse(record.dateTime, dateTimeFormatter).dayOfWeek.name.take(
-                            2
-                        ).lowercase(Locale.ROOT)
-                            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() }
+                        LocalDateTime.parse(record.dateTime, dateTimeFormatter).dayOfMonth.toString()
+                            .padStart(2, '0')
                     }
                     .map { (day, recordsForDay) ->
                         val totalVolumeForDay = recordsForDay.sumOf { it.volume }
-                        totalVolumeForWeek += totalVolumeForDay
+                        totalVolumeForMonth += totalVolumeForDay
                         day to totalVolumeForDay
                     }
                     .toMap()
 
-                val weekStatisticsList: MutableList<Pair<String, Int>> = daysOfWeek.map { day ->
-                    day to (weeklyStatistics[day] ?: 0)
+                val monthStatisticsList: MutableList<Pair<String, Int>> = daysOfMonth.map { day ->
+                    day to (monthlyStatistics[day] ?: 0)
                 }.toMutableList()
 
                 updateUiState {
                     copy(
-                        weekStatisticsList = weekStatisticsList,
-                        averageWeekVolume = totalVolumeForWeek / DAYS_IN_WEEK
+                        monthStatisticsList = monthStatisticsList,
                     )
                 }
+                Log.e("MONTH_STATISTICS", monthStatisticsList.toString())
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -1081,7 +1093,7 @@ class HomeScreenViewModel @Inject constructor(
                         Log.e("DELETE_INTAKE", "Error during deletion: ${e.message}")
                     }
                 }
-                updateUiState { copy(backButtonLocked = state.value.currentSessionSavedIntakes.isEmpty()) }
+                updateUiState { copy(backButtonLocked = state.value.currentSessionSavedIntakes.isEmpty(), showIntakeAddedToast = false) }
             }
         }
     }
@@ -1169,6 +1181,7 @@ class HomeScreenViewModel @Inject constructor(
                 }
                 viewModelScope.launch(Dispatchers.IO) {
                     val nextReminderTimeMillis = sharedPreferencesRepository.getNextReminder()
+                    updateUiState { copy(showIntakeAddedToast = true) }
                     val currentInterval =
                         databaseRepository.getAppSettings()?.notificationsIntervalMillis
                     val nowDate = LocalDateTime.now()

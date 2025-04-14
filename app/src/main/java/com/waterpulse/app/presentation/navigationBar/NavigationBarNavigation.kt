@@ -8,6 +8,7 @@ import androidx.navigation.navArgument
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.presentation.homeScreen.HOME_SCREEN_ROUTE
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
+import java.time.LocalDate
 
 const val NAVIGATION_BAR_ROUTE = "navigation_bar/{start_route}/{previous_route}"
 const val START_ROUTE = "start_route"
@@ -26,7 +27,7 @@ fun NavGraphBuilder.navigationBarScreen(
     onSounds: () -> Unit,
     onGetPro: (String) -> Unit,
     onAboutApp: ()->Unit,
-    onHistoryReminders: ()->Unit,
+    onHistoryReminders: (LocalDate)->Unit,
     onTips: (TipInfo)->Unit,
     onHydrationTrack: ()->Unit,
     onUnits: ()->Unit,

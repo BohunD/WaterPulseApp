@@ -132,7 +132,7 @@ fun MainNavigation(
             },
             onGetPro = { navController.navigateToJoinProScreen(it) },
             onAboutApp = { navController.navigateToAboutAppScreen() },
-            onHistoryReminders = { navController.navigateToHistoryReminders() },
+            onHistoryReminders = { navController.navigateToHistoryReminders(it) },
             onTips = { navController.navigateToTipsScreen(it) },
             onHydrationTrack = { navController.navigateToHydrationTrackScreen() },
             onUnits = {navController.navigateToSelectMetricsScreen()}

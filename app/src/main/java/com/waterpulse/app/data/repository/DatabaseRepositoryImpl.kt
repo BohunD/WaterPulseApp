@@ -45,6 +45,10 @@ class DatabaseRepositoryImpl(
         return database.recordDao().getRecordsForWeek(startOfWeek, endOfWeek).map { it.toModel() }
     }
 
+    override suspend fun getRecordsForMonth(year: String, month: String): List<Record> {
+        return database.recordDao().getRecordsForMonth(year, month).map { it.toModel() }
+    }
+
     override suspend fun hasRecords(): Boolean {
         return database.recordDao().hasRecords()
     }

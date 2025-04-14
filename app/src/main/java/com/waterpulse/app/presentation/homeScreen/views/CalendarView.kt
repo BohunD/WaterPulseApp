@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract.Event
+import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -75,7 +76,6 @@ fun CalendarView(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
     ) {
         Row(
             modifier = Modifier
@@ -169,59 +169,81 @@ fun CalendarView(
                     .padding(6.dp)
             )
         }
-        repeat(weeks) { week ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .height(32.dp)
+                    .gradientBackground(
+                        colors = listOf(
+                            colorResource(R.color.ThemeRelatedLines),
+                            colorResource(R.color.transparent),
+                        ), angle = 270f
+                    )
+            )
+            Column(
+                modifier = modifier
+                    .padding(top = 14.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
             ) {
-                repeat(7) { dayOfWeek ->
-                    val dayIndex = week * 7 + dayOfWeek - firstDayOfWeek + 1
-                    if (dayIndex in 1..daysInMonth) {
-                        val dayKey = dayIndex.toString().padStart(2, '0')
-                        val intake = statisticsMap[dayKey] ?: 0
-                        val icon = getCalendarDropIcon(intake, dailyGoal.toIntOrNull() ?: 0)
-                        val selectedDay = firstDayOfMonth.toLocalDate().withDayOfMonth(dayIndex)
+                repeat(weeks) { week ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        repeat(7) { dayOfWeek ->
+                            val dayIndex = week * 7 + dayOfWeek - firstDayOfWeek + 1
+                            if (dayIndex in 1..daysInMonth) {
+                                val dayKey = dayIndex.toString().padStart(2, '0')
+                                val intake = statisticsMap[dayKey] ?: 0
+                                val icon = getCalendarDropIcon(intake, dailyGoal.toIntOrNull() ?: 0)
+                                val selectedDay =
+                                    firstDayOfMonth.toLocalDate().withDayOfMonth(dayIndex)
 
-                        Box(Modifier.weight(1f)) {
-                            Column(
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .border(
-                                        color = if (isToday(dayIndex)) colorResource(R.color.PrimaryColorPrimary) else Color.Transparent,
-                                        width = 2.dp,
-                                        shape = CircleShape
-                                    )
-                                    .clickable {
-                                        hapticHelper.low()
-                                        onDayClicked(selectedDay)
+                                Box(Modifier.weight(1f)) {
+                                    Column(
+                                        modifier = Modifier
+                                            .clip(CircleShape)
+                                            .border(
+                                                color = if (isToday(dayIndex)) colorResource(R.color.PrimaryColorPrimary) else Color.Transparent,
+                                                width = 2.dp,
+                                                shape = CircleShape
+                                            )
+                                            .clickable {
+                                                hapticHelper.low()
+                                                onDayClicked(selectedDay)
+                                            }
+                                            .padding(10.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text(
+                                            text = dayIndex.toString(),
+                                            style = TextStyle(
+                                                fontSize = 14.sp,
+                                                fontFamily = FontFamily(Font(R.font.lato)),
+                                                fontWeight = FontWeight(600),
+                                                color = colorResource(R.color.ThemeRelatedContent),
+                                            )
+                                        )
+                                        Spacer(Modifier.height(8.dp))
+                                        Image(
+                                            painter = painterResource(id = icon),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(24.dp)
+                                        )
                                     }
-                                    .padding(10.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = dayIndex.toString(),
-                                    style = TextStyle(
-                                        fontSize = 14.sp,
-                                        fontFamily = FontFamily(Font(R.font.lato)),
-                                        fontWeight = FontWeight(600),
-                                        color = colorResource(R.color.ThemeRelatedContent),
-                                    )
-                                )
-                                Spacer(Modifier.height(8.dp))
-                                Image(
-                                    painter = painterResource(id = icon),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(24.dp)
-                                )
+                                }
+                            } else {
+                                Spacer(modifier = Modifier.weight(1f))
                             }
                         }
-                    } else {
-                        Spacer(modifier = Modifier.weight(1f))
                     }
                 }
             }
+            Spacer(Modifier.height(50.dp))
         }
-        Spacer(Modifier.height(50.dp))
     }
 }
 

@@ -291,6 +291,7 @@ internal fun TabView(modifier: Modifier, tab: HomeScreenTab, isSelected: Boolean
         Spacer(Modifier.height(18.dp))
         Box(
             modifier = Modifier
+                .height(2.dp)
                 .fillMaxWidth(),
             contentAlignment = Alignment.BottomCenter
         ) {

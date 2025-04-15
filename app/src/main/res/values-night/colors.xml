@@ -15,6 +15,7 @@
     <color name="ThemeRelatedBG">#000000</color>
     <color name="ThemeRelatedMain">#1B1B1C</color>
     <color name="ThemeRelatedContent">#FFFFFF</color>
+    <color name="ThemeRelatedContent10">#1AFFFFFF</color>
     <color name="ThemeRelatedSecondary">#898C8E</color>
     <color name="ThemeRelatedTertiary">#2A2F39</color>
     <color name="ThemeRelatedWhiteOnWhite">#242628</color>
@@ -42,6 +43,9 @@
     <color name="HomeGradient1">#0B5881</color>
     <color name="HomeGradient2">#800B5881</color>
     <color name="ThemeRelatedBg2">#000000</color>
+    <color name="WidgetBg">#282828</color>
+    <color name="WidgetProgressBg">#282828</color>
+
 
 
 </resources>

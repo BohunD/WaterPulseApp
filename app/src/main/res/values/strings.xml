@@ -385,5 +385,6 @@
     <string name="more_useful_widgets_are_coming_soon">More useful widgets are\ncoming soon...</string>
     <string name="added">%1$s %2$s added</string>
     <string name="undo">Undo</string>
+    <string name="left_for_today">Left for today</string>
 
 </resources>

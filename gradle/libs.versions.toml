@@ -43,6 +43,7 @@ runtimeLivedata = "1.7.6"
 userMessagingPlatform = "3.1.0"
 firebaseConfigKtx = "22.1.0"
 glanceAppwidget = "1.1.1"
+glancePreview = "1.1.1"
 
 
 
@@ -104,6 +105,7 @@ skydoves-cloudy-v020 = { module = "com.github.skydoves:cloudy", version.ref = "g
 user-messaging-platform = { module = "com.google.android.ump:user-messaging-platform", version.ref = "userMessagingPlatform" }
 firebase-config-ktx = { group = "com.google.firebase", name = "firebase-config-ktx", version.ref = "firebaseConfigKtx" }
 androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidget", version.ref = "glanceAppwidget" }
+androidx-glance-preview = { group = "androidx.glance", name = "glance-preview", version.ref = "glancePreview" }
 
 
 [plugins]

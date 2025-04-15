@@ -18,6 +18,7 @@
     <color name="ThemeRelatedBG">#EFEFF3</color>
     <color name="ThemeRelatedMain">#FFFFFF</color>
     <color name="ThemeRelatedContent">#141A1E</color>
+    <color name="ThemeRelatedContent10">#0D141A1E</color>
     <color name="ThemeRelatedTertiary">#DDE2E8</color>
     <color name="ThemeRelatedSecondary">#898C8E</color>
     <color name="StaticSecondary">#898C8E</color>
@@ -81,6 +82,8 @@
     <color name="BlueJoinProGradient3">#1B5CFF</color>
     <color name="BlueJoinProGradient4">#2357D9</color>
     <color name="BlueJoinProGradient5">#53B3F4</color>
+    <color name="BlueWidgetBtnGradient1">#779DFF</color>
+    <color name="BlueWidgetBtnGradient2">#2D68FF</color>
     <color name="BlueShareViewGradient1">#0090F6</color>
     <color name="BlueShareViewGradient2">#004DF4</color>
     <color name="NavBarGradient1">#302E30</color>
@@ -98,6 +101,8 @@
     <color name="AccentsC100">#0FB9B1</color>
 
     <color name="ThemeRelatedBg2">#FFFFFF</color>
+    <color name="WidgetProgressBg">#F1F1F1</color>
+    <color name="WidgetBg">#E9E9E9</color>
 
 
 

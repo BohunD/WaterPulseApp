@@ -66,6 +66,7 @@ dependencies {
     implementation(libs.androidx.runtime.livedata)
     implementation(libs.firebase.config.ktx)
     implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.preview)
     ksp (libs.dagger.hilt.compiler)
 
     implementation(libs.androidx.glance)

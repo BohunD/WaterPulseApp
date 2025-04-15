@@ -1089,6 +1089,8 @@ class HomeScreenViewModel @Inject constructor(
                         if (firebaseDatabaseRepository.isUserLoggedIn()) {
                             firebaseDatabaseRepository.deleteLastRecord()
                         }
+                        val intent = Intent(AppWidget.UPDATE_ACTION)
+                        LocalBroadcastManager.getInstance(context).sendBroadcast(intent)
                     } catch (e: Exception) {
                         Log.e("DELETE_INTAKE", "Error during deletion: ${e.message}")
                     }
@@ -1107,6 +1109,8 @@ class HomeScreenViewModel @Inject constructor(
                     if (firebaseDatabaseRepository.isUserLoggedIn()) {
                         firebaseDatabaseRepository.deleteRecord(record)
                     }
+                    val intent = Intent(AppWidget.UPDATE_ACTION)
+                    LocalBroadcastManager.getInstance(context).sendBroadcast(intent)
                     getInfoFromDB()
                 } catch (e: Exception) {
                     e.printStackTrace()

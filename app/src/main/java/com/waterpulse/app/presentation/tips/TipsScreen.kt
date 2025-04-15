@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup.OnHierarchyChangeListener
 import android.widget.ImageView
@@ -15,6 +16,7 @@ import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.with
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -45,11 +47,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -57,8 +62,10 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.times
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.FileProvider
 import androidx.core.view.WindowInsetsCompat
@@ -87,8 +94,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.net.URL
-
-
+import kotlin.math.cos
+import kotlin.math.sin
 
 
 @OptIn(ExperimentalAnimationApi::class)
@@ -99,7 +106,7 @@ fun TipsScreen(
     onHide: () -> Unit,
 ) {
     val context = LocalContext.current
-    val inflater = android.view.LayoutInflater.from(context)
+    val inflater = LayoutInflater.from(context)
     val adView = inflater.inflate(R.layout.native_ad_layout, null) as NativeAdView
     val nativeAd by mainActivityViewModel.nativeAd.collectAsState()
     val viewModel = hiltViewModel<TipsViewModel>()
@@ -119,7 +126,7 @@ fun TipsScreen(
 
     val statusBarHeight = with(LocalDensity.current) {
         WindowInsetsCompat.toWindowInsetsCompat(
-            androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+            LocalView.current.rootView.rootWindowInsets
         ).systemWindowInsetTop.toDp()
     }
 
@@ -160,7 +167,7 @@ fun TipsScreen(
 
         val bottomBarHeight = with(LocalDensity.current) {
             WindowInsetsCompat.toWindowInsetsCompat(
-                androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+                LocalView.current.rootView.rootWindowInsets
             ).systemWindowInsetBottom.toDp()
         }
         AnimatedContent(
@@ -462,4 +469,57 @@ private fun saveImageToCache(context: Context, bitmap: Bitmap): File {
     return file
 }
 
+
+@Composable
+fun CircularProgressBar(
+    progress: Float, // Value between 0 and 100
+    modifier: Modifier = Modifier,
+    totalTicks: Int = 50,
+    tickLength: Float = 10f,
+    tickWidth: Float = 2f,
+    circleRadius: Float = 80f,
+    backgroundTickColor: Color = Color.LightGray,
+    progressTickColor: Color = Color.Blue
+) {
+   Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.size(circleRadius * 2.dp)) {
+            val centerX = size.width / 2
+            val centerY = size.height / 2
+            val angleStep = 360f / totalTicks
+            val filledTicks = (progress / 100f * totalTicks).toInt().coerceIn(0, totalTicks)
+
+            repeat(totalTicks) { index ->
+                val angle = index * angleStep - 90 // Start from top
+                val isFilled = index < filledTicks
+                val color = if (isFilled) progressTickColor else backgroundTickColor
+
+                // Convert angle to radians
+                val radians = Math.toRadians(angle.toDouble()).toFloat()
+                val startX = centerX + (circleRadius - tickLength) * cos(radians)
+                val startY = centerY + (circleRadius - tickLength) * sin(radians)
+                val endX = centerX + circleRadius * cos(radians)
+                val endY = centerY + circleRadius * sin(radians)
+
+                drawLine(
+                    color = color,
+                    start = Offset(startX, startY),
+                    end = Offset(endX, endY),
+                    strokeWidth = tickWidth,
+                    cap = StrokeCap.Round
+                )
+            }
+        }
+    }
+}
+@Preview
+@Composable
+fun PreviewProgressView(){
+    CircularProgressBar(
+        progress = 40f,
+        modifier = Modifier.size(450.dp),
+    )
+}
 

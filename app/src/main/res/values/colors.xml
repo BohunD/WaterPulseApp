@@ -101,6 +101,7 @@
     <color name="AccentsC100">#0FB9B1</color>
 
     <color name="ThemeRelatedBg2">#FFFFFF</color>
+    <color name="WidgetProgressBg">#F1F1F1</color>
     <color name="WidgetBg">#E9E9E9</color>
 
 

@@ -44,6 +44,8 @@
     <color name="HomeGradient2">#800B5881</color>
     <color name="ThemeRelatedBg2">#000000</color>
     <color name="WidgetBg">#282828</color>
+    <color name="WidgetProgressBg">#282828</color>
+
 
 
 </resources>

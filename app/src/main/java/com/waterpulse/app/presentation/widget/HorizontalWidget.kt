@@ -4,6 +4,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Resources
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,14 +18,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.action.actionStartActivity
+import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.provideContent
@@ -29,6 +35,7 @@ import androidx.glance.appwidget.updateAll
 import androidx.glance.background
 import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -37,15 +44,16 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
-import androidx.glance.preview.ExperimentalGlancePreviewApi
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Record
+import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.WaterMeasure
+import com.waterpulse.app.presentation.mainActivity.MainActivity
 import com.waterpulse.app.presentation.util.UnitConverter
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CoroutineScope
@@ -55,12 +63,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import kotlin.math.cos
+import kotlin.math.sin
+
+private const val OZ = "Oz"
+
+private const val ML = "mL"
 
 object HorizontalWidget : GlanceAppWidget() {
 
     private val widgetScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
-    private val allRecordsFlow =  MutableStateFlow<List<Record>?> (emptyList())
+    private val allRecordsFlow = MutableStateFlow<List<Record>?>(emptyList())
     override suspend fun provideGlance(context: Context, id: GlanceId) {
 
         val filter = IntentFilter(UPDATE_ACTION)
@@ -78,15 +92,15 @@ object HorizontalWidget : GlanceAppWidget() {
         override fun onReceive(context: Context, intent: Intent?) {
             if (intent?.action == UPDATE_ACTION) {
                 widgetScope.launch {
-                    try{
+                    try {
                         val entryPoint = EntryPointAccessors.fromApplication(
                             context.applicationContext,
                             AppWidgetEntryPoint::class.java
                         )
                         val databaseRepository = entryPoint.databaseRepository()
-                        allRecordsFlow.value = databaseRepository.getAllRecords()?: emptyList()
+                        allRecordsFlow.value = databaseRepository.getAllRecords() ?: emptyList()
                         updateAll(context)
-                    }catch (e:Exception){
+                    } catch (e: Exception) {
                         Log.e("WIDGET_ERROR", e.message.toString())
                     }
                 }
@@ -121,13 +135,10 @@ object HorizontalWidget : GlanceAppWidget() {
                     )
                 )
                 allRecordsFlow.value = databaseRepository.getAllRecords()
-                Log.d(
-                    "WIDGET_LAUNCHED2",
-                    "Water added, trigger: $waterAddedTrigger,\nallRecords size: ${allRecordsFlow.value?.size} "
-                )
             }
         }
         val waterMetricsName = userInfo?.waterMeasure
+        val isProUser = userInfo?.subscriptionType == SubscriptionType.PAID
         val allRecords = allRecordsFlow.collectAsState().value
 
         val today = LocalDateTime.now()
@@ -155,216 +166,191 @@ object HorizontalWidget : GlanceAppWidget() {
         } else {
             0f
         }
-        val waterMeasureText = if (waterMetricsName == WaterMeasure.OUNCES.name) "Oz" else "mL"
+        val waterMeasureText = if (waterMetricsName == WaterMeasure.OUNCES.name) OZ else ML
         val defaultVolume = sharedPreferencesRepository.getDefaultWaterVolume()
-        WidgetContent(percentage, currentIntake, dailyGoal ?: 0, waterMeasureText, defaultVolume,
+        WidgetContent(percentage,
+            currentIntake,
+            dailyGoal ?: 0,
+            waterMeasureText,
+            defaultVolume,
+            todayRecords,
+            isProUser,
             onWaterAdded = { waterAddedTrigger++ })
 
     }
 
     @Composable
-     fun WidgetContent(
+    private fun WidgetContent(
         percentage: Float,
         currentIntake: Int,
         dailyGoal: Int,
         waterMeasureText: String,
         defaultVolume: Int,
+        todayRecords: List<Record>?,
+        isProUser: Boolean,
         onWaterAdded: () -> Unit,
     ) {
-        val backgroundColor = ColorProvider(day = Color(0xFFE9E9E9), night = Color(0xFF282828))
-        val textColor = ColorProvider(day = Color(0xFF141A1E), night = Color(0xFFFFFFFF))
+        val intakeTimeColor = ColorProvider(day = Color(0xFF898C8E), night = Color(0xFF898C8E))
+        val intakeVolumeColor = ColorProvider(day = Color(0xCC000000), night = Color(0xFFFFFFFF))
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+
+
+        val intakeTotalColor = ColorProvider(day = Color(0xCC000000), night = Color(0xCCFFFFFF))
+
         val dividerColor = ColorProvider(day = Color(0x1A000000), night = Color(0x1AFFFFFF))
         val mlLeft = if (dailyGoal > currentIntake) dailyGoal - currentIntake else 0
-        val glassesLeft =
-            if (mlLeft > 0) (mlLeft / defaultVolume).toString() else "0"
-        Row(modifier = GlanceModifier.fillMaxWidth().background(ImageProvider( R.drawable.widget_horizontal_bg))) {
-            Column(modifier = GlanceModifier.padding(start = 12.dp, top = 11.dp)) {
-                for(i in 0..<3){
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(provider = ImageProvider(R.drawable.ic_drop_widget), contentDescription = null,
-                            modifier = GlanceModifier.size(24.dp))
-                        Spacer(GlanceModifier.width(4.dp))
+
+        ///
+        val lastRecords = if (todayRecords != null) {
+            if (todayRecords.size <= 3) todayRecords else todayRecords.sortedByDescending { it.dateTime }
+                .subList(0, 3)
+        } else listOf()
+
+
+        Row(
+            modifier = GlanceModifier.fillMaxWidth().height(212.dp)
+                .background(ImageProvider(R.drawable.widget_horizontal_bg)),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val intakesNum = lastRecords.size
+            Box {
+                Column(
+                    modifier = GlanceModifier.padding(
+                        start = 28.dp,
+                        top = 11.dp,
+                        bottom = 11.dp
+                    )
+                ) {
+                    Box(
+                        GlanceModifier.height((intakesNum * 24 + intakesNum * 10).dp)
+                            .width(1.dp)
+                            .background(R.color.ThemeRelatedContent10)
+                    ) {}
+
+                }
+
+
+                Column(modifier = GlanceModifier.padding(start = 16.dp).height(180.dp)) {
+
+                    for (i in 0..<intakesNum) {
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Image(
+                                provider = ImageProvider(R.drawable.ic_drop_widget),
+                                contentDescription = null,
+                                modifier = GlanceModifier.size(26.dp)
+                            )
+                            Spacer(GlanceModifier.width(8.dp))
+                            val recordDateTime =
+                                LocalDateTime.parse(lastRecords[i].dateTime, formatter)
+                            val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+                            Column {
+                                Text(
+                                    text = recordDateTime.format(timeFormatter),
+                                    style = TextStyle(
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Normal,
+                                        color = intakeTimeColor,
+                                    )
+                                )
+                                val intake =
+                                    if (waterMeasureText == ML) lastRecords[i].volume
+                                    else UnitConverter.millilitersToOunces(
+                                        lastRecords[i].volume
+                                    )
+                                Text(
+                                    text = "+$intake $waterMeasureText",
+                                    style = TextStyle(
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = intakeVolumeColor,
+                                    )
+                                )
+                            }
+                        }
+                        Spacer(GlanceModifier.height(8.dp))
+
+                    }
+
+
+                    Spacer(GlanceModifier.defaultWeight())
+
+
+                    Row {
                         Column {
                             Text(
-                                text = "15:30",
+                                text = "Left for today",
                                 style = TextStyle(
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = androidx.glance.unit.ColorProvider(colorResource(R.color.ThemeRelatedSecondary)),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Normal,
+                                    color = ColorProvider(
+                                        day = Color(0x80000000),
+                                        night = Color(0x80FFFFFF)
+                                    ),
                                 )
                             )
                             Text(
-                                text = "+200 mL",
+                                text = "$mlLeft $waterMeasureText",
                                 style = TextStyle(
                                     fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = androidx.glance.unit.ColorProvider(colorResource(R.color.ThemeRelatedContent)),
+                                    fontWeight = FontWeight.Bold,
+                                    color = intakeTotalColor,
                                 )
                             )
                         }
-                    }
-                    Spacer(GlanceModifier.height(10.dp))
-                }
-            }
-        }
-        /*Column(
-            modifier = GlanceModifier
-                .fillMaxWidth()
-                .clickable(onClick = actionStartActivity(MainActivity::class.java))
-                .background(backgroundColor)
-                .padding(top = 20.dp, bottom = 20.dp, end = 30.dp)
-        ) {
-            Row(
-                modifier = GlanceModifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = GlanceModifier.padding(start = 20.dp)
-                ) {
-                    Image(
-                        provider = ImageProvider(getProgressImage(percentage)),
-                        contentDescription = null,
-                        modifier = GlanceModifier.height(90.dp)
-                    )
-
-                    Text(
-                        text = "${percentage.toInt()}%",
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = androidx.glance.unit.ColorProvider(Color.White),
-
+                        Spacer(GlanceModifier.width(20.dp))
+                        val defaultIntake =
+                            if (waterMeasureText == ML) defaultVolume
+                            else UnitConverter.millilitersToOunces(
+                                defaultVolume
                             )
-                    )
-                }
-                Spacer(GlanceModifier.width(18.dp))
-                Column(modifier = GlanceModifier) {
-                    Row(
-                        modifier = GlanceModifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
                         Text(
-                            text = "Your today’s water\nintake progress:",
+                            text = if (isProUser) "+$defaultIntake $waterMeasureText" else "Open",
                             style = TextStyle(
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = textColor,
-                            )
-                        )
-                        Spacer(GlanceModifier.defaultWeight())
-                        Column(modifier = GlanceModifier, horizontalAlignment = Alignment.End) {
-                            Text(
-                                text = "$currentIntake $waterMeasureText",
-                                style = TextStyle(
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = textColor,
-                                )
-                            )
-                            Text(
-                                text = "/$dailyGoal $waterMeasureText",
-                                style = TextStyle(
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = androidx.glance.unit.ColorProvider(Color(0xFF808080)),
-                                )
-                            )
-                        }
-                    }
-                    Spacer(GlanceModifier.height(8.dp))
-                    Box(GlanceModifier.fillMaxWidth().height(1.dp).background(dividerColor)) {}
-                    Spacer(GlanceModifier.height(8.dp))
-                    Row(
-                        GlanceModifier.background(ImageProvider(R.drawable.widget_blue_bg))
-                            .padding(6.dp), verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "$mlLeft $waterMeasureText left",
-                            style = TextStyle(
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = textColor,
-                            )
-                        )
-                        Spacer(GlanceModifier.width(12.dp))
-                        Image(
-                            provider = ImageProvider(R.drawable.ic_water_glass),
-                            contentDescription = null,
-                            modifier = GlanceModifier.height(14.dp)
-                        )
-                        Spacer(GlanceModifier.width(6.dp))
-
-                        Text(
-                            text = "~ $glassesLeft ",
-                            style = TextStyle(
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = textColor,
-                            )
-                        )
-
-                        Text(
-                            text = "glass of water",
-                            style = TextStyle(
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Normal,
-                                color = androidx.glance.unit.ColorProvider(Color(0xFF808080)),
-                            )
+                                color = androidx.glance.unit.ColorProvider(Color(0xFFFFFFFF)),
+                            ),
+                            modifier = GlanceModifier.background(ImageProvider(R.drawable.rounded_btn_blue_bg_12))
+                                .then(
+                                if (isProUser) {
+                                    GlanceModifier. clickable {
+                                        onWaterAdded()
+                                    }
+                                } else {
+                                        GlanceModifier. clickable(
+                                    onClick = actionStartActivity(MainActivity::class.java)
+                                        )
+                                })
+                            .padding(vertical = 8.dp, horizontal = 12.dp)
                         )
                     }
-                }
 
-
-            }
-            Spacer(GlanceModifier.height(16.dp))
-            Row(
-                GlanceModifier.fillMaxWidth().padding(start = 28.dp)
-            ) {
-                Box(
-                    GlanceModifier.fillMaxWidth()
-                        .background(ImageProvider(R.drawable.rounded_btn_blue_bg_8))
-                        .clickable {
-                            onWaterAdded()
-                            Log.d("WIDGET_CLICKABLE", "")
-                        }
-                        .padding(8.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "+ Add water intake",
-                        style = TextStyle(
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = androidx.glance.unit.ColorProvider(Color.White),
-                            textAlign = TextAlign.Center
-                        ),
-                        modifier = GlanceModifier.fillMaxWidth()
-                    )
+                    // Box(GlanceModifier.height(12.dp)) {}
                 }
             }
-        }*/
-    }
+            Spacer(GlanceModifier.defaultWeight())
 
-    private fun getProgressImage(progress: Float): Int {
-        return when {
-            progress == 0f -> R.drawable.notification_progress_0
-            progress > 0f && progress <= 10f -> R.drawable.notification_progress_10
-            progress > 10f && progress <= 20f -> R.drawable.notification_progress_20
-            progress > 20f && progress <= 30f -> R.drawable.notification_progress_30
-            progress > 30f && progress <= 40f -> R.drawable.notification_progress_40
-            progress > 40f && progress <= 50f -> R.drawable.notification_progress_50
-            progress > 50f && progress <= 60f -> R.drawable.notification_progress_60
-            progress > 60f && progress <= 70f -> R.drawable.notification_progress_70
-            progress > 70f && progress <= 80f -> R.drawable.notification_progress_80
-            progress > 80f && progress <= 90f -> R.drawable.notification_progress_90
-            progress > 90f && progress <= 100f -> R.drawable.notification_progress_100
-            else -> R.drawable.notification_progress_100
+
+            Row {
+                CircularProgressBar(
+                    progress = percentage,
+                    circleRadius = 90f,
+                    tickLength = 8f,
+                    waterMeasureName = waterMeasureText,
+                    currentIntake = currentIntake
+                )
+                Spacer(GlanceModifier.width(12.dp))
+            }
+
+
         }
+
     }
+
 }
 
-class ContentHorizontalWidgetReceiver : GlanceAppWidgetReceiver() {
+class HorizontalWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget
         get() = HorizontalWidget
 
@@ -374,45 +360,76 @@ class ContentHorizontalWidgetReceiver : GlanceAppWidgetReceiver() {
     }
 }
 
-@OptIn(ExperimentalGlancePreviewApi::class)
-@Preview(widthDp = 200, heightDp = 150)
-@Composable
-fun ContentPreview(){
-    HorizontalWidget.WidgetContent(
-        45f, 1000, 2500, "ml", 2500, {}
-    )
-}/*
 @Composable
 fun CircularProgressBar(
-    progress: Float, // Value between 0 and 100
-    modifier: GlanceModifier = GlanceModifier,
-    totalTicks: Int = 50,
-    tickLength: Float = 10f,
-    tickWidth: Float = 2f,
-    circleRadius: Float = 120f,
-    backgroundTickColor: Int = R.color.ThemeRelatedSecondary,
-    progressTickColor: Int = R.color.PrimaryColorPrimary
+    progress: Float,
+    iconSize: Dp = 31.dp,
+    currentIntakeFontSize: TextUnit = 40.sp,
+    bodyTextSize: TextUnit = 12.sp,
+    waterMeasureName: String,
+    currentIntake: Int,
+    totalTicks: Int = 40,
+    tickLength: Float = 6f,
+    tickWidth: Float = 1f,
+    circleRadius: Float,
+
 ) {
+    val intakeTotalColor = ColorProvider(day = Color(0xCC000000), night = Color(0xCCFFFFFF))
+
     val bitmap = createProgressBitmap(
         progress = progress,
         totalTicks = totalTicks,
         tickLength = tickLength,
         tickWidth = tickWidth,
         circleRadius = circleRadius,
-        backgroundTickColor = backgroundTickColor,
-        progressTickColor = progressTickColor
-    )
 
-    Box(
-        modifier = modifier,
-        contentAlignment = Alignment.Center
-    ) {
-        Image(
-            provider = ImageProvider(bitmap),
-            contentDescription = null,
-            modifier = GlanceModifier.size((circleRadius * 2).dp)
         )
-    }
+
+
+        Box(
+            modifier = GlanceModifier.background(ImageProvider(R.drawable.widget_progress_bg))
+                .padding(4.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                provider = ImageProvider(bitmap),
+                contentDescription = null,
+                modifier = GlanceModifier.size((circleRadius * 2).dp)
+            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(
+                    provider = ImageProvider(R.drawable.ic_logo_smile), contentDescription = null,
+                    modifier = GlanceModifier.size(iconSize)
+                )
+                Text(
+                    text = "$currentIntake",
+                    style = TextStyle(
+                        fontSize = currentIntakeFontSize,
+                        fontWeight = FontWeight.Medium,
+                        color = intakeTotalColor,
+                    )
+                )
+                Text(
+                    text = "$waterMeasureName Drank",
+                    style = TextStyle(
+                        fontSize = bodyTextSize,
+                        fontWeight = FontWeight.Normal,
+                        color = intakeTotalColor,
+                    )
+                )
+                Spacer(GlanceModifier.height(5.dp))
+                Text(
+                    text = "${progress.toInt()}%",
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = ColorProvider(day = Color(0x80000000), night = Color(0x80FFFFFF))
+                    )
+                )
+            }
+
+        }
+
 }
 
 private fun createProgressBitmap(
@@ -421,19 +438,27 @@ private fun createProgressBitmap(
     tickLength: Float,
     tickWidth: Float,
     circleRadius: Float,
-    backgroundTickColor: Int,
-    progressTickColor: Int
 ): Bitmap {
+    val density = Resources.getSystem().displayMetrics.density
+    val scaleFactor = density
+    val bitmapSize = (circleRadius * 2 * scaleFactor).toInt()
+
+    val backgroundTickColor = android.graphics.Color.rgb(225, 225, 225)
+    val progressTickColor = android.graphics.Color.rgb(50, 146, 255)
     val bitmap = Bitmap.createBitmap(
-        (circleRadius * 2).toInt(),
-        (circleRadius * 2).toInt(),
+        bitmapSize,
+        bitmapSize,
         Bitmap.Config.ARGB_8888
     )
     val canvas = Canvas(bitmap)
+    canvas.scale(scaleFactor, scaleFactor)
+
     val paint = Paint().apply {
-        isAntiAlias = true
         strokeWidth = tickWidth
         strokeCap = Paint.Cap.ROUND
+        isAntiAlias = true
+        isDither = true
+        isFilterBitmap = true
     }
 
     val centerX = circleRadius
@@ -442,7 +467,7 @@ private fun createProgressBitmap(
     val filledTicks = (progress / 100f * totalTicks).toInt().coerceIn(0, totalTicks)
 
     repeat(totalTicks) { index ->
-        val angle = index * angleStep - 90 // Start from top
+        val angle = index * angleStep - 90
         val isFilled = index < filledTicks
         paint.color = if (isFilled) progressTickColor else backgroundTickColor
 
@@ -456,4 +481,4 @@ private fun createProgressBitmap(
     }
 
     return bitmap
-}*/
+}

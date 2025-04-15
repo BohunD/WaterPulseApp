@@ -67,14 +67,24 @@
         <receiver android:name=".data.notification.NotificationDismissReceiver" android:exported="false"/>
 
         <receiver
-            android:name=".presentation.widget.ContentWidgetReceiver"
+            android:name=".presentation.widget.HorizontalWidgetReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info" />
+                android:resource="@xml/horizontal_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".presentation.widget.VerticalWidgetReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/vertical_widget_info" />
         </receiver>
         <provider
             android:name="androidx.core.content.FileProvider"

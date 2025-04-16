@@ -30,6 +30,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val NOTIFICATIONS_MUTE_DURATION_KEY = "notifications_mute_duration"
         private const val USER_RATED_US_KEY = "user_rated_us"
         private const val INSTALL_DATE_TIME_KEY = "install_date_time"
+        private const val WIDGET_VOLUME_KEY = "widget_volume"
 
 
         private const val APP_THEME_AUTO = -1
@@ -282,6 +283,19 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
             dateTime
         } catch (e: IllegalArgumentException) {
             ""
+        }
+    }
+
+    override fun saveWidgetVolume(volume: Int) {
+        sharedPreferences.edit().putInt(WIDGET_VOLUME_KEY, volume).apply()
+    }
+
+    override fun getWidgetVolume(): Int {
+        return try {
+            val volume = sharedPreferences.getInt(WIDGET_VOLUME_KEY, 250)
+            volume
+        } catch (e: IllegalArgumentException) {
+            250
         }
     }
 

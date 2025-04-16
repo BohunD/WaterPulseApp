@@ -1,6 +1,7 @@
 package com.waterpulse.app.domain.repository
 
 
+
 interface SharedPreferencesRepository {
 
     fun saveDefaultWaterVolume(volume: Int)
@@ -76,6 +77,10 @@ interface SharedPreferencesRepository {
     fun saveInstallDateTime(dateTime: String)
 
     fun getInstallDateTime(): String
+
+    fun saveWidgetVolume(volume: Int)
+
+    fun getWidgetVolume(): Int
 
     fun clearData()
 }

@@ -20,6 +20,7 @@ import com.waterpulse.app.domain.repository.AuthenticationRepository
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
+import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -239,6 +240,7 @@ class ProfileScreenViewModel @Inject constructor(
                  AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM -> AppTheme.AUTO
                 else -> {AppTheme.AUTO}
             }
+            val widgetVolume = if(userInfo?.waterMeasure == WaterMeasure.OUNCES.name) UnitConverter.millilitersToOunces(sharedPreferencesRepository.getWidgetVolume()) else sharedPreferencesRepository.getWidgetVolume()
                 updateUiState {
                     copy(
                         loggedIn = userInfo?.userType == UserType.AUTHORIZED,
@@ -249,7 +251,8 @@ class ProfileScreenViewModel @Inject constructor(
                         waterMeasureName = userInfo?.waterMeasure?: WaterMeasure.LITERS.name,
                         waterUnit = if(userInfo?.waterMeasure == WaterMeasure.OUNCES.name)"Oz" else "mL",
                         weightUnit = if(userInfo?.weightMeasure == WeightMeasure.POUNDS.name) "lbs" else "Kg",
-                        timeUnit = if(userInfo?.timeFormat == TimeFormat.TWELVE.name) "12h" else "24h"
+                        timeUnit = if(userInfo?.timeFormat == TimeFormat.TWELVE.name) "12h" else "24h",
+                        widgetVolume = widgetVolume
                     )
             }
 

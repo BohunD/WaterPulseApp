@@ -386,5 +386,9 @@
     <string name="added">%1$s %2$s added</string>
     <string name="undo">Undo</string>
     <string name="left_for_today">Left for today</string>
+    <string name="widget_settings">Widget Settings</string>
+    <string name="quickly_assess_your_daily_progress_directly_from_your_home_screen">Quickly assess your daily progress directly from your home screen.</string>
+    <string name="set_the_amount_of_water_you_typically_drink_and_this_will_be_used_in_the_shortcut_widget">Set the amount of water you typically drink, and this will be used in the shortcut widget.</string>
+    <string name="confirm_changes">Confirm changes</string>
 
 </resources>

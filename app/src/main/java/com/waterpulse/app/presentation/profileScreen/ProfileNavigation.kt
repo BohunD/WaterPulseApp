@@ -20,6 +20,7 @@ fun NavGraphBuilder.profileScreen(
     onAboutApp: () -> Unit,
     onHomeScreen: ()->Unit,
     onUnits: ()->Unit,
+    onWidgetSettings: ()->Unit
 ) {
     composable(
         route = PROFILE_SCREEN_ROUTE,
@@ -35,7 +36,8 @@ fun NavGraphBuilder.profileScreen(
             onRegistration = onRegistration,
             onGetPro = onGetPro,
             onAboutApp = onAboutApp,
-            onUnits = onUnits
+            onUnits = onUnits,
+            onWidgetSettings = onWidgetSettings
         )
     }
 }

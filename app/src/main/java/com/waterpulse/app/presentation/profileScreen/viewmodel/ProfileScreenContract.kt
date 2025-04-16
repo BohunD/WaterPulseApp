@@ -30,6 +30,7 @@ interface ProfileScreenContract {
         val waterUnit: String = "mL",
         val weightUnit: String = "Kg",
         val timeUnit: String = "24h",
+        val widgetVolume: Int = 250,
         val loginSource: LoginSource?=null
     )
 

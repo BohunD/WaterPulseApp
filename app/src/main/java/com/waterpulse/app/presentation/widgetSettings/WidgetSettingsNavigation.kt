@@ -11,12 +11,13 @@ const val WIDGET_SETTINGS_ROUTE = "widget_settings"
 fun NavController.navigateToWidgetSettingsScreen() = navigate(WIDGET_SETTINGS_ROUTE)
 
 fun NavGraphBuilder.widgetSettingsScreen(
-    onBackClicked: ()->Unit
+    onBackClicked: ()->Unit,
+    onGetPro: ()->Unit
 ) {
     composable(
         route = WIDGET_SETTINGS_ROUTE,
     ) {
-        WidgetSettingsScreen(onBackClicked)
+        WidgetSettingsScreen(onBackClicked, onGetPro)
     }
 
 }

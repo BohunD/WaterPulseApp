@@ -206,6 +206,6 @@ fun MainNavigation(
             onLogin = {navController.navigateToLogin()},
             onSetupDailyGoal = {navController.navigateToSetupDailyGoal(false,false)}
             )
-        widgetSettingsScreen { navController.popBackStack() }
+        widgetSettingsScreen (onBackClicked = { navController.popBackStack() }, onGetPro = {navController.navigateToJoinPro2Screen(GetProPlace.WIDGET_SETTINGS.name)})
     }
 }

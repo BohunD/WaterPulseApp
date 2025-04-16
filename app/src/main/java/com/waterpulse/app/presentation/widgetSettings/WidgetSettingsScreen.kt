@@ -49,12 +49,13 @@ import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.registration.enterAge.PlusMinusButton
 import com.waterpulse.app.presentation.widget.HorizontalWidget
+import com.waterpulse.app.presentation.widget.VerticalWidget
 import com.waterpulse.app.presentation.widgetSettings.viewmodel.WidgetSettingsContract
 import com.waterpulse.app.presentation.widgetSettings.viewmodel.WidgetSettingsViewModel
 import com.waterpulse.app.ui.mvi.use
 
 @Composable
-fun WidgetSettingsScreen(onBackClicked:()->Unit) {
+fun WidgetSettingsScreen(onBackClicked:()->Unit, onGetPro: ()->Unit) {
     val viewModel: WidgetSettingsViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
     val statusBarHeight = with(LocalDensity.current) {
@@ -141,7 +142,77 @@ fun WidgetSettingsScreen(onBackClicked:()->Unit) {
             onMinusClicked = {event(WidgetSettingsContract.Event.DecrementVolume)},
             onPlusClicked = {event(WidgetSettingsContract.Event.IncrementVolume)},
         )
+        if (!state.isProUser){
+            Text(
+                text = stringResource(R.string.adding_water_intake_directly_from_your_home_screen_widget_available_only_for_pro_users),
+                style = TextStyle(
+                    fontSize = 14.sp,
+                    lineHeight = 24.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito_light)),
+                    fontWeight = FontWeight(500),
+                    color = colorResource(R.color.ThemeRelatedSecondary),
+                    textAlign = TextAlign.Center,
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
         Spacer(Modifier.weight(1f))
+        if(!state.isProUser){
+            Row(modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(colorResource(R.color.ThemeRelatedWhiteOnWhite))
+                .clickable { onGetPro() }
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+
+                Icon(
+                    painter = painterResource(R.drawable.ic_crown_default),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.get_pro),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(500),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                    )
+                )
+                Spacer(Modifier.weight(1f))
+
+                Text(
+                    text = stringResource(R.string.limited_offer),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 20.sp,
+                        fontFamily = FontFamily(Font(R.font.sf_pro)),
+                        fontWeight = FontWeight(800),
+                        color = Color(0xFFFFFFFF),
+                    ),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(
+                            color = Color(0xFFFF455E),
+                            shape = RoundedCornerShape(size = 6.dp)
+                        )
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_next_gray),
+                    contentDescription = null,
+                    tint = colorResource(R.color.ThemeRelatedSecondary),
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+
+        }
+        Spacer(Modifier.height(10.dp))
         Text(
             text = stringResource(R.string.confirm_changes),
             style = TextStyle(
@@ -152,12 +223,19 @@ fun WidgetSettingsScreen(onBackClicked:()->Unit) {
                 fontWeight = FontWeight(700),
                 color = Color(0xFFFFFFFF),
             ),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
                 .clip(CircleShape)
                 .clickable {
                     event(WidgetSettingsContract.Event.ConfirmChanges)
-                    val intent = Intent(HorizontalWidget.UPDATE_ACTION)
-                    LocalBroadcastManager.getInstance(context).sendBroadcast(intent)
+                    val horizontalWidgetIntent = Intent(HorizontalWidget.UPDATE_ACTION)
+                    LocalBroadcastManager
+                        .getInstance(context)
+                        .sendBroadcast(horizontalWidgetIntent)
+                    val verticalWidgetIntent = Intent(VerticalWidget.UPDATE_ACTION)
+                    LocalBroadcastManager
+                        .getInstance(context)
+                        .sendBroadcast(verticalWidgetIntent)
                     onBackClicked()
                 }
                 .background(Color(0xFF058CFA))
@@ -184,7 +262,7 @@ private fun InputVolumeRow(
         modifier = Modifier
             .padding(horizontal = 40.dp)
             .fillMaxWidth()
-            .alpha(if(isProUser) 1f else 0.4f),
+            .alpha(if (isProUser) 1f else 0.4f),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {

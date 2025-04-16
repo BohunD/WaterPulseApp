@@ -113,6 +113,7 @@ object VerticalWidget : GlanceAppWidget() {
         var userInfo by remember { mutableStateOf<User?>(null) }
         val databaseRepository = entryPoint.databaseRepository()
         val sharedPreferencesRepository = entryPoint.sharedPreferencesRepository()
+        val firebaseDatabaseRepository = entryPoint.firebaseDatabaseRepository()
         val defaultVolume = defaultVolumeFLow.collectAsState()
         LaunchedEffect(Unit) {
             userInfo = databaseRepository.getUser()
@@ -124,13 +125,25 @@ object VerticalWidget : GlanceAppWidget() {
             if (waterAddedTrigger > 0) {
                 val dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
                 val formattedDateTime = LocalDateTime.now().format(dateTimeFormatter)
-                databaseRepository.addRecord(
-                    Record(
-                        volume = defaultVolumeFLow.value,
-                        dateTime = formattedDateTime
-                    )
+                val record =  Record(
+                    volume = defaultVolumeFLow.value,
+                    dateTime = formattedDateTime
                 )
+                databaseRepository.addRecord(
+                   record
+                )
+                if (firebaseDatabaseRepository.isUserLoggedIn()) {
+                    firebaseDatabaseRepository.saveRecord(
+                        databaseRepository.getLastRecord()
+                    )
+                }
                 allRecordsFlow.value = databaseRepository.getAllRecords()
+                updateAll(context)
+                val horizontalWidgetIntent = Intent(HorizontalWidget.UPDATE_ACTION)
+                LocalBroadcastManager
+                    .getInstance(context)
+                    .sendBroadcast(horizontalWidgetIntent)
+
             }
         }
         val waterMetricsName = userInfo?.waterMeasure

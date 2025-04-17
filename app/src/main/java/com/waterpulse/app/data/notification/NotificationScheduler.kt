@@ -23,6 +23,57 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
     @Inject
     lateinit var sharedPreferencesRepository: SharedPreferencesRepository
 
+    fun scheduleChallengeNotification(
+        startTime: String,
+        goalChallengeDays: Int,
+        currentProgressDays: Int,
+        rewardChallengeDays: Int,
+        soundUri: String
+    ){
+
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, NotificationReceiver::class.java).apply {
+            putExtra(SOUND_URI, soundUri)
+            putExtra(START_TIME, startTime)
+            putExtra(GOAL_CHALLENGE, goalChallengeDays)
+            putExtra(REWARD_DAYS_CHALLENGE, rewardChallengeDays)
+            putExtra(CURRENT_PROGRESS_CHALLENGE, currentProgressDays)
+            putExtra(NOTIFICATION_TYPE, NotificationType.ChallengeReminder.name)
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            1,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val entryPoint = EntryPointAccessors.fromApplication(
+            context,
+            NotificationReceiverEntryPoint::class.java
+        )
+        sharedPreferencesRepository = entryPoint.sharedPreferencesRepository()
+        val nextNotificationTimeMillis = LocalDateTime.now().withSecond(0).atZone(ZoneId.systemDefault())
+            .toInstant()
+            .toEpochMilli()+600_000
+        try {
+            alarmManager.setExact(
+                AlarmManager.RTC_WAKEUP,
+                nextNotificationTimeMillis,
+                pendingIntent
+            )
+            Log.d(
+                TAG,
+                "Scheduling next CHALLENGE notification at: $nextNotificationTimeMillis, soundUri = $soundUri"
+            )
+        }catch (e:Exception){
+            Log.e(
+                TAG,
+                "Scheduling next CHALLENGE notification error: ${e.message}"
+            )
+        }
+
+    }
+
     fun scheduleNextNotification(
         startTime: String,
         endTime: String,
@@ -99,7 +150,7 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
             pendingIntent
         )
     }
-    fun Long.toLocalDateTime(): LocalDateTime {
+    private fun Long.toLocalDateTime(): LocalDateTime {
         return LocalDateTime.ofInstant(
             java.time.Instant.ofEpochMilli(this),
             ZoneId.systemDefault()

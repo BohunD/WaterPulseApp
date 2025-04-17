@@ -3,6 +3,9 @@ package com.waterpulse.app.data.repository
 import android.content.SharedPreferences
 import android.util.Log
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -31,9 +34,10 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val USER_RATED_US_KEY = "user_rated_us"
         private const val INSTALL_DATE_TIME_KEY = "install_date_time"
         private const val WIDGET_VOLUME_KEY = "widget_volume"
-
+        private const val CHALLENGE_NOTIFICATION_SHOWED_DATE = "challenge_notification_showed_date"
 
         private const val APP_THEME_AUTO = -1
+        private val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
     }
 
 
@@ -296,6 +300,20 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
             volume
         } catch (e: IllegalArgumentException) {
             250
+        }
+    }
+
+    override fun saveHydrationChallengeNotificationShowedDate(date: LocalDate) {
+        val dateTimeStr = date.format(dateFormatter)
+        sharedPreferences.edit().putString(CHALLENGE_NOTIFICATION_SHOWED_DATE, dateTimeStr).apply()
+    }
+
+    override fun getHydrationChallengeNotificationShowedDate(): LocalDate? {
+        return try {
+            val dateTimeStr = sharedPreferences.getString(CHALLENGE_NOTIFICATION_SHOWED_DATE, null)
+            dateTimeStr?.let { LocalDate.parse(it, dateFormatter) }
+        } catch (e: IllegalArgumentException) {
+            null
         }
     }
 

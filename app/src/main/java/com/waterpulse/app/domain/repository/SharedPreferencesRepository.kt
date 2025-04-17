@@ -1,5 +1,7 @@
 package com.waterpulse.app.domain.repository
 
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 
 interface SharedPreferencesRepository {
@@ -81,6 +83,10 @@ interface SharedPreferencesRepository {
     fun saveWidgetVolume(volume: Int)
 
     fun getWidgetVolume(): Int
+
+    fun saveHydrationChallengeNotificationShowedDate(date: LocalDate)
+
+    fun getHydrationChallengeNotificationShowedDate(): LocalDate?
 
     fun clearData()
 }

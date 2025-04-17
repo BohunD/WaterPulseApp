@@ -146,10 +146,7 @@ class NotificationReceiver : BroadcastReceiver {
                                     context.packageName,
                                     R.layout.notification_custom_layout
                                 )
-                            customLayout.setTextViewText(
-                                R.id.water_percentage_text,
-                                "${percentage.toInt()}%"
-                            )
+                            customLayout.setProgressBar(R.id.progress_bar, 100, percentage.toInt(), false)
                             customLayout.setTextViewText(R.id.tv_daily_goal, "/${dailyGoal} "+ if(waterMetricsName == WaterMeasure.OUNCES.name) "Oz" else "mL")
                             customLayout.setTextViewText(
                                 R.id.tv_current_intake,
@@ -157,10 +154,7 @@ class NotificationReceiver : BroadcastReceiver {
                             )
                             customLayout.setTextViewText(R.id.tv_ml_left, mlLeftStr + if(waterMetricsName == WaterMeasure.OUNCES.name) " Oz " else " mL "+ "left")
                             customLayout.setTextViewText(R.id.glasses_number, " $glassesLeft")
-                            customLayout.setImageViewResource(
-                                R.id.iv_progress,
-                                getProgressImage(percentage)
-                            )
+
                         }
                         /*val addWaterIntent = Intent(context, AddWaterReceiver::class.java).apply {
                         putExtra(WATER_VOLUME, defaultVolume)

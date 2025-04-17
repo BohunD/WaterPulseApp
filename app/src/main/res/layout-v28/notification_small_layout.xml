@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="horizontal"
+    android:layout_width="match_parent"
+    android:layout_centerVertical="true"
+    android:gravity="center_vertical"
+    android:layout_height="wrap_content">
+
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        >
+        <TextView
+            android:id="@+id/time_to_hyd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textFontWeight="700"
+            android:text="@string/time_to_hydrate"
+            android:textColor="@color/ThemeRelatedContent"
+            android:fontFamily="@font/nunito"
+            android:textSize="13sp"
+            android:gravity="center_vertical"
+            />
+        <TextView
+            android:id="@+id/tv_message"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/nunito"
+            android:text="@string/it_s_time_to_drink_water"
+            android:textSize="10sp"
+            android:textColor="@color/ThemeRelatedContent"
+            />
+        <!--<TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="@string/keep_your_body_refreshed"
+            android:textColor="@color/ThemeRelatedContent"
+            android:textSize="12sp"
+            />-->
+    </LinearLayout>
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_weight="1"
+        />
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Open"
+        android:background="@drawable/rounded_btn_blue_bg_12"
+        android:textColor="@color/white"
+        android:textSize="10sp"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
+
+        />
+</LinearLayout>

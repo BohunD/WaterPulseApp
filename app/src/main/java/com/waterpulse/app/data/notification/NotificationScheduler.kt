@@ -5,12 +5,16 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.waterpulse.app.domain.models.TipInfo
+import com.waterpulse.app.domain.repository.DatabaseRepository
+import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import dagger.hilt.android.EntryPointAccessors
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -19,10 +23,61 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
 
     companion object {
         private const val TAG = "NotificationScheduler"
+        private val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
     }
 
     @Inject
     lateinit var sharedPreferencesRepository: SharedPreferencesRepository
+    @Inject
+    lateinit var databaseRepository: DatabaseRepository
+
+    fun scheduleTipNotification(
+        startTimeHour :Int,
+        dateTime: String,
+        tipInfo: TipInfo,
+        soundUri: String
+    ){
+
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, NotificationReceiver::class.java).apply {
+            putExtra(SOUND_URI, soundUri)
+            putExtra(NOTIFICATION_TYPE, NotificationType.TipsReminder.name)
+            putExtra(TIP_NAME,tipInfo.title)
+            putExtra(TIP_IMAGE_URL,tipInfo.mainImage)
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            2+tipInfo.id,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val entryPoint = EntryPointAccessors.fromApplication(
+            context,
+            NotificationReceiverEntryPoint::class.java
+        )
+        sharedPreferencesRepository = entryPoint.sharedPreferencesRepository()
+        databaseRepository = entryPoint.getDatabaseRepository()
+        val notificationDateTime = LocalDateTime.parse(dateTime, formatter)
+
+        try {
+            alarmManager.setExact(
+                AlarmManager.RTC_WAKEUP,
+                localDateTimeToMillis(notificationDateTime)+startTimeHour*3600000 + 240_000 ,
+                pendingIntent
+            )
+            Log.d(
+                TAG,
+                "Scheduling next TIP notification at: ${localDateTimeToMillis(notificationDateTime)+startTimeHour*3600000 + 240_000 }, soundUri = $soundUri"
+            )
+        }catch (e:Exception){
+            Log.e(
+                TAG,
+                "Scheduling next TIP notification error: ${e.message}"
+            )
+        }
+
+    }
 
     fun scheduleChallengeNotification(
         startTime: String,

@@ -960,7 +960,15 @@ class HomeScreenViewModel @Inject constructor(
         val unlockedTips = updatedTips.filter { !it.isLocked }
         val lockedTips = updatedTips.filter { it.isLocked }.take(2)
         val finalTipsList = (unlockedTips + lockedTips).sortedBy { it.isViewed }
-
+        val appSettings = databaseRepository.getAppSettings()
+        val soundUri = appSettings?.selectedSoundJson ?: ""
+        val startTime = databaseRepository.getAppSettings()?.notificationsStart?.substring(0,2)?.toInt()?:0
+        lockedTips.forEach {
+            if(it.unlockDateTime!=null) {
+                Log.e("NOTIFICATION_SCHEDULER_VM",  "SCHEDULING TIP ON: ${it.unlockDateTime}")
+                notificationScheduler.scheduleTipNotification(startTime, it.unlockDateTime, it, soundUri)
+            }
+        }
         Log.e("TIPS_LIST", finalTipsList.toString())
         updateUiState {
             copy(tipsList = finalTipsList)

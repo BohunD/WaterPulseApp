@@ -13,6 +13,7 @@ firebaseBomVersion = "33.7.0"
 firebaseDatabaseKtx = "21.0.0"
 githubCloudy = "0.2.0"
 glance = "1.1.1"
+glide = "4.16.0"
 hiltCompiler = "2.51.1"
 kotlin = "2.0.0"
 coreKtx = "1.15.0"
@@ -70,6 +71,7 @@ firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-bom-v3370 = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBomVersion" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 firebase-database-ktx = { module = "com.google.firebase:firebase-database-ktx", version.ref = "firebaseDatabaseKtx" }
+glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
 google-firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.util.Log
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import dagger.hilt.android.EntryPointAccessors
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
@@ -107,6 +108,7 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
         )
         val (nextNotificationTimeMillis, isWithinRange) = if(isSkipped){
             val dateFromDB = sharedPreferencesRepository.getNextReminder().toLocalDateTime()
+            Log.e(TAG, "dateFromDB: $dateFromDB")
             Pair(sharedPreferencesRepository.getNextReminder()+intervalMillis, dateFromDB.hour in getNotificationTimes(startTime, endTime))
         }else {
                 calculateNextNotificationTime(
@@ -131,6 +133,8 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
             sharedPreferencesRepository.saveNextReminder(startMillis)
         }
         Log.d(TAG, nextNotificationTimeMillis.toString())
+        Log.d(TAG, "isWithinRange: $isWithinRange" )
+
         intent.putExtra(IS_WITHIN_RANGE, isWithinRange)
 
         val pendingIntent = PendingIntent.getBroadcast(
@@ -287,10 +291,21 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
 
         val notificationTimes = getNotificationTimes(startTime, endTime)
         Log.d(TAG, "nowMillis: $nowMillis")
-        return Pair(nowMillis + intervalMillis, now.hour in notificationTimes)
+        val nextTime = millisToLocalDateTime(nowMillis + intervalMillis)
+        return Pair(nowMillis + intervalMillis, nextTime.hour in notificationTimes)
     }
 
-
+    fun localDateTimeToMillis(localDateTime: LocalDateTime): Long {
+        return localDateTime
+            .atZone(ZoneId.systemDefault())
+            .toInstant()
+            .toEpochMilli()
+    }
+    private fun millisToLocalDateTime(millis: Long): LocalDateTime {
+        return Instant.ofEpochMilli(millis)
+            .atZone(ZoneId.systemDefault())
+            .toLocalDateTime()
+    }
     private fun getPreviousQuarterHour(time: LocalDateTime, intervalMillis: Long): LocalDateTime {
         val currentMillis = time.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 

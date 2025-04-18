@@ -289,8 +289,10 @@ class NotificationReceiver : BroadcastReceiver {
  */
                             //customLayout.setOnClickPendingIntent(R.id.btn_add_intake, openAppPendingIntent)
 
+                            val scheduler = NotificationScheduler(context)
 
                             if (isWithinRange) {
+                                Log.d(TAG, "isWithinRange")
                                 prepareNotification(
 
                                     context = context,
@@ -298,39 +300,51 @@ class NotificationReceiver : BroadcastReceiver {
                                     customLayout = customLayout,
                                     soundUri = soundUri
                                 )
-                            }
+                                val startDateStr = userInfo?.currentChallenge?.startDateTime
+                                val finishDateStr = userInfo?.currentChallenge?.finishDateTime
+                                if (!finishDateStr.isNullOrEmpty() && !startDateStr.isNullOrEmpty() && sharedPreferencesRepository.getHydrationChallengeNotificationShowedDate() != LocalDate.now()) {
 
-                            val scheduler = NotificationScheduler(context)
-                            scheduler.scheduleNextNotification(
-                                startTime,
-                                endTime,
-                                intervalMillis,
-                                message,
-                                soundUri ?: ""
-                            )
-                            val startDateStr = userInfo?.currentChallenge?.startDateTime
-                            val finishDateStr = userInfo?.currentChallenge?.finishDateTime
-                            if(!finishDateStr.isNullOrEmpty()&& !startDateStr.isNullOrEmpty() && sharedPreferencesRepository.getHydrationChallengeNotificationShowedDate()!= LocalDate.now()) {
+                                    val startDate = LocalDateTime.parse(startDateStr, formatter)
+                                    val goalChallenge =
+                                        userInfo?.currentChallenge?.durationDays ?: 0
 
-                                val startDate = LocalDateTime.parse(startDateStr, formatter)
-                                val goalChallenge =
-                                    userInfo?.currentChallenge?.durationDays ?: 0
-
-                                var validDaysCount = 0
-                                for (i in 0..ChronoUnit.DAYS.between(startDate.toLocalDate(), today.toLocalDate())) {
-                                    val day = today.minusDays(i.toLong())
-                                    if (databaseRepository.getRecordsForDay(day).size >= 3) {
-                                        validDaysCount++
+                                    var validDaysCount = 0
+                                    for (i in 0..ChronoUnit.DAYS.between(
+                                        startDate.toLocalDate(),
+                                        today.toLocalDate()
+                                    )) {
+                                        val day = today.minusDays(i.toLong())
+                                        if (databaseRepository.getRecordsForDay(day).size >= 3) {
+                                            validDaysCount++
+                                        }
                                     }
+
+
+                                    val rewardDays =
+                                        userInfo?.currentChallenge?.rewardProDays ?: 0
+                                    scheduler.scheduleChallengeNotification(
+                                        startTime,
+                                        goalChallenge,
+                                        validDaysCount,
+                                        rewardDays,
+                                        soundUri ?: ""
+                                    )
+                                    sharedPreferencesRepository.saveHydrationChallengeNotificationShowedDate(
+                                        LocalDate.now()
+                                    )
                                 }
-
-
-                                val rewardDays =
-                                    userInfo?.currentChallenge?.rewardProDays ?: 0
-                                scheduler.scheduleChallengeNotification(startTime,goalChallenge, validDaysCount, rewardDays, soundUri ?: "")
-                                sharedPreferencesRepository.saveHydrationChallengeNotificationShowedDate(LocalDate.now())
                             }
-                            sharedPreferencesRepository.saveMuteNotificationsDuration("")
+
+                                scheduler.scheduleNextNotification(
+                                    startTime,
+                                    endTime,
+                                    intervalMillis,
+                                    message,
+                                    soundUri ?: ""
+                                )
+
+                                sharedPreferencesRepository.saveMuteNotificationsDuration("")
+
                         }
                     }
                 } catch (e: Exception) {

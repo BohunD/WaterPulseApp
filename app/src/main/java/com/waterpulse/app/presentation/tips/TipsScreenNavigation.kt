@@ -8,7 +8,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.google.gson.Gson
 import com.waterpulse.app.domain.models.TipInfo
-import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 
 const val TIPS_SCREEN_ROUTE = "tips_screen"
 const val ARG_TIPS_ITEM = "tips_item"
@@ -20,7 +19,6 @@ fun NavController.navigateToTipsScreen(tipInfo: TipInfo) {
 }
 
 fun NavGraphBuilder.tipsScreen(
-    mainActivityViewModel: MainActivityViewModel,
     onHide: () -> Unit,
 ) {
     composable(
@@ -31,7 +29,7 @@ fun NavGraphBuilder.tipsScreen(
         val json = String(Base64.decode(encodedJson, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP))
         val tipsCollectionItem = Gson().fromJson(json, TipInfo::class.java)
 
-        TipsScreen(mainActivityViewModel, tipsCollectionItem) {
+        TipsScreen( tipsCollectionItem) {
             onHide()
         }
     }

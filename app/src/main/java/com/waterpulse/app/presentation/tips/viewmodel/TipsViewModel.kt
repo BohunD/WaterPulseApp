@@ -1,6 +1,5 @@
 package com.waterpulse.app.presentation.tips.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waterpulse.app.data.analytics.AnalyticsManager
@@ -48,11 +47,6 @@ class TipsViewModel @Inject constructor(
                  databaseRepository.updateTip(it.copy(isViewed = true))
                  val images = mutableListOf<String>()
                  for(i in 0..<it.images.size){
-
-                     if(i==1 && !state.value.isProUser) {
-                         images.add(AD)
-                         updateUiState { copy(adShowed = true) }
-                     }
                      images.add(it.images[i])
                  }
                  if (images.isNotEmpty()) {

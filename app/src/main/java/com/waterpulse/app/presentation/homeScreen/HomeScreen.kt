@@ -140,7 +140,7 @@ import java.util.Locale
 
 @Composable
 fun HomeScreen(
-    mainViewModel: MainActivityViewModel,
+    mainActivityViewModel: MainActivityViewModel,
     onHistoryReminders: (LocalDate) -> Unit,
     onReminderScreen: (Boolean) -> Unit,
     onGetPro: () -> Unit,
@@ -152,7 +152,6 @@ fun HomeScreen(
     val viewModel: HomeScreenViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
     val context = LocalContext.current
-    val isRewardedAdLoaded by mainViewModel.isRewardedAdLoaded.collectAsState()
     val coroutineScope = rememberCoroutineScope()
     val activity = context as? ComponentActivity
 
@@ -162,11 +161,7 @@ fun HomeScreen(
         ).systemWindowInsetBottom.toDp()
     }
 
-    LaunchedEffect(isRewardedAdLoaded) {
-        if (!isRewardedAdLoaded && state.isProUser == false) {
-            mainViewModel.loadRewardedAd()
-        }
-    }
+
     effect.collectInLaunchedEffect {
         when (it) {
             is HomeScreenContract.Effect.ShowToast -> {
@@ -442,6 +437,7 @@ fun HomeScreen(
 
 
     ManageDialogs(
+        mainViewModel = mainActivityViewModel,
         state,
         event,
         context,
@@ -450,7 +446,6 @@ fun HomeScreen(
         onGetPro,
         activity,
         coroutineScope,
-        mainViewModel,
         selectedPeriod,
         onTips,
         onReminderScreen
@@ -585,6 +580,7 @@ private fun IntakeAddedToast(
 
 @Composable
 private fun ManageDialogs(
+    mainViewModel: MainActivityViewModel,
     state: HomeScreenContract.State,
     event: (Event) -> Unit,
     context: Context,
@@ -593,7 +589,6 @@ private fun ManageDialogs(
     onGetPro: () -> Unit,
     activity: ComponentActivity?,
     coroutineScope: CoroutineScope,
-    mainViewModel: MainActivityViewModel,
     selectedPeriod: String,
     onTips: (TipInfo) -> Unit,
     onReminderScreen: (Boolean) -> Unit,
@@ -735,23 +730,9 @@ private fun ManageDialogs(
                 event(Event.ChangeTotalDrankBottomSheetVisibility(false))
             },
             onSeeSuccess = {
-                if (state.showTotalDrankAd) {
-                    coroutineScope.launch {
-                        activity?.let {
-                            mainViewModel.showRewardedAd(it) { success ->
-                                if (success) {
-                                    event(Event.GetTotalDrank(selectedPeriod))
-                                    event(Event.ChangeTotalDrankBottomSheetVisibility(false))
-                                    event(Event.AddAvailableDrankPeriod(selectedPeriod))
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    event(Event.GetTotalDrank(selectedPeriod))
-                    event(Event.ChangeTotalDrankBottomSheetVisibility(false))
-                    event(Event.AddAvailableDrankPeriod(selectedPeriod))
-                }
+                event(Event.GetTotalDrank(selectedPeriod))
+                event(Event.ChangeTotalDrankBottomSheetVisibility(false))
+                event(Event.AddAvailableDrankPeriod(selectedPeriod))
             }
         )
     }
@@ -768,17 +749,9 @@ private fun ManageDialogs(
     if (state.showAfterThreeIntakesDialog) {
         AfterThreeIntakesDialog(
             onWatchAd = {
-                coroutineScope.launch {
-                    activity?.let {
-                        mainViewModel.showRewardedAd(it) { success ->
-                            if (success) {
-                                event(Event.AddWaterIntake)
-                                event(Event.SetAfterThreeIntakesAdShown)
-                                event(Event.ChangeAfterThreeIntakesDialogVisibility(false))
-                            }
-                        }
-                    }
-                }
+                event(Event.AddWaterIntake)
+                event(Event.SetAfterThreeIntakesAdShown)
+                event(Event.ChangeAfterThreeIntakesDialogVisibility(false))
             },
             onDismiss = { event(Event.ChangeAfterThreeIntakesDialogVisibility(false)) })
     }
@@ -788,19 +761,10 @@ private fun ManageDialogs(
             UnlockTipDialog(
                 tip,
                 onWatchAd = {
-                    if (state.showUnlockTipDialogAd) {
-                        mainViewModel.showRewardedAd(activity as Activity) {
-                            val unlockedTip = tip.copy(isLocked = false)
-                            event(Event.UpdateTip(unlockedTip))
-                            event(Event.LogUnlockTipAnalytics(tip.id))
-                            onTips(unlockedTip)
-                        }
-                    } else {
-                        val unlockedTip = tip.copy(isLocked = false)
-                        event(Event.UpdateTip(unlockedTip))
-                        event(Event.LogUnlockTipAnalytics(tip.id))
-                        onTips(unlockedTip)
-                    }
+                    val unlockedTip = tip.copy(isLocked = false)
+                    event(Event.UpdateTip(unlockedTip))
+                    event(Event.LogUnlockTipAnalytics(tip.id))
+                    onTips(unlockedTip)
                 },
                 onDismiss = { event(Event.ChangeUnlockTipDialogVisibility(false)) })
         }

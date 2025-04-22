@@ -81,7 +81,6 @@ dependencies {
 
     implementation(libs.lottie.compose)
 
-    implementation(libs.play.services.ads)
 
     implementation (libs.user.messaging.platform)
 

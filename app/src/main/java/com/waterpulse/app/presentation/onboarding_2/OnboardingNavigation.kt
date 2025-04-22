@@ -5,7 +5,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 
 const val ONBOARDING2_ROUTE_WITH_PARAM = "onboarding/{page_index}"
 const val ONBOARDING2_ROUTE = "onboarding"
@@ -19,7 +18,6 @@ fun NavController.navigateToOnboarding(cardIndex: Int = 0) {
 }
 
 fun NavGraphBuilder.onboardingScreen(
-    mainActivityViewModel: MainActivityViewModel,
     onBack: ()->Unit, onGetStarted: () -> Unit
 ) {
     composable(
@@ -38,7 +36,6 @@ fun NavGraphBuilder.onboardingScreen(
             backStackEntry.arguments?.getInt(PAGE_INDEX) ?: 0
         else 0
         OnboardingScreen(
-            //mainActivityViewModel,
             onBack,
             onGetStarted
         )

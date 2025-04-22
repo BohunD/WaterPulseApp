@@ -1,6 +1,5 @@
 package com.waterpulse.app.presentation.onboarding
 
-import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -49,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import com.waterpulse.app.R
-import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.onboarding.util.Constants
 import com.waterpulse.app.presentation.onboarding.util.OnboardingPagerItem
 import com.waterpulse.app.presentation.onboarding.views.PagerIndicator
@@ -58,24 +55,16 @@ import kotlin.math.abs
 @Composable
 fun OnboardingScreen(
     pageIndex: Int,
-    mainActivityViewModel: MainActivityViewModel,
     onGetPro: () -> Unit, onSkip: () -> Unit,
 ) {
 
     val context = LocalContext.current
-    val activity = context as Activity
     val list = Constants.getOnboardingItems(context)
 
-    val interstitialLoaded by mainActivityViewModel.isInterstitialLoaded.collectAsState()
     if (pageIndex == 0) {
         OnboardingContent(pageIndex, list, onGetPro, onSkip = {
-            /*if (interstitialLoaded) {
-                mainActivityViewModel.showInterstitialAd(activity) {
-                    onSkip()
-                }
-            } else {*/
+
             onSkip()
-            // }
         })
 
     } else {

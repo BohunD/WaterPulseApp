@@ -155,10 +155,6 @@ class HomeScreenViewModel @Inject constructor(
             updateUiState { copy(adLoaded = event.loaded) }
         }
 
-        is HomeScreenContract.Event.OnChangeRewardedAd -> {
-            updateUiState { copy(rewardedAd = event.ad) }
-        }
-
         is HomeScreenContract.Event.AddAvailableWeek -> {
             val weeks = state.value.availableWeeks.toMutableList()
             if (!weeks.contains(event.week)) {

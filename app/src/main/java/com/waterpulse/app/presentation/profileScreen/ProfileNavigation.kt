@@ -4,14 +4,12 @@ import androidx.activity.compose.BackHandler
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 
 const val PROFILE_SCREEN_ROUTE = "profile_screen"
 
 fun NavController.navigateToProfileScreen() = navigate(PROFILE_SCREEN_ROUTE)
 
 fun NavGraphBuilder.profileScreen(
-    mainActivityViewModel: MainActivityViewModel,
     onSetupDailyGoal: () -> Unit,
     onProfileSettingsScreen: () -> Unit,
     onLogOut: () -> Unit,
@@ -29,7 +27,6 @@ fun NavGraphBuilder.profileScreen(
             onHomeScreen()
         }
         ProfileScreen(
-            mainViewModel = mainActivityViewModel,
             onSetupDailyGoal = onSetupDailyGoal,
             onProfileSettingsScreen = onProfileSettingsScreen,
             onLogout = onLogOut,

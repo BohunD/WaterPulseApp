@@ -43,13 +43,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.common.WavesBox
-import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.registration.calculatingGoal.viewmodel.CalculatingGoalViewModel
 import com.waterpulse.app.presentation.util.gradientBackground
 
 
 @Composable
-fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: String, onNext: (Boolean) -> Unit, onCancel: () -> Unit) {
+fun CalculatingGoalScreen(text: String, onNext: (Boolean) -> Unit, onCancel: () -> Unit) {
     val viewModel: CalculatingGoalViewModel = hiltViewModel()
     var targetPercentage by remember { mutableFloatStateOf(0f) }
     val animatedPercentage by androidx.compose.animation.core.animateFloatAsState(
@@ -58,9 +57,6 @@ fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: St
         label = "animatedPercentage"
     )
     val context = LocalContext.current
-    val activity = context as Activity
-    val interstitialAdLoaded by mainActivityViewModel.isInterstitialLoaded.collectAsState()
-    val showAd by viewModel.showAd.collectAsState()
     LaunchedEffect(Unit) {
         viewModel.getInfo()
     }
@@ -69,7 +65,6 @@ fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: St
             androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
         ).systemWindowInsetTop.toDp()
     }
-    val isProUser by viewModel.isProUser.collectAsState()
     LaunchedEffect(Unit) {
         val durationMillis = 5000
         val stepMillis = 100
@@ -79,162 +74,158 @@ fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: St
             kotlinx.coroutines.delay(stepMillis.toLong())
         }
         targetPercentage = 100f
-        if(text == context.getString(R.string.configuring_manual_goal_mode) || text==context.getString(R.string.calculating_statistics)){
-            if(interstitialAdLoaded && !isProUser && showAd){
-                mainActivityViewModel.showInterstitialAd(activity){
-                    if(text == context.getString(R.string.configuring_manual_goal_mode)) {
-                        onNext(false)
-                    }else{
-                        onCancel()
-                    }
-                }
+        if (text == context.getString(R.string.configuring_manual_goal_mode) || text == context.getString(
+                R.string.calculating_statistics
+            )
+        ) {
+            if (text == context.getString(R.string.configuring_manual_goal_mode)) {
+                onNext(false)
+            } else {
+                onCancel()
             }
-            else{
-                if(text == context.getString(R.string.configuring_manual_goal_mode)) {
-                    onNext(false)
-                }else{
-                    onCancel()
-                }
-        }
-        }else{
+
+        } else {
             onNext(true)
         }
     }
-Box(modifier = Modifier.fillMaxSize()) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        Color(0xFF22A7EF),
-                        Color(0xFFAEE0FA),
-                    ),
-                    center = Offset(x = 700f, y = 350f),
-                    radius = 1000f
-                )
-            ),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-
-        Spacer(Modifier.height(statusBarHeight))
-        Spacer(Modifier.weight(206f))
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
-                .weight(600f)
-                .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-                .background(colorResource(R.color.ThemeRelatedBg2))
-                .padding(horizontal = 22.dp),
+                .fillMaxSize()
+                .background(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFF22A7EF),
+                            Color(0xFFAEE0FA),
+                        ),
+                        center = Offset(x = 700f, y = 350f),
+                        radius = 1000f
+                    )
+                ),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.weight(205f))
 
-            Text(
-                text = "${animatedPercentage.toInt()} %",
-                style = TextStyle(
-                    fontSize = 70.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                    fontWeight = FontWeight(900),
-                    color = Color(0xFF058CFA),
-                    textAlign = TextAlign.Center,
+            Spacer(Modifier.height(statusBarHeight))
+            Spacer(Modifier.weight(206f))
+            Column(
+                modifier = Modifier
+                    .weight(600f)
+                    .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+                    .background(colorResource(R.color.ThemeRelatedBg2))
+                    .padding(horizontal = 22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(modifier = Modifier.weight(205f))
+
+                Text(
+                    text = "${animatedPercentage.toInt()} %",
+                    style = TextStyle(
+                        fontSize = 70.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                        fontWeight = FontWeight(900),
+                        color = Color(0xFF058CFA),
+                        textAlign = TextAlign.Center,
+                    )
                 )
-            )
-            Text(
-                text = text,
-                style = TextStyle(
-                    fontSize = 20.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(400),
-                    color = colorResource(R.color.ThemeRelatedContent),
-                    textAlign = TextAlign.Center,
+                Text(
+                    text = text,
+                    style = TextStyle(
+                        fontSize = 20.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(400),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                        textAlign = TextAlign.Center,
+                    )
                 )
-            )
-            Spacer(modifier = Modifier.weight(177f))
-            if (text != stringResource(R.string.calculating_statistics)) {
-                RoundedButton(
-                    text = stringResource(R.string.cancel),
-                    containerColorId = R.color.ThemeRelatedBG,
-                    textColorId = R.color.ThemeRelatedContent,
-                    fontWeight = FontWeight(800),
-                    paddingValues = PaddingValues(horizontal = 24.dp),
-                ) {
-                    onCancel()
+                Spacer(modifier = Modifier.weight(177f))
+                if (text != stringResource(R.string.calculating_statistics)) {
+                    RoundedButton(
+                        text = stringResource(R.string.cancel),
+                        containerColorId = R.color.ThemeRelatedBG,
+                        textColorId = R.color.ThemeRelatedContent,
+                        fontWeight = FontWeight(800),
+                        paddingValues = PaddingValues(horizontal = 24.dp),
+                    ) {
+                        onCancel()
+                    }
                 }
-            }
-            val bottomBarHeight = with(LocalDensity.current) {
-                WindowInsetsCompat.toWindowInsetsCompat(
-                    androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
-                ).systemWindowInsetBottom.toDp()
-            }
-            Spacer(modifier = Modifier.height(32.dp))
-            Spacer(Modifier.height(bottomBarHeight))
+                val bottomBarHeight = with(LocalDensity.current) {
+                    WindowInsetsCompat.toWindowInsetsCompat(
+                        androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+                    ).systemWindowInsetBottom.toDp()
+                }
+                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(Modifier.height(bottomBarHeight))
 
+            }
         }
-    }
-    Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.weight(64f))
-        Box(
-            modifier = Modifier
-                .size(256.dp)
-                .clip(CircleShape)
-                .background(colorResource(R.color.ThemeRelatedBG)),
-            contentAlignment = Alignment.Center
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
+            Spacer(Modifier.weight(64f))
             Box(
                 modifier = Modifier
-                    .size(275.dp)
+                    .size(256.dp)
                     .clip(CircleShape)
-                    .background(colorResource(R.color.ThemeRelatedBG))
-                    .border(2.dp, colorResource(R.color.ThemeRelatedLines), CircleShape),
+                    .background(colorResource(R.color.ThemeRelatedBG)),
                 contentAlignment = Alignment.Center
             ) {
-                val circleGradientColors = listOf(
-                    colorResource(R.color.CircleGradientColor1),
-                    colorResource(R.color.CircleGradientColor2),
-                    colorResource(R.color.CircleGradientColor2),
-                    colorResource(R.color.CircleGradientColor3)
-                )
+
                 Box(
                     modifier = Modifier
-                        .size(240.dp)
+                        .size(275.dp)
                         .clip(CircleShape)
-                        .background(colorResource(R.color.ThemeRelatedLines).copy(alpha = 0.9f)),
+                        .background(colorResource(R.color.ThemeRelatedBG))
+                        .border(2.dp, colorResource(R.color.ThemeRelatedLines), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
+                    val circleGradientColors = listOf(
+                        colorResource(R.color.CircleGradientColor1),
+                        colorResource(R.color.CircleGradientColor2),
+                        colorResource(R.color.CircleGradientColor2),
+                        colorResource(R.color.CircleGradientColor3)
+                    )
                     Box(
                         modifier = Modifier
-                            .size(236.dp)
+                            .size(240.dp)
                             .clip(CircleShape)
-                            .gradientBackground(colors = circleGradientColors, angle = -25f),
+                            .background(colorResource(R.color.ThemeRelatedLines).copy(alpha = 0.9f)),
                         contentAlignment = Alignment.Center
                     ) {
-
                         Box(
                             modifier = Modifier
-                                .size(232.dp)
+                                .size(236.dp)
                                 .clip(CircleShape)
-                                .background(colorResource(R.color.ThemeRelatedBG)),
+                                .gradientBackground(colors = circleGradientColors, angle = -25f),
                             contentAlignment = Alignment.Center
                         ) {
-                            WavesBox(
-                                circleSize = 232.dp,
-                                heightPercentage = animatedPercentage / 100f,
-                                firstWaveColor = colorResource(R.color.WaterIntakeTodayFirstWave1),
-                                secondWaveColor = colorResource(R.color.WaterIntakeTodaySecondWave1),
-                                backgroundColor = colorResource(R.color.ThemeRelatedBG),
-                                firstWaveColor2 = colorResource(R.color.WaterIntakeTodayFirstWave2),
-                                secondWaveColor2 = colorResource(R.color.WaterIntakeTodaySecondWave2),
-                            )
+
+                            Box(
+                                modifier = Modifier
+                                    .size(232.dp)
+                                    .clip(CircleShape)
+                                    .background(colorResource(R.color.ThemeRelatedBG)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                WavesBox(
+                                    circleSize = 232.dp,
+                                    heightPercentage = animatedPercentage / 100f,
+                                    firstWaveColor = colorResource(R.color.WaterIntakeTodayFirstWave1),
+                                    secondWaveColor = colorResource(R.color.WaterIntakeTodaySecondWave1),
+                                    backgroundColor = colorResource(R.color.ThemeRelatedBG),
+                                    firstWaveColor2 = colorResource(R.color.WaterIntakeTodayFirstWave2),
+                                    secondWaveColor2 = colorResource(R.color.WaterIntakeTodaySecondWave2),
+                                )
+                            }
                         }
                     }
                 }
             }
-        }
-        Spacer(Modifier.weight(270f))
+            Spacer(Modifier.weight(270f))
 
+        }
     }
-}
 }
 
 

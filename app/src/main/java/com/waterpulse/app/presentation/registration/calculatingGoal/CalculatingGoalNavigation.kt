@@ -6,7 +6,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 
 
 const val CALCULATING_GOAL_ROUTE = "calculating_goal/{text}"
@@ -17,7 +16,6 @@ fun NavController.navigateToCalculatingGoal(text: String) = navigate(
 )
 
 fun NavGraphBuilder.calculatingGoalScreen(
-    mainActivityViewModel: MainActivityViewModel,
     onNext: (Boolean)->Unit,
     onCancel: ()->Unit
 ) {
@@ -31,6 +29,6 @@ fun NavGraphBuilder.calculatingGoalScreen(
         BackHandler(true) {
 
         }
-        CalculatingGoalScreen(mainActivityViewModel = mainActivityViewModel, text = text, onNext=onNext, onCancel = onCancel)
+        CalculatingGoalScreen( text = text, onNext=onNext, onCancel = onCancel)
     }
 }

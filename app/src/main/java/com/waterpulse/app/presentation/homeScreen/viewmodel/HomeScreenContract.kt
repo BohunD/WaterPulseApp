@@ -1,6 +1,5 @@
 package com.waterpulse.app.presentation.homeScreen.viewmodel
 
-import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.firebase.auth.AuthCredential
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Challenge
@@ -52,7 +51,6 @@ interface HomeScreenContract {
         val showNextReminder: Boolean = false,
         val notificationsEnabled: Boolean = false,
         val adLoaded: Boolean = false,
-        val rewardedAd: RewardedAd?=null,
         val availableWeeks: List<String> = listOf(),
         val availableDrankPeriods: List<String> = listOf("Daily", "Weekly", "Quarterly"),
         val isLoading: Boolean = false,
@@ -110,7 +108,6 @@ interface HomeScreenContract {
         data object CancelNextReminder: Event
         data object UpdateNextReminder: Event
         data class SetAdLoaded(val loaded: Boolean): Event
-        data class OnChangeRewardedAd(val ad: RewardedAd? ): Event
         data class AddAvailableWeek(val week: String ): Event
         data class AddAvailableDrankPeriod(val period: String ): Event
         data object HideNotLoggedInNotification: Event

@@ -47,7 +47,6 @@ import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.common.RoundedButton
 import com.waterpulse.app.presentation.homeScreen.formatToShortNumber
-import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
@@ -56,7 +55,6 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun StatisticsChart(
-    mainViewModel: MainActivityViewModel,
     waterMeasureName: String,
     isRewardedAdLoaded: Boolean,
     isProUser: Boolean?,
@@ -104,7 +102,11 @@ fun StatisticsChart(
                     .padding(start = 16.dp)
                     .size(40.dp)
                     .clip(CircleShape)
-                    .border(color = colorResource(R.color.ThemeRelatedLines), width = 1.dp, shape = CircleShape)
+                    .border(
+                        color = colorResource(R.color.ThemeRelatedLines),
+                        width = 1.dp,
+                        shape = CircleShape
+                    )
                     .padding(2.dp)
                     .then(
                         if (showDataStoredDeeply) {
@@ -158,7 +160,11 @@ fun StatisticsChart(
                     .padding(end = 16.dp)
                     .size(40.dp)
                     .clip(CircleShape)
-                    .border(color = colorResource(R.color.ThemeRelatedLines), width = 1.dp, shape = CircleShape)
+                    .border(
+                        color = colorResource(R.color.ThemeRelatedLines),
+                        width = 1.dp,
+                        shape = CircleShape
+                    )
                     .padding(2.dp)
                     .then(
                         if (nextButtonEnabled) {
@@ -187,13 +193,8 @@ fun StatisticsChart(
             DataStoredDeeply(isRewardedAdLoaded) {
                 if (isProUser == false && showAd) {
                     coroutineScope.launch {
-                        activity?.let {
-                            mainViewModel.showRewardedAd(it) { success ->
-                                if (success) {
-                                    onContinueFromDataStoredDeeply()
-                                }
-                            }
-                        }
+
+                        onContinueFromDataStoredDeeply()
                     }
                 } else {
                     onContinueFromDataStoredDeeply()
@@ -209,15 +210,26 @@ fun StatisticsChart(
             } catch (e: Exception) {
                 1000
             }
-            WeeklyBarChart(waterMeasureName = waterMeasureName, statistics = statistics, dailyGoal = dailyGoalInt)
+            WeeklyBarChart(
+                waterMeasureName = waterMeasureName,
+                statistics = statistics,
+                dailyGoal = dailyGoalInt
+            )
         }
     }
 }
 
 @Composable
-fun WeeklyBarChart(waterMeasureName: String, statistics: List<Pair<String, Float>>, dailyGoal: Int) {
+fun WeeklyBarChart(
+    waterMeasureName: String,
+    statistics: List<Pair<String, Float>>,
+    dailyGoal: Int,
+) {
     val maxValue = statistics.maxOfOrNull { it.second } ?: 1f
-    val goal = if(waterMeasureName == WaterMeasure.LITERS.name) formatToShortNumber(dailyGoal, 1) else dailyGoal.toFloat()
+    val goal = if (waterMeasureName == WaterMeasure.LITERS.name) formatToShortNumber(
+        dailyGoal,
+        1
+    ) else dailyGoal.toFloat()
     Row(
         modifier = Modifier
             .padding(vertical = 16.dp, horizontal = 11.dp)
@@ -266,7 +278,11 @@ fun WeeklyBarChart(waterMeasureName: String, statistics: List<Pair<String, Float
                         )
                 ) {
                     Text(
-                        text = if(waterMeasureName == WaterMeasure.LITERS.name) "${value.second}l" else "${UnitConverter.millilitersToOunces(value.second.toInt())} Oz" ,
+                        text = if (waterMeasureName == WaterMeasure.LITERS.name) "${value.second}l" else "${
+                            UnitConverter.millilitersToOunces(
+                                value.second.toInt()
+                            )
+                        } Oz",
                         modifier = Modifier
                             .align(Alignment.TopCenter)
                             .padding(top = 4.dp),

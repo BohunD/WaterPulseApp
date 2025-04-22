@@ -47,9 +47,7 @@ class SplashScreenViewModel @Inject constructor(
             checkUserHasAllData()
         }
 
-        is SplashScreenContract.Event.SetWelcomeAdShowed -> {
-            updateUiState { copy(welcomeAdShowed = event.showed) }
-        }
+
 
     }
 

@@ -109,16 +109,12 @@ internal fun CalculateDailyGoalDialog(
 
 @Composable
 private fun DialogContent(
-    onWatchAdd: () -> Unit,
+    onWatchAd: () -> Unit,
     onGetPro: () -> Unit,
     onEnterManually: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val bottomBarHeight = with(LocalDensity.current) {
-        WindowInsetsCompat.toWindowInsetsCompat(
-            androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
-        ).systemWindowInsetBottom.toDp()
-    }
+
     Column(
         modifier = Modifier
             .background(colorResource(R.color.ThemeRelatedMain))
@@ -185,7 +181,7 @@ private fun DialogContent(
             text = stringResource(R.string.watch_add_calculate_free),
             showLimitedOffer = false,
             showDivider = true
-        ) { onWatchAdd() }
+        ) { onWatchAd() }
 
         DialogButton(
             iconId = R.drawable.ic_crown_default,

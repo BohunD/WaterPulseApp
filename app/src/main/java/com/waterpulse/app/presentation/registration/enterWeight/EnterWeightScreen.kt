@@ -1,6 +1,5 @@
 package com.waterpulse.app.presentation.registration.enterWeight
 
-import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,7 +50,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.RoundedButton
-import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.registration.enterAge.PlusMinusButton
 import com.waterpulse.app.presentation.registration.enterName.isKeyboardOpen
 import com.waterpulse.app.presentation.registration.enterWeight.viewmodel.EnterWeightContract
@@ -59,7 +57,7 @@ import com.waterpulse.app.presentation.registration.enterWeight.viewmodel.EnterW
 import com.waterpulse.app.ui.mvi.use
 
 @Composable
-fun EnterWeightScreen(mainActivityViewModel: MainActivityViewModel, onCalculatingScreen: (String) -> Unit, onGetPro: () -> Unit) {
+fun EnterWeightScreen( onCalculatingScreen: (String) -> Unit, onGetPro: () -> Unit) {
     val viewModel: EnterWeightViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
     val bottomBarHeight = with(LocalDensity.current) {
@@ -179,7 +177,6 @@ fun EnterWeightScreen(mainActivityViewModel: MainActivityViewModel, onCalculatin
 
         }
         val context = LocalContext.current
-        val activity = context as Activity
         if (state.showDialog) {
             CalculateDailyGoalDialog(
                 onDismiss = {
@@ -187,19 +184,9 @@ fun EnterWeightScreen(mainActivityViewModel: MainActivityViewModel, onCalculatin
                     event(EnterWeightContract.Event.SaveWeight)
                 },
                 onWatchAd = {
-                    if(state.showAd) {
-                        mainActivityViewModel.showRewardedAd(activity) {
-                            if (it) {
-                                event(EnterWeightContract.Event.ChangeDialogVisibility(false))
-                                event(EnterWeightContract.Event.SaveWeight)
-                                onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
-                            }
-                        }
-                    }else{
                         event(EnterWeightContract.Event.ChangeDialogVisibility(false))
                         event(EnterWeightContract.Event.SaveWeight)
                         onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
-                    }
                 },
                 onGetPro = {
                     event(EnterWeightContract.Event.ChangeDialogVisibility(false))

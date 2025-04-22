@@ -5,12 +5,6 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup.OnHierarchyChangeListener
-import android.widget.ImageView
-import android.widget.RatingBar
-import android.widget.TextView
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.slideInHorizontally
@@ -21,7 +15,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -66,7 +58,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.times
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.FileProvider
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -74,14 +65,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
-import com.google.android.gms.ads.nativead.AdChoicesView
-import com.google.android.gms.ads.nativead.NativeAd
-import com.google.android.gms.ads.nativead.NativeAdView
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.SharePlace
 import com.waterpulse.app.domain.models.TipInfo
-import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
-import com.waterpulse.app.presentation.tips.viewmodel.AD
 import com.waterpulse.app.presentation.tips.viewmodel.TipsContract
 import com.waterpulse.app.presentation.tips.viewmodel.TipsViewModel
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
@@ -101,24 +87,15 @@ import kotlin.math.sin
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun TipsScreen(
-    mainActivityViewModel: MainActivityViewModel,
     tip: TipInfo,
     onHide: () -> Unit,
 ) {
     val context = LocalContext.current
-    val inflater = LayoutInflater.from(context)
-    val adView = inflater.inflate(R.layout.native_ad_layout, null) as NativeAdView
-    val nativeAd by mainActivityViewModel.nativeAd.collectAsState()
     val viewModel = hiltViewModel<TipsViewModel>()
     val (state, event, effect) = use(viewModel)
     LaunchedEffect(Unit) {
         event(TipsContract.Event.SetTip(tip))
         event(TipsContract.Event.GetInfoFromDb)
-    }
-    DisposableEffect(Unit) {
-        onDispose {
-            mainActivityViewModel.loadNativeAd()
-        }
     }
 
     var progress by remember { mutableFloatStateOf(0f) }
@@ -245,23 +222,15 @@ fun TipsScreen(
                 Spacer(modifier = Modifier.height(10.dp))
                 Box(modifier = Modifier.weight(1f)) {
 
-                    LaunchedEffect(currentImageIndex) {
-                        if(currentImageIndex == 2 && !state.isProUser)
-                            mainActivityViewModel.loadNativeAd()
-                    }
+
                     AsyncImage(
-                        model = if(state.tipImagesList[currentImageIndex] == AD) R.drawable.sponsored_tip else state.tipImagesList[currentImageIndex],
+                        model = state.tipImagesList[currentImageIndex],
                         contentDescription = null,
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(RoundedCornerShape(42.dp)),
                         contentScale = ContentScale.FillBounds
                     )
-                    if (state.tipImagesList[currentImageIndex] == AD) {
-                        nativeAd?.let { ad ->
-                            NativeAdView(adView, ad)
-                        }
-                    }
 
                     Box(
                         modifier = Modifier
@@ -366,72 +335,7 @@ fun TipsScreen(
     }
 }
 
-@Composable
-private fun BoxScope.NativeAdView(
-    adView: NativeAdView,
-    ad: NativeAd,
-) {
-    AndroidView(
-        modifier = Modifier
-            .padding(horizontal = 26.dp)
-            .align(Alignment.Center)
-            .fillMaxWidth(),
-        factory = { context ->
-            adView.headlineView = adView.findViewById(R.id.ad_headline)
-            (adView.headlineView as TextView).text = ad.headline
 
-            adView.mediaView = adView.findViewById(R.id.ad_media)
-            adView.mediaView?.setOnHierarchyChangeListener(object : OnHierarchyChangeListener {
-                override fun onChildViewAdded(parent: View, child: View) {
-                    if (child is ImageView) {
-                        child.adjustViewBounds = true
-                    }
-                }
-
-                override fun onChildViewRemoved(parent: View, child: View) {}
-            })
-            adView.mediaView?.setMediaContent(ad.mediaContent)
-
-            adView.iconView = adView.findViewById(R.id.ad_icon)
-            ad.icon?.let { icon ->
-                (adView.iconView as ImageView).setImageDrawable(icon.drawable)
-                adView.iconView?.visibility = View.VISIBLE
-            } ?: run {
-                adView.iconView?.visibility = View.GONE
-            }
-
-            adView.bodyView = adView.findViewById(R.id.ad_body)
-            ad.body?.let {
-                (adView.bodyView as TextView).text = it
-                adView.bodyView?.visibility = View.VISIBLE
-            } ?: run {
-                adView.bodyView?.visibility = View.GONE
-            }
-
-
-            adView.findViewById<RatingBar>(R.id.ad_stars)?.let { ratingBar ->
-                if (ad.starRating != null) {
-                    ratingBar.rating = ad.starRating!!.toFloat()
-                    ratingBar.visibility = View.VISIBLE
-                } else {
-                    ratingBar.visibility = View.GONE
-                }
-            }
-
-            adView.callToActionView = adView.findViewById(R.id.btn_install)
-            adView.callToActionView?.let { button ->
-                (button as TextView).text = ad.callToAction
-                button.visibility = View.VISIBLE
-            }
-
-            val adChoicesView = AdChoicesView(context)
-            adView.setAdChoicesView(adChoicesView)
-
-            adView.setNativeAd(ad)
-            adView
-        },
-    )
-}
 
 private fun shareImage(context: Context, imageUrl: String) {
     CoroutineScope(Dispatchers.IO).launch {

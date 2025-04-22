@@ -5,7 +5,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import java.time.LocalDate
 
 
@@ -17,7 +16,6 @@ fun NavController.navigateToHistoryReminders(
 ) = navigate("history_reminders_screen/$date")
 
 fun NavGraphBuilder.historyRemindersScreen(
-    mainActivityViewModel: MainActivityViewModel,
     onBack: ()->Unit,
     onReminderScreen: () -> Unit
 ) {
@@ -27,6 +25,6 @@ fun NavGraphBuilder.historyRemindersScreen(
     ) {backStackEntry->
         val date = backStackEntry.arguments?.getString(DATE) ?: ""
 
-        HistoryRemindersScreen(mainActivityViewModel, date, onBack, onReminderScreen)
+        HistoryRemindersScreen( date, onBack, onReminderScreen)
     }
 }

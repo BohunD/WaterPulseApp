@@ -130,7 +130,7 @@ fun NavigationBarScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             NavHost(navController = navController, startDestination = startRoute) {
                 homeScreen(
-                    mainActivityViewModel = mainActivityViewModel,
+                    mainActivityViewModel,
                     onHistoryReminders = { onHistoryReminders(it) },
                     onReminderScreen = {
                         selectedTabIndex = 1
@@ -148,7 +148,6 @@ fun NavigationBarScreen(
                     },
                     onJoinProScreen = { onGetPro(GetProPlace.REMINDER.name) })
                 profileScreen(
-                    mainActivityViewModel,
                     onSetupDailyGoal,
                     onProfileScreen,
                     onLogOut,

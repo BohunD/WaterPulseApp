@@ -5,7 +5,6 @@ import com.waterpulse.app.domain.models.SharePlace
 import com.waterpulse.app.domain.models.TipInfo
 import javax.annotation.concurrent.Immutable
 
-const val AD = "AD"
 
 interface TipsContract {
     @Immutable

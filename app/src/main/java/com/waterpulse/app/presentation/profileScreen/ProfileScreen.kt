@@ -27,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,7 +65,6 @@ import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.presentation.aboutApp.OpenEmailSender
 import com.waterpulse.app.presentation.common.LoadingAnimation
 import com.waterpulse.app.presentation.common.RoundedButton
-import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenContract
 import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenViewModel
 import com.waterpulse.app.presentation.profileScreen.views.AppInfoColumn
@@ -80,7 +78,6 @@ import com.waterpulse.app.ui.mvi.use
 
 @Composable
 fun ProfileScreen(
-    mainViewModel: MainActivityViewModel,
     onSetupDailyGoal: () -> Unit,
     onProfileSettingsScreen: () -> Unit,
     onLogout: () -> Unit,
@@ -96,7 +93,6 @@ fun ProfileScreen(
         event(ProfileScreenContract.Event.GetInfoFromDb)
     }
     val context = LocalContext.current
-    val nativeAd by mainViewModel.nativeAd.collectAsState()
 
 
     val lifecycleOwner = LocalLifecycleOwner.current

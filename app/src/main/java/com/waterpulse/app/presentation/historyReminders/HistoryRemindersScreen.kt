@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -12,8 +11,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
@@ -23,7 +20,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.WaterMeasure
@@ -35,21 +31,17 @@ import com.waterpulse.app.presentation.homeScreen.views.DashedVerticalLine
 import com.waterpulse.app.presentation.homeScreen.views.HistoryReminderRow
 import com.waterpulse.app.presentation.homeScreen.views.TurnOnNotificationsMessage
 import com.waterpulse.app.presentation.homeScreen.views.formatTo12HourTime
-import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.util.UnitConverter
 import com.waterpulse.app.ui.mvi.use
 
 @Composable
 fun HistoryRemindersScreen(
-    mainViewModel: MainActivityViewModel,
     date: String,
     onBackPressed: () -> Unit,
     onTurnOnNotificationsClicked: () -> Unit
 ) {
     val viewModel: HistoryRemindersViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
-    val isBannerAdLoaded by mainViewModel.isBannerAdLoaded.collectAsState()
-    val bannerAd by mainViewModel.bannerAd.collectAsState()
     LaunchedEffect(Unit) {
         event(HistoryRemindersContract.Event.SetDate(date))
     }
@@ -62,7 +54,6 @@ fun HistoryRemindersScreen(
     ) {
         ButtonBack {
             onBackPressed()
-            mainViewModel.loadBannerAd()
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
@@ -104,16 +95,6 @@ fun HistoryRemindersScreen(
                 time =  historyText
             ) {
                 event(HistoryRemindersContract.Event.ShowRecordOptions(record))
-            }
-            if (index == 3 && bannerAd != null && isBannerAdLoaded && state.showAd) {
-                DashedVerticalLine(
-                    modifier = Modifier
-                        .padding(start = 20.dp, top = 4.dp, bottom = 4.dp)
-                        .height(14.dp)
-                )
-                AndroidView(factory = { context ->
-                    bannerAd!!
-                }, modifier = Modifier.fillMaxWidth())
             }
 
         }

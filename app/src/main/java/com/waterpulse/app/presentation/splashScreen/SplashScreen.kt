@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,17 +38,13 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.waterpulse.app.R
-import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.splashScreen.viewmodel.SplashScreenContract
 import com.waterpulse.app.presentation.splashScreen.viewmodel.SplashScreenViewModel
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
 import com.waterpulse.app.ui.mvi.use
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
 fun SplashScreen(
-    mainActivityViewModel: MainActivityViewModel,
     onOnboardingScreen: () -> Unit,
     onWelcomePageScreen: ()->Unit,
     onNavigationBarScreen: () -> Unit,
@@ -69,30 +63,12 @@ fun SplashScreen(
         val (state, event, effect) = use(viewModel)
         val context = LocalContext.current
         val activity = context as Activity
-        val interstitialLoaded by mainActivityViewModel.isInterstitialLoaded.collectAsState()
 
         var showImage by remember { mutableStateOf(false) }
 
         LaunchedEffect(Unit) {
             event(SplashScreenContract.Event.CheckIfUserIsGuestOrLoggedIn)
             showImage = true
-        }
-        LaunchedEffect(state.isProUser, interstitialLoaded) {
-            Log.d("IS_PRO", "${state.isProUser}")
-            val isLoaded = withTimeoutOrNull(5000) {
-                while (!interstitialLoaded) {
-                    delay(100)
-                }
-                true
-            } ?: false
-
-            if (isLoaded && !state.welcomeAdShowed && state.isProUser == false && state.showAd) {
-                mainActivityViewModel.showInterstitialAd(activity) {
-                    event(SplashScreenContract.Event.SetWelcomeAdShowed(true))
-                }
-            } else {
-                event(SplashScreenContract.Event.SetWelcomeAdShowed(true))
-            }
         }
         val requestPermissionLauncher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.RequestPermission(),

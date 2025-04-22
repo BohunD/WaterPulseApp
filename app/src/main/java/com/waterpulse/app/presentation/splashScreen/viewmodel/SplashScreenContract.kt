@@ -10,7 +10,6 @@ interface SplashScreenContract {
         val notificationsEnabled: Boolean = false,
         val permissionChecked: Boolean = false,
         val showAd: Boolean = false,
-        val welcomeAdShowed: Boolean = false,
         val isProUser: Boolean? = null,
 
     )
@@ -20,7 +19,6 @@ interface SplashScreenContract {
         data object HideLoader : Event
         data object CheckIfUserHasAllData : Event
         data class EnableNotifications(val enabled: Boolean) : Event
-        data class SetWelcomeAdShowed(val showed: Boolean) : Event
 
     }
 

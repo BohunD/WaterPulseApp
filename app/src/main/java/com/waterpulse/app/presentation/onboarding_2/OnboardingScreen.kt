@@ -5,7 +5,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,7 +42,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
@@ -67,9 +65,9 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.ButtonBack
 import com.waterpulse.app.presentation.common.RoundedButton
-import com.waterpulse.app.presentation.login.lightGradientBackground
 import com.waterpulse.app.presentation.onboarding_2.viewmodel.OnboardingContract
 import com.waterpulse.app.presentation.onboarding_2.viewmodel.OnboardingViewModel
+import com.waterpulse.app.presentation.util.lightGradientBackground
 import com.waterpulse.app.ui.mvi.use
 
 data class OnboardingQuestion(

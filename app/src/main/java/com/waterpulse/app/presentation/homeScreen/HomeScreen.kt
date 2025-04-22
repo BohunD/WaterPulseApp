@@ -86,10 +86,7 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.waterpulse.app.R
-import com.waterpulse.app.auth.FacebookAuthHelper
-import com.waterpulse.app.auth.GoogleAuthHelper
 import com.waterpulse.app.domain.models.Challenge
-import com.waterpulse.app.domain.models.LoginSource
 import com.waterpulse.app.domain.models.SharePlace
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.models.WaterMeasure
@@ -101,7 +98,6 @@ import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenTab
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenViewModel
 import com.waterpulse.app.presentation.homeScreen.views.AfterThreeIntakesDialog
 import com.waterpulse.app.presentation.homeScreen.views.AfterTwoIntakesDialog
-import com.waterpulse.app.presentation.homeScreen.views.CalculateTotalDrankBottomSheet
 import com.waterpulse.app.presentation.homeScreen.views.CalendarView
 import com.waterpulse.app.presentation.homeScreen.views.ChallengeFinishedDialog
 import com.waterpulse.app.presentation.homeScreen.views.DailyGoalAchievedDialog
@@ -109,16 +105,13 @@ import com.waterpulse.app.presentation.homeScreen.views.DailyGoalAchievedDialogV
 import com.waterpulse.app.presentation.homeScreen.views.HistoryTabContent
 import com.waterpulse.app.presentation.homeScreen.views.HydrationChallengeDialog
 import com.waterpulse.app.presentation.homeScreen.views.IntakeCarousel
-import com.waterpulse.app.presentation.homeScreen.views.NotLoggedInNotification
 import com.waterpulse.app.presentation.homeScreen.views.NotificationsOffDialog
-import com.waterpulse.app.presentation.homeScreen.views.ShowRandomProDialog
 import com.waterpulse.app.presentation.homeScreen.views.StatisticsTabContent
 import com.waterpulse.app.presentation.homeScreen.views.TabView
 import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionsSection
 import com.waterpulse.app.presentation.homeScreen.views.TodayIntakeSection
 import com.waterpulse.app.presentation.homeScreen.views.UnlockTipDialog
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
-import com.waterpulse.app.presentation.profileScreen.views.LoginBottomSheet
 import com.waterpulse.app.presentation.profileScreen.views.RateUsDialog
 import com.waterpulse.app.presentation.util.ShareView
 import com.waterpulse.app.presentation.util.UnitConverter
@@ -143,7 +136,6 @@ fun HomeScreen(
     mainActivityViewModel: MainActivityViewModel,
     onHistoryReminders: (LocalDate) -> Unit,
     onReminderScreen: (Boolean) -> Unit,
-    onGetPro: () -> Unit,
     onTips: (TipInfo) -> Unit,
     onHydrationTrack: () -> Unit,
     onSetupDailyGoal: () -> Unit,
@@ -174,11 +166,6 @@ fun HomeScreen(
         keyboardController?.hide()
         event(Event.GetInfoFromDB)
 
-    }
-    LaunchedEffect(state.isProUser) {
-        if (state.isProUser == false) {
-            event(Event.ChangeSalesDialogVisibility(true))
-        }
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -348,13 +335,6 @@ fun HomeScreen(
                             event(Event.ChangeChallengeDialogVisibility(true))
                     }
                 )
-                if (state.showNotLoggedInNotification) {
-                    NotLoggedInNotification(onClose = {
-                        event(Event.HideNotLoggedInNotification)
-                    }, onLogin = {
-                        event(Event.ChangeLoginDialogVisibility(true))
-                    })
-                }
                 TipsCollectionsSection(itemsList = state.tipsList, onUpdateTips = {
                     event(Event.UpdateTipsInfo)
                 }) {
@@ -443,7 +423,6 @@ fun HomeScreen(
         context,
         widthDailyGoal,
         heightDailyGoal,
-        onGetPro,
         activity,
         coroutineScope,
         selectedPeriod,
@@ -586,7 +565,6 @@ private fun ManageDialogs(
     context: Context,
     widthDailyGoal: Int?,
     heightDailyGoal: Int?,
-    onGetPro: () -> Unit,
     activity: ComponentActivity?,
     coroutineScope: CoroutineScope,
     selectedPeriod: String,
@@ -660,16 +638,6 @@ private fun ManageDialogs(
             event(Event.LogShareAnalytics(SharePlace.GOAL_ACHIEVED_DIALOG))
         }
     }
-    if (state.showSalesDialog && state.isProUser == false) {
-        ShowRandomProDialog(
-            buttonText = state.getProDialogButtonText,
-            onDismiss = { event(Event.ChangeSalesDialogVisibility(false)) },
-            onGetPro = {
-                onGetPro()
-                event(Event.ChangeSalesDialogVisibility(false))
-            }
-        )
-    }
     if (state.showRemoveRecordBottomSheet) {
         ConfirmDeleteModalBottomSheet(
             header = stringResource(R.string.record_options),
@@ -684,33 +652,7 @@ private fun ManageDialogs(
             onRemove = { event(Event.CancelNextReminder) },
             onDismiss = { event(Event.ShowRemoveReminderBottomSheet(false)) })
     }
-    if (state.showLoginDialog) {
-        LoginBottomSheet(
-            onDismiss = { event(Event.ChangeLoginDialogVisibility(false)) },
-            onContinueWithGoogle = {
-                if (activity != null) {
-                    event(Event.SetLoginSource(LoginSource.GOOGLE))
-                    GoogleAuthHelper().signIn(activity) { credential, throwable ->
-                        if (credential != null) {
-                            event.invoke(Event.SignIn(credential))
-                        }
-                        throwable?.printStackTrace()
-                    }
-                }
-            },
-            onContinueWithFacebook = {
-                event(Event.SetLoginSource(LoginSource.FACEBOOK))
-                if (activity != null) {
-                    FacebookAuthHelper().signIn(activity) { credential, throwable ->
-                        if (credential != null) {
-                            event.invoke(Event.SignIn(credential))
-                        }
-                        throwable?.printStackTrace()
-                    }
-                }
-            }
-        )
-    }
+
     if (state.isLoading) {
         LoadingAnimation()
     }
@@ -724,18 +666,7 @@ private fun ManageDialogs(
         }
     }
 
-    if (state.showCalculateTotalDrankBottomSheet) {
-        CalculateTotalDrankBottomSheet(
-            onDismiss = {
-                event(Event.ChangeTotalDrankBottomSheetVisibility(false))
-            },
-            onSeeSuccess = {
-                event(Event.GetTotalDrank(selectedPeriod))
-                event(Event.ChangeTotalDrankBottomSheetVisibility(false))
-                event(Event.AddAvailableDrankPeriod(selectedPeriod))
-            }
-        )
-    }
+
     if (state.showAfterTwoIntakesDialog) {
         AfterTwoIntakesDialog(onGotIt = { doNotShow ->
             if (doNotShow) {

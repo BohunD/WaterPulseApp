@@ -207,7 +207,7 @@ class ReminderViewModel @Inject constructor(
             updateUiState {
                 copy(
                     currentAppSettings = appSettings?.copy(selectedSoundJson = soundJson),
-                    isProUser = isPro ?: false,
+                    isProUser = true,
                     currentMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "It’s time to drink water",
                     tempMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "It’s time to drink water",
                     notificationsEnabled = appSettings?.notificationsEnabled ?: true,

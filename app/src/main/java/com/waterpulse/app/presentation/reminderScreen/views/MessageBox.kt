@@ -42,11 +42,7 @@ fun MessageBox(isPro: Boolean, currentText: String, isActive: Boolean, onClick: 
                     shape = RoundedCornerShape(16.dp)
                 )
             )
-            .then(
-                if(!isPro)
-                    Modifier.clickable { onContainerClicked() }
-                else Modifier
-            )
+
             .padding(16.dp)
     ) {
         val headerTextColor =
@@ -67,9 +63,7 @@ fun MessageBox(isPro: Boolean, currentText: String, isActive: Boolean, onClick: 
                     color = headerTextColor,
                 )
             )
-            if (!isPro) {
-                ProLabel(modifier = Modifier)
-            }
+
         }
         Spacer(modifier = Modifier.height(14.dp))
         HorizontalDivider(
@@ -80,8 +74,10 @@ fun MessageBox(isPro: Boolean, currentText: String, isActive: Boolean, onClick: 
         Column(modifier = Modifier
             .fillMaxWidth()
             .then(
-                if(isPro && isActive)
-                    Modifier.clickable { onContainerClicked() }
+                if( isActive)
+                    Modifier.clickable {
+                        onClick()
+                    }
                 else Modifier
             )) {
             Text(
@@ -94,8 +90,7 @@ fun MessageBox(isPro: Boolean, currentText: String, isActive: Boolean, onClick: 
                 )
             )
             Text(
-                text = if (isPro) stringResource(R.string.click_to_edit)
-                else stringResource(R.string.you_need_pro_account_to_create_custom_messages),
+                text = stringResource(R.string.click_to_edit),
                 style = TextStyle(
                     fontSize = 14.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),

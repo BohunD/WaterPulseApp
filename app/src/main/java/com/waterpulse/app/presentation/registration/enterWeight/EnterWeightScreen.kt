@@ -57,7 +57,7 @@ import com.waterpulse.app.presentation.registration.enterWeight.viewmodel.EnterW
 import com.waterpulse.app.ui.mvi.use
 
 @Composable
-fun EnterWeightScreen( onCalculatingScreen: (String) -> Unit, onGetPro: () -> Unit) {
+fun EnterWeightScreen( onCalculatingScreen: (String) -> Unit) {
     val viewModel: EnterWeightViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
     val bottomBarHeight = with(LocalDensity.current) {
@@ -187,11 +187,6 @@ fun EnterWeightScreen( onCalculatingScreen: (String) -> Unit, onGetPro: () -> Un
                         event(EnterWeightContract.Event.ChangeDialogVisibility(false))
                         event(EnterWeightContract.Event.SaveWeight)
                         onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
-                },
-                onGetPro = {
-                    event(EnterWeightContract.Event.ChangeDialogVisibility(false))
-                    event(EnterWeightContract.Event.SaveWeight)
-                    onGetPro()
                 },
                 onEnterManually = {
                     event(EnterWeightContract.Event.ChangeDialogVisibility(false))

@@ -14,7 +14,6 @@ fun NavGraphBuilder.profileScreen(
     onProfileSettingsScreen: () -> Unit,
     onLogOut: () -> Unit,
     onRegistration: () -> Unit,
-    onGetPro: () -> Unit,
     onAboutApp: () -> Unit,
     onHomeScreen: ()->Unit,
     onUnits: ()->Unit,
@@ -31,7 +30,6 @@ fun NavGraphBuilder.profileScreen(
             onProfileSettingsScreen = onProfileSettingsScreen,
             onLogout = onLogOut,
             onRegistration = onRegistration,
-            onGetPro = onGetPro,
             onAboutApp = onAboutApp,
             onUnits = onUnits,
             onWidgetSettings = onWidgetSettings

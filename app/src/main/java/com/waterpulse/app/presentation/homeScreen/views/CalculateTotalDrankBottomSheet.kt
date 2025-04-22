@@ -40,7 +40,7 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.CloseButtonRounded
 import com.waterpulse.app.presentation.common.RoundedButtonCenterContent
-import com.waterpulse.app.presentation.login.lightGradientBackground
+import com.waterpulse.app.presentation.util.lightGradientBackground
 
 @Composable
 fun CalculateTotalDrankBottomSheet(onDismiss: ()->Unit, onSeeSuccess: ()->Unit) {

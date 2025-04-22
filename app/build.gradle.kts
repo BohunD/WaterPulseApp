@@ -94,7 +94,6 @@ dependencies {
     implementation (libs.firebase.auth)
     implementation (libs.androidx.credentials)
 
-    implementation (libs.facebook.android.sdk)
 
     implementation (libs.androidx.paging.runtime.ktx)
     implementation (libs.androidx.core.splashscreen)
@@ -108,7 +107,6 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.room.ktx)
 
-    implementation (libs.billing.ktx)
 
     implementation(libs.coil.compose.v310)
 
@@ -118,6 +116,7 @@ dependencies {
 
     implementation(libs.skydoves.cloudy.v020)
     implementation (libs.glide)
+    implementation(libs.gson)
 
 
     testImplementation(libs.junit)

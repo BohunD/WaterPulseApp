@@ -191,14 +191,9 @@ fun StatisticsChart(
 
         if (showDataStoredDeeply) {
             DataStoredDeeply(isRewardedAdLoaded) {
-                if (isProUser == false && showAd) {
-                    coroutineScope.launch {
 
-                        onContinueFromDataStoredDeeply()
-                    }
-                } else {
                     onContinueFromDataStoredDeeply()
-                }
+
             }
         } else {
             LaunchedEffect(Unit) {

@@ -252,7 +252,6 @@ object VerticalWidget : GlanceAppWidget() {
                     else UnitConverter.millilitersToOunces(
                         defaultVolume
                     )
-                if (isProUser) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = GlanceModifier.background(ImageProvider(R.drawable.rounded_btn_blue_bg_12))
@@ -276,17 +275,8 @@ object VerticalWidget : GlanceAppWidget() {
 
                             )
                     }
-                }
-                else{
-                    Image(ImageProvider(R.drawable.ic_widget_arrow_blue),
-                        contentDescription = null,
-                        modifier = GlanceModifier
-                            .padding(end = 6.dp).size(20.dp)
-                            .clickable(
-                                onClick = actionStartActivity(MainActivity::class.java)
-                            )
-                    )
-                }
+
+
             }
             Spacer(GlanceModifier.height(3.dp))
 

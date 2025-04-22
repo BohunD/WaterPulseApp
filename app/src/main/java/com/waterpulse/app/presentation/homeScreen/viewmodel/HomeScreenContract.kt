@@ -113,7 +113,6 @@ interface HomeScreenContract {
         data object HideNotLoggedInNotification: Event
         data class ChangeLoginDialogVisibility(val visible:Boolean): Event
         data class SignIn(val credential: AuthCredential): Event
-        data class ChangeTotalDrankBottomSheetVisibility(val visible:Boolean): Event
         data class ChangeAfterTwoIntakesDialogVisibility(val visible:Boolean): Event
         data class ChangeAfterThreeIntakesDialogVisibility(val visible:Boolean): Event
         data object SetDoNotShowAfterTwoIntakesDialog: Event

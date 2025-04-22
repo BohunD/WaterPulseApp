@@ -90,7 +90,6 @@ import com.waterpulse.app.ui.mvi.use
 fun ReminderScreen(
     needToEnableNotifications: Boolean = false,
     onSounds: () -> Unit,
-    onJoinPro: () -> Unit,
 ) {
     val viewModel = hiltViewModel<ReminderViewModel>()
     val (state, event) = use(viewModel)
@@ -270,28 +269,22 @@ fun ReminderScreen(
         )
         Spacer(modifier = Modifier.height(12.dp))
         MessageBox(
-            state.isProUser,
+            true,
             state.currentMessage, isActive = state.notificationsEnabled,
 
             onClick = {
-                if (state.isProUser) {
                     event(ReminderContract.Event.ChangeEditMessageDialogVisibility(true))
-                } else {
-                    onJoinPro()
-                }
             },
-            onContainerClicked = {
-                onJoinPro()
-            })
+            onContainerClicked = {})
         if (state.notificationsEnabled) {
             Spacer(modifier = Modifier.height(12.dp))
             NotificationSoundBox(
-                isPro = state.isProUser,
+                isPro = true,
                 currentSound = state.selectedSound ?: Sound("Default"),
                 isPlaying = state.isPlaying,
                 onPlay = { playSound() },
                 onChangeSound = { onSounds() },
-                onContainerClicked = { onJoinPro() })
+                onContainerClicked = { })
         }
         Spacer(modifier = Modifier.height(bottomBarHeight + 116.dp))
     }

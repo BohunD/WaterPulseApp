@@ -18,7 +18,6 @@ fun NavController.navigateToReminderScreen(needToEnableNotifications: Boolean = 
 fun NavGraphBuilder.reminderScreen(
     onSounds: () -> Unit,
     onHomeScreen: () -> Unit,
-    onJoinProScreen: () -> Unit
 ) {
     composable(
         route = REMINDER_SCREEN_ROUTE_WITH_ARG,
@@ -33,7 +32,6 @@ fun NavGraphBuilder.reminderScreen(
 
         ReminderScreen(
             onSounds = onSounds,
-            onJoinPro = onJoinProScreen,
             needToEnableNotifications = needToEnableNotifications
         )
     }

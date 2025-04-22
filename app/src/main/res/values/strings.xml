@@ -391,5 +391,6 @@
     <string name="set_the_amount_of_water_you_typically_drink_and_this_will_be_used_in_the_shortcut_widget">Set the amount of water you typically drink, and this will be used in the shortcut widget.</string>
     <string name="confirm_changes">Confirm changes</string>
     <string name="adding_water_intake_directly_from_your_home_screen_widget_available_only_for_pro_users">Adding water intake directly from your\nHome Screen Widget available only for pro users</string>
+    <string name="i_will_wait">I will wait</string>
 
 </resources>

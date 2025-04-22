@@ -5,8 +5,6 @@ package com.waterpulse.app.presentation.homeScreen.views
 import android.view.Gravity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,9 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -52,8 +48,7 @@ import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.presentation.common.CloseButtonRounded
 import com.waterpulse.app.presentation.common.RoundedButton
-import com.waterpulse.app.presentation.common.RoundedButtonCenterContent
-import com.waterpulse.app.presentation.login.lightGradientBackground
+import com.waterpulse.app.presentation.util.lightGradientBackground
 import kotlinx.coroutines.delay
 
 
@@ -145,7 +140,8 @@ private fun DialogContent(
                 fontFamily = FontFamily(Font(R.font.nunito)),
                 fontWeight = FontWeight(800),
                 color = colorResource(R.color.ThemeRelatedContent),
-            )
+            ),
+            modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
@@ -260,32 +256,13 @@ private fun DialogContent(
             }
         }
         Spacer(Modifier.height(24.dp))
-        Text(
-            text = stringResource(R.string.if_you_don_t_want_to_wait_you_can_unlock_it_right_now),
-            style = TextStyle(
-                fontSize = 16.sp,
-                lineHeight = 24.sp,
-                fontFamily = FontFamily(Font(R.font.nunito)),
-                fontWeight = FontWeight(600),
-                color = colorResource(R.color.ThemeRelatedContent),
-            )
-        )
-        Spacer(Modifier.height(24.dp))
-        RoundedButtonCenterContent(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(46.dp))
-                .background(
-                    colorResource(R.color.PrimaryColorPrimary)
-                ),
-            text = stringResource(R.string.watch_ad_to_unlock_now),
-            textColorId = R.color.white,
+        RoundedButton (
+            text = stringResource(R.string.i_will_wait),
+            containerColorId = R.color.ThemeRelatedGrayOnWhite,
+            textColorId = R.color.ThemeRelatedContent,
             paddingValues = PaddingValues(),
-            iconId = R.drawable.ic_play,
-            iconHeight = 24.dp,
-            iconWidth = 24.dp,
+            fontWeight = FontWeight(800)
         ) {
-            onWatchAd()
             onDismiss()
         }
         Spacer(Modifier.height(40.dp))

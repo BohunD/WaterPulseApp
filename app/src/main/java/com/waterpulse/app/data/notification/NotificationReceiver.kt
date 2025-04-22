@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.net.Uri
@@ -31,7 +30,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.net.URL
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -55,7 +53,7 @@ const val REWARD_DAYS_CHALLENGE = "REWARD_DAYS_CHALLENGE"
 const val TIP_NAME = "TIP_NAME"
 const val TIP_IMAGE_URL = "TIP_IMAGE_URL"
 
-enum class NotificationType{
+enum class NotificationType {
     WaterReminder,
     TipsReminder,
     ChallengeReminder
@@ -79,7 +77,7 @@ class NotificationReceiver : BroadcastReceiver {
     constructor(
         databaseRepository: DatabaseRepository,
         sharedPreferencesRepository: SharedPreferencesRepository,
-        analyticsManager: AnalyticsManager
+        analyticsManager: AnalyticsManager,
     ) {
         this@NotificationReceiver.databaseRepository = databaseRepository
         this@NotificationReceiver.sharedPreferencesRepository = sharedPreferencesRepository
@@ -113,10 +111,10 @@ class NotificationReceiver : BroadcastReceiver {
                                 userInfo?.subscriptionType == SubscriptionType.PAID
 
                             val tipName =
-                                intent.getStringExtra(TIP_NAME)?:""
+                                intent.getStringExtra(TIP_NAME) ?: ""
 
                             val tipImageUrl =
-                                intent.getStringExtra(TIP_IMAGE_URL)?:""
+                                intent.getStringExtra(TIP_IMAGE_URL) ?: ""
 
                             withContext(Dispatchers.Main) {
                                 val soundUri = intent.getStringExtra(SOUND_URI)
@@ -135,36 +133,36 @@ class NotificationReceiver : BroadcastReceiver {
                                     "New tips "
                                 )
                                 customSmallLayout.setTextViewText(R.id.tip_name, "“$tipName”")
-                                if (isProUser) {
 
-
-                                    customLayout =
-                                        RemoteViews(
-                                            context.packageName,
-                                            R.layout.notification_tip_custom_layout
-                                        )
-                                    customLayout.setTextViewText(R.id.tv_tip_name, "”$tipName“")
-                                    val bitmap = withContext(Dispatchers.IO) {
-                                        try {
-                                            Glide.with(context.applicationContext)
-                                                .asBitmap()
-                                                .load(tipImageUrl)
-                                                .placeholder(R.drawable.empty_image)
-                                                .error(R.drawable.empty_image)
-                                                .submit(512, 512)
-                                                .get()
-                                        } catch (e: Exception) {
-                                            Log.e(TAG, "Error loading image: ${e.message}")
-                                            null
-                                        }
+                                customLayout =
+                                    RemoteViews(
+                                        context.packageName,
+                                        R.layout.notification_tip_custom_layout
+                                    )
+                                customLayout.setTextViewText(R.id.tv_tip_name, "”$tipName“")
+                                val bitmap = withContext(Dispatchers.IO) {
+                                    try {
+                                        Glide.with(context.applicationContext)
+                                            .asBitmap()
+                                            .load(tipImageUrl)
+                                            .placeholder(R.drawable.empty_image)
+                                            .error(R.drawable.empty_image)
+                                            .submit(512, 512)
+                                            .get()
+                                    } catch (e: Exception) {
+                                        Log.e(TAG, "Error loading image: ${e.message}")
+                                        null
                                     }
-                                    if (bitmap != null) {
-                                        customLayout.setImageViewBitmap(R.id.tip_image, bitmap)
-                                    } else {
-                                        customLayout.setImageViewResource(R.id.tip_image, R.drawable.empty_image)
-                                    }
-
                                 }
+                                if (bitmap != null) {
+                                    customLayout.setImageViewBitmap(R.id.tip_image, bitmap)
+                                } else {
+                                    customLayout.setImageViewResource(
+                                        R.id.tip_image,
+                                        R.drawable.empty_image
+                                    )
+                                }
+
 
                                 prepareNotification(
                                     2,
@@ -178,16 +176,17 @@ class NotificationReceiver : BroadcastReceiver {
                             }
                         }
 
-                    }catch (e:Exception){
+                    } catch (e: Exception) {
                         e.printStackTrace()
                     }
                 }
             }
+
             NotificationType.ChallengeReminder.name -> {
                 CoroutineScope(Dispatchers.IO).launch {
                     try {
                         val userInfo = databaseRepository.getUser()
-                        if(!userInfo?.currentChallenge?.finishDateTime.isNullOrEmpty()) {
+                        if (!userInfo?.currentChallenge?.finishDateTime.isNullOrEmpty()) {
                             val appSettings = databaseRepository.getAppSettings()
                             val notificationsEnabled = appSettings?.notificationsEnabled
                             if (notificationsEnabled == true) {
@@ -200,7 +199,8 @@ class NotificationReceiver : BroadcastReceiver {
                                     intent.getIntExtra(CURRENT_PROGRESS_CHALLENGE, 0) ?: 0
                                 val rewardDays =
                                     intent.getIntExtra(REWARD_DAYS_CHALLENGE, 0) ?: 0
-                                val percentage = currentProgress.toFloat() / goalChallenge.toFloat() *100
+                                val percentage =
+                                    currentProgress.toFloat() / goalChallenge.toFloat() * 100
                                 Log.e("PERCENTAGE", percentage.toString())
 
 
@@ -212,50 +212,51 @@ class NotificationReceiver : BroadcastReceiver {
                                             context.packageName,
                                             R.layout.notification_small_layout
                                         )
-                                    if (isProUser) {
-                                        val startDateStr = userInfo?.currentChallenge?.startDateTime
-                                        val startDate = LocalDateTime.parse(startDateStr, formatter)
-                                        val today = LocalDateTime.now()
-                                        var validDaysCount = 0
-                                        for (i in 0..ChronoUnit.DAYS.between(startDate.toLocalDate(), today.toLocalDate())) {
-                                            val day = today.minusDays(i.toLong())
-                                            if (databaseRepository.getRecordsForDay(day).size >= 3) {
-                                                validDaysCount++
-                                            }
+                                    val startDateStr = userInfo?.currentChallenge?.startDateTime
+                                    val startDate = LocalDateTime.parse(startDateStr, formatter)
+                                    val today = LocalDateTime.now()
+                                    var validDaysCount = 0
+                                    for (i in 0..ChronoUnit.DAYS.between(
+                                        startDate.toLocalDate(),
+                                        today.toLocalDate()
+                                    )) {
+                                        val day = today.minusDays(i.toLong())
+                                        if (databaseRepository.getRecordsForDay(day).size >= 3) {
+                                            validDaysCount++
                                         }
-                                        customSmallLayout.setTextViewText(
-                                            R.id.tv_message,
-                                            "${goalChallenge - currentProgress} Days left to get $rewardDays Days Free Pro"
+                                    }
+                                    customSmallLayout.setTextViewText(
+                                        R.id.tv_message,
+                                        "${goalChallenge - currentProgress} Days left to get $rewardDays Days Free Pro"
+                                    )
+                                    customSmallLayout.setTextViewText(
+                                        R.id.time_to_hyd,
+                                        "New Tips “Hydration Basics”"
+                                    )
+                                    customLayout =
+                                        RemoteViews(
+                                            context.packageName,
+                                            R.layout.notification_challenge_custom_layout
                                         )
-                                        customSmallLayout.setTextViewText(
-                                            R.id.time_to_hyd,
-                                            "New Tips “Hydration Basics”"
+                                    customLayout?.let {
+                                        it.setProgressBar(
+                                            R.id.progress_bar,
+                                            100,
+                                            percentage.toInt(),
+                                            false
                                         )
-                                        customLayout =
-                                            RemoteViews(
-                                                context.packageName,
-                                                R.layout.notification_challenge_custom_layout
-                                            )
-                                        customLayout?.let {
-                                            it.setProgressBar(
-                                                R.id.progress_bar,
-                                                100,
-                                                percentage.toInt(),
-                                                false
-                                            )
-                                            it.setTextViewText(
-                                                R.id.tv_days_left,
-                                                (goalChallenge - currentProgress).toString()
-                                            )
-                                            it.setTextViewText(
-                                                R.id.tv_days_pro, rewardDays.toString()
-                                            )
-                                            it.setTextViewText(
-                                                R.id.tv_progress,
-                                                "$validDaysCount/$goalChallenge"
-                                            )
+                                        it.setTextViewText(
+                                            R.id.tv_days_left,
+                                            (goalChallenge - currentProgress).toString()
+                                        )
+                                        it.setTextViewText(
+                                            R.id.tv_days_pro, rewardDays.toString()
+                                        )
+                                        it.setTextViewText(
+                                            R.id.tv_progress,
+                                            "$validDaysCount/$goalChallenge"
+                                        )
 
-                                        }
                                     }
 
                                     prepareNotification(
@@ -270,11 +271,12 @@ class NotificationReceiver : BroadcastReceiver {
                                 }
                             }
                         }
-                    }catch (e:Exception){
+                    } catch (e: Exception) {
                         e.printStackTrace()
                     }
                 }
             }
+
             else -> {
                 Log.d(TAG, "OnReceive")
                 CoroutineScope(Dispatchers.IO).launch {
@@ -335,38 +337,39 @@ class NotificationReceiver : BroadcastReceiver {
                                     if (mlLeft != null && mlLeft > 0) (mlLeft / defaultVolume).toString() else "0"
                                 var customLayout: RemoteViews? = null
                                 val customSmallLayout =
-                                    RemoteViews(context.packageName, R.layout.notification_small_layout)
-                                if (isProUser) {
-                                    customSmallLayout.setTextViewText(R.id.tv_message, message)
-                                    customLayout =
-                                        RemoteViews(
-                                            context.packageName,
-                                            R.layout.notification_custom_layout
-                                        )
-                                    customLayout?.let {
-                                        it.setProgressBar(
-                                            R.id.progress_bar,
-                                            100,
-                                            percentage.toInt(),
-                                            false
-                                        )
-                                        it.setTextViewText(
-                                            R.id.tv_daily_goal,
-                                            "/${dailyGoal} " + if (waterMetricsName == WaterMeasure.OUNCES.name) "Oz" else "mL"
-                                        )
-                                        it.setTextViewText(
-                                            R.id.tv_current_intake,
-                                            "$currentIntake " + if (waterMetricsName == WaterMeasure.OUNCES.name) "Oz" else "mL"
-                                        )
-                                        it.setTextViewText(
-                                            R.id.tv_ml_left,
-                                            mlLeftStr + if (waterMetricsName == WaterMeasure.OUNCES.name) " Oz " else " mL " + "left"
-                                        )
-                                        it.setTextViewText(
-                                            R.id.glasses_number,
-                                            " $glassesLeft"
-                                        )
-                                    }
+                                    RemoteViews(
+                                        context.packageName,
+                                        R.layout.notification_small_layout
+                                    )
+                                customSmallLayout.setTextViewText(R.id.tv_message, message)
+                                customLayout =
+                                    RemoteViews(
+                                        context.packageName,
+                                        R.layout.notification_custom_layout
+                                    )
+                                customLayout?.let {
+                                    it.setProgressBar(
+                                        R.id.progress_bar,
+                                        100,
+                                        percentage.toInt(),
+                                        false
+                                    )
+                                    it.setTextViewText(
+                                        R.id.tv_daily_goal,
+                                        "/${dailyGoal} " + if (waterMetricsName == WaterMeasure.OUNCES.name) "Oz" else "mL"
+                                    )
+                                    it.setTextViewText(
+                                        R.id.tv_current_intake,
+                                        "$currentIntake " + if (waterMetricsName == WaterMeasure.OUNCES.name) "Oz" else "mL"
+                                    )
+                                    it.setTextViewText(
+                                        R.id.tv_ml_left,
+                                        mlLeftStr + if (waterMetricsName == WaterMeasure.OUNCES.name) " Oz " else " mL " + "left"
+                                    )
+                                    it.setTextViewText(
+                                        R.id.glasses_number,
+                                        " $glassesLeft"
+                                    )
                                 }
                                 /*val addWaterIntent = Intent(context, AddWaterReceiver::class.java).apply {
                             putExtra(WATER_VOLUME, defaultVolume)

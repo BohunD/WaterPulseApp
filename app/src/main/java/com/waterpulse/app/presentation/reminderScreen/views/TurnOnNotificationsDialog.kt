@@ -34,9 +34,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.waterpulse.app.R
-import com.waterpulse.app.presentation.common.CloseButtonRounded
 import com.waterpulse.app.presentation.common.RoundedButton
-import com.waterpulse.app.presentation.login.lightGradientBackground
+import com.waterpulse.app.presentation.util.lightGradientBackground
 
 
 @Composable

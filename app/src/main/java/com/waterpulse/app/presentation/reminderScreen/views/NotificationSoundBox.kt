@@ -48,11 +48,7 @@ fun NotificationSoundBox(
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(colorResource(R.color.ThemeRelatedMain))
-            .then(
-                if(!isPro)
-                    Modifier.clickable { onContainerClicked() }
-                else Modifier
-            )
+
             .padding(16.dp)
     ) {
         Row(
@@ -69,9 +65,7 @@ fun NotificationSoundBox(
                     color = colorResource(R.color.ThemeRelatedContent),
                 )
             )
-            if (!isPro) {
-                ProLabel(modifier = Modifier)
-            }
+
         }
         Spacer(modifier = Modifier.height(14.dp))
         HorizontalDivider(
@@ -103,17 +97,7 @@ fun NotificationSoundBox(
             )
         }
         Spacer(modifier = Modifier.height(14.dp))
-        if(!isPro) {
-            Text(
-                text = stringResource(R.string.custom_sounds_available_with_a_pro_account),
-                style = TextStyle(
-                    fontSize = 14.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(500),
-                    color = colorResource(R.color.ThemeRelatedSecondary),
-                )
-            )
-        }else{
+
             HorizontalDivider(
                 color = colorResource(R.color.ThemeRelatedLines), modifier = Modifier.fillMaxWidth(),
                 thickness = 1.dp
@@ -129,6 +113,6 @@ fun NotificationSoundBox(
                 ),
                 modifier = Modifier.clickable { onChangeSound() }
             )
-        }
+
     }
 }

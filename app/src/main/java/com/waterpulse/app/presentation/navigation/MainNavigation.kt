@@ -5,8 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import com.waterpulse.app.R
-import com.waterpulse.app.domain.models.GetProPlace
 import com.waterpulse.app.presentation.aboutApp.aboutAppScreen
 import com.waterpulse.app.presentation.aboutApp.navigateToAboutAppScreen
 import com.waterpulse.app.presentation.historyReminders.HISTORY_REMINDERS_SCREEN_ROUTE
@@ -16,12 +14,6 @@ import com.waterpulse.app.presentation.hydrationChallenge.challengeHistory.chall
 import com.waterpulse.app.presentation.hydrationChallenge.challengeHistory.navigateToChallengeHistory
 import com.waterpulse.app.presentation.hydrationChallenge.hydrationTrack.hydrationTrackScreen
 import com.waterpulse.app.presentation.hydrationChallenge.hydrationTrack.navigateToHydrationTrackScreen
-import com.waterpulse.app.presentation.joinPro.joinProScreen
-import com.waterpulse.app.presentation.joinPro.navigateToJoinProScreen
-import com.waterpulse.app.presentation.joinPro2.joinPro2Screen
-import com.waterpulse.app.presentation.joinPro2.navigateToJoinPro2Screen
-import com.waterpulse.app.presentation.login.loginScreen
-import com.waterpulse.app.presentation.login.navigateToLogin
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.navigationBar.NAVIGATION_BAR_ROUTE
 import com.waterpulse.app.presentation.navigationBar.navigateToNavigationBar
@@ -71,18 +63,10 @@ fun MainNavigation(
                 navController.navigateToLogin()
                 navController.popBackStack(ONBOARDING_ROUTE, true)
             })*/
-        loginScreen(
-            onContinueWithGoogle = {
-                navController.navigateToSelectMetricsScreen()
-            },
-            onHomeScreen = { navController.navigateToNavigationBar() },
-            onExploreAsGuest = { navController.navigateToSelectMetricsScreen() },
-        )
         enterNameScreen { navController.navigateToEnterAge() }
         enterAgeScreen { navController.navigateToEnterWeight() }
         enterWeightScreen(
             onWatchAd = { navController.navigateToCalculatingGoal(it) },
-            onGetPro = { navController.navigateToJoinProScreen(GetProPlace.CALCULATE_GOAL_DIALOG.name) },
             /*onEnterManually = {
                 navController.navigateToSetupDailyGoal(
                     false,
@@ -92,7 +76,7 @@ fun MainNavigation(
         )
         setupDailyGoalScreen(
             onNext = {
-                navController.navigateToJoinPro2Screen(GetProPlace.SETUP_DAILY_GOAL.name)
+                navController.navigateToNavigationBar()
             },
             onProfile = {
                 navController.popBackStack()
@@ -120,7 +104,7 @@ fun MainNavigation(
                 navController.navigateToProfileSettingsScreen()
             },
             onLogOut = {
-                navController.navigateToLogin()
+
             },
             onRegistration = {
                 navController.navigateToSelectMetricsScreen()
@@ -128,7 +112,6 @@ fun MainNavigation(
             onSounds = {
                 navController.navigateToSoundsScreen()
             },
-            onGetPro = { navController.navigateToJoinProScreen(it) },
             onAboutApp = { navController.navigateToAboutAppScreen() },
             onHistoryReminders = { navController.navigateToHistoryReminders(it) },
             onTips = { navController.navigateToTipsScreen(it) },
@@ -141,17 +124,9 @@ fun MainNavigation(
             navController.popBackStack(NAVIGATION_BAR_ROUTE, true)
             navController.navigateToNavigationBar(startRoute = PROFILE_SCREEN_ROUTE)
         },
-            onLogin = { navController.navigateToLogin() })
+            onLogin = {})
         soundsScreen(onBackPressed = { navController.popBackStack() })
-        joinProScreen(
-            onClose = { navController.popBackStack() },
-            onStart = { navController.popBackStack() },
-            onSetupDailyGoal = { navController.navigateToCalculatingGoal(text = context.getString(R.string.calculating_your_daily_goal)) },
-            onLogin = { navController.navigateToLogin() },
-            onOnboarding = {
-                navController.navigateToOnboarding(4)
-            }
-        )
+
         historyRemindersScreen(
             onBack = { navController.popBackStack() },
             onReminderScreen = {
@@ -181,7 +156,7 @@ fun MainNavigation(
         challengeHistoryScreen { navController.popBackStack() }
         onboardingScreen(
             onBack = { navController.popBackStack() },
-            onGetStarted = { navController.navigateToLogin() }
+            onGetStarted = { navController.navigateToSelectMetricsScreen() }
         )
         selectMetricsScreen {
             val previousDestination = navController.previousBackStackEntry?.destination?.route
@@ -193,12 +168,7 @@ fun MainNavigation(
                 navController.navigateToEnterName()
 
         }
-        joinPro2Screen(onClose = {navController.popBackStack()},
-            onStart = {navController.navigateToNavigationBar()},
-            onOnboarding = {navController.navigateToOnboarding()},
-            onLogin = {navController.navigateToLogin()},
-            onSetupDailyGoal = {navController.navigateToSetupDailyGoal(false,false)}
-            )
-        widgetSettingsScreen (onBackClicked = { navController.popBackStack() }, onGetPro = {navController.navigateToJoinPro2Screen(GetProPlace.WIDGET_SETTINGS.name)})
+
+        widgetSettingsScreen (onBackClicked = { navController.popBackStack() })
     }
 }

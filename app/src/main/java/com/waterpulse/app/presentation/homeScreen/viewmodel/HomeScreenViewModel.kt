@@ -191,9 +191,6 @@ class HomeScreenViewModel @Inject constructor(
             signIn(event.credential)
         }
 
-        is HomeScreenContract.Event.ChangeTotalDrankBottomSheetVisibility -> {
-            updateUiState { copy(showCalculateTotalDrankBottomSheet = event.visible) }
-        }
 
         is HomeScreenContract.Event.ChangeAfterThreeIntakesDialogVisibility -> {
             updateUiState { copy(showAfterThreeIntakesDialog = event.visible) }

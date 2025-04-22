@@ -26,7 +26,6 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
-import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
@@ -53,7 +52,6 @@ import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.User
 import com.waterpulse.app.domain.models.WaterMeasure
-import com.waterpulse.app.presentation.mainActivity.MainActivity
 import com.waterpulse.app.presentation.util.UnitConverter
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CoroutineScope
@@ -322,23 +320,17 @@ object HorizontalWidget : GlanceAppWidget() {
                                 defaultVolume
                             )
                         Text(
-                            text = if (isProUser) "+$defaultIntake $waterMeasureText" else "Open",
+                            text =  "+$defaultIntake $waterMeasureText",
                             style = TextStyle(
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
                                 color = androidx.glance.unit.ColorProvider(Color(0xFFFFFFFF)),
                             ),
                             modifier = GlanceModifier.background(ImageProvider(R.drawable.rounded_btn_blue_bg_12))
-                                .then(
-                                    if (isProUser) {
-                                        GlanceModifier.clickable {
+                                .clickable {
                                             onWaterAdded()
                                         }
-                                    } else {
-                                        GlanceModifier.clickable(
-                                            onClick = actionStartActivity(MainActivity::class.java)
-                                        )
-                                    })
+
                                 .padding(vertical = 8.dp, horizontal = 12.dp)
                         )
                     }

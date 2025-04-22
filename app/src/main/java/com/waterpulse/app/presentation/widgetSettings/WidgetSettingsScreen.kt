@@ -55,7 +55,7 @@ import com.waterpulse.app.presentation.widgetSettings.viewmodel.WidgetSettingsVi
 import com.waterpulse.app.ui.mvi.use
 
 @Composable
-fun WidgetSettingsScreen(onBackClicked:()->Unit, onGetPro: ()->Unit) {
+fun WidgetSettingsScreen(onBackClicked:()->Unit) {
     val viewModel: WidgetSettingsViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
     val statusBarHeight = with(LocalDensity.current) {
@@ -102,7 +102,7 @@ fun WidgetSettingsScreen(onBackClicked:()->Unit, onGetPro: ()->Unit) {
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
-        Image(painter = painterResource(if(state.isProUser) R.drawable.widget_settings_pro else  R.drawable.widget_settings_not_pro),
+        Image(painter = painterResource( R.drawable.widget_settings_pro ),
             contentDescription = null,
             modifier = Modifier
                 .padding(horizontal = 6.dp)
@@ -123,8 +123,7 @@ fun WidgetSettingsScreen(onBackClicked:()->Unit, onGetPro: ()->Unit) {
         Spacer(Modifier.height(5.dp))
         Text(
             text =
-            if(state.isProUser) stringResource(R.string.set_the_amount_of_water_you_typically_drink_and_this_will_be_used_in_the_shortcut_widget)
-            else stringResource(R.string.quickly_assess_your_daily_progress_directly_from_your_home_screen),
+            stringResource(R.string.set_the_amount_of_water_you_typically_drink_and_this_will_be_used_in_the_shortcut_widget),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -142,76 +141,9 @@ fun WidgetSettingsScreen(onBackClicked:()->Unit, onGetPro: ()->Unit) {
             onMinusClicked = {event(WidgetSettingsContract.Event.DecrementVolume)},
             onPlusClicked = {event(WidgetSettingsContract.Event.IncrementVolume)},
         )
-        if (!state.isProUser){
-            Text(
-                text = stringResource(R.string.adding_water_intake_directly_from_your_home_screen_widget_available_only_for_pro_users),
-                style = TextStyle(
-                    fontSize = 14.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito_light)),
-                    fontWeight = FontWeight(500),
-                    color = colorResource(R.color.ThemeRelatedSecondary),
-                    textAlign = TextAlign.Center,
-                ),
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
+
         Spacer(Modifier.weight(1f))
-        if(!state.isProUser){
-            Row(modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(colorResource(R.color.ThemeRelatedWhiteOnWhite))
-                .clickable { onGetPro() }
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-                verticalAlignment = Alignment.CenterVertically) {
 
-                Icon(
-                    painter = painterResource(R.drawable.ic_crown_default),
-                    contentDescription = null,
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(24.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.get_pro),
-                    style = TextStyle(
-                        fontSize = 16.sp,
-                        lineHeight = 24.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(500),
-                        color = colorResource(R.color.ThemeRelatedContent),
-                    )
-                )
-                Spacer(Modifier.weight(1f))
-
-                Text(
-                    text = stringResource(R.string.limited_offer),
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        lineHeight = 20.sp,
-                        fontFamily = FontFamily(Font(R.font.sf_pro)),
-                        fontWeight = FontWeight(800),
-                        color = Color(0xFFFFFFFF),
-                    ),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(
-                            color = Color(0xFFFF455E),
-                            shape = RoundedCornerShape(size = 6.dp)
-                        )
-                        .padding(horizontal = 8.dp, vertical = 2.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Icon(
-                    painter = painterResource(R.drawable.ic_arrow_next_gray),
-                    contentDescription = null,
-                    tint = colorResource(R.color.ThemeRelatedSecondary),
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-
-        }
         Spacer(Modifier.height(10.dp))
         Text(
             text = stringResource(R.string.confirm_changes),
@@ -271,7 +203,6 @@ private fun InputVolumeRow(
             backgroundColor = colorResource(R.color.ThemeRelatedBg2),
             paddingValues = PaddingValues(end = 0.dp)
         ) {
-            if(isProUser)
                 onMinusClicked()
         }
         Spacer(Modifier.width(20.dp))
@@ -303,7 +234,6 @@ private fun InputVolumeRow(
             backgroundColor = colorResource(R.color.ThemeRelatedBg2),
             paddingValues = PaddingValues(start = 24.dp)
         ) {
-            if(isProUser)
                 onPlusClicked()
         }
 

@@ -187,17 +187,7 @@ internal fun StatisticsTabContent(
                         state.selectedPeriod,
                         state.waterMeasureName,
                         onSelectPeriod = {
-                            if (!state.availableDrankPeriods.contains(it) && state.isProUser == false) {
-                                if (it == context.getString(R.string.yearly) || it == context.getString(
-                                        R.string.all
-                                    )
-                                ) {
-                                    event(Event.ChangeTotalDrankBottomSheetVisibility(true))
-                                    selectPeriod(it)
-                                }
-                            } else {
-                                event(Event.GetTotalDrank(it))
-                            }
+                            event(Event.GetTotalDrank(it))
                         },
                         onShareWithFriends = {
                             val shareView = ShareView(context, null, 0)

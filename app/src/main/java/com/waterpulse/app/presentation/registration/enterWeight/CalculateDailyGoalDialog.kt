@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -40,7 +39,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
-import androidx.core.view.WindowInsetsCompat
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
@@ -53,7 +51,6 @@ import com.waterpulse.app.presentation.util.gradientBackground
 internal fun CalculateDailyGoalDialog(
     onDismiss: () -> Unit,
     onWatchAd: () -> Unit,
-    onGetPro: () -> Unit,
     onEnterManually: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -98,7 +95,7 @@ internal fun CalculateDailyGoalDialog(
 
                             .align(Alignment.BottomCenter)
                     ) {
-                        DialogContent(onWatchAd, onGetPro, onEnterManually)
+                        DialogContent(onWatchAd, onEnterManually)
                     }
                 }
             )
@@ -110,7 +107,6 @@ internal fun CalculateDailyGoalDialog(
 @Composable
 private fun DialogContent(
     onWatchAd: () -> Unit,
-    onGetPro: () -> Unit,
     onEnterManually: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -178,17 +174,10 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(39.dp))
         DialogButton(
             iconId = R.drawable.ic_play_rounded_outlined,
-            text = stringResource(R.string.watch_add_calculate_free),
+            text = stringResource(R.string.calculate),
             showLimitedOffer = false,
             showDivider = true
         ) { onWatchAd() }
-
-        DialogButton(
-            iconId = R.drawable.ic_crown_default,
-            text = stringResource(R.string.get_pro),
-            showLimitedOffer = true,
-            showDivider = true
-        ) { onGetPro() }
 
         DialogButton(
             iconId = R.drawable.ic_edit_pen,

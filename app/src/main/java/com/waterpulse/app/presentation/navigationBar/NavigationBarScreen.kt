@@ -96,7 +96,6 @@ fun NavigationBarScreen(
     onLogOut: () -> Unit,
     onRegistration: () -> Unit,
     onSounds: () -> Unit,
-    onGetPro: (String) -> Unit,
     onAboutApp: () -> Unit,
     onHistoryReminders: (LocalDate) -> Unit,
     onTips: (TipInfo) -> Unit,
@@ -136,7 +135,6 @@ fun NavigationBarScreen(
                         selectedTabIndex = 1
                         navController.navigateToReminderScreen(it)
                     },
-                    onGetPro = { onGetPro(GetProPlace.HOME.name) },
                     onTips = { onTips(it) },
                     onHydrationTrack = { onHydrationTrack() },
                     onSetupDailyGoal = { onSetupDailyGoal() }
@@ -146,15 +144,12 @@ fun NavigationBarScreen(
                         navController.navigateToHomeScreen()
                         selectedTabIndex = 0
                     },
-                    onJoinProScreen = { onGetPro(GetProPlace.REMINDER.name) })
+                )
                 profileScreen(
                     onSetupDailyGoal,
                     onProfileScreen,
                     onLogOut,
                     onRegistration,
-                    onGetPro = {
-                        onGetPro(GetProPlace.PROFILE.name)
-                    },
                     onAboutApp,
                     onHomeScreen = {
                         navController.navigateToHomeScreen()

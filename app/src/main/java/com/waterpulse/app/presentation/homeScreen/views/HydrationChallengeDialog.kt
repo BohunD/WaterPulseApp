@@ -49,8 +49,8 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.common.CloseButtonRounded
-import com.waterpulse.app.presentation.login.lightGradientBackground
 import com.waterpulse.app.presentation.util.gradientBackground
+import com.waterpulse.app.presentation.util.lightGradientBackground
 
 @Composable
 internal fun HydrationChallengeDialog(

@@ -2,10 +2,8 @@ package com.waterpulse.app.presentation.profileScreen
 
 import android.content.Intent
 import android.net.Uri
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -33,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
@@ -58,10 +55,6 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.waterpulse.app.R
-import com.waterpulse.app.auth.FacebookAuthHelper
-import com.waterpulse.app.auth.GoogleAuthHelper
-import com.waterpulse.app.domain.models.LoginSource
-import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.presentation.aboutApp.OpenEmailSender
 import com.waterpulse.app.presentation.common.LoadingAnimation
 import com.waterpulse.app.presentation.common.RoundedButton
@@ -69,8 +62,6 @@ import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenCont
 import com.waterpulse.app.presentation.profileScreen.viewmodel.ProfileScreenViewModel
 import com.waterpulse.app.presentation.profileScreen.views.AppInfoColumn
 import com.waterpulse.app.presentation.profileScreen.views.AppSettingsColumn
-import com.waterpulse.app.presentation.profileScreen.views.LoginBottomSheet
-import com.waterpulse.app.presentation.profileScreen.views.LogoutDialog
 import com.waterpulse.app.presentation.profileScreen.views.RateUsDialog
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.collectInLaunchedEffect
@@ -82,7 +73,6 @@ fun ProfileScreen(
     onProfileSettingsScreen: () -> Unit,
     onLogout: () -> Unit,
     onRegistration: () -> Unit,
-    onGetPro: () -> Unit,
     onAboutApp: () -> Unit,
     onUnits: () -> Unit,
     onWidgetSettings: () -> Unit,
@@ -141,53 +131,12 @@ fun ProfileScreen(
             .background(colorResource(R.color.ThemeRelatedBG))
     ) {
         Spacer(Modifier.height(56.dp + statusBarHeight))
-        if (state.loggedIn == true && state.user != null) {
-            AuthorizedUserHeader(
-                state.user.username,
-                state.user.email,
-                state.user.subscriptionType == SubscriptionType.PAID
-            ) { onProfileSettingsScreen() }
+        Header(
+            state.user?.username ?: "",
+            true
+        ) { onProfileSettingsScreen() }
             Spacer(modifier = Modifier.size(16.dp))
 
-        } else {
-            GuestHeader {
-                event(ProfileScreenContract.Event.ChangeLoginDialogVisibility(true))
-            }
-        }
-        if (state.loggedIn == false) {
-            Spacer(modifier = Modifier.size(16.dp))
-        }
-        if (state.user?.subscriptionType != SubscriptionType.PAID) {
-            Image(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable { onGetPro() },
-                painter = painterResource(R.drawable.profile_pro_button),
-                contentDescription = null,
-                contentScale = ContentScale.FillWidth,
-            )
-
-            Spacer(Modifier.height(10.dp))
-        }
-        if (state.loggedIn == true) {
-            ProfileButton(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(colorResource(R.color.ThemeRelatedMain)),
-                containerColorId = R.color.Transparent,
-                textColorId = R.color.ThemeRelatedContent,
-                leftIconId = R.drawable.ic_settings,
-                leftIconSize = 24.dp,
-                text = stringResource(R.string.profile_settings),
-                rightIconTintId = R.color.ThemeRelatedTertiary,
-                showRightIcon = true
-            ) {
-                onProfileSettingsScreen()
-            }
-        }
 
         Spacer(modifier = Modifier.height(10.dp))
         AppSettingsColumn(state, event, onUnits = { onUnits() }, onSetupDailyGoal = {
@@ -224,15 +173,7 @@ fun ProfileScreen(
 
     }
 
-    if (state.showLogoutDialog) {
-        LogoutDialog(
-            onDismiss = { event(ProfileScreenContract.Event.ChangeLogoutDialogVisibility(false)) },
-            onLogout = {
-                onLogout()
-                event(ProfileScreenContract.Event.ClearLocalData)
-            }
-        )
-    }
+
 
     if (state.showRateUsDialog) {
         RateUsDialog(
@@ -257,35 +198,6 @@ fun ProfileScreen(
         OpenEmailSender(ctx = context)
     }
 
-    if (state.showLoginDialog) {
-        LoginBottomSheet(
-            onDismiss = { event(ProfileScreenContract.Event.ChangeLoginDialogVisibility(false)) },
-            onContinueWithGoogle = {
-
-                if (activity != null) {
-                    event(ProfileScreenContract.Event.SetLoginSource(LoginSource.GOOGLE))
-                    GoogleAuthHelper().signIn(activity) { credential, throwable ->
-                        if (credential != null) {
-                            event.invoke(ProfileScreenContract.Event.SignIn(credential))
-                        }
-                        throwable?.printStackTrace()
-                    }
-                }
-            },
-            onContinueWithFacebook = {
-                if (activity != null) {
-                    event(ProfileScreenContract.Event.SetLoginSource(LoginSource.FACEBOOK))
-                    FacebookAuthHelper().signIn(activity) { credential, throwable ->
-                        Log.w("TAG", "FacebookSignInButton: ")
-                        if (credential != null) {
-                            event.invoke(ProfileScreenContract.Event.SignIn(credential))
-                        }
-                        throwable?.printStackTrace()
-                    }
-                }
-            }
-        )
-    }
     if (state.isLoading) {
         LoadingAnimation()
     }
@@ -380,7 +292,7 @@ fun GuestHeader(onLogin: () -> Unit) {
 }
 
 @Composable
-fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSettings: () -> Unit) {
+fun Header(username: String, isPro: Boolean, onSettings: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth(),
@@ -395,21 +307,12 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(
-                        top = if (isPro) 22.dp else 0.dp,
-                        start = if (isPro) 16.dp else 0.dp
+                        top = 22.dp,
+                        start = 16.dp
                     )
                     .size(64.dp)
             )
-            if (isPro) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_crown_inclined),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .size(38.dp),
-                    tint = Color.Unspecified
-                )
-            }
+
         }
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -423,29 +326,9 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
                     textAlign = TextAlign.Center,
                 )
             )
-            if (isPro) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_pro_label),
-                    contentDescription = "pro",
-                    modifier = Modifier
-                        .padding(start = 4.dp)
-                        .width(34.dp)
-                        .height(20.dp),
-                    tint = Color.Unspecified
-                )
-            }
+
         }
-        Text(
-            text = email,
-            style = TextStyle(
-                fontSize = 14.sp,
-                fontFamily = FontFamily(Font(R.font.nunito_light)),
-                fontWeight = FontWeight(500),
-                color = colorResource(R.color.ThemeRelatedSecondary),
-                textAlign = TextAlign.Center,
-            )
-        )
-        Spacer(Modifier.height(24.dp))
+
 
     }
 }

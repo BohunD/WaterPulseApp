@@ -18,7 +18,6 @@ fun NavGraphBuilder.homeScreen(
     mainActivityViewModel: MainActivityViewModel,
     onHistoryReminders: (LocalDate) -> Unit,
     onReminderScreen: (Boolean) -> Unit,
-    onGetPro: () -> Unit,
     onTips: (TipInfo) -> Unit,
     onHydrationTrack: () -> Unit,
     onSetupDailyGoal: ()->Unit
@@ -35,7 +34,6 @@ fun NavGraphBuilder.homeScreen(
             mainActivityViewModel,
             onHistoryReminders,
             onReminderScreen,
-            onGetPro,
             onTips,
             onHydrationTrack,
             onSetupDailyGoal,

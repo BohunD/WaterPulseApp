@@ -53,6 +53,8 @@ import com.waterpulse.app.presentation.selectMetrics.selectMetricsScreen
 import com.waterpulse.app.presentation.splashScreen.splashScreen
 import com.waterpulse.app.presentation.tips.navigateToTipsScreen
 import com.waterpulse.app.presentation.tips.tipsScreen
+import com.waterpulse.app.presentation.widgetSettings.navigateToWidgetSettingsScreen
+import com.waterpulse.app.presentation.widgetSettings.widgetSettingsScreen
 
 @Composable
 fun MainNavigation(
@@ -135,7 +137,8 @@ fun MainNavigation(
             onHistoryReminders = { navController.navigateToHistoryReminders(it) },
             onTips = { navController.navigateToTipsScreen(it) },
             onHydrationTrack = { navController.navigateToHydrationTrackScreen() },
-            onUnits = {navController.navigateToSelectMetricsScreen()}
+            onUnits = {navController.navigateToSelectMetricsScreen()},
+            onWidgetSettings = {navController.navigateToWidgetSettingsScreen()}
         )
         aboutAppScreen { navController.popBackStack() }
         profileSettingsScreen(onBackButton = {
@@ -203,5 +206,6 @@ fun MainNavigation(
             onLogin = {navController.navigateToLogin()},
             onSetupDailyGoal = {navController.navigateToSetupDailyGoal(false,false)}
             )
+        widgetSettingsScreen (onBackClicked = { navController.popBackStack() }, onGetPro = {navController.navigateToJoinPro2Screen(GetProPlace.WIDGET_SETTINGS.name)})
     }
 }

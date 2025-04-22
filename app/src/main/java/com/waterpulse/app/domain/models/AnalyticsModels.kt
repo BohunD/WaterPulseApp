@@ -9,7 +9,7 @@ enum class LoginSource {
 }
 
 enum class GetProPlace {
-    HOME, SETUP_DAILY_GOAL, PROFILE, CALCULATE_GOAL_DIALOG, REMINDER
+    HOME, SETUP_DAILY_GOAL, PROFILE, CALCULATE_GOAL_DIALOG, REMINDER, WIDGET_SETTINGS
 }
 
 enum class SharePlace {

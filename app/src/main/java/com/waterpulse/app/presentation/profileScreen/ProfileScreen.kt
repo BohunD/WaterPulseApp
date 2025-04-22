@@ -87,7 +87,8 @@ fun ProfileScreen(
     onRegistration: () -> Unit,
     onGetPro: () -> Unit,
     onAboutApp: () -> Unit,
-    onUnits: ()->Unit,
+    onUnits: () -> Unit,
+    onWidgetSettings: () -> Unit,
 ) {
     val viewModel: ProfileScreenViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
@@ -132,17 +133,18 @@ fun ProfileScreen(
             }
         }
     }
-    val statusBarHeight = with (LocalDensity.current){
+    val statusBarHeight = with(LocalDensity.current) {
         WindowInsetsCompat.toWindowInsetsCompat(
             androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
-        ).systemWindowInsetTop.toDp()}
+        ).systemWindowInsetTop.toDp()
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .background(colorResource(R.color.ThemeRelatedBG))
     ) {
-        Spacer(Modifier.height(56.dp+statusBarHeight))
+        Spacer(Modifier.height(56.dp + statusBarHeight))
         if (state.loggedIn == true && state.user != null) {
             AuthorizedUserHeader(
                 state.user.username,
@@ -156,12 +158,16 @@ fun ProfileScreen(
                 event(ProfileScreenContract.Event.ChangeLoginDialogVisibility(true))
             }
         }
-        if(state.loggedIn == false) {
+        if (state.loggedIn == false) {
             Spacer(modifier = Modifier.size(16.dp))
         }
-        if(state.user?.subscriptionType != SubscriptionType.PAID) {
-            Image(modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp)).clickable { onGetPro() },
+        if (state.user?.subscriptionType != SubscriptionType.PAID) {
+            Image(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable { onGetPro() },
                 painter = painterResource(R.drawable.profile_pro_button),
                 contentDescription = null,
                 contentScale = ContentScale.FillWidth,
@@ -169,7 +175,7 @@ fun ProfileScreen(
 
             Spacer(Modifier.height(10.dp))
         }
-        if(state.loggedIn==true) {
+        if (state.loggedIn == true) {
             ProfileButton(
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
@@ -188,9 +194,10 @@ fun ProfileScreen(
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        AppSettingsColumn(state, event, onUnits = {onUnits()}, onSetupDailyGoal =  {
+        AppSettingsColumn(state, event, onUnits = { onUnits() }, onSetupDailyGoal = {
             onSetupDailyGoal()
-        })
+        },
+            onWidgetSettings = { onWidgetSettings() })
         Spacer(modifier = Modifier.height(10.dp))
         AppInfoColumn(state, event, onAboutApp)
         Spacer(modifier = Modifier.height(10.dp))
@@ -217,7 +224,7 @@ fun ProfileScreen(
                 androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
             ).systemWindowInsetBottom.toDp()
         }
-        Spacer(Modifier.height(bottomBarHeight+151.dp))
+        Spacer(Modifier.height(bottomBarHeight + 151.dp))
 
     }
 
@@ -237,15 +244,16 @@ fun ProfileScreen(
             onSelectRating = { event(ProfileScreenContract.Event.SelectRating(it)) },
             onRate = {
                 event(ProfileScreenContract.Event.ChangeRateUsDialogVisibility(false))
-                if(state.selectedRating<=3){
+                if (state.selectedRating <= 3) {
                     event(ProfileScreenContract.Event.SetEmailSenderVisibility(true))
-                }else {
-                    val playStoreUrl = "https://play.google.com/store/apps/details?id=${context.packageName}"
+                } else {
+                    val playStoreUrl =
+                        "https://play.google.com/store/apps/details?id=${context.packageName}"
                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(playStoreUrl))
                     context.startActivity(intent)
                 }
             }
-            ) {
+        ) {
             event(ProfileScreenContract.Event.ChangeRateUsDialogVisibility(false))
         }
     }
@@ -282,7 +290,7 @@ fun ProfileScreen(
             }
         )
     }
-    if(state.isLoading){
+    if (state.isLoading) {
         LoadingAnimation()
     }
 
@@ -383,32 +391,32 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-            Box(modifier = Modifier.padding(end = if(isPro) 18.dp else 0.dp)) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_user_avatar),
-                    contentDescription = null,
-                    tint = Color.Unspecified,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(
-                            top = if (isPro) 22.dp else 0.dp,
-                            start = if (isPro) 16.dp else 0.dp
-                        )
-                        .size(64.dp)
-                )
-                if (isPro) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_crown_inclined),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .size(38.dp),
-                        tint = Color.Unspecified
+        Box(modifier = Modifier.padding(end = if (isPro) 18.dp else 0.dp)) {
+            Icon(
+                painter = painterResource(R.drawable.ic_user_avatar),
+                contentDescription = null,
+                tint = Color.Unspecified,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(
+                        top = if (isPro) 22.dp else 0.dp,
+                        start = if (isPro) 16.dp else 0.dp
                     )
-                }
+                    .size(64.dp)
+            )
+            if (isPro) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_crown_inclined),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .size(38.dp),
+                    tint = Color.Unspecified
+                )
             }
+        }
         Spacer(Modifier.height(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically){
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = username,
                 style = TextStyle(
@@ -420,15 +428,15 @@ fun AuthorizedUserHeader(username: String, email: String, isPro: Boolean, onSett
                 )
             )
             if (isPro) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_pro_label),
-                        contentDescription = "pro",
-                        modifier = Modifier
-                            .padding( start = 4.dp)
-                            .width(34.dp)
-                            .height(20.dp),
-                        tint = Color.Unspecified
-                    )
+                Icon(
+                    painter = painterResource(R.drawable.ic_pro_label),
+                    contentDescription = "pro",
+                    modifier = Modifier
+                        .padding(start = 4.dp)
+                        .width(34.dp)
+                        .height(20.dp),
+                    tint = Color.Unspecified
+                )
             }
         }
         Text(

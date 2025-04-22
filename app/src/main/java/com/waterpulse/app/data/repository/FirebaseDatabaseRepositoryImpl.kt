@@ -156,7 +156,7 @@ class FirebaseDatabaseRepositoryImpl : FirebaseDatabaseRepository {
                 throw Exception("User is not authenticated")
             }
         } catch (e: Exception) {
-            throw Exception("Failed to delete record: ${e.message}")
+            throw Exception("Failed to delete record: $record \n${e.message}")
         }
     }
 

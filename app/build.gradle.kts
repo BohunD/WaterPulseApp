@@ -118,6 +118,8 @@ dependencies {
 
 
     implementation(libs.skydoves.cloudy.v020)
+    implementation (libs.glide)
+
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

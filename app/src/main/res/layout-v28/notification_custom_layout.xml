@@ -8,131 +8,106 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_marginTop="15dp"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
-
-        <FrameLayout
-            android:layout_width="50dp"
-            android:layout_marginStart="15dp"
-            android:layout_height="match_parent">
-
-            <ImageView
-                android:id="@+id/iv_progress"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:src="@drawable/notification_progress_50"
-                android:contentDescription=""
-                android:scaleType="fitXY"
-                />
-
-            <TextView
-                android:id="@+id/water_percentage_text"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center"
-                android:text="55%"
-                android:textFontWeight="600"
-                android:fontFamily="@font/roboto"
-                android:textSize="16sp"
-                android:textColor="@color/white"
-                android:gravity="center" />
-        </FrameLayout>
-
-
-        <TextView
-            android:text=""
-            android:layout_width="10dp"
-            android:layout_height="0dp" />
+        android:layout_weight="1"
+        android:orientation="vertical">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/your_today_s_water_intake_progress"
-                    android:textColor="@color/ThemeRelatedContent"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:text=""
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tv_current_intake"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/lato"
-                        android:text="1000 mL"
-                        android:textColor="@color/ThemeRelatedContent"
-                        android:textFontWeight="600"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:id="@+id/tv_daily_goal"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="/2500 mL"
-                        android:fontFamily="@font/lato"
-                        android:textFontWeight="600"
-                        android:textAlignment="textEnd"
-                        android:textColor="@color/Black50"
-                        android:textSize="10sp" />
-                </LinearLayout>
-            </LinearLayout>
+            android:orientation="horizontal">
 
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginVertical="10dp"
-                android:background="@color/ThemeRelatedLines" />
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/your_today_s_water_intake_progress"
+                android:textColor="@color/ThemeRelatedContent"
+                android:textSize="14sp" />
 
+            <TextView
+                android:text=""
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/notification_blue_border"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
-                android:orientation="horizontal"
-                android:weightSum="2"
-                android:divider="@android:color/transparent"
-                android:showDividers="middle">
+                android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/tv_ml_left"
+                    android:id="@+id/tv_current_intake"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/_1500_ml_left_5"
                     android:fontFamily="@font/lato"
-                    android:layout_gravity="center"
-                    android:textFontWeight="600"
+                    android:text="1000 mL"
                     android:textColor="@color/ThemeRelatedContent"
-                    android:textSize="11sp" />
-                <ImageView
-                    android:layout_width="15dp"
-                    android:layout_height="15dp"
-                    android:layout_gravity="center"
-                    android:contentDescription=""
-                    android:src="@drawable/ic_water_glass"
-                    android:layout_marginStart="13dp"
-                    />
+                    android:textFontWeight="600"
+                    android:textSize="24sp" />
+
+                <TextView
+                    android:id="@+id/tv_daily_goal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="/2500 mL"
+                    android:fontFamily="@font/lato"
+                    android:textFontWeight="600"
+                    android:textAlignment="textEnd"
+                    android:textColor="@color/Black50"
+                    android:textSize="10sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/progress_bar"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:progress="50"
+            style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+            android:progressDrawable="@drawable/progress_bar_background"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="6dp"
+
+            />
+
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp"
+            android:orientation="horizontal"
+            android:weightSum="2"
+            android:divider="@android:color/transparent"
+            android:showDividers="middle">
+
+            <TextView
+                android:id="@+id/tv_ml_left"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/_1500_ml_left_5"
+                android:fontFamily="@font/lato"
+                android:layout_gravity="center"
+                android:textFontWeight="700"
+                android:textColor="@color/ThemeRelatedContent"
+                android:textSize="11sp"
+                android:paddingBottom="4dp"
+                android:paddingTop="4dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:background="@drawable/notification_ml_left_bg"
+                />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:paddingBottom="4dp"
+                android:paddingTop="4dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:background="@drawable/notification_ml_left_bg"
+                android:orientation="horizontal">
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -140,7 +115,7 @@
                     android:text="@string/tilda"
                     android:layout_gravity="center"
                     android:fontFamily="@font/lato"
-                    android:textFontWeight="600"
+                    android:textFontWeight="700"
                     android:textColor="@color/ThemeRelatedContent"
                     android:textSize="11sp" />
                 <TextView
@@ -150,7 +125,7 @@
                     android:layout_gravity="center"
                     android:text="5"
                     android:fontFamily="@font/lato"
-                    android:textFontWeight="600"
+                    android:textFontWeight="700"
                     android:textColor="@color/ThemeRelatedContent"
                     android:textSize="11sp" />
                 <TextView
@@ -160,8 +135,8 @@
                     android:layout_gravity="center"
                     android:text="@string/glass_of_water"
                     android:fontFamily="@font/lato"
-                    android:textFontWeight="500"
-                    android:textColor="@color/Black50"
+                    android:textFontWeight="700"
+                    android:textColor="@color/ThemeRelatedContent"
                     android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
@@ -171,7 +146,7 @@
         android:id="@+id/btn_add_intake"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="10dp"
         android:background="@drawable/rounded_btn_blue_bg"
         android:fontFamily="@font/lato"
         android:gravity="center"

@@ -5,11 +5,16 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.waterpulse.app.domain.models.TipInfo
+import com.waterpulse.app.domain.repository.DatabaseRepository
+import com.waterpulse.app.domain.repository.FirebaseDatabaseRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import dagger.hilt.android.EntryPointAccessors
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -18,10 +23,112 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
 
     companion object {
         private const val TAG = "NotificationScheduler"
+        private val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
     }
 
     @Inject
     lateinit var sharedPreferencesRepository: SharedPreferencesRepository
+    @Inject
+    lateinit var databaseRepository: DatabaseRepository
+
+    fun scheduleTipNotification(
+        startTimeHour :Int,
+        dateTime: String,
+        tipInfo: TipInfo,
+        soundUri: String
+    ){
+
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, NotificationReceiver::class.java).apply {
+            putExtra(SOUND_URI, soundUri)
+            putExtra(NOTIFICATION_TYPE, NotificationType.TipsReminder.name)
+            putExtra(TIP_NAME,tipInfo.title)
+            putExtra(TIP_IMAGE_URL,tipInfo.mainImage)
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            2+tipInfo.id,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val entryPoint = EntryPointAccessors.fromApplication(
+            context,
+            NotificationReceiverEntryPoint::class.java
+        )
+        sharedPreferencesRepository = entryPoint.sharedPreferencesRepository()
+        databaseRepository = entryPoint.getDatabaseRepository()
+        val notificationDateTime = LocalDateTime.parse(dateTime, formatter)
+
+        try {
+            alarmManager.setExact(
+                AlarmManager.RTC_WAKEUP,
+                localDateTimeToMillis(notificationDateTime)+startTimeHour*3600000 + 240_000 ,
+                pendingIntent
+            )
+            Log.d(
+                TAG,
+                "Scheduling next TIP notification at: ${localDateTimeToMillis(notificationDateTime)+startTimeHour*3600000 + 240_000 }, soundUri = $soundUri"
+            )
+        }catch (e:Exception){
+            Log.e(
+                TAG,
+                "Scheduling next TIP notification error: ${e.message}"
+            )
+        }
+
+    }
+
+    fun scheduleChallengeNotification(
+        startTime: String,
+        goalChallengeDays: Int,
+        currentProgressDays: Int,
+        rewardChallengeDays: Int,
+        soundUri: String
+    ){
+
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, NotificationReceiver::class.java).apply {
+            putExtra(SOUND_URI, soundUri)
+            putExtra(START_TIME, startTime)
+            putExtra(GOAL_CHALLENGE, goalChallengeDays)
+            putExtra(REWARD_DAYS_CHALLENGE, rewardChallengeDays)
+            putExtra(CURRENT_PROGRESS_CHALLENGE, currentProgressDays)
+            putExtra(NOTIFICATION_TYPE, NotificationType.ChallengeReminder.name)
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            1,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val entryPoint = EntryPointAccessors.fromApplication(
+            context,
+            NotificationReceiverEntryPoint::class.java
+        )
+        sharedPreferencesRepository = entryPoint.sharedPreferencesRepository()
+        val nextNotificationTimeMillis = LocalDateTime.now().withSecond(0).atZone(ZoneId.systemDefault())
+            .toInstant()
+            .toEpochMilli()+600_000
+        try {
+            alarmManager.setExact(
+                AlarmManager.RTC_WAKEUP,
+                nextNotificationTimeMillis,
+                pendingIntent
+            )
+            Log.d(
+                TAG,
+                "Scheduling next CHALLENGE notification at: $nextNotificationTimeMillis, soundUri = $soundUri"
+            )
+        }catch (e:Exception){
+            Log.e(
+                TAG,
+                "Scheduling next CHALLENGE notification error: ${e.message}"
+            )
+        }
+
+    }
 
     fun scheduleNextNotification(
         startTime: String,
@@ -56,6 +163,7 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
         )
         val (nextNotificationTimeMillis, isWithinRange) = if(isSkipped){
             val dateFromDB = sharedPreferencesRepository.getNextReminder().toLocalDateTime()
+            Log.e(TAG, "dateFromDB: $dateFromDB")
             Pair(sharedPreferencesRepository.getNextReminder()+intervalMillis, dateFromDB.hour in getNotificationTimes(startTime, endTime))
         }else {
                 calculateNextNotificationTime(
@@ -80,6 +188,8 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
             sharedPreferencesRepository.saveNextReminder(startMillis)
         }
         Log.d(TAG, nextNotificationTimeMillis.toString())
+        Log.d(TAG, "isWithinRange: $isWithinRange" )
+
         intent.putExtra(IS_WITHIN_RANGE, isWithinRange)
 
         val pendingIntent = PendingIntent.getBroadcast(
@@ -99,7 +209,7 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
             pendingIntent
         )
     }
-    fun Long.toLocalDateTime(): LocalDateTime {
+    private fun Long.toLocalDateTime(): LocalDateTime {
         return LocalDateTime.ofInstant(
             java.time.Instant.ofEpochMilli(this),
             ZoneId.systemDefault()
@@ -236,10 +346,21 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
 
         val notificationTimes = getNotificationTimes(startTime, endTime)
         Log.d(TAG, "nowMillis: $nowMillis")
-        return Pair(nowMillis + intervalMillis, now.hour in notificationTimes)
+        val nextTime = millisToLocalDateTime(nowMillis + intervalMillis)
+        return Pair(nowMillis + intervalMillis, nextTime.hour in notificationTimes)
     }
 
-
+    fun localDateTimeToMillis(localDateTime: LocalDateTime): Long {
+        return localDateTime
+            .atZone(ZoneId.systemDefault())
+            .toInstant()
+            .toEpochMilli()
+    }
+    private fun millisToLocalDateTime(millis: Long): LocalDateTime {
+        return Instant.ofEpochMilli(millis)
+            .atZone(ZoneId.systemDefault())
+            .toLocalDateTime()
+    }
     private fun getPreviousQuarterHour(time: LocalDateTime, intervalMillis: Long): LocalDateTime {
         val currentMillis = time.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
 

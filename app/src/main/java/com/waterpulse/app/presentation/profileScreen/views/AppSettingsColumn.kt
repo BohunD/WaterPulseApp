@@ -50,6 +50,7 @@ internal fun AppSettingsColumn(
     event: (ProfileScreenContract.Event) -> Unit,
     onSetupDailyGoal: () -> Unit,
     onUnits: () -> Unit,
+    onWidgetSettings: () -> Unit,
 ) {
     val context = LocalContext.current
     var showPermissionDialog by remember { mutableStateOf(false) }
@@ -202,6 +203,25 @@ internal fun AppSettingsColumn(
             rightIconTintId = R.color.ThemeRelatedTertiary,
         ) {
             onUnits()
+        }
+        HorizontalDivider(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .fillMaxWidth(),
+            color = colorResource(R.color.ThemeRelatedLines),
+            thickness = 1.5.dp
+        )
+        ProfileButton(
+            containerColorId = R.color.ThemeRelatedMain,
+            textColorId = R.color.ThemeRelatedContent,
+            leftIconId = R.drawable.ic_profile_widget_settings,
+            leftIconSize = 24.dp,
+            text = stringResource(R.string.widget_settings),
+            rightText = "${state.widgetVolume} ${state.waterUnit}",
+            showRightIcon = true,
+            rightIconTintId = R.color.ThemeRelatedTertiary,
+        ) {
+            onWidgetSettings()
         }
     }
     if (state.showAppThemeDialog) {

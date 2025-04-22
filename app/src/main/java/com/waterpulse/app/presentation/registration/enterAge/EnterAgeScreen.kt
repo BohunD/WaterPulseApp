@@ -263,7 +263,7 @@ private fun InputAgeTextField(
 }
 
 @Composable
-fun PlusMinusButton(sign: String, paddingValues: PaddingValues, onClick: () -> Unit) {
+fun PlusMinusButton(sign: String, paddingValues: PaddingValues, backgroundColor: Color = Color.Transparent, onClick: () -> Unit) {
     val hapticHelper = rememberHapticFeedbackHelper()
     Box(
         Modifier
@@ -271,7 +271,7 @@ fun PlusMinusButton(sign: String, paddingValues: PaddingValues, onClick: () -> U
             .size(57.dp)
             .clip(CircleShape)
             .border(width = 1.dp, color = colorResource(R.color.ThemeRelatedLines), shape = CircleShape)
-            .background(Color.Transparent)
+            .background(backgroundColor)
             .clickable {
                 hapticHelper.medium()
                 onClick()

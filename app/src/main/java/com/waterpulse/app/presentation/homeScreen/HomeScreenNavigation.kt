@@ -18,8 +18,6 @@ fun NavGraphBuilder.homeScreen(
     mainActivityViewModel: MainActivityViewModel,
     onHistoryReminders: (LocalDate) -> Unit,
     onReminderScreen: (Boolean) -> Unit,
-    onTips: (TipInfo) -> Unit,
-    onHydrationTrack: () -> Unit,
     onSetupDailyGoal: ()->Unit
 ) {
     composable(
@@ -34,8 +32,6 @@ fun NavGraphBuilder.homeScreen(
             mainActivityViewModel,
             onHistoryReminders,
             onReminderScreen,
-            onTips,
-            onHydrationTrack,
             onSetupDailyGoal,
         )
     }

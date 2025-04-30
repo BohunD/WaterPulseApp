@@ -7,16 +7,10 @@ import android.util.Log
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.with
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,7 +34,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,7 +53,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -88,7 +80,6 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Challenge
 import com.waterpulse.app.domain.models.SharePlace
-import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.models.WaterMeasure
 import com.waterpulse.app.presentation.common.ConfirmDeleteModalBottomSheet
 import com.waterpulse.app.presentation.common.LoadingAnimation
@@ -108,9 +99,7 @@ import com.waterpulse.app.presentation.homeScreen.views.IntakeCarousel
 import com.waterpulse.app.presentation.homeScreen.views.NotificationsOffDialog
 import com.waterpulse.app.presentation.homeScreen.views.StatisticsTabContent
 import com.waterpulse.app.presentation.homeScreen.views.TabView
-import com.waterpulse.app.presentation.homeScreen.views.TipsCollectionsSection
 import com.waterpulse.app.presentation.homeScreen.views.TodayIntakeSection
-import com.waterpulse.app.presentation.homeScreen.views.UnlockTipDialog
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.profileScreen.views.RateUsDialog
 import com.waterpulse.app.presentation.util.ShareView
@@ -136,8 +125,6 @@ fun HomeScreen(
     mainActivityViewModel: MainActivityViewModel,
     onHistoryReminders: (LocalDate) -> Unit,
     onReminderScreen: (Boolean) -> Unit,
-    onTips: (TipInfo) -> Unit,
-    onHydrationTrack: () -> Unit,
     onSetupDailyGoal: () -> Unit,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -328,24 +315,8 @@ fun HomeScreen(
                     challengeTarget = state.challengeTargetDays,
                     onBackBtnClicked = { event(Event.ClickBack) },
                     onPlusBtnClicked = { event(Event.AddWaterIntake) },
-                    onChallengeButtonClicked = {
-                        if (state.challengeIsActive)
-                            onHydrationTrack()
-                        else
-                            event(Event.ChangeChallengeDialogVisibility(true))
-                    }
                 )
-                TipsCollectionsSection(itemsList = state.tipsList, onUpdateTips = {
-                    event(Event.UpdateTipsInfo)
-                }) {
-                    if (it.isLocked) {
-                        event(Event.SelectTip(it))
-                        event(Event.ChangeUnlockTipDialogVisibility(true))
-                    } else {
-                        onTips(it)
-                        event(Event.LogViewTipAnalytics(it.id))
-                    }
-                }
+
                 Spacer(Modifier.height(25.dp))
                 Row(modifier = Modifier.fillMaxWidth()) {
                     TabView(
@@ -426,7 +397,6 @@ fun HomeScreen(
         activity,
         coroutineScope,
         selectedPeriod,
-        onTips,
         onReminderScreen
     )
 
@@ -568,7 +538,6 @@ private fun ManageDialogs(
     activity: ComponentActivity?,
     coroutineScope: CoroutineScope,
     selectedPeriod: String,
-    onTips: (TipInfo) -> Unit,
     onReminderScreen: (Boolean) -> Unit,
 ) {
     var widthDailyGoal1 = widthDailyGoal
@@ -687,19 +656,6 @@ private fun ManageDialogs(
             onDismiss = { event(Event.ChangeAfterThreeIntakesDialogVisibility(false)) })
     }
 
-    if (state.showUnlockTipsDialog) {
-        state.selectedTip?.let { tip ->
-            UnlockTipDialog(
-                tip,
-                onWatchAd = {
-                    val unlockedTip = tip.copy(isLocked = false)
-                    event(Event.UpdateTip(unlockedTip))
-                    event(Event.LogUnlockTipAnalytics(tip.id))
-                    onTips(unlockedTip)
-                },
-                onDismiss = { event(Event.ChangeUnlockTipDialogVisibility(false)) })
-        }
-    }
     if (state.showChallengeDialog && !state.challengeIsActive) {
         HydrationChallengeDialog(
             selectedChallengeDuration = state.selectedChallenge?.durationDays ?: 3,
@@ -761,7 +717,6 @@ fun ButtonsRow(
     challengeTarget: Int,
     onBackBtnClicked: () -> Unit,
     onPlusBtnClicked: () -> Unit,
-    onChallengeButtonClicked: () -> Unit,
 ) {
     val hapticHelper = rememberHapticFeedbackHelper()
     Row(
@@ -816,135 +771,12 @@ fun ButtonsRow(
         }
         Spacer(modifier = Modifier.width(1.dp))
 
-        ChallengeButton(challengeIsActive, challengeDuration, challengeTarget) {
-            onChallengeButtonClicked()
-        }
+        Spacer(Modifier.size(64.dp))
     }
 
 }
 
-@OptIn(ExperimentalAnimationApi::class)
-@Composable
-fun ChallengeButton(
-    challengeIsActive: Boolean,
-    challengeDuration: Int,
-    challengeTarget: Int,
-    onClick: () -> Unit,
-) {
-    var showIcon by remember { mutableStateOf(true) }
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(3000)
-            showIcon = !showIcon
-        }
-    }
-    Box(
-        modifier = Modifier
-            .size(80.dp)
-            .background(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        Color(0xFFFFCE0A),
-                        Color(0xFFFFCE0A),
-                        Color.Transparent
-                    )
-                )
-            )
-            .padding(bottom = 4.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .padding(top = 1.5.dp)
-                .size(62.dp)
-                .clip(CircleShape)
-                .gradientBackground(
-                    colors = listOf(
-                        colorResource(R.color.ChallengeYellowGradientStart),
-                        colorResource(R.color.ChallengeYellowGradientEnd),
-                    ),
-                    angle = 315f
-                )
-                .clickable {
-                    onClick()
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            AnimatedContent(
-                modifier = Modifier.size(62.dp),
-                targetState = showIcon,
-                transitionSpec = {
-                    (slideInVertically(
-                        animationSpec = tween(700),
-                        initialOffsetY = { fullHeight: Int -> fullHeight }
-                    ) + fadeIn() with slideOutVertically(
-                        animationSpec = tween(700),
-                        targetOffsetY = { fullHeight: Int -> -fullHeight }
-                    ) + fadeOut()).using(
-                        SizeTransform(clip = true)
-                    )
-                }
-            ) { isIconVisible ->
-                if (isIconVisible) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_challenge_calendar),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .padding(top = 2.dp)
-                            .size(56.dp),
-                        tint = Color.Unspecified,
-                    )
-                } else {
-                    Box(
-                        Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (challengeIsActive) {
-                            CircularProgressIndicator(
-                                progress = {
-                                    challengeDuration.toFloat() / challengeTarget.toFloat()
-                                },
-                                trackColor = colorResource(R.color.NeurtalsAlphaL30),
-                                color = colorResource(R.color.BlueJoinProGradient1),
-                                strokeWidth = 3.dp,
-                                strokeCap = StrokeCap.Round,
-                                gapSize = 0.dp,
-                                modifier = Modifier
-                                    .padding(4.dp)
-                                    .fillMaxSize()
-                            )
-                            Text(
-                                text = "$challengeDuration/$challengeTarget",
-                                style = TextStyle(
-                                    fontSize = 14.sp,
-                                    fontFamily = FontFamily(Font(R.font.nunito)),
-                                    fontWeight = FontWeight(700),
-                                    color = colorResource(R.color.BlueJoinProGradient1),
-                                    textAlign = TextAlign.Center
-                                ),
-                            )
-                        } else {
-                            Text(
-                                text = stringResource(R.string.hydration_challenge),
-                                style = TextStyle(
-                                    fontSize = 10.sp,
-                                    fontFamily = FontFamily(Font(R.font.nunito)),
-                                    fontWeight = FontWeight(700),
-                                    color = colorResource(R.color.HomeHydrationGoalContainer),
-                                    textAlign = TextAlign.Center
-                                ),
-                            )
-                        }
-                    }
-                }
-            }
-
-        }
-
-    }
-}
 
 
 @Composable

@@ -27,10 +27,7 @@ fun NavGraphBuilder.navigationBarScreen(
     onSounds: () -> Unit,
     onAboutApp: ()->Unit,
     onHistoryReminders: (LocalDate)->Unit,
-    onTips: (TipInfo)->Unit,
-    onHydrationTrack: ()->Unit,
     onUnits: ()->Unit,
-    onWidgetSettings: ()->Unit,
 ) {
     composable(
         route = NAVIGATION_BAR_ROUTE,
@@ -53,10 +50,7 @@ fun NavGraphBuilder.navigationBarScreen(
             onSounds,
             onAboutApp,
             onHistoryReminders,
-            onTips,
-            onHydrationTrack,
             onUnits,
-            onWidgetSettings
         )
     }
 }

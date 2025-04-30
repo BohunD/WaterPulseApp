@@ -41,8 +41,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.waterpulse.app.R
-import com.waterpulse.app.domain.models.GetProPlace
-import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.presentation.historyReminders.HISTORY_REMINDERS_SCREEN_ROUTE
 import com.waterpulse.app.presentation.homeScreen.HOME_SCREEN_ROUTE
 import com.waterpulse.app.presentation.homeScreen.homeScreen
@@ -98,10 +96,7 @@ fun NavigationBarScreen(
     onSounds: () -> Unit,
     onAboutApp: () -> Unit,
     onHistoryReminders: (LocalDate) -> Unit,
-    onTips: (TipInfo) -> Unit,
-    onHydrationTrack: () -> Unit,
     onUnits: () -> Unit,
-    onWidgetSettings: () -> Unit,
 ) {
     val bottomBarHeight = with(LocalDensity.current) {
         WindowInsetsCompat.toWindowInsetsCompat(
@@ -135,8 +130,6 @@ fun NavigationBarScreen(
                         selectedTabIndex = 1
                         navController.navigateToReminderScreen(it)
                     },
-                    onTips = { onTips(it) },
-                    onHydrationTrack = { onHydrationTrack() },
                     onSetupDailyGoal = { onSetupDailyGoal() }
                 )
                 reminderScreen(
@@ -156,7 +149,6 @@ fun NavigationBarScreen(
                         selectedTabIndex = 0
                     },
                     onUnits = onUnits,
-                    onWidgetSettings = onWidgetSettings
                 )
             }
 

@@ -26,8 +26,6 @@ import com.waterpulse.app.domain.repository.RemoteConfigRepository
 import com.waterpulse.app.domain.repository.SharedPreferencesRepository
 import com.waterpulse.app.presentation.common.formatNumberWithSpaces
 import com.waterpulse.app.presentation.util.convertJsonToTipInfoList
-import com.waterpulse.app.presentation.widget.HorizontalWidget
-import com.waterpulse.app.presentation.widget.VerticalWidget
 import com.waterpulse.app.ui.mvi.UnidirectionalViewModel
 import com.waterpulse.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -1089,14 +1087,7 @@ class HomeScreenViewModel @Inject constructor(
                         if (firebaseDatabaseRepository.isUserLoggedIn()) {
                             firebaseDatabaseRepository.deleteLastRecord()
                         }
-                        val horizontalWidgetIntent = Intent(HorizontalWidget.UPDATE_ACTION)
-                        LocalBroadcastManager
-                            .getInstance(context)
-                            .sendBroadcast(horizontalWidgetIntent)
-                        val verticalWidgetIntent = Intent(VerticalWidget.UPDATE_ACTION)
-                        LocalBroadcastManager
-                            .getInstance(context)
-                            .sendBroadcast(verticalWidgetIntent)
+
                     } catch (e: Exception) {
                         Log.e("DELETE_INTAKE", "Error during deletion: ${e.message}")
                     }
@@ -1115,14 +1106,7 @@ class HomeScreenViewModel @Inject constructor(
                     if (firebaseDatabaseRepository.isUserLoggedIn()) {
                         firebaseDatabaseRepository.deleteRecord(record)
                     }
-                    val horizontalWidgetIntent = Intent(HorizontalWidget.UPDATE_ACTION)
-                    LocalBroadcastManager
-                        .getInstance(context)
-                        .sendBroadcast(horizontalWidgetIntent)
-                    val verticalWidgetIntent = Intent(VerticalWidget.UPDATE_ACTION)
-                    LocalBroadcastManager
-                        .getInstance(context)
-                        .sendBroadcast(verticalWidgetIntent)
+
                     getInfoFromDB()
                 } catch (e: Exception) {
                     e.printStackTrace()
@@ -1215,14 +1199,6 @@ class HomeScreenViewModel @Inject constructor(
                     databaseRepository.addRecord(
                         record
                     )
-                    val horizontalWidgetIntent = Intent(HorizontalWidget.UPDATE_ACTION)
-                    LocalBroadcastManager
-                        .getInstance(context)
-                        .sendBroadcast(horizontalWidgetIntent)
-                    val verticalWidgetIntent = Intent(VerticalWidget.UPDATE_ACTION)
-                    LocalBroadcastManager
-                        .getInstance(context)
-                        .sendBroadcast(verticalWidgetIntent)
                     state.value.currentSessionSavedIntakes.add(intake)
                     getInfoFromDB()
                     Log.e("SAVE_RECORD11", firebaseDatabaseRepository.isUserLoggedIn().toString())

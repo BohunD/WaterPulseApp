@@ -19,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -153,6 +154,7 @@ fun NavigationBarScreen(
 
                 )
                 reminderScreen(
+                    mainViewModel = mainActivityViewModel,
                     onSounds = onSounds, onHomeScreen = {
                         navController.navigateToHomeScreen()
                         selectedTabIndex = 0
@@ -177,12 +179,14 @@ fun NavigationBarScreen(
                 )
             }
 
+            val showReminderWarning = mainActivityViewModel.showReminderWarning.collectAsState()
             BottomNavigation(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = bottomBarHeight + 30.dp),
                 navItems = BottomNavItem.items,
                 selectedTabIndex = selectedTabIndex,
+                showReminderWarning = showReminderWarning.value,
                 onHomeScreen = {
                     navController.navigateToHomeScreen()
                 },
@@ -218,6 +222,7 @@ fun NavigationBarScreen(
 @Composable
 fun BottomNavigation(
     modifier: Modifier,
+    showReminderWarning: Boolean,
     navItems: List<BottomNavItem>,
     selectedTabIndex: Int,
     onHomeScreen: () -> Unit,
@@ -273,11 +278,11 @@ fun BottomNavigation(
                     bottomNavItem.inactiveImageId
                 }
                 val name = bottomNavItem.name
-
                 BottomNavigationItem(
                     Modifier.weight(1f),
                     name = name,
                     iconId = iconId,
+                    showWarning = index == 1 && showReminderWarning,
                     isSelected = index == selectedTabIndex
                 ) {
                     hapticHelper.medium()
@@ -302,6 +307,7 @@ private fun BottomNavigationItem(
     name: String,
     iconId: Int,
     isSelected: Boolean,
+    showWarning: Boolean,
     onClick: () -> Unit,
 ) {
     Row(
@@ -335,14 +341,24 @@ private fun BottomNavigationItem(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
-        Icon(
-            painter = painterResource(iconId), contentDescription = null,
-            tint = colorResource(if (isSelected) R.color.white else R.color.StaticSecondary),
-            modifier = Modifier
-                .padding(1.dp)
-                .size(24.dp)
-        )
-        Spacer(Modifier.width(6.dp))
+        Box(modifier = Modifier.width(28.dp)) {
+            Icon(
+                painter = painterResource(iconId), contentDescription = null,
+                tint = colorResource(if (isSelected) R.color.white else R.color.StaticSecondary),
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(1.dp)
+                    .size(24.dp)
+            )
+            if(showWarning){
+                Icon(painter = painterResource(R.drawable.ic_red_warning),
+                    contentDescription = null,
+                    tint = colorResource(R.color.YellowGradientStart),
+                    modifier = Modifier.size(14.dp).align(Alignment.BottomEnd)
+                )
+            }
+        }
+        Spacer(Modifier.width(2.dp))
         Text(
             text = name,
             style = TextStyle(

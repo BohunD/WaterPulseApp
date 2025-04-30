@@ -48,6 +48,8 @@ class MainActivityViewModel @Inject constructor(
 
     var currentTab = TAB_CALENDAR
 
+    var showReminderWarning= MutableStateFlow<Boolean>(false)
+
     fun setShowNotificationsAreOffDialog(showed: Boolean){
         _showNotificationsAreOffDialog.value = showed
     }

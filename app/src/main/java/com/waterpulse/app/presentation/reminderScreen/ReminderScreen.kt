@@ -74,6 +74,7 @@ import com.waterpulse.app.R
 import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.presentation.common.CustomSwitchButton
 import com.waterpulse.app.presentation.common.EditMessageDialog
+import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.reminderScreen.soundsScreen.playSystemSound
 import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderContract
 import com.waterpulse.app.presentation.reminderScreen.viewmodel.ReminderViewModel
@@ -84,10 +85,12 @@ import com.waterpulse.app.presentation.reminderScreen.views.ScheduleColumn
 import com.waterpulse.app.presentation.reminderScreen.views.TurnOnNotificationsDialog
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.use
+import kotlinx.coroutines.delay
 
 
 @Composable
 fun ReminderScreen(
+    mainViewModel: MainActivityViewModel,
     needToEnableNotifications: Boolean = false,
     onSounds: () -> Unit,
     onJoinPro: () -> Unit,
@@ -96,6 +99,7 @@ fun ReminderScreen(
     val (state, event) = use(viewModel)
     val context = LocalContext.current
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
+
 
 
     val bottomBarHeight = with(LocalDensity.current) {
@@ -151,7 +155,12 @@ fun ReminderScreen(
 
     }
     LaunchedEffect(Unit, state.notificationsEnabled) {
-        event(ReminderContract.Event.SetIsEnergySavingModeActive(isEnergySavingModeEnabled(context)))
+        event(ReminderContract.Event.SetIsEnergySavingModeActive(!isIgnoringBatteryOptimizations(context)))
+    }
+
+    LaunchedEffect(state.showDisableEnergySavingToggle, state.notificationsEnabled) {
+        delay(100)
+        mainViewModel.showReminderWarning.value = state.showDisableEnergySavingToggle|| !state.notificationsEnabled
     }
 
     DisposableEffect(lifecycleOwner) {
@@ -526,11 +535,22 @@ private fun EnergySavingToggleRow(
                 onCheckedChange = { isChecked ->
                     event(ReminderContract.Event.SetDisableEnergySavingChecked(isChecked))
                     if (isChecked) {
-                        val intent = Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)
-                        context.startActivity(intent)
+                        requestIgnoreBatteryOptimizations(context)
                     }
                 })
         }
+    }
+}
+
+fun requestIgnoreBatteryOptimizations(context: Context) {
+    val packageName = context.packageName
+    val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+    if (!powerManager.isIgnoringBatteryOptimizations(packageName)) {
+        val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+            data = Uri.parse("package:$packageName")
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        context.startActivity(intent)
     }
 }
 
@@ -653,9 +673,15 @@ fun AllowNotificationsBox(
     }
 }
 
-fun isEnergySavingModeEnabled(context: Context): Boolean {
-    val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-    return powerManager.isPowerSaveMode
+private fun isIgnoringBatteryOptimizations(context: Context): Boolean {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        val packageName = context.packageName
+        powerManager.isIgnoringBatteryOptimizations(packageName)
+    } else {
+        true
+    }
 }
+
 
 

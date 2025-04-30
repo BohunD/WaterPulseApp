@@ -6,6 +6,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.NavType
+import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 
 const val ARG_NEED_TO_ENABLE_NOTIFICATIONS = "needToEnableNotifications"
 const val REMINDER_SCREEN_ROUTE = "reminder_screen"
@@ -16,6 +17,7 @@ fun NavController.navigateToReminderScreen(needToEnableNotifications: Boolean = 
 }
 
 fun NavGraphBuilder.reminderScreen(
+    mainViewModel: MainActivityViewModel,
     onSounds: () -> Unit,
     onHomeScreen: () -> Unit,
     onJoinProScreen: () -> Unit
@@ -32,6 +34,7 @@ fun NavGraphBuilder.reminderScreen(
         }
 
         ReminderScreen(
+            mainViewModel = mainViewModel,
             onSounds = onSounds,
             onJoinPro = onJoinProScreen,
             needToEnableNotifications = needToEnableNotifications

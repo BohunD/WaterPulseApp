@@ -10,6 +10,11 @@ interface ReminderRepository {
         soundUri: String,
     )
 
+    fun schedule3DaysNotification(
+        dateTime: String,
+        soundUri: String,
+    )
+
     fun cancelNotifications()
 
     fun rescheduleNotificationAfterHours(

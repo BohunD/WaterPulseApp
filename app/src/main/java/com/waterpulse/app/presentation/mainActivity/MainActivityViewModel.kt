@@ -11,6 +11,7 @@ import com.waterpulse.app.presentation.ads.AdMobBannerAdHelper
 import com.waterpulse.app.presentation.ads.AdMobInterstitialAdHelper
 import com.waterpulse.app.presentation.ads.AdMobNativeAdHelper
 import com.waterpulse.app.presentation.ads.AdMobRewardedAdHelper
+import com.waterpulse.app.presentation.homeScreen.TAB_CALENDAR
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +45,8 @@ class MainActivityViewModel @Inject constructor(
 
     private val _showNotificationsAreOffDialog = MutableStateFlow(true)
     val showNotificationsAreOffDialog: StateFlow<Boolean> = _showNotificationsAreOffDialog.asStateFlow()
+
+    var currentTab = TAB_CALENDAR
 
     fun setShowNotificationsAreOffDialog(showed: Boolean){
         _showNotificationsAreOffDialog.value = showed

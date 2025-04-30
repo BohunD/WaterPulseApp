@@ -35,6 +35,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val INSTALL_DATE_TIME_KEY = "install_date_time"
         private const val WIDGET_VOLUME_KEY = "widget_volume"
         private const val CHALLENGE_NOTIFICATION_SHOWED_DATE = "challenge_notification_showed_date"
+        private const val STATIC_3_DAYS_SENT = "STATIC_3_DAYS_SENT"
 
         private const val APP_THEME_AUTO = -1
         private val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
@@ -319,6 +320,18 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
 
     override fun clearData() {
         sharedPreferences.edit().clear().apply()
+    }
+
+    override fun save7DaysNotificationSent() {
+        sharedPreferences.edit().putBoolean(STATIC_3_DAYS_SENT, true).apply()
+    }
+
+    override fun get7DaysNotificationSent(): Boolean {
+        return try {
+           sharedPreferences.getBoolean(STATIC_3_DAYS_SENT, false)
+        } catch (e: IllegalArgumentException) {
+            false
+        }
     }
 
 }

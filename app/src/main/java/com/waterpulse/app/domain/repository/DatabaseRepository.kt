@@ -1,11 +1,12 @@
 package com.waterpulse.app.domain.repository
 
-import com.waterpulse.app.data.db.tips.TipInfoEntity
 import com.waterpulse.app.domain.models.AppSettings
+import com.waterpulse.app.domain.models.Notification
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.domain.models.User
+import kotlinx.coroutines.flow.Flow
 import java.time.LocalDateTime
 
 interface DatabaseRepository {
@@ -68,19 +69,13 @@ interface DatabaseRepository {
 
     suspend fun updateTip(tip:TipInfo)
 
-    //suspend fun addTipInfo(entity: TipInfo)
+    suspend fun addNotification(notification: Notification)
 
-   // suspend fun updateTipInfo(imageUrl: String, isViewed: Boolean)
+    suspend fun updateNotification(notification: Notification)
 
-    //suspend fun getAllTipInfo(): List<TipInfo>
+    suspend fun deleteNotification(notification: Notification)
 
-    //suspend fun deleteTipInfoById(id: Int)
+    suspend fun observeNotifications(): Flow<List<Notification>>
 
-    //suspend fun clearTipInfo()
-
-    //suspend fun getTipsByCollectionName(collectionName: String): List<TipInfo>
-
-    //suspend fun getDistinctCollections(): List<TipsCollectionItem>
-
-    //suspend fun getUnviewedTipsByDate(date: String): List<TipInfo>
+    suspend fun getAllNotifications():List<Notification>
 }

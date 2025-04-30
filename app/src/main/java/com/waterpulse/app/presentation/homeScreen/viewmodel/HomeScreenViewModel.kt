@@ -1,18 +1,26 @@
 package com.waterpulse.app.presentation.homeScreen.viewmodel
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.PowerManager
 import android.util.Log
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.firebase.auth.AuthCredential
+import com.waterpulse.app.R
 import com.waterpulse.app.data.analytics.AnalyticsManager
 import com.waterpulse.app.data.analytics.RemoteConfigManager
 import com.waterpulse.app.data.notification.NotificationScheduler
+import com.waterpulse.app.data.notification.NotificationType
 import com.waterpulse.app.domain.models.AdScreenLocation
 import com.waterpulse.app.domain.models.Challenge
+import com.waterpulse.app.domain.models.Notification
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.TimeFormat
@@ -766,11 +774,32 @@ class HomeScreenViewModel @Inject constructor(
 
     private fun getInfoFromDB() {
         checkChallenge()
+
         viewModelScope.launch(Dispatchers.IO) {
+
+
+
             getTipsInfo()
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
             val trialEndDateStr = sharedPreferencesRepository.getTrialEndDate()
+            val appSettings = databaseRepository.getAppSettings()
+            val soundUri = appSettings?.selectedSoundJson ?: ""
+            notificationScheduler.schedule3DaysStaticNotification(
+                LocalDateTime.now().withHour(0).withMinute(0).withSecond(0).plusDays(3).format(dateTimeFormatter),
+                soundUri
+            )
+            notificationScheduler.schedule30DaysStaticNotification(
+                LocalDateTime.now().withHour(0).withMinute(0).withSecond(0).plusDays(30).format(dateTimeFormatter),
+                soundUri
+            )
+            if(!sharedPreferencesRepository.get7DaysNotificationSent()){
+                notificationScheduler.schedule7DaysStaticNotification(
+                    LocalDateTime.now().withHour(0).withMinute(0).withSecond(0).plusDays(3).format(dateTimeFormatter),
+                    soundUri
+                    )
+                sharedPreferencesRepository.save7DaysNotificationSent()
+            }
             val getMoreInsightsShownDateStr =
                 sharedPreferencesRepository.getGetMoreInsightsShownDate()
             try {
@@ -900,6 +929,96 @@ class HomeScreenViewModel @Inject constructor(
                     updateNextReminder()
                 }
 
+                val records = databaseRepository.getAllRecords()
+                val allNotifications = databaseRepository.getAllNotifications()
+                val unreadNotificationsNumber = allNotifications.filter { !it.isRead }.size
+                updateUiState { copy(
+                    unreadNotificationsNumber = unreadNotificationsNumber
+                ) }
+                val twoDaysAgo = LocalDateTime.now().minusDays(2)
+                val threeDaysAgo = LocalDateTime.now().minusDays(3)
+                val thirtyDaysAgo = LocalDateTime.now().minusDays(30)
+
+                val showYellowAlert = if (!records.isNullOrEmpty()) {
+                    val recentRecords = records.filter {
+                        val recordDateTime = LocalDateTime.parse(it.dateTime, dateTimeFormatter)
+                        recordDateTime.isAfter(twoDaysAgo)
+                    }
+                    recentRecords.size < 4
+                } else false
+
+                val showRedAlert = if (!records.isNullOrEmpty()) {
+                    val threeDayRecords = records.filter {
+                        val recordDateTime = LocalDateTime.parse(it.dateTime, dateTimeFormatter)
+                        recordDateTime.isAfter(threeDaysAgo)
+                    }
+                    threeDayRecords.isEmpty()
+                } else false
+
+                if(showRedAlert && allNotifications
+                        .none { it.notificationTypeName == NotificationType.RedAlarm.name }
+                ){
+                    Log.e("SAVE_RED_ALERT", "")
+                    databaseRepository.addNotification(
+                        Notification(
+                            0,
+                            text = context.getString(R.string.hey_there_it_s_been_a_while_keep_sipping_that_water_and_stay_healthy_and_full_of_energy),
+                            dateTime = LocalDateTime.now().format(dateTimeFormatter),
+                            isRead = false,
+                            notificationTypeName = NotificationType.RedAlarm.name
+                        )
+                    )
+                }else if(showYellowAlert &&allNotifications
+                        .none { it.notificationTypeName == NotificationType.OrangeAlarm.name }
+                ){
+                    databaseRepository.addNotification(
+                        Notification(
+                            0,
+                            text = context.getString(R.string.get_back_on_your_hydration_game_keep_adding_your_drinks_and_feel_healthier_and_more_energized),
+                            dateTime = LocalDateTime.now().format(dateTimeFormatter),
+                            isRead = false,
+                            notificationTypeName = NotificationType.OrangeAlarm.name
+                        )
+                    )
+                }
+
+
+                if(!isIgnoringBatteryOptimizations(context)&&allNotifications
+                        .none { it.notificationTypeName == NotificationType.BatterySavingModeActive.name }){
+                    databaseRepository.addNotification(Notification(
+                        0,
+                        context.getString(R.string.don_t_forget_to_turn_off_battery_optimization_so_the_app_runs_smoothly),
+                        notificationTypeName = NotificationType.BatterySavingModeActive.name,
+                        isRead = false,
+                        dateTime = LocalDateTime.now().format(dateTimeFormatter)
+                    ))
+                }else if(isIgnoringBatteryOptimizations(context)){
+                    val notification = allNotifications.filter { it.notificationTypeName == NotificationType.BatterySavingModeActive.name }.firstOrNull()
+                    notification?.let { databaseRepository.deleteNotification(it) }
+                }
+                if(!isPushNotificationPermissionGranted(context)&&allNotifications
+                        .none { it.notificationTypeName == NotificationType.NotificationsPermissionGranted.name }){
+                    databaseRepository.addNotification(Notification(
+                        0,
+                        "You need to allow sending notifications TODO",
+                        notificationTypeName = NotificationType.NotificationsPermissionGranted.name,
+                        isRead = false,
+                        dateTime = LocalDateTime.now().format(dateTimeFormatter)
+                    ))
+                }else if(isPushNotificationPermissionGranted(context)){
+                    val notification = allNotifications.filter { it.notificationTypeName == NotificationType.NotificationsPermissionGranted.name }.firstOrNull()
+                    notification?.let { databaseRepository.deleteNotification(it) }
+                }
+                if(!areNotificationsEnabled()&&allNotifications
+                        .none { it.notificationTypeName == NotificationType.NotificationsDisabled.name }){
+                    databaseRepository.addNotification(Notification(
+                        0,
+                        "Turn on notifications. Stay informed about your hydration schedule and receive essential updates tailored to your needs.",
+                        notificationTypeName = NotificationType.NotificationsDisabled.name,
+                        isRead = false,
+                        dateTime = LocalDateTime.now().format(dateTimeFormatter)
+                    ))
+                }
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -1159,21 +1278,42 @@ class HomeScreenViewModel @Inject constructor(
 
 
     private fun manageGoalDialogVisibility() {
-        val todayDate = LocalDate.now().toString()
-        if (state.value.showFullGoalAchieved == null) {
-            if ((state.value.currentIntake.replace(" ", "")
-                    .toInt() >= (state.value.goalIntake.replace(" ", "")
-                    .toInt()) && todayDate != sharedPreferencesRepository.getGoalAchievedDate())
-            ) {
-                updateUiState { copy(showFullGoalAchieved = true) }
-                sharedPreferencesRepository.saveGoalAchievedDate(todayDate)
-            } else if ((state.value.currentIntake.replace(" ", "")
-                    .toInt() >= (state.value.goalIntake.replace(" ", "")
-                    .toInt() / 2) && state.value.showHalfGoalAchieved == null)
-                && todayDate != sharedPreferencesRepository.getHalfGoalAchievedDate()
-            ) {
-                updateUiState { copy(showHalfGoalAchieved = true) }
-                sharedPreferencesRepository.saveHalfGoalAchievedDate(todayDate)
+        viewModelScope.launch(Dispatchers.IO) {
+
+            state.value.goalIntake.let {
+                val dbContains50 = databaseRepository.getAllNotifications()
+                    .filter { it.notificationTypeName == NotificationType.FiftyPercentGoal.name }
+                    .any {
+                        it.dateTime.substring(0, 10) == LocalDateTime.now()
+                            .format(dateTimeFormatter)
+                            .substring(0, 10)
+                    }
+                val dbContains100 = databaseRepository.getAllNotifications()
+                    .filter { it.notificationTypeName == NotificationType.OneHundredPercentGoal.name }
+                    .any {
+                        it.dateTime.substring(0, 10) == LocalDateTime.now()
+                            .format(dateTimeFormatter)
+                            .substring(0, 10)
+                    }
+
+                val todayDate = LocalDate.now().toString()
+                if (state.value.showFullGoalAchieved == null) {
+                    if ((state.value.currentIntake.replace(" ", "")
+                            .toInt() >= (state.value.goalIntake.replace(" ", "")
+                            .toInt()) && todayDate != sharedPreferencesRepository.getGoalAchievedDate() && !dbContains100)
+                    ) {
+                        updateUiState { copy(showFullGoalAchieved = true) }
+                        sharedPreferencesRepository.saveGoalAchievedDate(todayDate)
+                    } else if ((state.value.currentIntake.replace(" ", "")
+                            .toInt() >= (state.value.goalIntake.replace(" ", "")
+                            .toInt() / 2) && state.value.showHalfGoalAchieved == null)
+                        && todayDate != sharedPreferencesRepository.getHalfGoalAchievedDate()
+                        && !dbContains50
+                    ) {
+                        updateUiState { copy(showHalfGoalAchieved = true) }
+                        sharedPreferencesRepository.saveHalfGoalAchievedDate(todayDate)
+                    }
+                }
             }
         }
     }
@@ -1233,9 +1373,37 @@ class HomeScreenViewModel @Inject constructor(
                     state.value.currentSessionSavedIntakes.add(intake)
                     getInfoFromDB()
                     Log.e("SAVE_RECORD11", firebaseDatabaseRepository.isUserLoggedIn().toString())
+                    val records = databaseRepository.getAllRecords()
                     if (firebaseDatabaseRepository.isUserLoggedIn()) {
                         saveRecordToFirebaseDB(databaseRepository.getLastRecord())
                     }
+                       if(databaseRepository.getAllNotifications()
+                        .map { it.notificationTypeName == NotificationType.OrangeAlarm.name }.isNotEmpty()){
+                           val twoDaysAgo = LocalDateTime.now().minusDays(2)
+                           val showYellowAlert = if (!records.isNullOrEmpty()) {
+                               val recentRecords = records.filter {
+                                   val recordDateTime = LocalDateTime.parse(it.dateTime, dateTimeFormatter)
+                                   recordDateTime.isAfter(twoDaysAgo)
+                               }
+                               recentRecords.size < 4
+                           } else false
+                           if(!showYellowAlert) {
+                               databaseRepository.getAllNotifications()
+                                   .firstOrNull { it.notificationTypeName == NotificationType.OrangeAlarm.name }
+                                   ?.let {
+                                       databaseRepository.deleteNotification(it)
+                                   }
+                           }
+                       }
+
+                    if(databaseRepository.getAllNotifications()
+                            .map { it.notificationTypeName == NotificationType.RedAlarm.name }.isNotEmpty()){
+                        databaseRepository.getAllNotifications()
+                            .firstOrNull { it.notificationTypeName == NotificationType.RedAlarm.name }?.let {
+                                databaseRepository.deleteNotification(it)
+                            }
+                    }
+
                 }
                 updateUiState { copy(afterThreeIntakesAdShown = false, intakeAfterAd = 0) }
             }
@@ -1336,4 +1504,28 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
+    private fun isIgnoringBatteryOptimizations(context: Context): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+            val packageName = context.packageName
+            powerManager.isIgnoringBatteryOptimizations(packageName)
+        } else {
+            true
+        }
+    }
+
+    private fun isPushNotificationPermissionGranted(context: Context): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+    }
+
+    suspend fun areNotificationsEnabled(): Boolean {
+        return databaseRepository.getAppSettings()?.notificationsEnabled?: false
+    }
 }

@@ -10,12 +10,13 @@ import com.waterpulse.app.presentation.homeScreen.HOME_SCREEN_ROUTE
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import java.time.LocalDate
 
-const val NAVIGATION_BAR_ROUTE = "navigation_bar/{start_route}/{previous_route}"
+const val NAVIGATION_BAR_ROUTE = "navigation_bar/{start_route}/{previous_route}/{open_statistics}"
 const val START_ROUTE = "start_route"
 const val PREVIOUS_ROUTE = "previous_route"
+const val OPEN_STATISTICS = "open_statistics"
 
-fun NavController.navigateToNavigationBar(startRoute: String = HOME_SCREEN_ROUTE, previousDestination: String = "") {
-    navigate("navigation_bar/$startRoute/$previousDestination")
+fun NavController.navigateToNavigationBar(startRoute: String = HOME_SCREEN_ROUTE, openStatistics: Boolean = false, previousDestination: String = "") {
+    navigate("navigation_bar/$startRoute/$previousDestination/$openStatistics")
 }
 
 fun NavGraphBuilder.navigationBarScreen(
@@ -32,21 +33,25 @@ fun NavGraphBuilder.navigationBarScreen(
     onHydrationTrack: ()->Unit,
     onUnits: ()->Unit,
     onWidgetSettings: ()->Unit,
+    onNotifications: ()->Unit,
 ) {
     composable(
         route = NAVIGATION_BAR_ROUTE,
         arguments = listOf(
             navArgument(START_ROUTE) { defaultValue = HOME_SCREEN_ROUTE; type = NavType.StringType },
-            navArgument(PREVIOUS_ROUTE) { defaultValue = ""; type = NavType.StringType }
+            navArgument(PREVIOUS_ROUTE) { defaultValue = ""; type = NavType.StringType },
+            navArgument(OPEN_STATISTICS) { defaultValue = false; type = NavType.BoolType },
         )
     ) {
         val startRoute = it.arguments?.getString(START_ROUTE) ?: HOME_SCREEN_ROUTE
         val previousRoute = it.arguments?.getString(PREVIOUS_ROUTE) ?: ""
+        val openStatistics = it.arguments?.getBoolean(OPEN_STATISTICS) ?: false
 
         NavigationBarScreen(
             mainActivityViewModel,
             startRoute,
             previousRoute,
+            openStatistics,
             onSetupDailyGoal,
             onProfileSettingsScreen,
             onLogOut,
@@ -58,7 +63,8 @@ fun NavGraphBuilder.navigationBarScreen(
             onTips,
             onHydrationTrack,
             onUnits,
-            onWidgetSettings
+            onWidgetSettings,
+            onNotifications
         )
     }
 }

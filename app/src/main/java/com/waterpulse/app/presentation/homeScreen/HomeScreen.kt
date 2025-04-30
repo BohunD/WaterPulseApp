@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -147,7 +148,9 @@ fun HomeScreen(
     onTips: (TipInfo) -> Unit,
     onHydrationTrack: () -> Unit,
     onSetupDailyGoal: () -> Unit,
-) {
+    onNotifications: () -> Unit,
+
+    ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val viewModel: HomeScreenViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
@@ -161,7 +164,19 @@ fun HomeScreen(
             androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
         ).systemWindowInsetBottom.toDp()
     }
-
+    DisposableEffect(Unit) {
+        onDispose {
+            mainViewModel.currentTab = TAB_CALENDAR
+        }
+    }
+    val initialTab = mainViewModel.currentTab
+    LaunchedEffect(initialTab) {
+        when (initialTab) {
+            TAB_CALENDAR -> event(Event.SelectTab(HomeScreenTab.CALENDAR))
+            TAB_HISTORY -> event(Event.SelectTab(HomeScreenTab.HISTORY))
+            TAB_STATISTICS -> event(Event.SelectTab(HomeScreenTab.STATISTICS))
+        }
+    }
     LaunchedEffect(isRewardedAdLoaded) {
         if (!isRewardedAdLoaded && state.isProUser == false) {
             mainViewModel.loadRewardedAd()
@@ -291,6 +306,44 @@ fun HomeScreen(
                         )
                     }
                     Spacer(Modifier.weight(1f))
+                    Box(modifier = Modifier
+                        .height(40.dp)
+                        .width(46.dp)) {
+
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    color = Color(0x33FFFFFF),
+                                    shape = RoundedCornerShape(size = 100.dp)
+                                )
+                                .clickable { onNotifications() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_alert_empty),
+                                tint = Color.Unspecified,
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp)
+                            )
+
+                        }
+                        if(state.unreadNotificationsNumber>0){
+                            Text(
+                                text = state.unreadNotificationsNumber.toString(),
+                                style = TextStyle(
+                                    fontSize = 11.sp,
+                                    fontFamily = FontFamily(Font(R.font.nunito)),
+                                    fontWeight = FontWeight(700),
+                                    color = colorResource(R.color.white),
+                                    textAlign = TextAlign.Center,
+                                ),
+                                modifier = Modifier.size(16.dp).align(Alignment.TopEnd).clip(CircleShape).background(colorResource(R.color.SuccessFail100))
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(13.dp))
                     val preloaderLottieComposition by rememberLottieComposition(
                         LottieCompositionSpec.RawRes(
                             R.raw.side_looking
@@ -410,14 +463,18 @@ fun HomeScreen(
                                     state.goalIntake,
                                     state.monthStatisticsList,
                                     event
-                                ){
+                                ) {
                                     onHistoryReminders(it)
                                 }
                             }
                         }
 
                         HomeScreenTab.HISTORY -> {
-                            HistoryTabContent(state, event, onReminderScreen){ onHistoryReminders(LocalDate.now())}
+                            HistoryTabContent(state, event, onReminderScreen) {
+                                onHistoryReminders(
+                                    LocalDate.now()
+                                )
+                            }
                         }
 
                         HomeScreenTab.STATISTICS -> {

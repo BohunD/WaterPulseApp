@@ -148,8 +148,10 @@ fun ReminderScreen(
         }else{
             event(ReminderContract.Event.GetInfoFromDb)
         }
-        event(ReminderContract.Event.SetIsEnergySavingModeActive(isEnergySavingModeEnabled(context)))
 
+    }
+    LaunchedEffect(Unit, state.notificationsEnabled) {
+        event(ReminderContract.Event.SetIsEnergySavingModeActive(isEnergySavingModeEnabled(context)))
     }
 
     DisposableEffect(lifecycleOwner) {
@@ -253,7 +255,9 @@ fun ReminderScreen(
                         .padding(16.dp)
 
                 )
-            } else if (state.showDisableEnergySavingToggle) {
+            }
+            if (state.showDisableEnergySavingToggle) {
+                Log.d("REMINDER3","")
                 HorizontalDivider(
                     modifier = Modifier
                         .padding(horizontal = 16.dp)

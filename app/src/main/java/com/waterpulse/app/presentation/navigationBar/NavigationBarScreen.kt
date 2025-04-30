@@ -45,9 +45,11 @@ import com.waterpulse.app.domain.models.GetProPlace
 import com.waterpulse.app.domain.models.TipInfo
 import com.waterpulse.app.presentation.historyReminders.HISTORY_REMINDERS_SCREEN_ROUTE
 import com.waterpulse.app.presentation.homeScreen.HOME_SCREEN_ROUTE
+import com.waterpulse.app.presentation.homeScreen.TAB_STATISTICS
 import com.waterpulse.app.presentation.homeScreen.homeScreen
 import com.waterpulse.app.presentation.homeScreen.navigateToHomeScreen
 import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
+import com.waterpulse.app.presentation.notificationsCenter.NOTIFICATIONS_ROUTE
 import com.waterpulse.app.presentation.profileScreen.PROFILE_SCREEN_ROUTE
 import com.waterpulse.app.presentation.profileScreen.navigateToProfileScreen
 import com.waterpulse.app.presentation.profileScreen.profileScreen
@@ -91,6 +93,7 @@ fun NavigationBarScreen(
     mainActivityViewModel: MainActivityViewModel,
     startRoute: String,
     previousRoute: String,
+    openStatistics: Boolean = false,
     onSetupDailyGoal: () -> Unit,
     onProfileScreen: () -> Unit,
     onLogOut: () -> Unit,
@@ -103,7 +106,8 @@ fun NavigationBarScreen(
     onHydrationTrack: () -> Unit,
     onUnits: () -> Unit,
     onWidgetSettings: () -> Unit,
-) {
+    onNotifications: ()->Unit,
+    ) {
     val bottomBarHeight = with(LocalDensity.current) {
         WindowInsetsCompat.toWindowInsetsCompat(
             androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
@@ -122,9 +126,14 @@ fun NavigationBarScreen(
 
     val navController = rememberNavController()
     LaunchedEffect(previousRoute) {
-        if (previousRoute == HISTORY_REMINDERS_SCREEN_ROUTE) {
+        if (previousRoute == HISTORY_REMINDERS_SCREEN_ROUTE||previousRoute == NOTIFICATIONS_ROUTE) {
             navController.navigateToReminderScreen(true)
             selectedTabIndex = 1
+        }
+    }
+    LaunchedEffect(openStatistics) {
+        if(openStatistics){
+            navController.navigateToHomeScreen(initialTab = TAB_STATISTICS)
         }
     }
         Box(modifier = Modifier.fillMaxSize()) {
@@ -139,7 +148,9 @@ fun NavigationBarScreen(
                     onGetPro = { onGetPro(GetProPlace.HOME.name) },
                     onTips = { onTips(it) },
                     onHydrationTrack = { onHydrationTrack() },
-                    onSetupDailyGoal = { onSetupDailyGoal() }
+                    onSetupDailyGoal = { onSetupDailyGoal() },
+                    onNotifications = onNotifications,
+
                 )
                 reminderScreen(
                     onSounds = onSounds, onHomeScreen = {

@@ -49,6 +49,8 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.waterpulse.app.R
+import com.waterpulse.app.data.notification.NotificationType
+import com.waterpulse.app.domain.models.Notification
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.User
@@ -61,6 +63,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.cos
@@ -130,6 +133,10 @@ object HorizontalWidget : GlanceAppWidget() {
         var waterAddedTrigger by remember { mutableIntStateOf(0) }
         val defaultVolume = defaultVolumeFLow.collectAsState()
         val firebaseDatabaseRepository = entryPoint.firebaseDatabaseRepository()
+        val allRecords = allRecordsFlow.collectAsState().value
+        val today = LocalDateTime.now()
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+        var dailyGoal = userInfo?.dailyGoal
 
         LaunchedEffect(waterAddedTrigger) {
             if (waterAddedTrigger > 0) {
@@ -142,26 +149,83 @@ object HorizontalWidget : GlanceAppWidget() {
                 databaseRepository.addRecord(
                     record
                 )
-                if (firebaseDatabaseRepository.isUserLoggedIn()) {
-                    firebaseDatabaseRepository.saveRecord(
-                        databaseRepository.getLastRecord()
-                    )
-                }
+//
                 allRecordsFlow.value = databaseRepository.getAllRecords()
                 defaultVolumeFLow.value = sharedPreferencesRepository.getWidgetVolume()
                 val verticalWidgetIntent = Intent(VerticalWidget.UPDATE_ACTION)
                 LocalBroadcastManager
                     .getInstance(context)
                     .sendBroadcast(verticalWidgetIntent)
+                if (firebaseDatabaseRepository.isUserLoggedIn()) {
+                    CoroutineScope(Dispatchers.IO).launch {
+                        firebaseDatabaseRepository.saveRecord(
+                            databaseRepository.getLastRecord()
+                        )
+                    }
+                }
             }
+        }
+        LaunchedEffect(waterAddedTrigger) {
+            withContext(Dispatchers.Default) {
+                    val todayRecords = allRecords?.filter {
+                        try {
+                            val recordDate = LocalDateTime.parse(it.dateTime, formatter)
+                            recordDate.year == today.year &&
+                                    recordDate.month == today.month &&
+                                    recordDate.dayOfMonth == today.dayOfMonth
+                        } catch (e: Exception) {
+                            false
+                        }
+                    }
+                    val fiftyPercentTexts = listOf(
+                        "Halfway there! Keep the momentum going 💧",
+                        "50% complete — you're doing amazing. Let’s finish strong!",
+                        "You're right on track — just a few more sips to go!"
+                    )
+                    val oneHundredPercentTexts = listOf(
+                        "Goal reached! That’s how you do it 👏 See you tomorrow?",
+                        "Boom! You nailed your hydration goal today. Stay proud!",
+                        "Every drop counts — and you hit them all. Well done!"
+                    )
+                    var todayRecordsSum = 0
+                    todayRecords?.forEach { todayRecordsSum += it.volume }
+                    dailyGoal?.let {
+                        val dbContains50 = databaseRepository.getAllNotifications()
+                            .filter { it.notificationTypeName == NotificationType.FiftyPercentGoal.name }
+                            .any { it.dateTime.substring(0,10) == LocalDateTime.now().format(formatter).substring(0,10) }
+                        val dbContains100 = databaseRepository.getAllNotifications()
+                            .filter { it.notificationTypeName == NotificationType.OneHundredPercentGoal.name }
+                            .any { it.dateTime.substring(0,10) == LocalDateTime.now().format(formatter).substring(0,10) }
+                        if (todayRecordsSum >= it / 2 && todayRecordsSum < it && !dbContains50) {
+                            databaseRepository.addNotification(
+                                Notification(
+                                    0,
+                                    fiftyPercentTexts.random(),
+                                    NotificationType.FiftyPercentGoal.name,
+                                    dateTime = LocalDateTime.now().format(formatter),
+                                    false
+                                )
+                            )
+                        } else if (todayRecordsSum >= it && !dbContains100) {
+                            databaseRepository.addNotification(
+                                Notification(
+                                    0,
+                                    oneHundredPercentTexts.random(),
+                                    NotificationType.OneHundredPercentGoal.name,
+                                    dateTime = LocalDateTime.now().format(formatter),
+                                    false
+                                )
+                            )
+                        }
+                    }
+
+
+                }
         }
         val waterMetricsName = userInfo?.waterMeasure
         val isProUser = userInfo?.subscriptionType == SubscriptionType.PAID
-        val allRecords = allRecordsFlow.collectAsState().value
 
-        val today = LocalDateTime.now()
-        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-        var dailyGoal = userInfo?.dailyGoal
+
         val todayRecords = allRecords?.filter { record ->
             try {
                 val recordDate = LocalDateTime.parse(record.dateTime, formatter)
@@ -499,3 +563,4 @@ private fun createProgressBitmap(
 
     return bitmap
 }
+

@@ -5,6 +5,7 @@ import android.util.Log
 import com.google.gson.Gson
 import com.waterpulse.app.data.db.AppDatabase
 import com.waterpulse.app.domain.models.AppSettings
+import com.waterpulse.app.domain.models.Notification
 import com.waterpulse.app.domain.models.Record
 import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.domain.models.TipInfo
@@ -13,6 +14,8 @@ import com.waterpulse.app.domain.models.toEntity
 import com.waterpulse.app.domain.models.toModel
 import com.waterpulse.app.domain.repository.DatabaseRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.time.LocalDateTime
 
 class DatabaseRepositoryImpl(
@@ -192,6 +195,25 @@ class DatabaseRepositoryImpl(
 
     }
 
+    override suspend fun addNotification(notification: Notification) {
+        database.notificationsDao().insert(notification.toEntity())
+    }
+
+    override suspend fun updateNotification(notification: Notification) {
+        database.notificationsDao().update(notification.toEntity())
+    }
+
+    override suspend fun deleteNotification(notification: Notification) {
+        database.notificationsDao().delete(notification.toEntity())
+    }
+
+    override suspend fun observeNotifications(): Flow<List<Notification>> {
+        return database.notificationsDao().observeAllNotifications().map { it.map { it.toModel() } }
+    }
+
+    override suspend fun getAllNotifications():List<Notification> {
+        return database.notificationsDao().getAllNotifications().map { it.toModel() }
+    }
 
 
 }

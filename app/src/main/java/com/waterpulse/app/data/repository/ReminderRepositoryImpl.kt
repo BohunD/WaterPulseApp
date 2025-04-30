@@ -27,6 +27,10 @@ class ReminderRepositoryImpl @Inject constructor(
         )
     }
 
+    override fun schedule3DaysNotification(dateTime: String, soundUri: String) {
+        notificationScheduler.schedule3DaysStaticNotification(dateTime, soundUri)
+    }
+
     override fun cancelNotifications() {
         notificationScheduler.cancelNotifications()
     }

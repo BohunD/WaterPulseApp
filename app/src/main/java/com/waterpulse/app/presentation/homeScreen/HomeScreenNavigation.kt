@@ -11,8 +11,12 @@ import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import java.time.LocalDate
 
 const val HOME_SCREEN_ROUTE = "home_screen"
+const val INITIAL_TAB = "initialTab"
+const val TAB_CALENDAR = "TABCALENDAR"
+const val TAB_HISTORY = "TABHISTORY"
+const val TAB_STATISTICS = "TABSTATISTICS"
 
-fun NavController.navigateToHomeScreen() = navigate(HOME_SCREEN_ROUTE)
+fun NavController.navigateToHomeScreen(initialTab: String = TAB_CALENDAR) = navigate("home_screen")
 
 fun NavGraphBuilder.homeScreen(
     mainActivityViewModel: MainActivityViewModel,
@@ -21,13 +25,14 @@ fun NavGraphBuilder.homeScreen(
     onGetPro: () -> Unit,
     onTips: (TipInfo) -> Unit,
     onHydrationTrack: () -> Unit,
-    onSetupDailyGoal: ()->Unit
-) {
+    onSetupDailyGoal: ()->Unit,
+    onNotifications: ()->Unit,
+    ) {
     composable(
         route = HOME_SCREEN_ROUTE,
     ) {
         val activity = LocalContext.current as? Activity
-
+       // val initialTab = it.arguments?.getString(INITIAL_TAB) ?: TAB_CALENDAR
         BackHandler {
             activity?.finish()
         }
@@ -39,6 +44,7 @@ fun NavGraphBuilder.homeScreen(
             onTips,
             onHydrationTrack,
             onSetupDailyGoal,
+            onNotifications
         )
     }
 }

@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.waterpulse.app.data.analytics.AnalyticsManager
+import com.waterpulse.app.data.notification.NotificationType
 import com.waterpulse.app.domain.models.AppSettings
+import com.waterpulse.app.domain.models.Notification
 import com.waterpulse.app.domain.models.Sound
 import com.waterpulse.app.domain.models.SubscriptionType
 import com.waterpulse.app.domain.models.TimeFormat
@@ -19,6 +21,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
 
@@ -27,12 +31,14 @@ class ReminderViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val reminderRepository: ReminderRepository,
-    private val analyticsManager: AnalyticsManager
+    private val analyticsManager: AnalyticsManager,
 
-) : ViewModel(),
+    ) : ViewModel(),
     UnidirectionalViewModel<ReminderContract.State, ReminderContract.Event, ReminderContract.Effect> by mvi(
         ReminderContract.State(),
     ) {
+    val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+
 
     override fun event(event: ReminderContract.Event) = when (event) {
         is ReminderContract.Event.EnableNotifications -> {
@@ -116,6 +122,7 @@ class ReminderViewModel @Inject constructor(
         }
 
         is ReminderContract.Event.SetIsEnergySavingModeActive -> {
+            Log.d("REMINDER4", "${event.active} && ${state.value.notificationsEnabled }&& ${state.value.muteDuration.isEmpty()}")
             updateUiState {
                 copy(
                     showDisableEnergySavingToggle = event.active && notificationsEnabled && muteDuration.isEmpty(),
@@ -247,6 +254,8 @@ class ReminderViewModel @Inject constructor(
                     muteDuration = muteDurationFormatted
                 )
             }
+            Log.d("REMINDER2", muteDuration.toString())
+
             if (muteDuration.isNotEmpty()) {
                 updateUiState { copy(showDisableEnergySavingToggle = false) }
             }
@@ -276,16 +285,36 @@ class ReminderViewModel @Inject constructor(
         Log.d("NEED_TO_ENABLE3", "fun enableNotifications(enabled: Boolean): $enabled")
 
         updateUiState { copy(notificationsEnabled = enabled) }
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             val appSettings = databaseRepository.getAppSettings()
             appSettings?.let {
                 databaseRepository.addAppSettings(it.copy(notificationsEnabled = enabled))
             }
 
-            if (enabled)
+            if (enabled) {
+                val notification = databaseRepository.getAllNotifications()
+                    .firstOrNull { it.notificationTypeName == NotificationType.NotificationsDisabled.name }
+                Log.e("ENABLE_NOTIFICATIONS", notification.toString() + "\n")
+                notification?.let {
+                    databaseRepository.deleteNotification(it)
+                }
                 resetNotifications()
-            else
+            } else {
+                val notification = databaseRepository.getAllNotifications()
+                    .firstOrNull { it.notificationTypeName == NotificationType.NotificationsDisabled.name }
+                if (notification == null) {
+                    databaseRepository.addNotification(
+                        Notification(
+                            0,
+                            "Turn on notifications. Stay informed about your hydration schedule and receive essential updates tailored to your needs.",
+                            NotificationType.NotificationsDisabled.name,
+                            LocalDateTime.now().format(formatter),
+                            false
+                        )
+                    )
+                }
                 reminderRepository.cancelNotifications()
+            }
             getData()
         }
     }

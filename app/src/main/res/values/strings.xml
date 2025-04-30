@@ -391,5 +391,13 @@
     <string name="set_the_amount_of_water_you_typically_drink_and_this_will_be_used_in_the_shortcut_widget">Set the amount of water you typically drink, and this will be used in the shortcut widget.</string>
     <string name="confirm_changes">Confirm changes</string>
     <string name="adding_water_intake_directly_from_your_home_screen_widget_available_only_for_pro_users">Adding water intake directly from your\nHome Screen Widget available only for pro users</string>
+    <string name="read_all">Read All</string>
+    <string name="don_t_forget_to_turn_off_battery_optimization_so_the_app_runs_smoothly">Don’t forget to turn off battery optimization so the app runs smoothly!</string>
+    <string name="hey_there_it_s_been_a_while_keep_sipping_that_water_and_stay_healthy_and_full_of_energy">Hey there! It\'s been a while! Keep sipping that water and stay healthy and full of energy!</string>
+    <string name="get_back_on_your_hydration_game_keep_adding_your_drinks_and_feel_healthier_and_more_energized">Get back on your hydration game! Keep adding your drinks and feel healthier and more energized!</string>
+    <string name="last_30_days">Last 30 days</string>
+    <string name="today">Today</string>
+    <string name="no_notifications_available">No notifications available.</string>
+    <string name="here_you_will_be_able_to_view_all_notifications_from_the_app">Here, you will be able to view all notifications from the app.</string>
 
 </resources>

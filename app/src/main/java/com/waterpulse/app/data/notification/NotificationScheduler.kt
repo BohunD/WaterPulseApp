@@ -23,6 +23,9 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
 
     companion object {
         private const val TAG = "NotificationScheduler"
+         const val REQUEST_ID_3_DAYS = 6
+         const val REQUEST_ID_7_DAYS = 14
+         const val REQUEST_ID_30_DAYS = 30
         private val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
     }
 
@@ -30,6 +33,155 @@ class NotificationScheduler @Inject constructor(private val context: Context) {
     lateinit var sharedPreferencesRepository: SharedPreferencesRepository
     @Inject
     lateinit var databaseRepository: DatabaseRepository
+
+
+    fun schedule3DaysStaticNotification(
+        dateTime: String,
+        soundUri: String
+    ){
+        val texts = listOf(
+            "3 days in — that’s how consistency starts.\nKeep it flowing!",
+            "You're building a habit — and it shows.\nDay 3, strong!",
+            "Small steps, big changes.\nGreat job staying on track for 3 days!"
+        )
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, NotificationReceiver::class.java).apply {
+            putExtra(SOUND_URI, soundUri)
+            putExtra(NOTIFICATION_TYPE, NotificationType.Static3Days.name)
+            putExtra(NOTIFICATION_TEXT,texts.random())
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            REQUEST_ID_3_DAYS,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val entryPoint = EntryPointAccessors.fromApplication(
+            context,
+            NotificationReceiverEntryPoint::class.java
+        )
+        sharedPreferencesRepository = entryPoint.sharedPreferencesRepository()
+        databaseRepository = entryPoint.getDatabaseRepository()
+        val notificationDateTime = LocalDateTime.parse(dateTime, formatter)
+
+        try {
+            alarmManager.setExact(
+                AlarmManager.RTC_WAKEUP,
+                localDateTimeToMillis(notificationDateTime)+46800000 ,
+                pendingIntent
+            )
+            Log.d(
+                TAG,
+                "Scheduling next 3 DAYS STATIC notification at: ${localDateTimeToMillis(notificationDateTime)+46800000}, soundUri = $soundUri"
+            )
+        }catch (e:Exception){
+            Log.e(
+                TAG,
+                "Scheduling next 3 DAYS STATIC notification error: ${e.message}"
+            )
+        }
+
+    }
+
+
+    fun schedule7DaysStaticNotification(
+        dateTime: String,
+        soundUri: String
+    ){
+        val texts = listOf(
+            "1 week of hydration!\nThat’s commitment — we see you!",
+            "7-day streak unlocked 🔓\nKeep riding that wave of wellness!",
+            "One full week!\nImagine what the next 7 days can do 💧"
+        )
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, NotificationReceiver::class.java).apply {
+            putExtra(SOUND_URI, soundUri)
+            putExtra(NOTIFICATION_TYPE, NotificationType.Static3Days.name)
+            putExtra(NOTIFICATION_TEXT,texts.random())
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            REQUEST_ID_7_DAYS,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val entryPoint = EntryPointAccessors.fromApplication(
+            context,
+            NotificationReceiverEntryPoint::class.java
+        )
+        sharedPreferencesRepository = entryPoint.sharedPreferencesRepository()
+        databaseRepository = entryPoint.getDatabaseRepository()
+        val notificationDateTime = LocalDateTime.parse(dateTime, formatter)
+
+        try {
+            alarmManager.setExact(
+                AlarmManager.RTC_WAKEUP,
+                localDateTimeToMillis(notificationDateTime)+46800000 ,
+                pendingIntent
+            )
+            Log.d(
+                TAG,
+                "Scheduling next 7 DAYS STATIC notification at: ${localDateTimeToMillis(notificationDateTime)+46800000}, soundUri = $soundUri"
+            )
+        }catch (e:Exception){
+            Log.e(
+                TAG,
+                "Scheduling next 7 DAYS STATIC notification error: ${e.message}"
+            )
+        }
+
+    }
+
+    fun schedule30DaysStaticNotification(
+        dateTime: String,
+        soundUri: String
+    ){
+        val texts = listOf(
+            "30 days hydrated — that’s a\nmilestone worth celebrating!",
+            "A whole month of water wins!\nYou turned it into a lifestyle 💪",
+            "Month complete ✅\nYou've built a powerful habit. Keep it up!"
+        )
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, NotificationReceiver::class.java).apply {
+            putExtra(SOUND_URI, soundUri)
+            putExtra(NOTIFICATION_TYPE, NotificationType.Static3Days.name)
+            putExtra(NOTIFICATION_TEXT,texts.random())
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            REQUEST_ID_30_DAYS,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val entryPoint = EntryPointAccessors.fromApplication(
+            context,
+            NotificationReceiverEntryPoint::class.java
+        )
+        sharedPreferencesRepository = entryPoint.sharedPreferencesRepository()
+        databaseRepository = entryPoint.getDatabaseRepository()
+        val notificationDateTime = LocalDateTime.parse(dateTime, formatter)
+
+        try {
+            alarmManager.setExact(
+                AlarmManager.RTC_WAKEUP,
+                localDateTimeToMillis(notificationDateTime)+46800000 ,
+                pendingIntent
+            )
+            Log.d(
+                TAG,
+                "Scheduling next 30 DAYS STATIC notification at: ${localDateTimeToMillis(notificationDateTime)+46800000}, soundUri = $soundUri"
+            )
+        }catch (e:Exception){
+            Log.e(
+                TAG,
+                "Scheduling next 30 DAYS STATIC notification error: ${e.message}"
+            )
+        }
+
+    }
 
     fun scheduleTipNotification(
         startTimeHour :Int,

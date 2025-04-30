@@ -88,7 +88,8 @@ interface HomeScreenContract {
         val intakesLimitPerSession: Int = 3,
         val getProDialogButtonText: String = "Get Pro",
         val selectedTab: HomeScreenTab = HomeScreenTab.CALENDAR,
-        val showIntakeAddedToast: Boolean = false
+        val showIntakeAddedToast: Boolean = false,
+        val unreadNotificationsNumber: Int = 0
 
     )
 

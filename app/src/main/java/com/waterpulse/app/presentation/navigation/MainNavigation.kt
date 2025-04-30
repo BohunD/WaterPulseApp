@@ -26,6 +26,9 @@ import com.waterpulse.app.presentation.mainActivity.MainActivityViewModel
 import com.waterpulse.app.presentation.navigationBar.NAVIGATION_BAR_ROUTE
 import com.waterpulse.app.presentation.navigationBar.navigateToNavigationBar
 import com.waterpulse.app.presentation.navigationBar.navigationBarScreen
+import com.waterpulse.app.presentation.notificationsCenter.NOTIFICATIONS_ROUTE
+import com.waterpulse.app.presentation.notificationsCenter.navigateToNotifications
+import com.waterpulse.app.presentation.notificationsCenter.notificationsScreen
 import com.waterpulse.app.presentation.onboarding_2.navigateToOnboarding
 import com.waterpulse.app.presentation.onboarding_2.onboardingScreen
 import com.waterpulse.app.presentation.onboarding_2.welcomePage.navigateToWelcomePage
@@ -40,10 +43,8 @@ import com.waterpulse.app.presentation.registration.enterAge.enterAgeScreen
 import com.waterpulse.app.presentation.registration.enterAge.navigateToEnterAge
 import com.waterpulse.app.presentation.registration.enterName.enterNameScreen
 import com.waterpulse.app.presentation.registration.enterName.navigateToEnterName
-import com.waterpulse.app.presentation.registration.enterWeight.ENTER_WEIGHT_ROUTE
 import com.waterpulse.app.presentation.registration.enterWeight.enterWeightScreen
 import com.waterpulse.app.presentation.registration.enterWeight.navigateToEnterWeight
-import com.waterpulse.app.presentation.registration.setupDailyGoal.SETUP_DAILY_GOAL_ROUTE_NO_ARGUMENTS
 import com.waterpulse.app.presentation.registration.setupDailyGoal.navigateToSetupDailyGoal
 import com.waterpulse.app.presentation.registration.setupDailyGoal.setupDailyGoalScreen
 import com.waterpulse.app.presentation.reminderScreen.soundsScreen.navigateToSoundsScreen
@@ -138,7 +139,8 @@ fun MainNavigation(
             onTips = { navController.navigateToTipsScreen(it) },
             onHydrationTrack = { navController.navigateToHydrationTrackScreen() },
             onUnits = {navController.navigateToSelectMetricsScreen()},
-            onWidgetSettings = {navController.navigateToWidgetSettingsScreen()}
+            onWidgetSettings = {navController.navigateToWidgetSettingsScreen()},
+            onNotifications = {navController.navigateToNotifications()}
         )
         aboutAppScreen { navController.popBackStack() }
         profileSettingsScreen(onBackButton = {
@@ -160,7 +162,7 @@ fun MainNavigation(
             mainActivityViewModel = mainActivityViewModel,
             onBack = { navController.popBackStack() },
             onReminderScreen = {
-                navController.navigateToNavigationBar(previousDestination = HISTORY_REMINDERS_SCREEN_ROUTE)
+                navController.navigateToNavigationBar(previousDestination = NOTIFICATIONS_ROUTE)
             })
         splashScreen(
             mainActivityViewModel = mainActivityViewModel,
@@ -207,5 +209,11 @@ fun MainNavigation(
             onSetupDailyGoal = {navController.navigateToSetupDailyGoal(false,false)}
             )
         widgetSettingsScreen (onBackClicked = { navController.popBackStack() }, onGetPro = {navController.navigateToJoinPro2Screen(GetProPlace.WIDGET_SETTINGS.name)})
+        notificationsScreen(mainActivityViewModel, onBackClicked = {navController.navigateToNavigationBar()},
+            onChallengeNotification = {
+                navController.navigateToHydrationTrackScreen()
+            }, onReminder = {
+                navController.navigateToNavigationBar(previousDestination = NOTIFICATIONS_ROUTE)
+            }, onTips = {}, onStatistics = {navController.navigateToNavigationBar()})
     }
 }

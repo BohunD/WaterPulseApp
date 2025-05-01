@@ -19,6 +19,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
 
@@ -27,12 +28,14 @@ class ReminderViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val reminderRepository: ReminderRepository,
-    private val analyticsManager: AnalyticsManager
+    private val analyticsManager: AnalyticsManager,
 
-) : ViewModel(),
+    ) : ViewModel(),
     UnidirectionalViewModel<ReminderContract.State, ReminderContract.Event, ReminderContract.Effect> by mvi(
         ReminderContract.State(),
     ) {
+    val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+
 
     override fun event(event: ReminderContract.Event) = when (event) {
         is ReminderContract.Event.EnableNotifications -> {
@@ -116,6 +119,7 @@ class ReminderViewModel @Inject constructor(
         }
 
         is ReminderContract.Event.SetIsEnergySavingModeActive -> {
+            Log.d("REMINDER4", "${event.active} && ${state.value.notificationsEnabled }&& ${state.value.muteDuration.isEmpty()}")
             updateUiState {
                 copy(
                     showDisableEnergySavingToggle = event.active && notificationsEnabled && muteDuration.isEmpty(),
@@ -207,7 +211,7 @@ class ReminderViewModel @Inject constructor(
             updateUiState {
                 copy(
                     currentAppSettings = appSettings?.copy(selectedSoundJson = soundJson),
-                    isProUser = true,
+                    isProUser = isPro ?: false,
                     currentMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "It’s time to drink water",
                     tempMessage = if (appSettings?.customNotificationMessage != null && appSettings.customNotificationMessage.isNotEmpty()) appSettings.customNotificationMessage else "It’s time to drink water",
                     notificationsEnabled = appSettings?.notificationsEnabled ?: true,
@@ -247,6 +251,8 @@ class ReminderViewModel @Inject constructor(
                     muteDuration = muteDurationFormatted
                 )
             }
+            Log.d("REMINDER2", muteDuration.toString())
+
             if (muteDuration.isNotEmpty()) {
                 updateUiState { copy(showDisableEnergySavingToggle = false) }
             }
@@ -289,6 +295,7 @@ class ReminderViewModel @Inject constructor(
             getData()
         }
     }
+
 
     private fun resetNotifications() {
         reminderRepository.cancelNotifications()

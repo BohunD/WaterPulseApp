@@ -42,6 +42,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.waterpulse.app.R
 import com.waterpulse.app.presentation.historyReminders.HISTORY_REMINDERS_SCREEN_ROUTE
+import com.waterpulse.app.presentation.historyReminders.HISTORY_REMINDERS_SCREEN_ROUTE_WITHOUT_PARAM
 import com.waterpulse.app.presentation.homeScreen.HOME_SCREEN_ROUTE
 import com.waterpulse.app.presentation.homeScreen.homeScreen
 import com.waterpulse.app.presentation.homeScreen.navigateToHomeScreen
@@ -116,7 +117,7 @@ fun NavigationBarScreen(
 
     val navController = rememberNavController()
     LaunchedEffect(previousRoute) {
-        if (previousRoute == HISTORY_REMINDERS_SCREEN_ROUTE) {
+        if (previousRoute == HISTORY_REMINDERS_SCREEN_ROUTE_WITHOUT_PARAM) {
             navController.navigateToReminderScreen(true)
             selectedTabIndex = 1
         }

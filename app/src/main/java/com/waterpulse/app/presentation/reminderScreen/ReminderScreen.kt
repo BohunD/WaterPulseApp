@@ -63,7 +63,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -82,7 +81,6 @@ import com.waterpulse.app.presentation.reminderScreen.views.MuteNotificationsDia
 import com.waterpulse.app.presentation.reminderScreen.views.NotificationSoundBox
 import com.waterpulse.app.presentation.reminderScreen.views.ScheduleColumn
 import com.waterpulse.app.presentation.reminderScreen.views.TurnOnNotificationsDialog
-import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.use
 
 
@@ -95,6 +93,7 @@ fun ReminderScreen(
     val (state, event) = use(viewModel)
     val context = LocalContext.current
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
+
 
 
     val bottomBarHeight = with(LocalDensity.current) {
@@ -147,28 +146,30 @@ fun ReminderScreen(
         }else{
             event(ReminderContract.Event.GetInfoFromDb)
         }
-        event(ReminderContract.Event.SetIsEnergySavingModeActive(isEnergySavingModeEnabled(context)))
 
     }
+    LaunchedEffect(Unit, state.notificationsEnabled) {
+        event(ReminderContract.Event.SetIsEnergySavingModeActive(!isIgnoringBatteryOptimizations(context)))
+    }
+
+    /*LaunchedEffect(state.showDisableEnergySavingToggle, state.notificationsEnabled) {
+        delay(100)
+        mainViewModel.showReminderWarning.value = state.showDisableEnergySavingToggle|| !state.notificationsEnabled
+    }*/
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                if (openedSettings) {
-                    openedSettings = false
-                    if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
-                        event(ReminderContract.Event.EnableNotifications(true))
-                    }
-                }
+                val isIgnoring = isIgnoringBatteryOptimizations(context)
+                event(ReminderContract.Event.SetIsEnergySavingModeActive(!isIgnoring))
             }
         }
-
         lifecycleOwner.lifecycle.addObserver(observer)
-
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
+
 
 
 
@@ -252,7 +253,9 @@ fun ReminderScreen(
                         .padding(16.dp)
 
                 )
-            } else if (state.showDisableEnergySavingToggle) {
+            }
+            if (state.showDisableEnergySavingToggle) {
+                Log.d("REMINDER3","")
                 HorizontalDivider(
                     modifier = Modifier
                         .padding(horizontal = 16.dp)
@@ -269,22 +272,26 @@ fun ReminderScreen(
         )
         Spacer(modifier = Modifier.height(12.dp))
         MessageBox(
-            true,
+            state.isProUser,
             state.currentMessage, isActive = state.notificationsEnabled,
 
             onClick = {
                     event(ReminderContract.Event.ChangeEditMessageDialogVisibility(true))
+
             },
-            onContainerClicked = {})
+            onContainerClicked = {
+                event(ReminderContract.Event.ChangeEditMessageDialogVisibility(true))
+
+            })
         if (state.notificationsEnabled) {
             Spacer(modifier = Modifier.height(12.dp))
             NotificationSoundBox(
-                isPro = true,
+                isPro = state.isProUser,
                 currentSound = state.selectedSound ?: Sound("Default"),
                 isPlaying = state.isPlaying,
                 onPlay = { playSound() },
                 onChangeSound = { onSounds() },
-                onContainerClicked = { })
+                onContainerClicked = { onSounds() })
         }
         Spacer(modifier = Modifier.height(bottomBarHeight + 116.dp))
     }
@@ -507,6 +514,7 @@ private fun EnergySavingToggleRow(
                 Modifier
                     .defaultMinSize(minWidth = 12.dp)
             )
+
             CustomSwitchButton(
                 modifier = Modifier
                     .padding(end = 16.dp),
@@ -515,11 +523,25 @@ private fun EnergySavingToggleRow(
                 onCheckedChange = { isChecked ->
                     event(ReminderContract.Event.SetDisableEnergySavingChecked(isChecked))
                     if (isChecked) {
-                        val intent = Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS)
-                        context.startActivity(intent)
+                        requestIgnoreBatteryOptimizations(context)
                     }
                 })
         }
+    }
+}
+
+fun requestIgnoreBatteryOptimizations(context: Context) {
+    Log.d("REQUEST_IGNORE1","")
+    val packageName = context.packageName
+    val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+    if (!powerManager.isIgnoringBatteryOptimizations(packageName)) {
+        Log.d("REQUEST_IGNORE2","")
+
+        val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+            data = Uri.parse("package:$packageName")
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        context.startActivity(intent)
     }
 }
 
@@ -642,9 +664,14 @@ fun AllowNotificationsBox(
     }
 }
 
-fun isEnergySavingModeEnabled(context: Context): Boolean {
-    val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-    return powerManager.isPowerSaveMode
+private fun isIgnoringBatteryOptimizations(context: Context): Boolean {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        val packageName = context.packageName
+        powerManager.isIgnoringBatteryOptimizations(packageName)
+    } else {
+        true
+    }
 }
 
 

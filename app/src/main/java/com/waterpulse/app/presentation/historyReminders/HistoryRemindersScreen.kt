@@ -75,7 +75,7 @@ fun HistoryRemindersScreen(
         ) {
             event(HistoryRemindersContract.Event.ShowRemoveReminderBottomSheet(true))
         }
-        if (!state.showNextReminder) {
+        if (!state.notificationsEnabled) {
             TurnOnNotificationsMessage(20.dp, onTurnOnNotificationsClicked)
         }
         state.todayIntakesList.forEachIndexed { index, record ->

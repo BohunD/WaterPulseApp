@@ -9,6 +9,7 @@ import java.time.LocalDate
 
 
 const val HISTORY_REMINDERS_SCREEN_ROUTE = "history_reminders_screen/{date}"
+const val HISTORY_REMINDERS_SCREEN_ROUTE_WITHOUT_PARAM = "history_reminders_screen"
 const val DATE = "date"
 
 fun NavController.navigateToHistoryReminders(

@@ -161,7 +161,9 @@ fun ReminderScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 val isIgnoring = isIgnoringBatteryOptimizations(context)
-                event(ReminderContract.Event.SetIsEnergySavingModeActive(!isIgnoring))
+                Log.d("ON_RESUME", "!isIgnoring ${!isIgnoring} && isPowerSavingModeEnabled(context) ${isPowerSavingModeEnabled(context)}")
+
+                event(ReminderContract.Event.SetIsEnergySavingModeActive(!isIgnoring&& isPowerSavingModeEnabled(context)))
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -254,7 +256,7 @@ fun ReminderScreen(
 
                 )
             }
-            if (state.showDisableEnergySavingToggle) {
+            if (state.showDisableEnergySavingToggle && isPowerSavingModeEnabled(context)) {
                 Log.d("REMINDER3","")
                 HorizontalDivider(
                     modifier = Modifier
@@ -672,6 +674,10 @@ private fun isIgnoringBatteryOptimizations(context: Context): Boolean {
     } else {
         true
     }
+}
+fun isPowerSavingModeEnabled(context: Context): Boolean {
+    val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+    return powerManager.isPowerSaveMode
 }
 
 

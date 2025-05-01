@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.mainActivity
 
+import android.app.Activity
 import android.content.Context
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
@@ -11,6 +12,7 @@ import com.waterpulse.app.presentation.ads.AdMobBannerAdHelper
 import com.waterpulse.app.presentation.ads.AdMobInterstitialAdHelper
 import com.waterpulse.app.presentation.ads.AdMobNativeAdHelper
 import com.waterpulse.app.presentation.ads.AdMobRewardedAdHelper
+import com.waterpulse.app.presentation.ads.ConsentManager
 import com.waterpulse.app.presentation.homeScreen.TAB_CALENDAR
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -50,6 +52,8 @@ class MainActivityViewModel @Inject constructor(
 
     var showReminderWarning= MutableStateFlow<Boolean>(false)
 
+    var consentManager : MutableStateFlow<ConsentManager?> = MutableStateFlow(null)
+
     fun setShowNotificationsAreOffDialog(showed: Boolean){
         _showNotificationsAreOffDialog.value = showed
     }
@@ -83,7 +87,7 @@ class MainActivityViewModel @Inject constructor(
         }
     }
 
-    fun showInterstitialAd(activity: android.app.Activity, onAdClosed: () -> Unit) {
+    fun showInterstitialAd(activity: Activity, onAdClosed: () -> Unit) {
         interstitialAdHelper.showAd(activity) {
             onAdClosed()
             _isInterstitialLoaded.value = false
@@ -97,7 +101,7 @@ class MainActivityViewModel @Inject constructor(
         }
     }
 
-    fun showRewardedAd(activity: android.app.Activity, onRewarded: (Boolean) -> Unit) {
+    fun showRewardedAd(activity: Activity, onRewarded: (Boolean) -> Unit) {
         rewardedAdHelper.showRewardedAd(activity) { wasRewarded ->
             onRewarded(wasRewarded)
             loadRewardedAd()

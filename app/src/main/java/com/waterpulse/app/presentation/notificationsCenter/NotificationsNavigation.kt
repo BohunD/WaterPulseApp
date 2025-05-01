@@ -1,5 +1,6 @@
 package com.waterpulse.app.presentation.notificationsCenter
 
+import androidx.activity.compose.BackHandler
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -24,6 +25,9 @@ fun NavGraphBuilder.notificationsScreen(
     composable(
         route = NOTIFICATIONS_ROUTE,
     ) {
+        BackHandler {
+            onBackClicked()
+        }
         NotificationsScreen(
             mainActivityViewModel,
             onBackClicked,

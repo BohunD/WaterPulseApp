@@ -10,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -18,7 +19,6 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import com.waterpulse.app.data.analytics.AnalyticsManager
 import com.waterpulse.app.domain.models.PushAction
@@ -28,27 +28,16 @@ import com.waterpulse.app.presentation.navigation.MainNavigation
 import com.waterpulse.app.presentation.splashScreen.SPLASH_SCREEN_ROUTE
 import com.waterpulse.app.ui.theme.WaterPulseTheme
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
-    private lateinit var consentManager: ConsentManager
     lateinit var analyticsManager: AnalyticsManager
 
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         analyticsManager = AnalyticsManager(this)
-        consentManager = ConsentManager(this)
-        lifecycleScope.launch {
-            try {
-                consentManager.setupConsent()
-            } catch (e: Exception) {
-                Log.e("MainActivity", "Consent form error: ${e.message}")
-            }
-            setActivityContent()
-        }
+        setActivityContent()
         super.onCreate(savedInstanceState)
 
     }
@@ -65,6 +54,11 @@ class MainActivity : AppCompatActivity() {
 
         setContent {
             val viewModel: MainActivityViewModel = hiltViewModel()
+            LaunchedEffect(Unit) {
+                val consentManager = ConsentManager(this@MainActivity)
+                viewModel.consentManager.value = (consentManager)
+                viewModel.consentManager.value?.setupConsent()
+            }
             val context = LocalContext.current
             val activity = context as Activity
             activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT

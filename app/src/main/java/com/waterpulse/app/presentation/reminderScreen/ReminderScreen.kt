@@ -63,7 +63,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -83,7 +82,6 @@ import com.waterpulse.app.presentation.reminderScreen.views.MuteNotificationsDia
 import com.waterpulse.app.presentation.reminderScreen.views.NotificationSoundBox
 import com.waterpulse.app.presentation.reminderScreen.views.ScheduleColumn
 import com.waterpulse.app.presentation.reminderScreen.views.TurnOnNotificationsDialog
-import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.ui.mvi.use
 import kotlinx.coroutines.delay
 
@@ -166,12 +164,9 @@ fun ReminderScreen(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                if (openedSettings) {
-                    openedSettings = false
-                    if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
-                        event(ReminderContract.Event.EnableNotifications(true))
-                    }
-                }
+                val isIgnoring = isIgnoringBatteryOptimizations(context)
+
+                event(ReminderContract.Event.SetIsEnergySavingModeActive(!isIgnoring&& isPowerSavingModeEnabled(context)))
             }
         }
 
@@ -265,7 +260,7 @@ fun ReminderScreen(
 
                 )
             }
-            if (state.showDisableEnergySavingToggle) {
+            if (state.showDisableEnergySavingToggle && isPowerSavingModeEnabled(context)) {
                 Log.d("REMINDER3","")
                 HorizontalDivider(
                     modifier = Modifier
@@ -681,6 +676,10 @@ private fun isIgnoringBatteryOptimizations(context: Context): Boolean {
     } else {
         true
     }
+}
+fun isPowerSavingModeEnabled(context: Context): Boolean {
+    val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+    return powerManager.isPowerSaveMode
 }
 
 

@@ -10,7 +10,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:318225433276:android:2bd20334be7ae9fa0286b9",
         "android_client_info": {
-          "package_name": "com.waterpulse.app"
+          "package_name": "com.hydroguru.app"
         }
       },
       "oauth_client": [
@@ -18,7 +18,7 @@
           "client_id": "318225433276-24q0qtsfoib8uhpgehgvrase1hbdkine.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.waterpulse.app",
+            "package_name": "com.hydroguru.app",
             "certificate_hash": "677f6370b83407b6c9dfea7e2536db1ddbdbaebd"
           }
         },
@@ -26,7 +26,7 @@
           "client_id": "318225433276-qh8b0c8ltkhphk03uj64heacl9v8j7oj.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.waterpulse.app",
+            "package_name": "com.hydroguru.app",
             "certificate_hash": "0189a347fd8e915c758ae495964695b53f633e4d"
           }
         },

@@ -63,7 +63,7 @@ internal fun TodayIntakeSection(
     onEdit: () -> Unit,
 ) {
     val gradientColors =
-        listOf(Color(0xFF78CAF6), Color(0xFF50BAF3), Color(0xFF2AAAF0), Color(0xFF4DB9F3))
+        listOf(Color(0xFF6BC4F5),  Color(0xFFABDFFA))
     var mlLeftStr = ""
     if(dailyGoal.isNotEmpty() && currentIntake.isNotEmpty()) {
         val mlLeft = dailyGoal.toInt().minus(currentIntake.toInt())
@@ -258,7 +258,7 @@ internal fun TodayIntakeSection(
                     color = Color(0x33FFFFFF),
                     shape = RoundedCornerShape(size = 24.dp)
                 )
-                .gradientBackground(colors = gradientColors, angle = 0f),
+                .gradientBackground(colors = gradientColors, angle = 210f),
             contentAlignment = Alignment.Center
         ) {
             TodayIntakeCircleContent(currentIntake, dailyGoal, percentage, waterMeasureName)

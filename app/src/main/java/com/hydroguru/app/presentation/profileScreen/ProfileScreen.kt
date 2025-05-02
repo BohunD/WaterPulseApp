@@ -1,0 +1,394 @@
+package com.hydroguru.app.presentation.profileScreen
+
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowInsetsCompat
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
+import com.hydroguru.app.R
+import com.hydroguru.app.presentation.aboutApp.OpenEmailSender
+import com.hydroguru.app.presentation.common.LoadingAnimation
+import com.hydroguru.app.presentation.common.RoundedButton
+import com.hydroguru.app.presentation.profileScreen.viewmodel.ProfileScreenContract
+import com.hydroguru.app.presentation.profileScreen.viewmodel.ProfileScreenViewModel
+import com.hydroguru.app.presentation.profileScreen.views.AppInfoColumn
+import com.hydroguru.app.presentation.profileScreen.views.AppSettingsColumn
+import com.hydroguru.app.presentation.profileScreen.views.RateUsDialog
+import com.hydroguru.app.presentation.util.gradientBackground
+import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
+import com.hydroguru.app.ui.mvi.use
+
+@Composable
+fun ProfileScreen(
+    onSetupDailyGoal: () -> Unit,
+    onProfileSettingsScreen: () -> Unit,
+    onLogout: () -> Unit,
+    onRegistration: () -> Unit,
+    onAboutApp: () -> Unit,
+    onUnits: () -> Unit,
+) {
+    val viewModel: ProfileScreenViewModel = hiltViewModel()
+    val (state, event, effect) = use(viewModel)
+    LaunchedEffect(Unit) {
+        event(ProfileScreenContract.Event.GetInfoFromDb)
+    }
+    val context = LocalContext.current
+
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                event(ProfileScreenContract.Event.SetEmailSenderVisibility(false))
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+    val activity = context as? ComponentActivity
+    effect.collectInLaunchedEffect {
+        when (it) {
+            ProfileScreenContract.Effect.GoToLogin -> {
+                event(ProfileScreenContract.Event.ChangeLogoutDialogVisibility(false))
+            }
+
+            is ProfileScreenContract.Effect.ShowToast -> {
+                Toast.makeText(
+                    context,
+                    it.message,
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+
+            ProfileScreenContract.Effect.GoToRegistration -> {
+                onRegistration()
+            }
+        }
+    }
+    val statusBarHeight = with(LocalDensity.current) {
+        WindowInsetsCompat.toWindowInsetsCompat(
+            androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+        ).systemWindowInsetTop.toDp()
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .background(colorResource(R.color.ThemeRelatedBG))
+    ) {
+        Spacer(Modifier.height(56.dp + statusBarHeight))
+        Header(
+            state.user?.username ?: "",
+            true
+        ) { onProfileSettingsScreen() }
+            Spacer(modifier = Modifier.size(16.dp))
+
+
+        Spacer(modifier = Modifier.height(10.dp))
+        AppSettingsColumn(state, event, onUnits = { onUnits() }, onSetupDailyGoal = {
+            onSetupDailyGoal()
+        })
+        Spacer(modifier = Modifier.height(10.dp))
+        AppInfoColumn(state, event, onAboutApp)
+        Spacer(modifier = Modifier.height(10.dp))
+        if (state.loggedIn == true) {
+            ProfileButton(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(colorResource(R.color.ThemeRelatedMain)),
+                containerColorId = R.color.Transparent,
+                textColorId = R.color.ThemeRelatedContent,
+                leftIconId = R.drawable.ic_profile_logout,
+                leftIconSize = 24.dp,
+                text = stringResource(R.string.log_out),
+                rightIconTintId = R.color.ThemeRelatedTertiary,
+                showRightIcon = true
+            ) {
+                event(ProfileScreenContract.Event.ChangeLogoutDialogVisibility(true))
+            }
+        }
+
+        val bottomBarHeight = with(LocalDensity.current) {
+            WindowInsetsCompat.toWindowInsetsCompat(
+                androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+            ).systemWindowInsetBottom.toDp()
+        }
+        Spacer(Modifier.height(bottomBarHeight + 151.dp))
+
+    }
+
+
+
+    if (state.showRateUsDialog) {
+        RateUsDialog(
+            selectedRate = state.selectedRating,
+            onSelectRating = { event(ProfileScreenContract.Event.SelectRating(it)) },
+            onRate = {
+                event(ProfileScreenContract.Event.ChangeRateUsDialogVisibility(false))
+                if (state.selectedRating <= 3) {
+                    event(ProfileScreenContract.Event.SetEmailSenderVisibility(true))
+                } else {
+                    val playStoreUrl =
+                        "https://play.google.com/store/apps/details?id=${context.packageName}"
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(playStoreUrl))
+                    context.startActivity(intent)
+                }
+            }
+        ) {
+            event(ProfileScreenContract.Event.ChangeRateUsDialogVisibility(false))
+        }
+    }
+    if (state.showEmailSender) {
+        OpenEmailSender(ctx = context)
+    }
+
+    if (state.isLoading) {
+        LoadingAnimation()
+    }
+
+}
+
+
+@Composable
+private fun GetProButton(onClick: () -> Unit) {
+    ProfileButton(
+        modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .gradientBackground(
+                colors = listOf(
+                    colorResource(R.color.BlackGradient1),
+                    colorResource(R.color.BlackGradient2),
+                ),
+                angle = 0f
+            ),
+        containerColorId = R.color.Transparent,
+        textColorId = R.color.white,
+        leftIconId = R.drawable.ic_crown_in_frame,
+        leftIconSize = 36.dp,
+        text = stringResource(R.string.get_pro),
+        rightIconTintId = R.color.NeurtalsAlphaL30,
+        showRightIcon = true
+    ) { onClick() }
+}
+
+
+@Composable
+fun GuestHeader(onLogin: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+
+    ) {
+        val preloaderLottieComposition by rememberLottieComposition(
+            LottieCompositionSpec.RawRes(
+                R.raw.side_looking
+            )
+        )
+        val preloaderProgress by animateLottieCompositionAsState(
+            preloaderLottieComposition,
+            iterations = LottieConstants.IterateForever,
+            isPlaying = true
+        )
+        LottieAnimation(
+            composition = preloaderLottieComposition,
+            progress = preloaderProgress,
+            modifier = Modifier
+                .scale(1.8f)
+                .size(69.dp)
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.login_to_your_account),
+            style = TextStyle(
+                fontSize = 32.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(800),
+                color = colorResource(R.color.ThemeRelatedContent),
+                textAlign = TextAlign.Center,
+            )
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = stringResource(R.string.this_will_allow_you_to_store_and_not_lose_secure_all_your_statistics_and_data),
+            style = TextStyle(
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(600),
+                color = colorResource(R.color.ThemeRelatedSecondary),
+                textAlign = TextAlign.Center,
+            )
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        RoundedButton(
+            text = stringResource(R.string.login),
+            textColorId = R.color.white, containerColorId = R.color.dark,
+            paddingValues = PaddingValues()
+        ) {
+            onLogin()
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+@Composable
+fun Header(username: String, isPro: Boolean, onSettings: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+
+        Box(modifier = Modifier.padding(end = if (isPro) 18.dp else 0.dp)) {
+            Icon(
+                painter = painterResource(R.drawable.ic_user_avatar),
+                contentDescription = null,
+                tint = Color.Unspecified,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(
+                        top = 22.dp,
+                        start = 16.dp
+                    )
+                    .size(64.dp)
+            )
+
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = username,
+                style = TextStyle(
+                    fontSize = 24.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(800),
+                    color = colorResource(R.color.ThemeRelatedContent),
+                    textAlign = TextAlign.Center,
+                )
+            )
+
+        }
+
+
+    }
+}
+
+@Composable
+fun ProfileButton(
+    modifier: Modifier = Modifier,
+    containerColorId: Int,
+    textColorId: Int,
+    leftIconId: Int,
+    leftIconSize: Dp,
+    text: String,
+    rightText: String = "",
+    showRightIcon: Boolean,
+    isClickable: Boolean = true,
+    rightIconTintId: Int,
+    leftIconTint: Color = colorResource(R.color.ThemeRelatedContent),
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(colorResource(containerColorId))
+            .then(if (isClickable) modifier.clickable { onClick() } else modifier)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(leftIconId), contentDescription = null,
+            modifier = Modifier.size(leftIconSize), tint = leftIconTint
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = text,
+            style = TextStyle(
+                fontSize = 16.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(600),
+                color = colorResource(textColorId),
+            )
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        Text(
+            text = rightText,
+            style = TextStyle(
+                fontSize = 16.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(600),
+                color = colorResource(R.color.ThemeRelatedSecondary),
+                textAlign = TextAlign.Right,
+            )
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        if (showRightIcon) {
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_next_gray),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = colorResource(rightIconTintId)
+            )
+        }
+    }
+}
+

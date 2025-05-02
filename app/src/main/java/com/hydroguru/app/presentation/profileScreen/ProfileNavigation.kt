@@ -1,0 +1,36 @@
+package com.hydroguru.app.presentation.profileScreen
+
+import androidx.activity.compose.BackHandler
+import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.composable
+
+const val PROFILE_SCREEN_ROUTE = "profile_screen"
+
+fun NavController.navigateToProfileScreen() = navigate(PROFILE_SCREEN_ROUTE)
+
+fun NavGraphBuilder.profileScreen(
+    onSetupDailyGoal: () -> Unit,
+    onProfileSettingsScreen: () -> Unit,
+    onLogOut: () -> Unit,
+    onRegistration: () -> Unit,
+    onAboutApp: () -> Unit,
+    onHomeScreen: ()->Unit,
+    onUnits: ()->Unit,
+) {
+    composable(
+        route = PROFILE_SCREEN_ROUTE,
+    ) {
+        BackHandler {
+            onHomeScreen()
+        }
+        ProfileScreen(
+            onSetupDailyGoal = onSetupDailyGoal,
+            onProfileSettingsScreen = onProfileSettingsScreen,
+            onLogout = onLogOut,
+            onRegistration = onRegistration,
+            onAboutApp = onAboutApp,
+            onUnits = onUnits,
+        )
+    }
+}

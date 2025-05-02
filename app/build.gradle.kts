@@ -11,11 +11,11 @@ plugins {
 }
 
 android {
-    namespace = "com.waterpulse.app"
+    namespace = "com.hydroguru.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.waterpulse.app"
+        applicationId = "com.hydroguru.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

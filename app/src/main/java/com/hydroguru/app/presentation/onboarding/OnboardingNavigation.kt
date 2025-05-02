@@ -1,0 +1,45 @@
+package com.hydroguru.app.presentation.onboarding
+
+import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavType
+import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+
+const val ONBOARDING_ROUTE_WITH_PARAM = "onboarding/{page_index}"
+const val ONBOARDING_ROUTE = "onboarding"
+const val PAGE_INDEX = "page_index"
+
+fun NavController.navigateToOnboarding(cardIndex: Int = 0) {
+    navigate(
+        "onboarding/$cardIndex"
+
+    )
+}
+
+fun NavGraphBuilder.onboardingScreen(
+    onGetPro: () -> Unit,
+    onSkip: () -> Unit,
+) {
+    composable(
+        route = ONBOARDING_ROUTE_WITH_PARAM,
+        arguments = try {
+            listOf(navArgument(PAGE_INDEX) {
+                type = NavType.IntType
+                defaultValue = 0
+            })
+        } catch (e: Exception) {
+            listOf()
+        }
+    ) { backStackEntry ->
+
+        val pageIndex = if (backStackEntry.arguments != null && !backStackEntry.arguments!!.isEmpty)
+            backStackEntry.arguments?.getInt(PAGE_INDEX) ?: 0
+        else 0
+        OnboardingScreen(
+            pageIndex,
+            onGetPro,
+            onSkip,
+        )
+    }
+}

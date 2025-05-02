@@ -1,0 +1,117 @@
+package com.hydroguru.app.presentation.historyReminders
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.hydroguru.app.R
+import com.hydroguru.app.domain.models.WaterMeasure
+import com.hydroguru.app.presentation.common.ButtonBack
+import com.hydroguru.app.presentation.common.ConfirmDeleteModalBottomSheet
+import com.hydroguru.app.presentation.historyReminders.viewmodel.HistoryRemindersContract
+import com.hydroguru.app.presentation.historyReminders.viewmodel.HistoryRemindersViewModel
+import com.hydroguru.app.presentation.homeScreen.views.DashedVerticalLine
+import com.hydroguru.app.presentation.homeScreen.views.HistoryReminderRow
+import com.hydroguru.app.presentation.homeScreen.views.TurnOnNotificationsMessage
+import com.hydroguru.app.presentation.homeScreen.views.formatTo12HourTime
+import com.hydroguru.app.presentation.util.UnitConverter
+import com.hydroguru.app.ui.mvi.use
+
+@Composable
+fun HistoryRemindersScreen(
+    date: String,
+    onBackPressed: () -> Unit,
+    onTurnOnNotificationsClicked: () -> Unit
+) {
+    val viewModel: HistoryRemindersViewModel = hiltViewModel()
+    val (state, event) = use(viewModel)
+    LaunchedEffect(Unit) {
+        event(HistoryRemindersContract.Event.SetDate(date))
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .background(colorResource(R.color.ThemeRelatedMain))
+            .padding(horizontal = 16.dp)
+    ) {
+        ButtonBack {
+            onBackPressed()
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = stringResource(R.string.history_n_reminders),
+            style = TextStyle(
+                fontSize = 40.sp,
+                fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                fontWeight = FontWeight(700),
+                color = colorResource(R.color.ThemeRelatedContent),
+            )
+        )
+        Spacer(modifier = Modifier.height(18.dp))
+
+        HistoryReminderRow(
+            modifier = Modifier,
+            iconId = R.drawable.ic_next_reminder,
+            text = stringResource(R.string.next_reminder),
+            time = state.nextReminderTime,
+        ) {
+            event(HistoryRemindersContract.Event.ShowRemoveReminderBottomSheet(true))
+        }
+        if (!state.notificationsEnabled) {
+            TurnOnNotificationsMessage(20.dp, onTurnOnNotificationsClicked)
+        }
+        state.todayIntakesList.forEachIndexed { index, record ->
+            DashedVerticalLine(
+                modifier = Modifier
+                    .padding(start = 20.dp, top = if(state.showNextReminder) 4.dp else 0.dp, bottom = 4.dp)
+                    .height(14.dp)
+            )
+            val historyText = if (state.waterMeasureName == WaterMeasure.LITERS.name)
+                "+" + record.volume.toString() + " " + stringResource(R.string.ml)
+            else "+" + UnitConverter.millilitersToOunces(record.volume).toString() + " " + stringResource(R.string.oz)
+
+            HistoryReminderRow(
+                modifier = Modifier,
+                iconId = R.drawable.ic_drop,
+                text = formatTo12HourTime(state.timeFormatName, record.dateTime),
+                time =  historyText
+            ) {
+                event(HistoryRemindersContract.Event.ShowRecordOptions(record))
+            }
+
+        }
+        Spacer(Modifier.height(32.dp))
+    }
+    if (state.showRemoveRecordBottomSheet) {
+        ConfirmDeleteModalBottomSheet(
+            header = stringResource(R.string.record_options),
+            buttonText = stringResource(R.string.remove),
+            onRemove = { event(HistoryRemindersContract.Event.DeleteRecord) },
+            onDismiss = { event(HistoryRemindersContract.Event.HideRecordOptions) })
+    }
+    if (state.showRemoveReminderBottomSheet) {
+        ConfirmDeleteModalBottomSheet(
+            header = stringResource(R.string.reminder_options),
+            buttonText = stringResource(R.string.remove),
+            onRemove = { event(HistoryRemindersContract.Event.CancelNextReminder) },
+            onDismiss = { event(HistoryRemindersContract.Event.ShowRemoveReminderBottomSheet(false)) })
+    }
+}

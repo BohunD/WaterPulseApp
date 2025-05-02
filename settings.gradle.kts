@@ -19,5 +19,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "WaterPulse"
+rootProject.name = "HydroGuru"
 include(":app")

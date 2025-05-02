@@ -1,10 +1,10 @@
 <resources>
-    <string name="app_name">WaterPulse</string>
+    <string name="app_name">HydroGuru</string>
     <string name="next">Next</string>
     <string name="get_pro">Get Pro</string>
     <string name="skip">Skip</string>
-    <string name="welcome_to_water_pulse">Welcome to WaterPulse</string>
-    <string name="welcome_aboard_with_waterpulse_tracking_your_water_intake_has_never_been_easier_let_s_hydrate_smart">Welcome aboard! Tracking your water intake has never been easier. Let\'s get started and stay hydrated! 💧</string>
+    <string name="welcome_to_water_pulse">Welcome to HydroGuru</string>
+    <string name="welcome_aboard_with_hydroguru_tracking_your_water_intake_has_never_been_easier_let_s_hydrate_smart">Welcome aboard! Tracking your water intake has never been easier. Let\'s get started and stay hydrated! 💧</string>
     <string name="water_tracking">Track Your Water Intake</string>
     <string name="keep_your_hydration_on_point_with_our_easy_to_use_tracking_features">Stay on top of your hydration with simple and effective tracking. Make every sip count!🚰</string>
     <string name="set_reminder">Stay Hydrated with Reminders</string>
@@ -187,7 +187,7 @@
     <string name="time_to_hydrate">Time to hydrate!</string>
     <string name="keep_your_body_refreshed">Keep your body refreshed.</string>
     <string name="hydroguru_helps_you_stay_hydrated_and_healthy_by_tracking_your_daily_water_intake_with_personalized_reminders_and_easy_to_use_features_it_s_your_perfect_companion_for_maintaining_optimal_hydration_every_day">HydroGuru helps you stay hydrated and healthy by tracking your daily water intake. With personalized reminders and easy-to-use features, it’s your perfect companion for maintaining optimal hydration every day!</string>
-    <string name="waterpulse_gmail_com">waterpulse@gmail.com</string>
+    <string name="hydroguru_gmail_com">hydroguru@gmail.com</string>
     <string name="any_questions_contact_us_via_email">Any questions? Contact us via email</string>
     <string name="app_version">ver. 1.0.0</string>
     <string name="choose_an_email_client">"Choose an Email client : "</string>
@@ -219,7 +219,7 @@
     <string name="add_more_water">Add More Water?</string>
     <string name="stay_on_track_with_your_hydration_goals_watch_a_short_ad_to_unlock_additional_entries_and_keep_going">Stay on track with your hydration goals! Watch a short ad to unlock additional entries and keep going!</string>
     <string name="watch_ad_to_unlock">Watch Ad to Unlock</string>
-    <string name="waterpulse">hudroguru</string>
+    <string name="hydroguru">hudroguru</string>
     <string name="my">"My "</string>
     <string name="water_consumption">" Water Consumption"</string>
     <string name="annual">Annual</string>
@@ -235,8 +235,8 @@
     <string name="tired_of_ads_upgrade_to_pro_and_remove_all_ads_for_a_seamless_and_uninterrupted_experience">Tired of ads? Upgrade to Pro and remove all ads for a seamless and uninterrupted experience.</string>
     <string name="personalize_your_notifications">Personalize Your Notifications!</string>
     <string name="upgrade_to_pro_and_unlock_the_ability_to_set_custom_messages_and_choose_sounds_that_suit_your_vibe">Upgrade to Pro and unlock the ability to set custom messages and choose sounds that suit your vibe.</string>
-    <string name="privacy_policy_url">https://waterpulse.app/privacy-policy/</string>
-    <string name="terms_of_use_url">https://waterpulse.app/terms-of-use/</string>
+    <string name="privacy_policy_url">https://hydroguru.app/privacy-policy/</string>
+    <string name="terms_of_use_url">https://hydroguru.app/terms-of-use/</string>
     <string name="renews_monthly_cancel_anytime">Renews monthly. Cancel anytime.</string>
     <string name="save_44">save 44%</string>
     <string name="_6_month">/6 month</string>
@@ -362,7 +362,7 @@
     <string name="master_your_daily_water_intake_with_smart_tracking_and_exclusive_insights_tailored_just_for_you">Master your daily water intake with smart tracking and exclusive insights tailored just for you.</string>
     <string name="stay_on_track_">Stay on Track,</string>
     <string name="stay_healthy">\nStay Healthy!</string>
-    <string name="let_waterpulse_pro_handle_your_hydration_needs_while_you_focus_on_what_truly_matters">Let HydroGuru Pro handle your hydration needs while you focus on what truly matters.</string>
+    <string name="let_hydroguru_pro_handle_your_hydration_needs_while_you_focus_on_what_truly_matters">Let HydroGuru Pro handle your hydration needs while you focus on what truly matters.</string>
     <string name="periodicity_plans">Periodicity Plans</string>
     <string name="save_32_1">Save 32.1%</string>
     <string name="months">months</string>

@@ -188,7 +188,8 @@ fun HomeScreen(
                 .gradientBackground(
                     colors = listOf(
                         Color(0xFF5FEEF2).copy(alpha = 0.7f),
-                        Color(0xFF5FEEF2).copy(alpha = 0.7f),
+                        Color(0xFF5FEEF2).copy(alpha = 0.5f),
+                        colorResource(R.color.transparent),
                         colorResource(R.color.transparent),
                         colorResource(R.color.transparent),
                         colorResource(R.color.transparent),
@@ -207,8 +208,7 @@ fun HomeScreen(
                     .background(
                         brush = Brush.radialGradient(
                             colors = listOf(
-                                Color(0xFF058CFA).copy(alpha = 0.5f),
-                                Color(0xFF058CFA).copy(alpha = 0.5f),
+                                Color(0xFF058CFA).copy(alpha = 0.6f),
                                 Color(0xFF058CFA).copy(alpha = 0.3f),
                                 Color.Transparent
                             ),

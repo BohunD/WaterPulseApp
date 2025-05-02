@@ -462,6 +462,7 @@ fun HomeScreen(
                                     nextButtonEnabled = state.nextMonthBtnEnabled,
                                     state.goalIntake,
                                     state.monthStatisticsList,
+                                    state.calendarAnimatedText,
                                     event
                                 ) {
                                     onHistoryReminders(it)

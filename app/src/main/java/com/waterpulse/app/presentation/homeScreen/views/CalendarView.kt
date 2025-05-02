@@ -13,13 +13,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -34,6 +42,9 @@ import com.waterpulse.app.R
 import com.waterpulse.app.presentation.homeScreen.viewmodel.HomeScreenContract.Event
 import com.waterpulse.app.presentation.util.gradientBackground
 import com.waterpulse.app.presentation.util.rememberHapticFeedbackHelper
+import kotlinx.coroutines.delay
+import java.text.BreakIterator
+import java.text.StringCharacterIterator
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Month
@@ -48,6 +59,7 @@ fun CalendarView(
     nextButtonEnabled: Boolean,
     dailyGoal: String,
     statisticsList: List<Pair<String, Int>>,
+    calendarAnimatedText: String?,
     event: (Event) -> Unit,
     onDayClicked: (LocalDate) -> Unit
 ) {
@@ -188,6 +200,55 @@ fun CalendarView(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
             ) {
+
+                if(calendarAnimatedText!=null){
+                    Spacer(Modifier.height(16.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_logo_smile),
+                            contentDescription = null,
+                            tint = Color.Unspecified,
+                            modifier = Modifier.height(54.dp)
+                        )
+
+                        Spacer(Modifier.width(5.dp))
+
+                        Box(modifier = Modifier.weight(1f)) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_turn_notifications_pointer),
+                                contentDescription = null,
+                                tint = colorResource(R.color.PrimaryColorPrimary),
+                                modifier = Modifier.rotate(270f).size(25.dp).align(Alignment.CenterStart)
+                            )
+                            AnimatedTypingText(
+                                fullText = calendarAnimatedText,
+                                textStyle = TextStyle(
+                                    fontSize = 12.sp,
+                                    fontFamily = FontFamily(Font(R.font.nunito)),
+                                    fontWeight = FontWeight(400),
+                                    color = colorResource(R.color.white),
+                                ),
+                                modifier = Modifier
+                                    .padding(start = 7.dp)
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(colorResource(R.color.PrimaryColorPrimary))
+                                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                            )
+
+                            Box(modifier = Modifier.padding(6.dp).size(14.dp).align(Alignment.TopEnd).clip(CircleShape).background(
+                                colorResource(R.color.white).copy(alpha = 0.2f)
+                            ).clickable { event(Event.SetCalendarText(null)) }, contentAlignment = Alignment.Center){
+                                Icon(painter = painterResource(R.drawable.ic_cross),
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(10.dp))
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(17.dp))
+
+                }
                 repeat(weeks) { week ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -245,6 +306,36 @@ fun CalendarView(
             Spacer(Modifier.height(50.dp))
         }
     }
+}
+@Composable
+fun AnimatedTypingText(
+    fullText: String,
+    modifier: Modifier = Modifier,
+    textStyle: TextStyle
+) {
+    val breakIterator = remember(fullText) { BreakIterator.getCharacterInstance() }
+    var animatedText by remember { mutableStateOf("") }
+
+    LaunchedEffect(fullText) {
+        while (true) {
+            animatedText = ""
+            delay(500)
+            breakIterator.text = StringCharacterIterator(fullText)
+            var nextIndex = breakIterator.next()
+            while (nextIndex != BreakIterator.DONE) {
+                animatedText = fullText.substring(0, nextIndex)
+                nextIndex = breakIterator.next()
+                delay(50)
+            }
+            delay(1500)
+        }
+    }
+
+    Text(
+        text = animatedText,
+        style = textStyle,
+        modifier = modifier
+    )
 }
 
 fun getCalendarDropIcon(intake: Int, dailyGoal: Int): Int {

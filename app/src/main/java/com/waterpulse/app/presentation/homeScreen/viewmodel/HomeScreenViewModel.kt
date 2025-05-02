@@ -320,6 +320,12 @@ class HomeScreenViewModel @Inject constructor(
                 copy(showIntakeAddedToast = event.visible)
             }
         }
+
+        is HomeScreenContract.Event.SetCalendarText -> {
+            updateUiState {
+                copy(calendarAnimatedText = event.text)
+            }
+        }
     }
 
     private fun enableNotifications() {
@@ -807,6 +813,26 @@ class HomeScreenViewModel @Inject constructor(
             try {
                 val user = userDeferred.await()
                 val allRecords = recordsDeferred.await()
+                try {
+                    if (!allRecords.isNullOrEmpty()) {
+                        val firstRecordDate =
+                            LocalDate.parse(allRecords.sortedBy {
+                                LocalDate.parse(
+                                    it.dateTime,
+                                    dateTimeFormatter
+                                )
+                            }
+                                .first().dateTime, dateTimeFormatter)
+                        if (firstRecordDate.isAfter(LocalDate.now().minusDays(3))) {
+                            updateUiState { copy(calendarAnimatedText =
+                            "It might seem a little empty right now, but start tracking your water intake! In just a few days, you'll feel proud of yourself as you visualize your success.") }
+                        }
+
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+
                 if (state.value.currentSessionSavedIntakes.isNotEmpty() && allRecords != null && allRecords.size % 5 == 0 && !sharedPreferencesRepository.getUserRatedUs()) {
                     updateUiState { copy(showRateUsDialog = true) }
                 }

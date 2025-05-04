@@ -56,8 +56,13 @@ class MainActivity : AppCompatActivity() {
             val viewModel: MainActivityViewModel = hiltViewModel()
             LaunchedEffect(Unit) {
                 val consentManager = ConsentManager(this@MainActivity)
-                viewModel.consentManager.value = (consentManager)
-                viewModel.consentManager.value?.setupConsent()
+                try {
+                    viewModel.consentManager.value = (consentManager)
+                    viewModel.consentManager.value?.setupConsent()
+                }catch (e:Exception){
+                    Log.e("CONSENT_ERROR", e.message.toString())
+                }
+
             }
             val context = LocalContext.current
             val activity = context as Activity

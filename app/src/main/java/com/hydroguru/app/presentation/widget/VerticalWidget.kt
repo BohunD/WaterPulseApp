@@ -82,7 +82,7 @@ object VerticalWidget : GlanceAppWidget() {
 
     }
 
-    const val UPDATE_ACTION = "com.waterpulse.app.WIDGET_UPDATE"
+    const val UPDATE_ACTION = "com.hydroguru.app.WIDGET_UPDATE"
 
     val updateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent?) {
@@ -276,7 +276,7 @@ object VerticalWidget : GlanceAppWidget() {
                 totalTicks = 40,
                 tickLength = 8f,
                 tickWidth = 1f,
-                circleRadius = 75f,
+                circleRadius = 70f,
                 iconSize = 26.dp,
                 bodyTextSize = 10.sp,
                 currentIntakeFontSize = 32.sp

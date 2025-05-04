@@ -172,7 +172,9 @@ class NotificationReceiver : BroadcastReceiver {
                             context = context,
                             customSmallLayout = customSmallLayout,
                             customLayout = null,
-                            soundUri = soundUri
+                            soundUri = soundUri,
+                            notificationTypeName = NotificationType.Static3Days.name
+
                         )
                         databaseRepository.addNotification(
                             com.hydroguru.app.domain.models.Notification(
@@ -228,7 +230,9 @@ class NotificationReceiver : BroadcastReceiver {
                             context = context,
                             customSmallLayout = customSmallLayout,
                             customLayout = null,
-                            soundUri = soundUri
+                            soundUri = soundUri,
+                            notificationTypeName = NotificationType.Static7Days.name
+
                         )
                         databaseRepository.addNotification(
                             com.hydroguru.app.domain.models.Notification(
@@ -292,7 +296,9 @@ class NotificationReceiver : BroadcastReceiver {
                             context = context,
                             customSmallLayout = customSmallLayout,
                             customLayout = null,
-                            soundUri = soundUri
+                            soundUri = soundUri,
+                            notificationTypeName = NotificationType.Static30Days.name
+
                         )
                         databaseRepository.addNotification(
                             com.hydroguru.app.domain.models.Notification(
@@ -433,7 +439,8 @@ class NotificationReceiver : BroadcastReceiver {
                                 context = context,
                                 customSmallLayout = customSmallLayout,
                                 customLayout = customLayout,
-                                soundUri = soundUri
+                                soundUri = soundUri,
+                                notificationTypeName = NotificationType.WaterReminder.name
                             )
                             val textList = listOf(
                                 "Time to take a sip! Your body will thank you for this tiny act of self-care.",
@@ -578,7 +585,8 @@ class NotificationReceiver : BroadcastReceiver {
                             context = context,
                             customSmallLayout = customSmallLayout,
                             customLayout = customLayout,
-                            soundUri = soundUri
+                            soundUri = soundUri,
+                            notificationTypeName = NotificationType.TipsReminder.name
                         )
                         databaseRepository.addNotification(
                             com.hydroguru.app.domain.models.Notification(
@@ -683,7 +691,8 @@ class NotificationReceiver : BroadcastReceiver {
                                 context = context,
                                 customSmallLayout = customSmallLayout,
                                 customLayout = customLayout,
-                                soundUri = soundUri
+                                soundUri = soundUri,
+                                NotificationType.ChallengeReminder.name
                             )
 
                             databaseRepository.addNotification(
@@ -711,9 +720,10 @@ class NotificationReceiver : BroadcastReceiver {
         customSmallLayout: RemoteViews,
         customLayout: RemoteViews?,
         soundUri: String?,
+        notificationTypeName: String
     ) {
 
-        val channelId = getOrCreateChannel(context, soundUri)
+        val channelId = getOrCreateChannel(context, soundUri, notificationTypeName)
 
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -750,18 +760,19 @@ class NotificationReceiver : BroadcastReceiver {
         analyticsManager.logPushAction(action = PushAction.SHOW, type = PushType.DRINK)
     }
 
-    private fun getOrCreateChannel(context: Context, soundUri: String?): String {
+    fun getOrCreateChannel(context: Context, soundUri: String?, reminderId: String): String {
         val normalizedUri = soundUri ?: "default"
-        return channelMap.computeIfAbsent(normalizedUri) {
-            val channelId = "REMINDER_CHANNEL_${normalizedUri.hashCode()}"
-            createNotificationChannel(context, channelId, soundUri)
+        val key = "$reminderId|$normalizedUri"
+
+        return channelMap.computeIfAbsent(key) {
+            val channelId = "REMINDER_CHANNEL_${reminderId}_${normalizedUri.hashCode()}"
+            createNotificationChannel(context, channelId, soundUri, reminderId)
             channelId
         }
     }
 
-    private fun createNotificationChannel(context: Context, channelId: String, soundUri: String?) {
-        val notificationManager =
-            context.getSystemService(NotificationManager::class.java)
+    private fun createNotificationChannel(context: Context, channelId: String, soundUri: String?, reminderId: String) {
+        val notificationManager = context.getSystemService(NotificationManager::class.java)
 
         val importance = NotificationManager.IMPORTANCE_HIGH
         val audioAttributes = AudioAttributes.Builder()
@@ -769,14 +780,17 @@ class NotificationReceiver : BroadcastReceiver {
             .setUsage(AudioAttributes.USAGE_NOTIFICATION)
             .build()
 
-        val channel = NotificationChannel(channelId, "Water Reminder", importance).apply {
-            description = "Reminder notification channel"
+        val channelName = "Reminder $reminderId"
+
+        val channel = NotificationChannel(channelId, channelName, importance).apply {
+            description = "Reminder channel for ID $reminderId"
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             setSound(getSoundUri(soundUri, context), audioAttributes)
         }
 
         notificationManager.createNotificationChannel(channel)
     }
+
 
 
     private fun getSoundUri(
@@ -818,21 +832,5 @@ class NotificationReceiver : BroadcastReceiver {
     }
 
 
-    private fun getProgressImage(progress: Float): Int {
-        return when {
-            progress == 0f -> R.drawable.notification_progress_0
-            progress > 0f && progress <= 10f -> R.drawable.notification_progress_10
-            progress > 10f && progress <= 20f -> R.drawable.notification_progress_20
-            progress > 20f && progress <= 30f -> R.drawable.notification_progress_30
-            progress > 30f && progress <= 40f -> R.drawable.notification_progress_40
-            progress > 40f && progress <= 50f -> R.drawable.notification_progress_50
-            progress > 50f && progress <= 60f -> R.drawable.notification_progress_60
-            progress > 60f && progress <= 70f -> R.drawable.notification_progress_70
-            progress > 70f && progress <= 80f -> R.drawable.notification_progress_80
-            progress > 80f && progress <= 90f -> R.drawable.notification_progress_90
-            progress > 90f && progress <= 100f -> R.drawable.notification_progress_100
-            else -> R.drawable.notification_progress_100
-        }
-    }
 }
 

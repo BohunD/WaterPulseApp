@@ -91,7 +91,7 @@ object HorizontalWidget : GlanceAppWidget() {
 
     }
 
-    const val UPDATE_ACTION = "com.waterpulse.app.WIDGET_UPDATE"
+    const val UPDATE_ACTION = "com.hydroguru.app.WIDGET_UPDATE"
 
     val updateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent?) {

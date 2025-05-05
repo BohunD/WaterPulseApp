@@ -41,6 +41,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ui.activity.GameActivity"
+            android:exported="false"
+            android:label="Game" />
+        <activity
+            android:name=".ui.activity.MainActivity"
+            android:exported="false"
+            android:label="Game" />
         <property
             android:name="android.adservices.AD_SERVICES_CONFIG"
             tools:replace="android:resource"

@@ -399,5 +399,6 @@
     <string name="today">Today</string>
     <string name="no_notifications_available">No notifications available.</string>
     <string name="here_you_will_be_able_to_view_all_notifications_from_the_app">Here, you will be able to view all notifications from the app.</string>
+    <string name="watersnake">WaterSnake</string>
 
 </resources>

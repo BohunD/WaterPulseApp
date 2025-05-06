@@ -23,6 +23,7 @@
     <color name="RedGoogleBtn">#EE3D2E</color>
     <color name="BlueFacebookBtn">#2547A8</color>
     <color name="ThemeRelatedLines">#2A2C35</color>
+    <color name="ThemeRelatedShadow">#000000</color>
     <color name="CalculateDailyGoalBGTop">#114A9E</color>
     <color name="CalculateDailyGoalBGBottom">#0d2141</color>
     <color name="RecommendedGoalBlueBG">#0D2141</color>

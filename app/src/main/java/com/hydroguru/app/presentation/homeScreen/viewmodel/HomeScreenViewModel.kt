@@ -19,7 +19,6 @@ import com.hydroguru.app.domain.models.User
 import com.hydroguru.app.domain.models.UserType
 import com.hydroguru.app.domain.repository.AuthenticationRepository
 import com.hydroguru.app.domain.repository.DatabaseRepository
-import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.domain.repository.RemoteConfigRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.presentation.common.formatNumberWithSpaces
@@ -66,7 +65,7 @@ private const val DAYS_TRIAL = 7
 @HiltViewModel
 class HomeScreenViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
-    private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
+
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val notificationScheduler: NotificationScheduler,
     private val authenticationRepository: AuthenticationRepository,
@@ -407,16 +406,7 @@ class HomeScreenViewModel @Inject constructor(
             state.value.selectedChallenge?.let { challenge ->
                 user?.copy(currentChallenge = challenge)
                     ?.let { databaseRepository.updateUser(user = it) }
-                if (firebaseDatabaseRepository.isUserLoggedIn()) {
-                    val firebaseUser = firebaseDatabaseRepository.getUserInfo()
-                    firebaseUser?.copy(
-                        currentChallenge = challenge
-                    )
-                        ?.let {
-                            Log.e("FIREBASE_UPDATE_USER", "UPDATE FROM start")
-                            firebaseDatabaseRepository.updateUser(it)
-                        }
-                }
+
             }
 
             sharedPreferencesRepository.saveChallengeFinishedDialogShowed(false)
@@ -438,17 +428,7 @@ class HomeScreenViewModel @Inject constructor(
                     )
                 )
             }
-            if (firebaseDatabaseRepository.isUserLoggedIn()) {
-                val firebaseUser = firebaseDatabaseRepository.getUserInfo()
-                currentChallenge?.copy()?.let { challenge ->
-                    firebaseUser?.copy(
-                        currentChallenge = challenge.copy(startDateTime = null)
-                    )?.let {
-                        Log.e("FIREBASE_UPDATE_USER", "UPDATE FROM stop")
-                        firebaseDatabaseRepository.updateUser(it)
-                    }
-                }
-            }
+
             updateUiState {
                 copy(
                     challengeIsActive = false,
@@ -522,16 +502,7 @@ class HomeScreenViewModel @Inject constructor(
                         user = it
                     )
                 }
-                if (firebaseDatabaseRepository.isUserLoggedIn()) {
-                    val firebaseUser = firebaseDatabaseRepository.getUserInfo()
-                    firebaseUser?.let {
-                        firebaseDatabaseRepository.updateUser(
-                            it.copy(
-                                currentChallenge = Challenge(null, null, null, null),
-                            )
-                        )
-                    }
-                }
+
             }
             Log.e("CHECK_CHALLENGE3", "daysOfChallenge: ${state.value.daysOfChallenge}")
 
@@ -572,19 +543,7 @@ class HomeScreenViewModel @Inject constructor(
                 user = it
             )
         }
-        if (firebaseDatabaseRepository.isUserLoggedIn()) {
 
-            val firebaseUser = firebaseDatabaseRepository.getUserInfo()
-            firebaseUser?.let {
-
-                firebaseDatabaseRepository.updateUser(
-                    it.copy(
-                        currentChallenge = Challenge(null, null, null, null),
-                        completedChallenges = newList
-                    )
-                )
-            }
-        }
     }
 
     private val dateTimeFormatter: DateTimeFormatter =
@@ -1082,9 +1041,7 @@ class HomeScreenViewModel @Inject constructor(
                         state.value.currentSessionSavedIntakes.removeAt(state.value.currentSessionSavedIntakes.size - 1)
                         databaseRepository.removeLastRecord()
                         getInfoFromDB()
-                        if (firebaseDatabaseRepository.isUserLoggedIn()) {
-                            firebaseDatabaseRepository.deleteLastRecord()
-                        }
+
 
                     } catch (e: Exception) {
                         Log.e("DELETE_INTAKE", "Error during deletion: ${e.message}")
@@ -1101,9 +1058,7 @@ class HomeScreenViewModel @Inject constructor(
             viewModelScope.launch(Dispatchers.IO) {
                 try {
                     databaseRepository.removeRecord(record)
-                    if (firebaseDatabaseRepository.isUserLoggedIn()) {
-                        firebaseDatabaseRepository.deleteRecord(record)
-                    }
+
 
                     getInfoFromDB()
                 } catch (e: Exception) {
@@ -1156,9 +1111,6 @@ class HomeScreenViewModel @Inject constructor(
 
     private suspend fun saveRecordToFirebaseDB(record: Record) {
 
-        firebaseDatabaseRepository.saveRecord(
-            record
-        )
     }
 
 
@@ -1199,10 +1151,7 @@ class HomeScreenViewModel @Inject constructor(
                     )
                     state.value.currentSessionSavedIntakes.add(intake)
                     getInfoFromDB()
-                    Log.e("SAVE_RECORD11", firebaseDatabaseRepository.isUserLoggedIn().toString())
-                    if (firebaseDatabaseRepository.isUserLoggedIn()) {
-                        saveRecordToFirebaseDB(databaseRepository.getLastRecord())
-                    }
+
                 }
                 updateUiState { copy(afterThreeIntakesAdShown = false, intakeAfterAd = 0) }
             }
@@ -1235,15 +1184,9 @@ class HomeScreenViewModel @Inject constructor(
 
                 if (result.isSuccess) {
                     state.value.loginSource?.let { analyticsManager.logLogin(it) }
-                    val userInfo = firebaseDatabaseRepository.getUserInfo()
-                    val userExists =
-                        (userInfo != null && userInfo.id != "")
-                    if (userExists) {
-                        syncFirebaseWithLocalDB(userInfo!!)
-                    } else {
-                        saveUserToDB(creationDateMillis, userEmail)
-                        this.cancel()
-                    }
+                    saveUserToDB(creationDateMillis, userEmail)
+                    this.cancel()
+
                 }
                 getInfoFromDB()
                 Log.e("SIGN_IN", "SUCCESS")
@@ -1257,16 +1200,7 @@ class HomeScreenViewModel @Inject constructor(
     }
 
     private suspend fun syncFirebaseWithLocalDB(user: User) {
-        try {
-            val firebaseRecords = firebaseDatabaseRepository.getRecords()
-            firebaseRecords.forEach { record ->
-                databaseRepository.addRecord(record)
-            }
-            databaseRepository.addUser(user)
 
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
     }
 
     private fun saveUserToDB(
@@ -1277,9 +1211,7 @@ class HomeScreenViewModel @Inject constructor(
 
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
-            if (user != null) {
-                firebaseDatabaseRepository.saveUserInfo(user)
-            } else {
+
                 databaseRepository.addUser(
                     User(
                         id = "1",
@@ -1297,7 +1229,7 @@ class HomeScreenViewModel @Inject constructor(
                         completedChallenges = listOf()
                     )
                 )
-            }
+
 
             //emitSideEffect(ProfileScreenContract.Effect.GoToRegistration)
         }

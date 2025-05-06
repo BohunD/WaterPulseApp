@@ -130,8 +130,8 @@ fun WelcomePageScreen(
         }
         Spacer(Modifier.weight(12f))
         BottomText(bodyFontSize, onTermsAndConditions={
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(context.getString(R.string.terms_of_use_url)))
-            context.startActivity(intent)
+//            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(context.getString(R.string.terms_of_use_url)))
+//            context.startActivity(intent)
         }, onPrivacyPolicy={
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(context.getString(R.string.privacy_policy_url)))
             context.startActivity(intent)
@@ -165,12 +165,12 @@ private fun BottomText(
                 .padding(top = 4.dp)
                 .fillMaxWidth(), horizontalArrangement = Arrangement.Center
         ) {
-            UnderlinedText(
-                stringResource(R.string.terms_conditions),
-                textSize,
-                onTermsAndConditions
-            )
-            GrayTextBottom(stringResource(R.string.and), textSize)
+//            UnderlinedText(
+//                stringResource(R.string.terms_conditions),
+//                textSize,
+//                onTermsAndConditions
+//            )
+//            GrayTextBottom(stringResource(R.string.and), textSize)
             UnderlinedText(stringResource(R.string.privacy_policy), textSize, onPrivacyPolicy)
         }
     }

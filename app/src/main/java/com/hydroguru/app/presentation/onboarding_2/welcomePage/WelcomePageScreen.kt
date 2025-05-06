@@ -89,12 +89,12 @@ fun WelcomePageScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
-            .background(colorResource(R.color.ThemeRelatedMain))
+            .background(colorResource(R.color.ThemeRelatedBG))
             .gradientBackground(
                 colors = listOf(
                     Color(0xFF058CFA).copy(alpha = 0.6f),
-                    colorResource(R.color.ThemeRelatedMain),
-                    colorResource(R.color.ThemeRelatedMain),
+                    colorResource(R.color.ThemeRelatedBG),
+                    colorResource(R.color.ThemeRelatedBG),
                 ),
                 angle = 270f
             )
@@ -162,8 +162,7 @@ fun WelcomePageScreen(
         }*/
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .background(colorResource(R.color.ThemeRelatedMain)),
+                .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
 
@@ -176,13 +175,13 @@ fun WelcomePageScreen(
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
                     fontWeight = FontWeight(800),
                     color = colorResource(R.color.ThemeRelatedContent),
+                    textAlign = TextAlign.Center
                 ),
                 modifier = Modifier
                     .padding(horizontal = 24.dp)
                     .fillMaxWidth()
             )
             Spacer(Modifier.weight(12f))
-
             Text(
                 text = stringResource(R.string.with_hudroguru_tracking_your_water_intake_has_never_been_easier_let_s_hydrate_smart),
                 style = TextStyle(
@@ -191,6 +190,7 @@ fun WelcomePageScreen(
                     fontFamily = FontFamily(Font(R.font.nunito)),
                     fontWeight = FontWeight(600),
                     color = colorResource(R.color.ThemeRelatedContent),
+                    textAlign = TextAlign.Center
                 ),
                 modifier = Modifier
                     .padding(horizontal = 24.dp)
@@ -199,7 +199,6 @@ fun WelcomePageScreen(
             Spacer(Modifier.weight(59f))
             Box(
                 modifier = Modifier
-
                     .height(56.dp)
                     .clip(RoundedCornerShape(46.dp))
                     .background(colorResource(R.color.PrimaryColorPrimary))
@@ -209,7 +208,6 @@ fun WelcomePageScreen(
                     },
                 contentAlignment = Alignment.Center
             ) {
-
                 Text(
                     text = stringResource(R.string.let_s_start),
                     style = TextStyle(
@@ -218,16 +216,17 @@ fun WelcomePageScreen(
                         fontFamily = FontFamily(Font(R.font.nunito)),
                         fontWeight = FontWeight(700),
                         color = colorResource(R.color.white),
+                        textAlign = TextAlign.Center
                     ),
                 )
             }
             Spacer(Modifier.weight(12f))
             BottomText(14.sp, onTermsAndConditions = {
-                val intent = Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse(context.getString(R.string.terms_of_use_url))
-                )
-                context.startActivity(intent)
+//                val intent = Intent(
+//                    Intent.ACTION_VIEW,
+//                    Uri.parse(context.getString(R.string.terms_of_use_url))
+//                )
+//                context.startActivity(intent)
             }, onPrivacyPolicy = {
                 val intent = Intent(
                     Intent.ACTION_VIEW,
@@ -257,12 +256,12 @@ private fun BottomText(
                 .padding(top = 4.dp)
                 .fillMaxWidth(), horizontalArrangement = Arrangement.Center
         ) {
-            UnderlinedText(
-                stringResource(R.string.terms_conditions),
-                textSize,
-                onTermsAndConditions
-            )
-            GrayTextBottom(stringResource(R.string.and), textSize)
+//            UnderlinedText(
+//                stringResource(R.string.terms_conditions),
+//                textSize,
+//                onTermsAndConditions
+//            )
+//            GrayTextBottom(stringResource(R.string.and), textSize)
             UnderlinedText(stringResource(R.string.privacy_policy), textSize, onPrivacyPolicy)
         }
     }

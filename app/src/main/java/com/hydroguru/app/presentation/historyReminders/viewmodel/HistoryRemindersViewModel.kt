@@ -7,7 +7,6 @@ import com.hydroguru.app.data.notification.NotificationScheduler
 import com.hydroguru.app.domain.models.Record
 import com.hydroguru.app.domain.models.TimeFormat
 import com.hydroguru.app.domain.repository.DatabaseRepository
-import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
 import com.hydroguru.app.ui.mvi.mvi
@@ -29,7 +28,7 @@ class HistoryRemindersViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val notificationScheduler: NotificationScheduler,
-    private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
+
 ) : ViewModel(),
     UnidirectionalViewModel<HistoryRemindersContract.State, HistoryRemindersContract.Event, HistoryRemindersContract.Effect> by mvi(
         HistoryRemindersContract.State(),
@@ -75,9 +74,7 @@ class HistoryRemindersViewModel @Inject constructor(
             viewModelScope.launch(Dispatchers.IO) {
                 try {
                     databaseRepository.removeRecord(record)
-                    if (firebaseDatabaseRepository.isUserLoggedIn()) {
-                        firebaseDatabaseRepository.deleteRecord(record)
-                    }
+
                     getInfoFromDB()
                 } catch (e: Exception) {
                     e.printStackTrace()

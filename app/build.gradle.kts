@@ -74,10 +74,7 @@ dependencies {
     //firebase
     implementation(platform(libs.firebase.bom.v3370))
     implementation(libs.firebase.analytics)
-    implementation(libs.firebase.storage.ktx)
-    implementation(libs.firebase.auth.ktx)
 
-    implementation (libs.firebase.database.ktx)
 
     implementation(libs.lottie.compose)
 

@@ -7,7 +7,6 @@ import com.hydroguru.app.domain.models.User
 import com.hydroguru.app.domain.models.WaterMeasure
 import com.hydroguru.app.domain.models.WeightMeasure
 import com.hydroguru.app.domain.repository.DatabaseRepository
-import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
 import com.hydroguru.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,7 +18,7 @@ import javax.inject.Inject
 class SelectMetricsViewModel @Inject constructor(
     // private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val databaseRepository: DatabaseRepository,
-    private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
+
 ) : ViewModel(),
     UnidirectionalViewModel<SelectMetricsContract.State, SelectMetricsContract.Event, SelectMetricsContract.Effect> by mvi(
         SelectMetricsContract.State()
@@ -98,18 +97,7 @@ class SelectMetricsViewModel @Inject constructor(
                     )
                 )
             }
-            if (firebaseDatabaseRepository.isUserLoggedIn()) {
-                val firebaseUser = firebaseDatabaseRepository.getUserInfo()
-                if (firebaseUser != null) {
-                    firebaseDatabaseRepository.updateUser(
-                        firebaseUser.copy(
-                            waterMeasure = state.value.selectedWaterMeasure.name,
-                            weightMeasure = state.value.selectedWeightMeasure.name,
-                            timeFormat = state.value.selectedTimeFormat.name
-                        )
-                    )
-                }
-            }
+
             emitSideEffect(SelectMetricsContract.Effect.OpenNextScreen)
         }
     }

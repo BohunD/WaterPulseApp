@@ -18,7 +18,6 @@ import com.hydroguru.app.domain.models.WaterMeasure
 import com.hydroguru.app.domain.models.WeightMeasure
 import com.hydroguru.app.domain.repository.AuthenticationRepository
 import com.hydroguru.app.domain.repository.DatabaseRepository
-import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.presentation.util.UnitConverter
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
@@ -34,7 +33,7 @@ import javax.inject.Inject
 class ProfileScreenViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
     private val authenticationRepository: AuthenticationRepository,
-    private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
+
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val analyticsManager: AnalyticsManager
 ) : ViewModel(),
@@ -117,15 +116,8 @@ class ProfileScreenViewModel @Inject constructor(
 
                 if (result.isSuccess) {
                     state.value.loginSource?.let { analyticsManager.logLogin(it) }
-                    val userInfo = firebaseDatabaseRepository.getUserInfo()
-                    val userHasRecords =
-                        (userInfo != null && userInfo.id != "")
-                    if (userHasRecords) {
-                        syncFirebaseWithLocalDB(userInfo!!)
-                    } else {
                         saveUserToDB(UserType.AUTHORIZED, creationDateMillis, userEmail)
                         this.cancel()
-                    }
                 } else {
                     emitSideEffect(ProfileScreenContract.Effect.ShowToast("Something went wrong..."))
                 }
@@ -142,10 +134,7 @@ class ProfileScreenViewModel @Inject constructor(
 
     private suspend fun syncFirebaseWithLocalDB(user: User) {
         try {
-            val firebaseRecords = firebaseDatabaseRepository.getRecords()
-            firebaseRecords.forEach { record ->
-                databaseRepository.addRecord(record)
-            }
+
             databaseRepository.addUser(user)
 
         } catch (e: Exception) {

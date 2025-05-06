@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import com.hydroguru.app.domain.models.UserType
 import com.hydroguru.app.domain.models.WaterMeasure
 import com.hydroguru.app.domain.repository.DatabaseRepository
-import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.presentation.util.UnitConverter
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
 import com.hydroguru.app.ui.mvi.mvi
@@ -29,7 +28,7 @@ private const val GOAL_MAX_LENGTH = 5
 @HiltViewModel
 class SetupDailyGoalViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
-    private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
+
 ) : ViewModel(),
     UnidirectionalViewModel<SetupDailyGoalContract.State, SetupDailyGoalContract.Event, SetupDailyGoalContract.Effect> by mvi(
         SetupDailyGoalContract.State(),
@@ -134,13 +133,7 @@ class SetupDailyGoalViewModel @Inject constructor(
                         databaseRepository.addUser(updatedUser)
 
                         if (updatedUser.userType == UserType.AUTHORIZED) {
-                            try {
-                                firebaseDatabaseRepository.saveUserInfo(updatedUser)
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                e.printStackTrace()
-                            }
+
                         }
                     }
                 }

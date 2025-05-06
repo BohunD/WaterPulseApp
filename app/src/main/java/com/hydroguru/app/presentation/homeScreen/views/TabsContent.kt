@@ -64,7 +64,7 @@ internal fun HistoryTabContent(
                 .height(32.dp)
                 .gradientBackground(
                     colors = listOf(
-                        colorResource(R.color.ThemeRelatedLines),
+                        colorResource(R.color.ThemeRelatedShadow),
                         colorResource(R.color.transparent),
                     ), angle = 270f
                 )
@@ -167,7 +167,7 @@ internal fun StatisticsTabContent(
                 .height(32.dp)
                 .gradientBackground(
                     colors = listOf(
-                        colorResource(R.color.ThemeRelatedLines),
+                        colorResource(R.color.ThemeRelatedShadow),
                         colorResource(R.color.transparent),
                     ), angle = 270f
                 )

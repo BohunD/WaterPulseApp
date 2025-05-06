@@ -67,6 +67,7 @@ import com.hydroguru.app.presentation.common.ButtonBack
 import com.hydroguru.app.presentation.common.RoundedButton
 import com.hydroguru.app.presentation.onboarding_2.viewmodel.OnboardingContract
 import com.hydroguru.app.presentation.onboarding_2.viewmodel.OnboardingViewModel
+import com.hydroguru.app.presentation.util.gradientBackground
 import com.hydroguru.app.presentation.util.lightGradientBackground
 import com.hydroguru.app.ui.mvi.use
 
@@ -110,7 +111,7 @@ private fun FinalPage(onGetStarted: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .lightGradientBackground()
+            .background(colorResource(id = R.color.ThemeRelatedBG))
             .padding(horizontal = 24.dp)
     ) {
         Column(
@@ -242,7 +243,7 @@ private fun QuestionPage(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colorResource(R.color.ThemeRelatedMain))
+                .background(colorResource(R.color.ThemeRelatedBG))
                 .padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(modifier = Modifier.fillMaxWidth()) {
@@ -380,6 +381,7 @@ private fun QuestionPage(
         }
     }
 }
+
 @Composable
 private fun OptionItem(
     option: Pair<String, String>,
@@ -396,23 +398,23 @@ private fun OptionItem(
 
     val iconOffset by animateDpAsState(
         targetValue = if (!isSelected) 0.dp else 16.dp,
-        animationSpec =  tween(durationMillis = 300, easing = FastOutSlowInEasing) ,
+        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
         label = "Icon Offset Animation"
     )
     val iconAlpha by animateFloatAsState(
         targetValue = if (isSelected) 1f else 0f,
-        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing) ,
+        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
         label = "Emoji Alpha Animation"
     )
     val emojiOffset by animateDpAsState(
-        targetValue = if (selectedOption==null) 16.dp else 0.dp,
-        animationSpec =  tween(durationMillis = 300, easing = FastOutSlowInEasing) ,
+        targetValue = if (selectedOption == null) 16.dp else 0.dp,
+        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
         label = "Icon Offset Animation"
     )
 
     val emojiAlpha by animateFloatAsState(
-        targetValue = if (selectedOption==null) 1f else 0f,
-        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing) ,
+        targetValue = if (selectedOption == null) 1f else 0f,
+        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
         label = "Emoji Alpha Animation"
     )
 
@@ -440,14 +442,14 @@ private fun OptionItem(
                     if (isSelected) R.color.PrimaryColorPrimary else R.color.ThemeRelatedLines
                 )
             )
-            .clickable(interactionSource = interactionSource, indication = null ) {
+            .clickable(interactionSource = interactionSource, indication = null) {
                 onClick()
             }
             .padding(vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        if(isSelected) {
+        if (isSelected) {
             Icon(
                 painter = painterResource(R.drawable.ic_tick),
                 tint = colorResource(R.color.PrimaryColorPrimary),
@@ -457,7 +459,7 @@ private fun OptionItem(
                     .size(20.dp)
                     .alpha(iconAlpha)
             )
-        }else{
+        } else {
             Spacer(Modifier.width(16.dp))
         }
         Box(
@@ -510,7 +512,7 @@ private fun FirstOnboardingPage(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .lightGradientBackground()
+            .background(colorResource(id = R.color.ThemeRelatedBG))
             .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

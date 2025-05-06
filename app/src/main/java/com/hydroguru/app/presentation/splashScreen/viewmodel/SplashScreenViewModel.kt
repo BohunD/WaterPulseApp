@@ -10,7 +10,6 @@ import com.hydroguru.app.domain.models.AppSettings
 import com.hydroguru.app.domain.models.SubscriptionType
 import com.hydroguru.app.domain.models.UserType
 import com.hydroguru.app.domain.repository.DatabaseRepository
-import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
 import com.hydroguru.app.ui.mvi.mvi
@@ -23,7 +22,6 @@ import javax.inject.Inject
 @HiltViewModel
 class SplashScreenViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
-    private val firebaseRepository: FirebaseDatabaseRepository,
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val analyticsManager: AnalyticsManager,
     private val remoteConfigManager: RemoteConfigManager
@@ -83,12 +81,11 @@ class SplashScreenViewModel @Inject constructor(
             try {
                 //val welcomePageShowed = sharedPreferencesRepository.getWelcomePageShowed()
                 updateUiState { copy(isLoading = true) }
-                val isLoggedIn = firebaseRepository.isUserLoggedIn()
                 val user = databaseRepository.getUser()
                 val isProUser = user?.subscriptionType == SubscriptionType.PAID
                 val isGuest = user?.userType == UserType.GUEST
 
-                if (isLoggedIn) {
+                if (false) {
                     syncFirebaseRecordsWithLocalDatabase()
                 } else {
                     if (databaseRepository.getAppSettings() == null) {
@@ -102,7 +99,7 @@ class SplashScreenViewModel @Inject constructor(
 
                     }
                 }
-                if (user != null || isLoggedIn) {
+                if (user != null || false) {
                     val notificationsEnabled =
                         databaseRepository.getAppSettings()?.notificationsEnabled
                     if (notificationsEnabled == true)
@@ -123,7 +120,7 @@ class SplashScreenViewModel @Inject constructor(
                 }
                 updateUiState {
                     copy(
-                        isGuestOrLoggedIn = isLoggedIn || isGuest,
+                        isGuestOrLoggedIn = false || isGuest,
                         notificationsEnabled = notificationsEnabled,
                         isProUser = isProUser
                     )
@@ -183,26 +180,8 @@ class SplashScreenViewModel @Inject constructor(
 
 
     private suspend fun syncFirebaseRecordsWithLocalDatabase() {
-        try {
-            updateUiState { copy(isLoading = true) }
-            val firebaseRecords = firebaseRepository.getRecords()
-            val user = firebaseRepository.getUserInfo()
-            val isProUser = user?.subscriptionType == SubscriptionType.PAID
-            val settings = firebaseRepository.getAppSettings()
-            if (settings == null && databaseRepository.getAppSettings() == null)
-                saveAppSettingsToDb()
-            firebaseRecords.forEach { record ->
-                databaseRepository.addRecord(record)
-            }
-            if (user != null) {
-                databaseRepository.addUser(user)
-            }
-            if (state.value.isProUser == false && isProUser) {
-                updateUiState { copy(isProUser = true) }
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+
+
     }
 
 

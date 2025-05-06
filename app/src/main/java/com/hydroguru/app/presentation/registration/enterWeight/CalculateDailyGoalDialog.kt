@@ -203,7 +203,7 @@ private fun DialogButton(
         Modifier
             .fillMaxWidth()
             .clickable { onClick() }) {
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(20.dp))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -255,7 +255,7 @@ private fun DialogButton(
                 tint = colorResource(R.color.ThemeRelatedTertiary)
             )
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(20.dp))
         if (showDivider) {
             HorizontalDivider(
                 modifier = Modifier

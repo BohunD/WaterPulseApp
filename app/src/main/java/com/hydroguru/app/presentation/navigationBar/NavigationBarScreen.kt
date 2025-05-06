@@ -179,7 +179,7 @@ fun NavigationBarScreen(
                     .gradientBackground(
                         colors = listOf(
                             Color.Transparent,
-                            colorResource(R.color.ThemeRelatedMain)
+                            colorResource(R.color.ThemeRelatedShadow)
                         ),
                         angle = 270f
                     )

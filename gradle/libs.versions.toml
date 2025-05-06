@@ -1,5 +1,5 @@
 [versions]
-agp = "8.7.3"
+agp = "8.4.2"
 appcompatVersion = "1.7.0"
 cloudy = "0.2.4"
 coilCompose = "3.0.4"

@@ -8,7 +8,6 @@ import com.google.firebase.auth.FacebookAuthProvider
 import com.google.firebase.auth.GoogleAuthProvider
 import com.hydroguru.app.domain.repository.AuthenticationRepository
 import com.hydroguru.app.domain.repository.DatabaseRepository
-import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
 import com.hydroguru.app.ui.mvi.mvi
@@ -21,7 +20,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileSettingsViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
-    private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
+
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val authenticationRepository: AuthenticationRepository,
 ) :
@@ -100,7 +99,7 @@ class ProfileSettingsViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 databaseRepository.deleteAllRecords()
-                firebaseDatabaseRepository.deleteAllRecords()
+
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -151,7 +150,7 @@ class ProfileSettingsViewModel @Inject constructor(
             val user = databaseRepository.getUser()
             user?.let {
                 databaseRepository.updateUser(it.copy(username = state.value.tempName))
-                firebaseDatabaseRepository.saveUserInfo(it.copy(username = state.value.tempName))
+
             }
 
             getName()
@@ -181,7 +180,6 @@ class ProfileSettingsViewModel @Inject constructor(
 
     private fun deleteAccount() {
         viewModelScope.launch {
-            firebaseDatabaseRepository.deleteAllUserData()
             databaseRepository.clearLocalDB()
             sharedPreferencesRepository.setDefaultData()
             authenticationRepository.deleteAccount()

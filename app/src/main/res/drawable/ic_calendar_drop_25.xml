@@ -7,7 +7,7 @@
       android:strokeWidth="1"
       android:pathData="M8.152,0.996C7.713,0.557 7.001,0.557 6.561,0.996C6.207,1.351 4.856,2.813 3.584,4.707C2.344,6.554 1.023,9.036 1.023,11.375C1.023,13.577 1.677,15.343 2.87,16.563C4.061,17.781 5.673,18.334 7.357,18.334C9.04,18.334 10.653,17.781 11.844,16.563C13.037,15.343 13.69,13.577 13.69,11.375C13.69,9.036 12.37,6.554 11.129,4.707C9.858,2.813 8.507,1.351 8.152,0.996Z"
       android:strokeLineJoin="round"
-      android:fillColor="#ffffff"
+      android:fillColor="#00ffffff"
       android:strokeColor="#1675FF"
       android:strokeLineCap="round"/>
   <group>

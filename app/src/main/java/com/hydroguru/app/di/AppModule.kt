@@ -15,13 +15,11 @@ import com.hydroguru.app.data.notification.BootReceiver
 import com.hydroguru.app.data.notification.NotificationScheduler
 import com.hydroguru.app.data.repository.AuthenticationRepositoryImpl
 import com.hydroguru.app.data.repository.DatabaseRepositoryImpl
-import com.hydroguru.app.data.repository.FirebaseDatabaseRepositoryImpl
 import com.hydroguru.app.data.repository.ReminderRepositoryImpl
 import com.hydroguru.app.data.repository.RemoteConfigRepositoryImpl
 import com.hydroguru.app.data.repository.SharedPreferencesRepositoryImpl
 import com.hydroguru.app.domain.repository.AuthenticationRepository
 import com.hydroguru.app.domain.repository.DatabaseRepository
-import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.domain.repository.ReminderRepository
 import com.hydroguru.app.domain.repository.RemoteConfigRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
@@ -65,10 +63,6 @@ object AppModule {
         firebaseAuth: FirebaseAuth,
     ): AuthenticationRepository = AuthenticationRepositoryImpl(firebaseAuth)
 
-    @Provides
-    @Singleton
-    fun provideFirebaseDatabaseRepository(): FirebaseDatabaseRepository =
-        FirebaseDatabaseRepositoryImpl()
 
     @Provides
     @Singleton

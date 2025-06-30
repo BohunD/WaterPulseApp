@@ -1120,21 +1120,14 @@ class HomeScreenViewModel @Inject constructor(
         val unlockedTips = updatedTips.filter { !it.isLocked }
 
         val lockedTips = if (state.value.isProUser == true) {
-            Log.d("FINAL TIPS PRO","")
             updatedTips.filter { it.isLocked }.map { it.copy(isLocked = false) }
         } else {
-            Log.d("FINAL TIPS NOT PRO","")
-
             updatedTips.filter { it.isLocked }.take(2)
         }
 
-        Log.d("FINAL TIPS",updatedTips.toString())
 
         val finalTipsList = (unlockedTips + lockedTips).sortedBy { it.isViewed }
 
-        Log.d("FINAL TIPS", finalTipsList.toString())
-
-        Log.d("FINAL TIPS", finalTipsList.toString())
 
         val appSettings = databaseRepository.getAppSettings()
         val soundUri = appSettings?.selectedSoundJson ?: ""
@@ -1142,7 +1135,6 @@ class HomeScreenViewModel @Inject constructor(
             databaseRepository.getAppSettings()?.notificationsStart?.substring(0, 2)?.toInt() ?: 0
         lockedTips.forEach {
             if (it.unlockDateTime != null) {
-                Log.e("NOTIFICATION_SCHEDULER_VM", "SCHEDULING TIP ON: ${it.unlockDateTime}")
                 notificationScheduler.scheduleTipNotification(
                     startTime,
                     it.unlockDateTime,

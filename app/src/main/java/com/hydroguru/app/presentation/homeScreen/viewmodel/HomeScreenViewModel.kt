@@ -782,9 +782,6 @@ class HomeScreenViewModel @Inject constructor(
         checkChallenge()
 
         viewModelScope.launch(Dispatchers.IO) {
-
-
-            getTipsInfo()
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
             val trialEndDateStr = sharedPreferencesRepository.getTrialEndDate()
@@ -903,6 +900,7 @@ class HomeScreenViewModel @Inject constructor(
                         showNotLoggedInNotification = showNotLoggedInNotification
                     )
                 }
+                getTipsInfo()
 
                 if (getMoreInsightsShownDateStr.isNotEmpty()) {
                     val getMoreInsightsShownDate =
@@ -1120,8 +1118,24 @@ class HomeScreenViewModel @Inject constructor(
         val updatedTips = databaseRepository.getAllTips()
 
         val unlockedTips = updatedTips.filter { !it.isLocked }
-        val lockedTips = updatedTips.filter { it.isLocked }.take(2)
+
+        val lockedTips = if (state.value.isProUser == true) {
+            Log.d("FINAL TIPS PRO","")
+            updatedTips.filter { it.isLocked }.map { it.copy(isLocked = false) }
+        } else {
+            Log.d("FINAL TIPS NOT PRO","")
+
+            updatedTips.filter { it.isLocked }.take(2)
+        }
+
+        Log.d("FINAL TIPS",updatedTips.toString())
+
         val finalTipsList = (unlockedTips + lockedTips).sortedBy { it.isViewed }
+
+        Log.d("FINAL TIPS", finalTipsList.toString())
+
+        Log.d("FINAL TIPS", finalTipsList.toString())
+
         val appSettings = databaseRepository.getAppSettings()
         val soundUri = appSettings?.selectedSoundJson ?: ""
         val startTime =
@@ -1137,7 +1151,6 @@ class HomeScreenViewModel @Inject constructor(
                 )
             }
         }
-        Log.e("TIPS_LIST", finalTipsList.toString())
         updateUiState {
             copy(tipsList = finalTipsList)
         }

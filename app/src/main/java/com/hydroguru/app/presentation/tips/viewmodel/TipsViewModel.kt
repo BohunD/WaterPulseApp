@@ -67,7 +67,7 @@ class TipsViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             val tips = databaseRepository.getAllTips()
             val index = tips.indexOfFirst { it.id == state.value.currentTip?.id && it.title == state.value.currentTip?.title }
-            if(index < tips.size-1 && !tips[index+1].isLocked){
+            if(index < tips.size-1 && (state.value.isProUser || !tips[index+1].isLocked)){
                 emitSideEffect(
                     TipsContract.Effect.SetNextTip
                 )

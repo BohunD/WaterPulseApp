@@ -693,7 +693,32 @@ private fun ManageDialogs(
 ) {
     var widthDailyGoal1 = widthDailyGoal
     var heightDailyGoal1 = heightDailyGoal
-    if (state.showHalfGoalAchieved == true) {
+
+    if (state.isLoading) {
+        LoadingAnimation()
+    }
+
+    val notificationsAreOffDialogShowed =
+        mainViewModel.showNotificationsAreOffDialog.collectAsState()
+    if (notificationsAreOffDialogShowed.value && !state.notificationsEnabled) {
+        var showDialog by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            delay(400)
+            showDialog = true
+        }
+        if (showDialog && notificationsAreOffDialogShowed.value) {
+            NotificationsOffDialog(
+                {
+                    mainViewModel.setShowNotificationsAreOffDialog(false)
+                    onReminderScreen(true)
+                },
+            ) {
+                mainViewModel.setShowNotificationsAreOffDialog(false)
+            }
+        }
+    }
+
+    else if (state.showHalfGoalAchieved == true) {
         DailyGoalAchievedDialog(
             isFull = false,
             onDismiss = { event(Event.SetHalfGoalAchievedVisibility(false)) },
@@ -726,7 +751,7 @@ private fun ManageDialogs(
             event(Event.LogShareAnalytics(SharePlace.HALF_GOAL_ACHIEVED_DIALOG))
         }
     }
-    if (state.showFullGoalAchieved == true) {
+    else if (state.showFullGoalAchieved == true) {
         DailyGoalAchievedDialog(
             isFull = true,
             onDismiss = { event(Event.SetFullGoalAchievedVisibility(false)) },
@@ -759,7 +784,7 @@ private fun ManageDialogs(
             event(Event.LogShareAnalytics(SharePlace.GOAL_ACHIEVED_DIALOG))
         }
     }
-    if (state.showSalesDialog && state.isProUser == false) {
+    else if (state.showSalesDialog && state.isProUser == false) {
         ShowRandomProDialog(
             buttonText = state.getProDialogButtonText,
             onDismiss = { event(Event.ChangeSalesDialogVisibility(false)) },
@@ -769,7 +794,7 @@ private fun ManageDialogs(
             },
         )
     }
-    if (state.showRemoveRecordBottomSheet) {
+    else if (state.showRemoveRecordBottomSheet) {
         ConfirmDeleteModalBottomSheet(
             header = stringResource(R.string.record_options),
             buttonText = stringResource(R.string.remove),
@@ -777,7 +802,7 @@ private fun ManageDialogs(
             onDismiss = { event(Event.HideRecordOptions) },
         )
     }
-    if (state.showRemoveReminderBottomSheet) {
+    else if (state.showRemoveReminderBottomSheet) {
         ConfirmDeleteModalBottomSheet(
             header = stringResource(R.string.reminder_options),
             buttonText = stringResource(R.string.remove),
@@ -785,7 +810,7 @@ private fun ManageDialogs(
             onDismiss = { event(Event.ShowRemoveReminderBottomSheet(false)) },
         )
     }
-    if (state.showLoginDialog) {
+    else if (state.showLoginDialog) {
         LoginBottomSheet(
             onDismiss = { event(Event.ChangeLoginDialogVisibility(false)) },
             onContinueWithGoogle = {
@@ -812,11 +837,8 @@ private fun ManageDialogs(
             },
         )
     }
-    if (state.isLoading) {
-        LoadingAnimation()
-    }
 
-    if (state.showChallengeFinishedDialog) {
+    else if (state.showChallengeFinishedDialog) {
         ChallengeFinishedDialog(
             challengeDuration = state.finishedChallengeDuration,
             challengeReward = state.finishedChallengeReward,
@@ -826,7 +848,7 @@ private fun ManageDialogs(
         }
     }
 
-    if (state.showCalculateTotalDrankBottomSheet) {
+    else if (state.showCalculateTotalDrankBottomSheet) {
         CalculateTotalDrankBottomSheet(
             onDismiss = {
                 event(Event.ChangeTotalDrankBottomSheetVisibility(false))
@@ -852,7 +874,7 @@ private fun ManageDialogs(
             },
         )
     }
-    if (state.showAfterTwoIntakesDialog) {
+    else if (state.showAfterTwoIntakesDialog) {
         AfterTwoIntakesDialog(onGotIt = { doNotShow ->
             if (doNotShow) {
                 event(Event.SetDoNotShowAfterTwoIntakesDialog)
@@ -862,7 +884,7 @@ private fun ManageDialogs(
             event(Event.ChangeAfterTwoIntakesDialogVisibility(false))
         })
     }
-    if (state.showAfterThreeIntakesDialog) {
+    else if (state.showAfterThreeIntakesDialog) {
         AfterThreeIntakesDialog(
             onWatchAd = {
                 coroutineScope.launch {
@@ -881,7 +903,7 @@ private fun ManageDialogs(
         )
     }
 
-    if (state.showUnlockTipsDialog) {
+    else if (state.showUnlockTipsDialog) {
         state.selectedTip?.let { tip ->
             UnlockTipDialog(
                 tip,
@@ -904,7 +926,7 @@ private fun ManageDialogs(
             )
         }
     }
-    if (state.showChallengeDialog && !state.challengeIsActive) {
+    else if (state.showChallengeDialog && !state.challengeIsActive) {
         HydrationChallengeDialog(
             selectedChallengeDuration = state.selectedChallenge?.durationDays ?: 3,
             onStart = { event(Event.StartChallenge) },
@@ -934,32 +956,13 @@ private fun ManageDialogs(
             },
         )
     }
-    if (state.showRateUsDialog) {
+    else if (state.showRateUsDialog) {
         RateUsDialog(
             selectedRate = state.selectedRating,
             onSelectRating = { event(Event.SelectRating(it)) },
             onRate = { event(Event.ChangeRateUsDialogVisibility(false, true)) },
             onDismiss = { event(Event.ChangeRateUsDialogVisibility(false, false)) },
         )
-    }
-    val notificationsAreOffDialogShowed =
-        mainViewModel.showNotificationsAreOffDialog.collectAsState()
-    if (notificationsAreOffDialogShowed.value && !state.notificationsEnabled) {
-        var showDialog by remember { mutableStateOf(false) }
-        LaunchedEffect(Unit) {
-            delay(400)
-            showDialog = true
-        }
-        if (showDialog && notificationsAreOffDialogShowed.value) {
-            NotificationsOffDialog(
-                {
-                    mainViewModel.setShowNotificationsAreOffDialog(false)
-                    onReminderScreen(true)
-                },
-            ) {
-                mainViewModel.setShowNotificationsAreOffDialog(false)
-            }
-        }
     }
 }
 

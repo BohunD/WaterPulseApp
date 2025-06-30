@@ -237,8 +237,7 @@ private fun QuestionPage(
     state: OnboardingContract.State,
     event: (OnboardingContract.Event) -> Unit,
 ) {
-
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -261,7 +260,7 @@ private fun QuestionPage(
                         .padding(bottom = 12.dp)
                 )
             }
-            Spacer(Modifier.weight(18f))
+            Spacer(Modifier.height(18.dp))
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -277,7 +276,7 @@ private fun QuestionPage(
                         .background(colorResource(R.color.PrimaryColorPrimary))
                 )
             }
-            Spacer(Modifier.weight(32f))
+            Spacer(Modifier.height(32.dp))
 
             Text(
                 text = state.currentQuestion?.title ?: "",
@@ -300,7 +299,7 @@ private fun QuestionPage(
                     color = colorResource(R.color.ThemeRelatedContent),
                 ), modifier = Modifier.fillMaxWidth()
             )
-            Spacer(Modifier.weight(24f))
+            Spacer(Modifier.height(24.dp))
             state.currentQuestion?.optionsList?.forEach {
                 OptionItem(it, state.selectedOption, isSelected = it == state.selectedOption) {
                     event(OnboardingContract.Event.SelectOption(it))
@@ -316,7 +315,7 @@ private fun QuestionPage(
                     color = colorResource(R.color.ThemeRelatedSecondary),
                 )
             )
-            Spacer(Modifier.weight(43f))
+            Spacer(Modifier.height(43.dp))
             Box(
                 modifier = Modifier
 
@@ -347,7 +346,7 @@ private fun QuestionPage(
                 ).systemWindowInsetBottom.toDp()
             }
             Spacer(modifier = Modifier.height(bottomBarHeight))
-            Spacer(modifier = Modifier.weight(32f))
+            Spacer(modifier = Modifier.height(32.dp))
         }
         if (state.currentPage == state.allQuestions.size) {
             val statusBarHeight = with(LocalDensity.current) {

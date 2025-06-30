@@ -460,7 +460,7 @@ fun HomeScreen(
                         modifier =
                             Modifier
                                 .weight(1f)
-                                .clickable { event(Event.SelectTab(HomeScreenTab.CALENDAR)) },
+                                .clickable(indication = null, interactionSource = null, onClick =  { event(Event.SelectTab(HomeScreenTab.CALENDAR)) }),
                         tab = HomeScreenTab.CALENDAR,
                         isSelected = state.selectedTab == HomeScreenTab.CALENDAR,
                     )
@@ -468,7 +468,7 @@ fun HomeScreen(
                         modifier =
                             Modifier
                                 .weight(1f)
-                                .clickable { event(Event.SelectTab(HomeScreenTab.HISTORY)) },
+                                .clickable(indication = null, interactionSource = null, onClick =  { event(Event.SelectTab(HomeScreenTab.HISTORY)) }),
                         tab = HomeScreenTab.HISTORY,
                         isSelected = state.selectedTab == HomeScreenTab.HISTORY,
                     )
@@ -476,7 +476,7 @@ fun HomeScreen(
                         modifier =
                             Modifier
                                 .weight(1f)
-                                .clickable { event(Event.SelectTab(HomeScreenTab.STATISTICS)) },
+                                .clickable(indication = null, interactionSource = null, onClick = { event(Event.SelectTab(HomeScreenTab.STATISTICS)) }),
                         tab = HomeScreenTab.STATISTICS,
                         isSelected = state.selectedTab == HomeScreenTab.STATISTICS,
                     )

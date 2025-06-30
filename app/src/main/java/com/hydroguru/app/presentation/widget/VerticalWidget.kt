@@ -78,8 +78,6 @@ object VerticalWidget : GlanceAppWidget() {
         provideContent {
             Content(context)
         }
-
-
     }
 
     const val UPDATE_ACTION = "com.hydroguru.app.WIDGET_UPDATE"
@@ -167,14 +165,14 @@ object VerticalWidget : GlanceAppWidget() {
                     }
                 }
                 val fiftyPercentTexts = listOf(
-                    "Halfway there! Keep the momentum going 💧",
-                    "50% complete — you're doing amazing. Let’s finish strong!",
-                    "You're right on track — just a few more sips to go!"
+                    context.getString(R.string.halfway_there_keep_the_momentum_going),
+                    context.getString(R.string._50_complete_you_re_doing_amazing_let_s_finish_strong),
+                    context.getString(R.string.you_re_right_on_track_just_a_few_more_sips_to_go),
                 )
                 val oneHundredPercentTexts = listOf(
-                    "Goal reached! That’s how you do it 👏 See you tomorrow?",
-                    "Boom! You nailed your hydration goal today. Stay proud!",
-                    "Every drop counts — and you hit them all. Well done!"
+                    context.getString(R.string.goal_reached_that_s_how_you_do_it_see_you_tomorrow),
+                    context.getString(R.string.boom_you_nailed_your_hydration_goal_today_stay_proud),
+                    context.getString(R.string.every_drop_counts_and_you_hit_them_all_well_done),
                 )
                 var todayRecordsSum = 0
                 todayRecords?.forEach { todayRecordsSum += it.volume }
@@ -260,7 +258,6 @@ object VerticalWidget : GlanceAppWidget() {
         val intakeTotalColor = ColorProvider(day = Color(0xCC000000), night = Color(0xCCFFFFFF))
 
         val mlLeft = if (dailyGoal > currentIntake) dailyGoal - currentIntake else 0
-
         Column(
             GlanceModifier.fillMaxSize().background(ImageProvider(R.drawable.widget_vertical_bg))
                 .clickable(

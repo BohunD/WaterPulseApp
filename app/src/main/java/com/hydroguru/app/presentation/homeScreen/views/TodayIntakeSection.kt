@@ -66,7 +66,7 @@ internal fun TodayIntakeSection(
         listOf(Color(0xFF6BC4F5),  Color(0xFFABDFFA))
     var mlLeftStr = ""
     if(dailyGoal.isNotEmpty() && currentIntake.isNotEmpty()) {
-        val mlLeft = dailyGoal.toInt().minus(currentIntake.toInt())
+        val mlLeft = if(waterMeasureName == WaterMeasure.LITERS.name) dailyGoal.toInt().minus(currentIntake.toInt()) else UnitConverter.millilitersToOunces(dailyGoal.toInt().minus(currentIntake.toInt()))
         mlLeftStr = if (mlLeft > 0) mlLeft.toString() else "0"
     }
     Row(

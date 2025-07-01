@@ -1,8 +1,10 @@
 package com.hydroguru.app.presentation.hydrationChallenge.hydrationTrack
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -56,145 +58,294 @@ fun HydrationTrackScreen(
     LaunchedEffect(Unit) {
         event(HydrationTrackContract.Event.GetData)
     }
-    Column(
-        modifier = Modifier
-            .verticalScroll(rememberScrollState())
-            .fillMaxSize()
-            .gradientBackground(
-                colors = listOf(
-                    colorResource(R.color.GradientBlue),
-                    colorResource(R.color.GradientBlue),
-                    colorResource(R.color.ThemeRelatedBG),
-                    colorResource(R.color.ThemeRelatedBG),
-                    colorResource(R.color.ThemeRelatedBG),
-                ),
-                angle = 270f
-            ),
-        horizontalAlignment = Alignment.CenterHorizontally
+    BoxWithConstraints {
+        Log.d("MAX_HEIGHT", maxHeight.toString())
+        if (maxHeight <= 850.dp) {
 
-    ) {
-        Box(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .fillMaxWidth()
-        ) {
-            ButtonBack { onBack() }
-        }
-        Spacer(Modifier.height(56.dp))
-        Text(
-            text = stringResource(R.string.hydration_track),
-            style = TextStyle(
-                fontSize = 40.sp,
-                fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                fontWeight = FontWeight(700),
-                color = colorResource(R.color.ThemeRelatedContent),
-            ),
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.keep_up_the_habit_and_your_body_will_thank_you),
-            style = TextStyle(
-                fontSize = 16.sp,
-                lineHeight = 24.sp,
-                fontFamily = FontFamily(Font(R.font.nunito)),
-                fontWeight = FontWeight(600),
-                color = colorResource(R.color.ThemeRelatedContent),
-            ),
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
-        ProgressView(state.daysOfChallenge, state.challengeTargetDays)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = stringResource(R.string.keep_going),
-            style = TextStyle(
-                fontSize = 16.sp,
-                lineHeight = 24.sp,
-                fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                fontWeight = FontWeight(600),
-                color = colorResource(R.color.ThemeRelatedContent),
-                textAlign = TextAlign.Center,
-            )
-        )
-        Text(
-            text = stringResource(
-                R.string.days_left_to_get_days_free_pro,
-                state.challengeTargetDays - state.daysOfChallenge,
-                state.challengeTargetDays
-            ),
-            style = TextStyle(
-                fontSize = 16.sp,
-                lineHeight = 24.sp,
-                fontFamily = FontFamily(Font(R.font.nunito)),
-                fontWeight = FontWeight(500),
-                color = colorResource(R.color.ThemeRelatedContent),
-                textAlign = TextAlign.Center,
-            )
-        )
-        Spacer(Modifier.height(31.dp))
-        val bottomBarHeight = with(LocalDensity.current) {
-            WindowInsetsCompat.toWindowInsetsCompat(
-                androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
-            ).systemWindowInsetBottom.toDp()
-        }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .clip(
-                    RoundedCornerShape(16.dp)
-                )
-                .background(colorResource(R.color.ThemeRelatedMain))
-        ) {
-            Box(
-                Modifier
-                    //.clickable {}
-                    .padding(8.dp)) {
-                ProfileButton(
-                    containerColorId = R.color.ThemeRelatedMain,
-                    textColorId = R.color.ThemeRelatedContent,
-                    leftIconId = R.drawable.ic_challenge_calendar_with_bg,
-                    leftIconSize = 36.dp,
-                    text = stringResource(R.string.challenge_history),
-                    rightText = state.completedChallenges.toString(),
-                    rightIconTintId = R.color.ThemeRelatedTertiary,
-                    showRightIcon = true,
-                    leftIconTint = Color.Unspecified
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState())
+                    .fillMaxSize()
+                    .gradientBackground(
+                        colors = listOf(
+                            colorResource(R.color.GradientBlue),
+                            colorResource(R.color.GradientBlue),
+                            colorResource(R.color.ThemeRelatedBG),
+                            colorResource(R.color.ThemeRelatedBG),
+                            colorResource(R.color.ThemeRelatedBG),
+                        ),
+                        angle = 270f
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally
+
+            ) {
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .fillMaxWidth()
                 ) {
-                    onHistory()
+                    ButtonBack { onBack() }
                 }
-            }
-            HorizontalDivider(
-                thickness = 1.5.dp,
-                color = colorResource(R.color.ThemeRelatedLines),
-                modifier = Modifier
-                    .padding(horizontal = 24.dp)
-                    .fillMaxWidth()
-            )
-            Text(
-                text = stringResource(R.string.stop_challenge),
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(600),
-                    color = colorResource(R.color.SuccessFail100),
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(8.dp)
-                    .clip(
-                        RoundedCornerShape(16.dp)
+                Spacer(Modifier.height(56.dp))
+                Text(
+                    text = stringResource(R.string.hydration_track),
+                    style = TextStyle(
+                        fontSize = 40.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                        fontWeight = FontWeight(700),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                    ),
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(R.string.keep_up_the_habit_and_your_body_will_thank_you),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(600),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                    ),
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                ProgressView(state.daysOfChallenge, state.challengeTargetDays)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(R.string.keep_going),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                        fontWeight = FontWeight(600),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                        textAlign = TextAlign.Center,
                     )
-                    .clickable {
-                        event(HydrationTrackContract.Event.StopChallenge)
-                        onBack()
+                )
+                Text(
+                    text = stringResource(
+                        R.string.days_left_to_get_days_free_pro,
+                        state.challengeTargetDays - state.daysOfChallenge,
+                        state.challengeTargetDays
+                    ),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(500),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                        textAlign = TextAlign.Center,
+                    )
+                )
+                Spacer(Modifier.height(31.dp))
+                val bottomBarHeight = with(LocalDensity.current) {
+                    WindowInsetsCompat.toWindowInsetsCompat(
+                        androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+                    ).systemWindowInsetBottom.toDp()
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .clip(
+                            RoundedCornerShape(16.dp)
+                        )
+                        .background(colorResource(R.color.ThemeRelatedMain))
+                ) {
+                    Box(
+                        Modifier
+                            //.clickable {}
+                            .padding(8.dp)
+                    ) {
+                        ProfileButton(
+                            containerColorId = R.color.ThemeRelatedMain,
+                            textColorId = R.color.ThemeRelatedContent,
+                            leftIconId = R.drawable.ic_challenge_calendar_with_bg,
+                            leftIconSize = 36.dp,
+                            text = stringResource(R.string.challenge_history),
+                            rightText = state.completedChallenges.toString(),
+                            rightIconTintId = R.color.ThemeRelatedTertiary,
+                            showRightIcon = true,
+                            leftIconTint = Color.Unspecified
+                        ) {
+                            onHistory()
+                        }
                     }
-                    .padding(horizontal = 16.dp, vertical = 20.dp)
-            )
+                    HorizontalDivider(
+                        thickness = 1.5.dp,
+                        color = colorResource(R.color.ThemeRelatedLines),
+                        modifier = Modifier
+                            .padding(horizontal = 24.dp)
+                            .fillMaxWidth()
+                    )
+                    Text(
+                        text = stringResource(R.string.stop_challenge),
+                        style = TextStyle(
+                            fontSize = 16.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(600),
+                            color = colorResource(R.color.SuccessFail100),
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp)
+                            .clip(
+                                RoundedCornerShape(16.dp)
+                            )
+                            .clickable {
+                                event(HydrationTrackContract.Event.StopChallenge)
+                                onBack()
+                            }
+                            .padding(horizontal = 16.dp, vertical = 20.dp)
+                    )
 
+                }
+                Spacer(Modifier.height(bottomBarHeight + 24.dp))
+
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .gradientBackground(
+                        colors = listOf(
+                            colorResource(R.color.GradientBlue),
+                            colorResource(R.color.GradientBlue),
+                            colorResource(R.color.ThemeRelatedBG),
+                            colorResource(R.color.ThemeRelatedBG),
+                            colorResource(R.color.ThemeRelatedBG),
+                        ),
+                        angle = 270f
+                    ),
+                horizontalAlignment = Alignment.CenterHorizontally
+
+            ) {
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .fillMaxWidth()
+                ) {
+                    ButtonBack { onBack() }
+                }
+                Spacer(Modifier.weight(56f))
+                Text(
+                    text = stringResource(R.string.hydration_track),
+                    style = TextStyle(
+                        fontSize = 40.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                        fontWeight = FontWeight(700),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                    ),
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                Spacer(Modifier.weight(8f))
+                Text(
+                    text = stringResource(R.string.keep_up_the_habit_and_your_body_will_thank_you),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(600),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                    ),
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                ProgressView(state.daysOfChallenge, state.challengeTargetDays)
+                Spacer(Modifier.weight(6f))
+                Text(
+                    text = stringResource(R.string.keep_going),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                        fontWeight = FontWeight(600),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                        textAlign = TextAlign.Center,
+                    )
+                )
+                Text(
+                    text = stringResource(
+                        R.string.days_left_to_get_days_free_pro,
+                        state.challengeTargetDays - state.daysOfChallenge,
+                        state.challengeTargetDays
+                    ),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(500),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                        textAlign = TextAlign.Center,
+                    )
+                )
+                Spacer(Modifier.weight(31f))
+                val bottomBarHeight = with(LocalDensity.current) {
+                    WindowInsetsCompat.toWindowInsetsCompat(
+                        androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+                    ).systemWindowInsetBottom.toDp()
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .clip(
+                            RoundedCornerShape(16.dp)
+                        )
+                        .background(colorResource(R.color.ThemeRelatedMain))
+                ) {
+                    Box(
+                        Modifier
+                            //.clickable {}
+                            .padding(8.dp)
+                    ) {
+                        ProfileButton(
+                            containerColorId = R.color.ThemeRelatedMain,
+                            textColorId = R.color.ThemeRelatedContent,
+                            leftIconId = R.drawable.ic_challenge_calendar_with_bg,
+                            leftIconSize = 36.dp,
+                            text = stringResource(R.string.challenge_history),
+                            rightText = state.completedChallenges.toString(),
+                            rightIconTintId = R.color.ThemeRelatedTertiary,
+                            showRightIcon = true,
+                            leftIconTint = Color.Unspecified
+                        ) {
+                            onHistory()
+                        }
+                    }
+                    HorizontalDivider(
+                        thickness = 1.5.dp,
+                        color = colorResource(R.color.ThemeRelatedLines),
+                        modifier = Modifier
+                            .padding(horizontal = 24.dp)
+                            .fillMaxWidth()
+                    )
+                    Text(
+                        text = stringResource(R.string.stop_challenge),
+                        style = TextStyle(
+                            fontSize = 16.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(600),
+                            color = colorResource(R.color.SuccessFail100),
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp)
+                            .clip(
+                                RoundedCornerShape(16.dp)
+                            )
+                            .clickable {
+                                event(HydrationTrackContract.Event.StopChallenge)
+                                onBack()
+                            }
+                            .padding(horizontal = 16.dp, vertical = 20.dp)
+                    )
+
+                }
+                Spacer(Modifier.height(bottomBarHeight))
+                Spacer(Modifier.weight(24f))
+
+            }
         }
-        Spacer(Modifier.height(bottomBarHeight + 24.dp))
-
     }
 
 }

@@ -52,8 +52,7 @@ fun LoginBottomSheet(
     onContinueWithFacebook: () -> Unit,
 ) {
     val bottomSheetState =
-        rememberModalBottomSheetState(skipPartiallyExpanded = true,
-            confirmValueChange = { it != SheetValue.Hidden })
+        rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         sheetState = bottomSheetState,
         onDismissRequest = { onDismiss() },

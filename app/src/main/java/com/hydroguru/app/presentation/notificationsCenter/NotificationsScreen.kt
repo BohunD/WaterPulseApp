@@ -196,9 +196,17 @@ fun NotificationsScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val unreadNumber = todayNotifications.filter { !it.isRead }.size + last30DaysNotifications.filter { !it.isRead }.size
                 Text(
-                    text = "${todayNotifications.filter { !it.isRead }.size + last30DaysNotifications.filter { !it.isRead }.size} Unreads",
-                    style = TextStyle(
+                    text =
+                        if(unreadNumber>0)
+                        stringResource(
+                            R.string.value_unreads,
+                            unreadNumber,
+                    )else{
+                            stringResource(R.string.all_read)
+                        },
+                        style = TextStyle(
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
                         fontFamily = FontFamily(Font(R.font.sf_pro)),
@@ -207,31 +215,36 @@ fun NotificationsScreen(
                     )
                 )
                 Spacer(Modifier.weight(1f))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(32.dp))
-                        .clickable { event(NotificationsContract.Event.ReadAll) }
-                        .padding(horizontal = 2.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_read_all),
-                        contentDescription = null,
-                        tint = Color.Unspecified,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.read_all),
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            lineHeight = 20.sp,
-                            fontFamily = FontFamily(Font(R.font.sf_pro)),
-                            fontWeight = FontWeight(590),
-                            color = colorResource(R.color.PrimaryColorPrimary),
-                            textAlign = TextAlign.Center,
+                if(unreadNumber>0) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(32.dp))
+                            .clickable(
+                                indication = null,
+                                interactionSource = null,
+                                onClick = { event(NotificationsContract.Event.ReadAll) })
+                            .padding(horizontal = 2.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_read_all),
+                            contentDescription = null,
+                            tint = Color.Unspecified,
+                            modifier = Modifier.size(20.dp)
                         )
-                    )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.read_all),
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                lineHeight = 20.sp,
+                                fontFamily = FontFamily(Font(R.font.sf_pro)),
+                                fontWeight = FontWeight(590),
+                                color = colorResource(R.color.PrimaryColorPrimary),
+                                textAlign = TextAlign.Center,
+                            )
+                        )
+                    }
                 }
             }
         }
@@ -362,22 +375,24 @@ fun NotificationsScreen(
 
             }
             Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.last_30_days),
-                style = TextStyle(
-                    fontSize = 24.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(700),
-                    color = colorResource(R.color.ThemeRelatedContent),
-                ),
-                modifier = Modifier.padding(horizontal = 16.dp)
-            )
-            Spacer(Modifier.height(24.dp))
-            last30DaysNotifications.forEach {notification->
-                key(notification.id) {
-                    NotificationItem(notification, onDelete =  { deletedNotification ->
-                        event(NotificationsContract.Event.DeleteNotification(deletedNotification))
-                    }, onClick = {})
+            if(last30DaysNotifications.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.last_30_days),
+                    style = TextStyle(
+                        fontSize = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(700),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                    ),
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                Spacer(Modifier.height(24.dp))
+                last30DaysNotifications.forEach { notification ->
+                    key(notification.id) {
+                        NotificationItem(notification, onDelete = { deletedNotification ->
+                            event(NotificationsContract.Event.DeleteNotification(deletedNotification))
+                        }, onClick = {})
+                    }
                 }
             }
             Spacer(Modifier.height(40.dp))

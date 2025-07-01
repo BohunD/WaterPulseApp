@@ -400,5 +400,13 @@
     <string name="no_notifications_available">No notifications available.</string>
     <string name="here_you_will_be_able_to_view_all_notifications_from_the_app">Here, you will be able to view all notifications from the app.</string>
     <string name="watersnake">WaterSnake</string>
+    <string name="goal_reached_that_s_how_you_do_it_see_you_tomorrow">Goal reached! That’s how you do it 👏 See you tomorrow?</string>
+    <string name="boom_you_nailed_your_hydration_goal_today_stay_proud">Boom! You nailed your hydration goal today. Stay proud!</string>
+    <string name="every_drop_counts_and_you_hit_them_all_well_done">Every drop counts — and you hit them all. Well done!</string>
+    <string name="you_re_right_on_track_just_a_few_more_sips_to_go">You\'re right on track — just a few more sips to go!</string>
+    <string name="_50_complete_you_re_doing_amazing_let_s_finish_strong">50% complete — you\'re doing amazing. Let’s finish strong!</string>
+    <string name="halfway_there_keep_the_momentum_going">Halfway there! Keep the momentum going 💧</string>
+    <string name="value_unreads">%1$s Unreads</string>
+    <string name="all_read">All read</string>
 
 </resources>

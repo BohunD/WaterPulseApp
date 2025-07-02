@@ -65,11 +65,11 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Open"
-        android:background="@drawable/rounded_btn_blue_bg_12"
+        android:background="@drawable/rounded_btn_blue_bg_8"
         android:textColor="@color/white"
         android:textSize="10sp"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="8dp"
+        android:paddingHorizontal="25dp"
+        android:paddingVertical="13dp"
 
         />
 </LinearLayout>

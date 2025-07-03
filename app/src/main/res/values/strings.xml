@@ -366,6 +366,7 @@
     <string name="periodicity_plans">Periodicity Plans</string>
     <string name="save_32_1">Save 32.1%</string>
     <string name="months">months</string>
+    <string name="months_upper">Months</string>
     <string name="best_offer">Best Offer</string>
     <string name="save_16_8">Save 16.8%</string>
     <string name="limited_offer">LIMITED OFFER</string>
@@ -408,5 +409,7 @@
     <string name="halfway_there_keep_the_momentum_going">Halfway there! Keep the momentum going 💧</string>
     <string name="value_unreads">%1$s Unreads</string>
     <string name="all_read">All read</string>
+    <string name="_3_days_totally_free_no_charging">3 days totally free, no charging</string>
+    <string name="kick_off_your_journey_with_our_amazing_plan_starting_today_for_just_6_99_every_six_months_you_can_enjoy_all_the_benefits_we_offer">Kick off your journey with our amazing plan starting today! For just $6.99 every six months, you can enjoy all the benefits we offer.</string>
 
 </resources>

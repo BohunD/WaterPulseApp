@@ -19,6 +19,8 @@ import com.hydroguru.app.presentation.joinPro.joinProScreen
 import com.hydroguru.app.presentation.joinPro.navigateToJoinProScreen
 import com.hydroguru.app.presentation.joinPro2.joinPro2Screen
 import com.hydroguru.app.presentation.joinPro2.navigateToJoinPro2Screen
+import com.hydroguru.app.presentation.joinPro3.joinPro3Screen
+import com.hydroguru.app.presentation.joinPro3.navigateToJoinPro3Screen
 import com.hydroguru.app.presentation.login.loginScreen
 import com.hydroguru.app.presentation.login.navigateToLogin
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
@@ -132,7 +134,7 @@ fun MainNavigation(
             onSounds = {
                 navController.navigateToSoundsScreen()
             },
-            onGetPro = { navController.navigateToJoinProScreen(it) },
+            onGetPro = { navController.navigateToJoinPro3Screen(GetProPlace.HOME.name)},
             onAboutApp = { navController.navigateToAboutAppScreen() },
             onHistoryReminders = { navController.navigateToHistoryReminders(it) },
             onTips = { navController.navigateToTipsScreen(it) },
@@ -207,12 +209,19 @@ fun MainNavigation(
             onLogin = {navController.navigateToLogin()},
             onSetupDailyGoal = {navController.navigateToSetupDailyGoal(false,false)}
             )
-        widgetSettingsScreen (onBackClicked = { navController.popBackStack() }, onGetPro = {navController.navigateToJoinPro2Screen(GetProPlace.WIDGET_SETTINGS.name)})
+        widgetSettingsScreen (onBackClicked = { navController.popBackStack() }, onGetPro = {navController.navigateToJoinPro3Screen(GetProPlace.WIDGET_SETTINGS.name)})
         notificationsScreen(mainActivityViewModel, onBackClicked = {navController.navigateToNavigationBar()},
             onChallengeNotification = {
                 navController.navigateToHydrationTrackScreen()
             }, onReminder = {
                 navController.navigateToNavigationBar(previousDestination = NOTIFICATIONS_ROUTE)
             }, onTips = {}, onStatistics = {navController.navigateToNavigationBar()})
+
+        joinPro3Screen(onClose = {navController.popBackStack()},
+            onStart = {navController.navigateToNavigationBar()},
+            onOnboarding = {navController.navigateToOnboarding()},
+            onLogin = {navController.navigateToLogin()},
+            onSetupDailyGoal = {navController.navigateToSetupDailyGoal(false,false)}
+        )
     }
 }

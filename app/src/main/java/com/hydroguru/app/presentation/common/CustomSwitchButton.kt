@@ -1,6 +1,5 @@
 package com.hydroguru.app.presentation.common
 
-
 import android.annotation.SuppressLint
 import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.animateDpAsState
@@ -42,6 +41,8 @@ fun CustomSwitchButton(
     isChecked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     thumbColor: Color = Color.White,
+    backgroundColor: Color? = null,
+    uncheckedBackgroundColor: Color? = null,
     offText: String = stringResource(R.string.off),
     onText: String = stringResource(R.string.on),
 ) {
@@ -52,69 +53,83 @@ fun CustomSwitchButton(
     val uncheckedColor = colorResource(R.color.ThemeRelatedLines)
     val thumbOffset by animateDpAsState(
         targetValue = if (isChecked) width - thumbSize - 2.dp else 2.dp,
-        animationSpec = TweenSpec(durationMillis = 200), label = ""
+        animationSpec = TweenSpec(durationMillis = 200),
+        label = "",
     )
     val hapticHelper = rememberHapticFeedbackHelper()
     Box(
-        modifier = modifier
-            .width(width)
-            .height(height)
-            .clip(RoundedCornerShape(24.dp))
-            .then(
-                if (!isChecked)
-                    Modifier.background(uncheckedColor)
-                else
-                    Modifier.gradientBackground(
-                        colors = listOf(
-                            Color(0xFF218FF6),
-                            Color(0xFF0A4EF4)
-                        ),
-                        angle = 270f
-                    )
-            )
-            .clickable {
-                hapticHelper.medium()
-                onCheckedChange(!isChecked)
-            },
+        modifier =
+            modifier
+                .width(width)
+                .height(height)
+                .clip(RoundedCornerShape(24.dp))
+                .then(
+                    if (!isChecked) {
+                        if(uncheckedBackgroundColor == null)
+                        Modifier.background(uncheckedColor)
+                        else Modifier.background(uncheckedBackgroundColor)
+                    } else {
+                        if (backgroundColor == null) {
+                            Modifier.gradientBackground(
+                                colors =
+                                    listOf(
+                                        Color(0xFF218FF6),
+                                        Color(0xFF0A4EF4),
+                                    ),
+                                angle = 270f,
+                            )
+                        } else {
+                            Modifier.background(backgroundColor)
+                        }
+                    },
+                ).clickable {
+                    hapticHelper.medium()
+                    onCheckedChange(!isChecked)
+                },
     ) {
         if (isChecked) {
             Text(
                 text = onText,
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(start = 10.dp),
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(700),
-                    color = colorResource(R.color.white),
-                    textAlign = TextAlign.Center,
-                )
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(start = 10.dp),
+                style =
+                    TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(700),
+                        color = colorResource(R.color.white),
+                        textAlign = TextAlign.Center,
+                    ),
             )
         }
         if (!isChecked) {
             Text(
                 text = offText,
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(end = 10.dp),
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(700),
-                    color = colorResource(R.color.ThemeRelatedSecondary),
-                    textAlign = TextAlign.Center,
-                )
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterEnd)
+                        .padding(end = 10.dp),
+                style =
+                    TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(700),
+                        color = colorResource(R.color.ThemeRelatedSecondary),
+                        textAlign = TextAlign.Center,
+                    ),
             )
         }
         Box(
-            modifier = Modifier
-                .size(thumbSize)
-                .offset(x = thumbOffset)
-                .shadow(elevation = 10.dp, shape = CircleShape, spotColor = Color.Black)
-                .clip(CircleShape)
-                .background(thumbColor)
-                .align(Alignment.CenterStart)
+            modifier =
+                Modifier
+                    .size(thumbSize)
+                    .offset(x = thumbOffset)
+                    .shadow(elevation = 10.dp, shape = CircleShape, spotColor = Color.Black)
+                    .clip(CircleShape)
+                    .background(thumbColor)
+                    .align(Alignment.CenterStart),
         )
     }
 }

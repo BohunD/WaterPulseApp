@@ -1,5 +1,7 @@
 package com.hydroguru.app.presentation.homeScreen.views
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,13 +31,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hydroguru.app.R
@@ -218,7 +223,10 @@ fun CalendarView(
                                 painter = painterResource(R.drawable.ic_turn_notifications_pointer),
                                 contentDescription = null,
                                 tint = colorResource(R.color.PrimaryColorPrimary),
-                                modifier = Modifier.rotate(270f).size(25.dp).align(Alignment.CenterStart)
+                                modifier = Modifier
+                                    .rotate(270f)
+                                    .size(25.dp)
+                                    .align(Alignment.CenterStart)
                             )
                             AnimatedTypingText(
                                 fullText = calendarAnimatedText,
@@ -236,9 +244,15 @@ fun CalendarView(
                                     .padding(horizontal = 12.dp, vertical = 8.dp)
                             )
 
-                            Box(modifier = Modifier.padding(6.dp).size(14.dp).align(Alignment.TopEnd).clip(CircleShape).background(
-                                colorResource(R.color.white).copy(alpha = 0.2f)
-                            ).clickable { event(Event.SetCalendarText(null)) }, contentAlignment = Alignment.Center){
+                            Box(modifier = Modifier
+                                .padding(6.dp)
+                                .size(14.dp)
+                                .align(Alignment.TopEnd)
+                                .clip(CircleShape)
+                                .background(
+                                    colorResource(R.color.white).copy(alpha = 0.2f)
+                                )
+                                .clickable { event(Event.SetCalendarText(null)) }, contentAlignment = Alignment.Center){
                                 Icon(painter = painterResource(R.drawable.ic_cross),
                                     contentDescription = null,
                                     tint = Color.White,
@@ -305,8 +319,49 @@ fun CalendarView(
             }
             Spacer(Modifier.height(50.dp))
         }
+        AppTermsPolicyRow()
     }
 }
+
+@Composable
+fun AppTermsPolicyRow(){
+    Spacer(Modifier.height(16.dp))
+    val context = LocalContext.current
+    Row(modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(
+            text = stringResource(R.string.hydro_guru_2025),
+            style = TextStyle(
+                fontSize = 12.sp,
+                fontFamily = FontFamily(Font(R.font.sf_pro)),
+                fontWeight = FontWeight(500),
+                color = colorResource(R.color.ThemeRelatedSecondary),
+                textAlign = TextAlign.Center,
+                letterSpacing = 0.1.sp,
+            )
+        )
+
+        Text(
+            text = stringResource(R.string.app_terms_policy),
+            style = TextStyle(
+                fontSize = 12.sp,
+                fontFamily = FontFamily(Font(R.font.sf_pro)),
+                fontWeight = FontWeight(500),
+                color = colorResource(R.color.ThemeRelatedSecondary),
+                textAlign = TextAlign.Center,
+                letterSpacing = 0.1.sp,
+                textDecoration = TextDecoration.Underline,
+            ),
+            modifier = Modifier.clickable(interactionSource = null, indication = null, onClick = {
+                val intent = Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse(context.getString(R.string.terms_of_use_url))
+                )
+                context.startActivity(intent)
+            })
+        )
+    }
+}
+
 @Composable
 fun AnimatedTypingText(
     fullText: String,

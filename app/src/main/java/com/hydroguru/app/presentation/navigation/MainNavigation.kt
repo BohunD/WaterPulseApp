@@ -9,6 +9,8 @@ import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.GetProPlace
 import com.hydroguru.app.presentation.aboutApp.aboutAppScreen
 import com.hydroguru.app.presentation.aboutApp.navigateToAboutAppScreen
+import com.hydroguru.app.presentation.dataprivacy.dataPrivacyScreen
+import com.hydroguru.app.presentation.dataprivacy.navigateToDataPrivacyScreen
 import com.hydroguru.app.presentation.historyReminders.historyRemindersScreen
 import com.hydroguru.app.presentation.historyReminders.navigateToHistoryReminders
 import com.hydroguru.app.presentation.hydrationChallenge.challengeHistory.challengeHistoryScreen
@@ -101,8 +103,8 @@ fun MainNavigation(
             },
             onProfile = {
                 navController.popBackStack()
-
-            })
+            },
+        )
         calculatingGoalScreen(
             mainActivityViewModel = mainActivityViewModel,
             onCancel = { navController.popBackStack() },
@@ -110,16 +112,16 @@ fun MainNavigation(
                 navController.popBackStack(CALCULATING_GOAL_ROUTE, true)
                 navController.navigateToSetupDailyGoal(
                     isCalculated = showRecommended,
-                    fromProfile = false
+                    fromProfile = false,
                 )
-
-            })
+            },
+        )
         navigationBarScreen(
             mainActivityViewModel = mainActivityViewModel,
             onSetupDailyGoal = {
                 navController.navigateToSetupDailyGoal(
                     isCalculated = false,
-                    fromProfile = true
+                    fromProfile = true,
                 )
             },
             onProfileSettingsScreen = {
@@ -134,21 +136,23 @@ fun MainNavigation(
             onSounds = {
                 navController.navigateToSoundsScreen()
             },
-            onGetPro = { navController.navigateToJoinPro3Screen(GetProPlace.HOME.name)},
+            onGetPro = { navController.navigateToJoinPro3Screen(GetProPlace.HOME.name) },
             onAboutApp = { navController.navigateToAboutAppScreen() },
             onHistoryReminders = { navController.navigateToHistoryReminders(it) },
             onTips = { navController.navigateToTipsScreen(it) },
             onHydrationTrack = { navController.navigateToHydrationTrackScreen() },
-            onUnits = {navController.navigateToSelectMetricsScreen()},
-            onWidgetSettings = {navController.navigateToWidgetSettingsScreen()},
-            onNotifications = {navController.navigateToNotifications()}
+            onUnits = { navController.navigateToSelectMetricsScreen() },
+            onWidgetSettings = { navController.navigateToWidgetSettingsScreen() },
+            onNotifications = { navController.navigateToNotifications() },
         )
-        aboutAppScreen { navController.popBackStack() }
-        profileSettingsScreen(onBackButton = {
-            navController.popBackStack(NAVIGATION_BAR_ROUTE, true)
-            navController.navigateToNavigationBar(startRoute = PROFILE_SCREEN_ROUTE)
-        },
-            onLogin = { navController.navigateToLogin() })
+        aboutAppScreen(onDataPrivacyScreen = { navController.navigateToDataPrivacyScreen() }) { navController.popBackStack() }
+        profileSettingsScreen(
+            onBackButton = {
+                navController.popBackStack(NAVIGATION_BAR_ROUTE, true)
+                navController.navigateToNavigationBar(startRoute = PROFILE_SCREEN_ROUTE)
+            },
+            onLogin = { navController.navigateToLogin() },
+        )
         soundsScreen(onBackPressed = { navController.popBackStack() })
         joinProScreen(
             onClose = { navController.popBackStack() },
@@ -157,14 +161,15 @@ fun MainNavigation(
             onLogin = { navController.navigateToLogin() },
             onOnboarding = {
                 navController.navigateToOnboarding(4)
-            }
+            },
         )
         historyRemindersScreen(
             mainActivityViewModel = mainActivityViewModel,
             onBack = { navController.popBackStack() },
             onReminderScreen = {
                 navController.navigateToNavigationBar(previousDestination = NOTIFICATIONS_ROUTE)
-            })
+            },
+        )
         splashScreen(
             mainActivityViewModel = mainActivityViewModel,
             onOnboarding = { navController.navigateToOnboarding(0) },
@@ -173,55 +178,72 @@ fun MainNavigation(
             onEnterWeightScreen = { navController.navigateToEnterWeight() },
             onEnterAgeScreen = { navController.navigateToEnterAge() },
             onEnterNameScreen = { navController.navigateToEnterName() },
-            onSelectMetricsScreen = {navController.navigateToSelectMetricsScreen()},
+            onSelectMetricsScreen = { navController.navigateToSelectMetricsScreen() },
             onSetupDailyGoalScreen = {
                 navController.navigateToSetupDailyGoal(
                     isCalculated = false,
-                    fromProfile = false
+                    fromProfile = false,
                 )
-            })
+            },
+        )
         tipsScreen(mainActivityViewModel, onHide = { navController.popBackStack() })
         welcomePage {
             navController.navigateToOnboarding(0)
         }
         hydrationTrackScreen(
             onHistory = { navController.navigateToChallengeHistory() },
-            onBack = { navController.popBackStack() })
+            onBack = { navController.popBackStack() },
+        )
         challengeHistoryScreen { navController.popBackStack() }
         onboardingScreen(
             mainActivityViewModel = mainActivityViewModel,
             onBack = { navController.popBackStack() },
-            onGetStarted = { navController.navigateToLogin() }
+            onGetStarted = { navController.navigateToLogin() },
         )
         selectMetricsScreen {
             val previousDestination = navController.previousBackStackEntry?.destination?.route
-            Log.e("PREVIOUS_BACK_STACK",navController.currentDestination.toString())
-            Log.e("PREVIOUS_BACK_STACK2",NAVIGATION_BAR_ROUTE)
-            if(previousDestination == NAVIGATION_BAR_ROUTE)
+            Log.e("PREVIOUS_BACK_STACK", navController.currentDestination.toString())
+            Log.e("PREVIOUS_BACK_STACK2", NAVIGATION_BAR_ROUTE)
+            if (previousDestination == NAVIGATION_BAR_ROUTE) {
                 navController.popBackStack()
-            else
+            } else {
                 navController.navigateToEnterName()
-
+            }
         }
-        joinPro2Screen(onClose = {navController.popBackStack()},
-            onStart = {navController.navigateToNavigationBar()},
-            onOnboarding = {navController.navigateToOnboarding()},
-            onLogin = {navController.navigateToLogin()},
-            onSetupDailyGoal = {navController.navigateToSetupDailyGoal(false,false)}
-            )
-        widgetSettingsScreen (onBackClicked = { navController.popBackStack() }, onGetPro = {navController.navigateToJoinPro3Screen(GetProPlace.WIDGET_SETTINGS.name)})
-        notificationsScreen(mainActivityViewModel, onBackClicked = {navController.navigateToNavigationBar()},
+        joinPro2Screen(
+            onClose = { navController.popBackStack() },
+            onStart = { navController.navigateToNavigationBar() },
+            onOnboarding = { navController.navigateToOnboarding() },
+            onLogin = { navController.navigateToLogin() },
+            onSetupDailyGoal = { navController.navigateToSetupDailyGoal(false, false) },
+        )
+        widgetSettingsScreen(
+            onBackClicked = { navController.popBackStack() },
+            onGetPro = { navController.navigateToJoinPro3Screen(GetProPlace.WIDGET_SETTINGS.name) },
+        )
+        notificationsScreen(
+            mainActivityViewModel,
+            onBackClicked = { navController.navigateToNavigationBar() },
             onChallengeNotification = {
                 navController.navigateToHydrationTrackScreen()
-            }, onReminder = {
+            },
+            onReminder = {
                 navController.navigateToNavigationBar(previousDestination = NOTIFICATIONS_ROUTE)
-            }, onTips = {}, onStatistics = {navController.navigateToNavigationBar()})
-
-        joinPro3Screen(onClose = {navController.popBackStack()},
-            onStart = {navController.navigateToNavigationBar()},
-            onOnboarding = {navController.navigateToOnboarding()},
-            onLogin = {navController.navigateToLogin()},
-            onSetupDailyGoal = {navController.navigateToSetupDailyGoal(false,false)}
+            },
+            onTips = {},
+            onStatistics = { navController.navigateToNavigationBar() },
         )
+
+        joinPro3Screen(
+            onClose = { navController.popBackStack() },
+            onStart = { navController.navigateToNavigationBar() },
+            onOnboarding = { navController.navigateToOnboarding() },
+            onLogin = { navController.navigateToLogin() },
+            onSetupDailyGoal = { navController.navigateToSetupDailyGoal(false, false) },
+        )
+
+        dataPrivacyScreen {
+            navController.popBackStack()
+        }
     }
 }

@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
@@ -52,7 +53,11 @@ import java.time.format.DateTimeFormatter
 private const val NO_TIME_LEFT = "00:00:00"
 
 @Composable
-fun TipsCollectionsSection(itemsList: List<TipInfo>, onUpdateTips: () -> Unit, onClick: (TipInfo) -> Unit) {
+fun TipsCollectionsSection(
+    itemsList: List<TipInfo>,
+    onUpdateTips: () -> Unit,
+    onClick: (TipInfo) -> Unit,
+) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Spacer(Modifier.height(22.dp))
         Text(
@@ -87,7 +92,7 @@ fun TipsCollectionsSection(itemsList: List<TipInfo>, onUpdateTips: () -> Unit, o
 
 
 @Composable
-fun TipsLazyRowItem(item: TipInfo, onUpdateTips: ()->Unit, onClick: () -> Unit) {
+fun TipsLazyRowItem(item: TipInfo, onUpdateTips: () -> Unit, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .height(130.dp)
@@ -100,9 +105,9 @@ fun TipsLazyRowItem(item: TipInfo, onUpdateTips: ()->Unit, onClick: () -> Unit) 
                     Modifier
                         .border(
                             shape = RoundedCornerShape(12.dp), width = 2.dp, color =
-                            if (item.isViewed) colorResource(R.color.ThemeRelatedLines) else colorResource(
-                                R.color.RedGoogleBtn
-                            )
+                                if (item.isViewed) colorResource(R.color.ThemeRelatedLines) else colorResource(
+                                    R.color.RedGoogleBtn
+                                )
                         )
                         .padding(7.dp)
                 } else
@@ -112,12 +117,16 @@ fun TipsLazyRowItem(item: TipInfo, onUpdateTips: ()->Unit, onClick: () -> Unit) 
             .clickable { onClick() }
 
     ) {
-        Box(Modifier.fillMaxSize() .then(
-            if (item.isLocked)
-                Modifier.cloudy(radius = 60)
-            else Modifier
+        Box(
+            Modifier
+                .fillMaxSize()
+                .then(
+                    if (item.isLocked)
+                        Modifier.cloudy(radius = 60)
+                    else Modifier
 
-        )) {
+                )
+        ) {
 
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
@@ -125,7 +134,11 @@ fun TipsLazyRowItem(item: TipInfo, onUpdateTips: ()->Unit, onClick: () -> Unit) 
                     .diskCachePolicy(CachePolicy.ENABLED)
                     .networkCachePolicy(CachePolicy.ENABLED)
                     .build(),
-                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)),
+                error = painterResource(R.drawable.tip_placeholder),
+                placeholder = painterResource(R.drawable.tip_placeholder),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(8.dp)),
                 contentDescription = null,
                 contentScale = ContentScale.FillBounds
             )
@@ -140,7 +153,7 @@ fun TipsLazyRowItem(item: TipInfo, onUpdateTips: ()->Unit, onClick: () -> Unit) 
                 while (true) {
                     getUnlockTimeLeft(item.unlockDateTime).also { timeLeftState.value = it }
                     delay(1000L)
-                    if(getUnlockTimeLeft(item.unlockDateTime) == NO_TIME_LEFT){
+                    if (getUnlockTimeLeft(item.unlockDateTime) == NO_TIME_LEFT) {
                         getUnlockTimeLeft(item.unlockDateTime).also { timeLeftState.value = it }
                         onUpdateTips()
                         break
@@ -213,7 +226,6 @@ fun TipsLazyRowItem(item: TipInfo, onUpdateTips: ()->Unit, onClick: () -> Unit) 
 }
 
 
-
 fun getUnlockTimeLeft(unlockTime: String?): String {
     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
 
@@ -239,3 +251,26 @@ fun getUnlockTimeLeft(unlockTime: String?): String {
     return remainingTime
 }
 
+@Composable
+private fun TipsPlaceholder() {
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .background(colorResource(R.color.TipsPlaceholderMain))) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(colorResource(R.color.TipsPlaceholderLight),
+                        colorResource(R.color.TipsPlaceholderMain)
+                        )
+                    )
+                )
+        )
+        Icon(painter = painterResource(R.drawable.ic_logo_smile_gray),
+            contentDescription = null,
+            modifier = Modifier.align(Alignment.Center).size(43.dp),
+            tint = colorResource(R.color.TipsPlaceholderIcon)
+        )
+    }
+}

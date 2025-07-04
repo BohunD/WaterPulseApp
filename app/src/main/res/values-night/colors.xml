@@ -47,7 +47,9 @@
     <color name="WidgetProgressBg">#282828</color>
     <color name="ThemeRelatedContent20">#33FFFFFF</color>
 
-
+    <color name="TipsPlaceholderMain">#00132A</color>
+    <color name="TipsPlaceholderLight">#133762</color>
+    <color name="TipsPlaceholderIcon">#041933</color>
 
 
 </resources>

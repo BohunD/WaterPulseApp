@@ -52,11 +52,14 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.hydroguru.app.R
 import com.hydroguru.app.presentation.aboutApp.viewmodel.AboutAppContract
 import com.hydroguru.app.presentation.aboutApp.viewmodel.AboutAppViewModel
+import com.hydroguru.app.presentation.dataprivacy.viewmodel.DataPrivacyContract
+import com.hydroguru.app.presentation.dataprivacy.viewmodel.DataPrivacyViewModel
 import com.hydroguru.app.presentation.common.ButtonBack
 import com.hydroguru.app.ui.mvi.use
 
 @Composable
 fun AboutAppScreen(
+    onDataPrivacyScreen: () -> Unit,
     onBackPressed: () -> Unit,
 ) {
     val viewModel: AboutAppViewModel = hiltViewModel()
@@ -147,7 +150,7 @@ fun AboutAppScreen(
                 Text(
                     text = stringResource(R.string.any_questions_contact_us_via_email),
                     style = TextStyle(
-                        fontSize = 14.sp,
+                        fontSize = 16.sp,
                         lineHeight = 24.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
                         fontWeight = FontWeight(500),
@@ -167,7 +170,7 @@ fun AboutAppScreen(
                 )
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -176,68 +179,116 @@ fun AboutAppScreen(
                     colorResource(R.color.ThemeRelatedMain)
                 )
                 .clickable {
-                    val intent = Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse(context.getString(R.string.privacy_policy_url))
-                    )
-                    context.startActivity(intent)
+                    onDataPrivacyScreen()
                 }
                 .padding(16.dp), verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_contact_email),
+                painter = painterResource(R.drawable.ic_data_and_privacy),
                 modifier = Modifier.size(24.dp),
                 contentDescription = null,
                 tint = Color.Unspecified
             )
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(8.dp))
                 Text(
-                    text = stringResource(R.string.privacy_policy),
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        lineHeight = 24.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(600),
+                    text = stringResource(R.string.data_privacy_settings),
+                style = TextStyle(
+                    fontSize = 16.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(500),
                         color = colorResource(R.color.ThemeRelatedContent),
                     )
                 )
 
+            Spacer(Modifier.weight(1f))
+
+            Icon(painter = painterResource(R.drawable.ic_arrow_next_gray),
+                contentDescription = null,
+                tint = colorResource(R.color.ThemeRelatedTertiary),
+                modifier = Modifier.size(20.dp)
+                )
+
         }
-        Spacer(Modifier.height(8.dp))
-        Row(
+
+        Spacer(Modifier.height(12.dp))
+
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
                 .background(
                     colorResource(R.color.ThemeRelatedMain)
                 )
-                .clickable {
-                    val intent = Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse(context.getString(R.string.terms_of_use_url))
-                    )
-                    context.startActivity(intent)
-                }
-                .padding(16.dp), verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_contact_email),
-                modifier = Modifier.size(24.dp),
-                contentDescription = null,
-                tint = Color.Unspecified
-            )
-            Spacer(Modifier.width(12.dp))
-            Text(
-                text = stringResource(R.string.terms_of_use),
-                style = TextStyle(
-                    fontSize = 14.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(600),
-                    color = colorResource(R.color.ThemeRelatedContent),
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        colorResource(R.color.ThemeRelatedMain)
+                    )
+                    .clickable {
+                        val intent = Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse(context.getString(R.string.privacy_policy_url))
+                        )
+                        context.startActivity(intent)
+                    }
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.terms_of_use),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(500),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                    )
                 )
-            )
 
+                Spacer(Modifier.weight(1f))
+
+                Icon(painter = painterResource(R.drawable.ic_open_link),
+                    contentDescription = null,
+                    tint = colorResource(R.color.ThemeRelatedTertiary),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        colorResource(R.color.ThemeRelatedMain)
+                    )
+                    .clickable {
+                        val intent = Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse(context.getString(R.string.terms_of_use_url))
+                        )
+                        context.startActivity(intent)
+                    }
+                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.privacy_policy),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(500),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                    )
+                )
+
+                Spacer(Modifier.weight(1f))
+
+                Icon(painter = painterResource(R.drawable.ic_open_link),
+                    contentDescription = null,
+                    tint = colorResource(R.color.ThemeRelatedTertiary),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
         Spacer(Modifier.weight(1f))
         Text(

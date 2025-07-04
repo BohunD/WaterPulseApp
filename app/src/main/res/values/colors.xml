@@ -107,5 +107,10 @@
     <color name="ThemeRelatedContent20">#33141A1E</color>
 
 
+    <color name="TipsPlaceholderMain">#BDCCDD</color>
+    <color name="TipsPlaceholderLight">#FFFFFF</color>
+    <color name="TipsPlaceholderIcon">#CDD9E6</color>
+
+
 
 </resources>

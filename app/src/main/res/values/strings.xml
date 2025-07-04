@@ -424,5 +424,8 @@
     <string name="let_the_app_save_info_like_screen_viewsand_activity_to_understand_how_it_s_used">Let the app save info like screen viewsand activity to understand how it\'s used.</string>
     <string name="hydro_guru_2025">Hydro Guru 2025</string>
     <string name="app_terms_policy"><![CDATA[App Terms & Policy]]></string>
+    <string name="free_upper">FREE</string>
+    <string name="sponsored_4s">SPONSORED • 4s</string>
+    <string name="ad">AD</string>
 
 </resources>

@@ -111,8 +111,7 @@ fun TipsScreen(
     onHide: () -> Unit,
 ) {
     val context = LocalContext.current
-    val inflater = LayoutInflater.from(context)
-    val adView = inflater.inflate(R.layout.native_ad_layout, null) as NativeAdView
+
     val nativeAd by mainActivityViewModel.nativeAd.collectAsState()
     val viewModel = hiltViewModel<TipsViewModel>()
     val (state, event, effect) = use(viewModel)
@@ -289,6 +288,8 @@ fun TipsScreen(
                             contentScale = ContentScale.FillBounds,
                         )
                     }
+                    val inflater = LayoutInflater.from(context)
+                    val adView = inflater.inflate(R.layout.native_ad_layout, null) as NativeAdView
                     if (state.tipImagesList[currentImageIndex] == AD) {
                         nativeAd?.let { ad ->
                             NativeAdView(adView, ad)
@@ -448,7 +449,8 @@ private fun BoxScope.NativeAdView(
                     override fun onChildViewRemoved(
                         parent: View,
                         child: View,
-                    ) {}
+                    ) {
+                    }
                 },
             )
 
@@ -511,7 +513,10 @@ private fun BoxScope.NativeAdView(
             adView.findViewById<RatingBar>(R.id.ad_stars)?.let { ratingBar ->
                 if (ad.starRating != null) {
                     ratingBar.rating = ad.starRating!!.toFloat()
-                    ratingBar.progressDrawable.setColorFilter(android.graphics.Color.parseColor("#00A95F"), PorterDuff.Mode.SRC_ATOP)
+                    ratingBar.progressDrawable.setColorFilter(
+                        android.graphics.Color.parseColor("#00A95F"),
+                        PorterDuff.Mode.SRC_ATOP,
+                    )
                     ratingBar.visibility = View.VISIBLE
                 } else {
                     ratingBar.visibility = View.GONE
@@ -532,6 +537,7 @@ private fun BoxScope.NativeAdView(
         },
     )
 }
+
 
 private fun shareImage(
     context: Context,

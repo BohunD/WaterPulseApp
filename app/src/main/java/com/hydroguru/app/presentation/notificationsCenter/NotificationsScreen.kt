@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import android.view.LayoutInflater
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -73,10 +74,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.google.android.gms.ads.nativead.NativeAdView
 import com.hydroguru.app.R
 import com.hydroguru.app.data.notification.NotificationType
 import com.hydroguru.app.domain.models.Notification
 import com.hydroguru.app.presentation.common.ButtonBack
+import com.hydroguru.app.presentation.historyReminders.SmallNativeAd
 import com.hydroguru.app.presentation.homeScreen.TAB_STATISTICS
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.notificationsCenter.viewmodel.NotificationsContract
@@ -103,8 +106,10 @@ fun NotificationsScreen(
         event(NotificationsContract.Event.GetData)
     }
     val context = LocalContext.current
-    val isBannerAdLoaded by mainActivityViewModel.isBannerAdLoaded.collectAsState()
-    val bannerAd by mainActivityViewModel.bannerAd.collectAsState()
+    LaunchedEffect(Unit) {
+        mainActivityViewModel.loadNativeAd()
+    }
+    val nativeAd by mainActivityViewModel.nativeAd.collectAsState()
 
     val allNotifications = (state.todayNotifications + state.last30DaysNotifications)
         .sortedByDescending { it.dateTime }
@@ -366,15 +371,19 @@ fun NotificationsScreen(
                         }
                     })
                 }
-                if(index==1&& bannerAd != null && isBannerAdLoaded){
+                Spacer(Modifier.height(8.dp))
+                if(index==1&& nativeAd != null ) {
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                        val context = LocalContext.current
+                        val inflater = LayoutInflater.from(context)
+                        val adView =
+                            inflater.inflate(R.layout.native_ad_layout_small, null) as NativeAdView
+                        SmallNativeAd(adView, nativeAd!!)
 
-                        AndroidView(factory = { context ->
-                            bannerAd!!
-                        }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
                     }
+                }
 
             }
-            Spacer(Modifier.height(8.dp))
             if(last30DaysNotifications.isNotEmpty()) {
                 Text(
                     text = stringResource(R.string.last_30_days),

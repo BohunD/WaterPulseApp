@@ -366,6 +366,7 @@
     <string name="periodicity_plans">Periodicity Plans</string>
     <string name="save_32_1">Save 32.1%</string>
     <string name="months">months</string>
+    <string name="months_upper">Months</string>
     <string name="best_offer">Best Offer</string>
     <string name="save_16_8">Save 16.8%</string>
     <string name="limited_offer">LIMITED OFFER</string>
@@ -408,5 +409,23 @@
     <string name="halfway_there_keep_the_momentum_going">Halfway there! Keep the momentum going 💧</string>
     <string name="value_unreads">%1$s Unreads</string>
     <string name="all_read">All read</string>
+    <string name="_3_days_totally_free_no_charging">3 days totally free, no charging</string>
+    <string name="kick_off_your_journey_with_our_amazing_plan_starting_today_for_just_6_99_every_six_months_you_can_enjoy_all_the_benefits_we_offer">Kick off your journey with our amazing plan starting today! For just $6.99 every six months, you can enjoy all the benefits we offer.</string>
+    <string name="data_privacy_settings"><![CDATA[Data & Privacy Settings]]></string>
+    <string name="enable_firebase_analytics">Enable Firebase Analytics</string>
+    <string name="help_improve_the_app_by_sharing_anonymous_usage_stats_and_interaction_data_with_firebase">Help improve the app by sharing anonymous usage stats and interaction data with Firebase.</string>
+    <string name="allow_ad_personalization">Allow Ad Personalization</string>
+    <string name="show_ads_tailored_to_your_interests_based_on_how_you_use_the_app">Show ads tailored to your interests based on how you use the app.</string>
+    <string name="allow_ad_user_data">Allow Ad User Data</string>
+    <string name="use_behavior_and_demographic_data_to_show_more_relevant_ads_and_track_ad_performance">Use behavior and demographic data to show more relevant ads and track ad performance.</string>
+    <string name="allow_ad_storage">Allow Ad Storage</string>
+    <string name="let_the_app_store_ad_data_like_impressions_and_clicks_to_manage_how_ads_are_shown">Let the app store ad data like impressions and clicks to manage how ads are shown.</string>
+    <string name="allow_analytics_storage">Allow Analytics Storage</string>
+    <string name="let_the_app_save_info_like_screen_viewsand_activity_to_understand_how_it_s_used">Let the app save info like screen viewsand activity to understand how it\'s used.</string>
+    <string name="hydro_guru_2025">Hydro Guru 2025</string>
+    <string name="app_terms_policy"><![CDATA[App Terms & Policy]]></string>
+    <string name="free_upper">FREE</string>
+    <string name="sponsored_4s">SPONSORED • 4s</string>
+    <string name="ad">AD</string>
 
 </resources>

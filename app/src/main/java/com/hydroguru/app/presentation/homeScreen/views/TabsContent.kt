@@ -125,7 +125,8 @@ internal fun HistoryTabContent(
                         }
                     }
                 })
-            Spacer(Modifier.height(27.dp))
+            AppTermsPolicyRow()
+            Spacer(Modifier.height(39.dp))
             Image(
                 painter = painterResource(id = R.drawable.ic_logo_smile_gray),
                 contentDescription = null,
@@ -237,7 +238,8 @@ internal fun StatisticsTabContent(
                     )
                 }
             })
-            Spacer(Modifier.height(27.dp))
+            AppTermsPolicyRow()
+            Spacer(Modifier.height(39.dp))
             Image(
                 painter = painterResource(id = R.drawable.ic_logo_smile_gray),
                 contentDescription = null,

@@ -522,7 +522,7 @@ fun Modifier.shimmerEffect(): Modifier {
 }
 
 @Composable
-fun StartButton(selectedPlan: String?, trialSelected: Boolean, onClick: () -> Unit) {
+fun StartButton(selectedPlan: String?, trialSelected: Boolean, paddingValues: PaddingValues = PaddingValues(horizontal = 24.dp), onClick: () -> Unit) {
 
     val annotatedString = if (selectedPlan == LIFETIME_PLAN && !trialSelected) {
         buildAnnotatedString {
@@ -604,7 +604,7 @@ fun StartButton(selectedPlan: String?, trialSelected: Boolean, onClick: () -> Un
 
     Box(
         modifier = Modifier
-            .padding(horizontal = 24.dp)
+            .padding(paddingValues)
             .fillMaxWidth()
             .clip(RoundedCornerShape(32.dp))
             .background(

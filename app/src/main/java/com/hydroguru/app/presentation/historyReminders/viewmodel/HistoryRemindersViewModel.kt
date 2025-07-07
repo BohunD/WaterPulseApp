@@ -100,7 +100,7 @@ class HistoryRemindersViewModel @Inject constructor(
     private fun getInfoFromDB() {
         viewModelScope.launch {
             val adsShowLocations = remoteConfigManager.getAdsShowLocations()
-            updateUiState { copy(showAd = adsShowLocations.contains(AdScreenLocation.HistoryRemindersScreen.key)) }
+            updateUiState { copy(showAd = true/*adsShowLocations.contains(AdScreenLocation.HistoryRemindersScreen.key*/) }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val notificationsEnabled = databaseRepository.getAppSettings()?.notificationsEnabled

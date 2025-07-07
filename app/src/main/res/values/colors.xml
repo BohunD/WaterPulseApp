@@ -99,11 +99,17 @@
     <color name="HomeWave2">#2F00A1F7</color>
     <color name="HomeHydrationGoalContainer">#058CFA</color>
     <color name="AccentsC100">#0FB9B1</color>
+    <color name="AccentsC20">#CFF1EF</color>
 
     <color name="ThemeRelatedBg2">#FFFFFF</color>
     <color name="WidgetProgressBg">#F1F1F1</color>
     <color name="WidgetBg">#E9E9E9</color>
     <color name="ThemeRelatedContent20">#33141A1E</color>
+
+
+    <color name="TipsPlaceholderMain">#BDCCDD</color>
+    <color name="TipsPlaceholderLight">#FFFFFF</color>
+    <color name="TipsPlaceholderIcon">#CDD9E6</color>
 
 
 

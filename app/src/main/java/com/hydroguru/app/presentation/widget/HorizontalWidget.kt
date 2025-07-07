@@ -392,7 +392,7 @@ object HorizontalWidget : GlanceAppWidget() {
                                 fontWeight = FontWeight.Medium,
                                 color = androidx.glance.unit.ColorProvider(Color(0xFFFFFFFF)),
                             ),
-                            modifier = GlanceModifier.background(ImageProvider(R.drawable.rounded_btn_blue_bg_12))
+                            modifier = GlanceModifier.background(ImageProvider(R.drawable.rounded_btn_blue_bg_12_gradient))
                                 .then(
                                     if (isProUser) {
                                         GlanceModifier.clickable {

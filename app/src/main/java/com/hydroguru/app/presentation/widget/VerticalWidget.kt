@@ -34,7 +34,6 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
@@ -319,7 +318,7 @@ object VerticalWidget : GlanceAppWidget() {
                     if (isProUser) {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = GlanceModifier.background(ImageProvider(R.drawable.rounded_btn_blue_bg_12))
+                            modifier = GlanceModifier.background(ImageProvider(R.drawable.rounded_btn_blue_bg_12_gradient))
                                 .clickable {
                                     onWaterAdded()
                                 }

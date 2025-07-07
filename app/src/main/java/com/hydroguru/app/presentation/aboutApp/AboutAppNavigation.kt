@@ -10,11 +10,12 @@ const val ABOUT_APP_ROUTE = "about_app_screen"
 fun NavController.navigateToAboutAppScreen() = navigate(ABOUT_APP_ROUTE)
 
 fun NavGraphBuilder.aboutAppScreen(
+    onDataPrivacyScreen: () -> Unit,
     onBackPressed: ()->Unit
 ) {
     composable(
         route = ABOUT_APP_ROUTE,
     ) {
-        AboutAppScreen { onBackPressed() }
+        AboutAppScreen(onDataPrivacyScreen = onDataPrivacyScreen) { onBackPressed() }
     }
 }

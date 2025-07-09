@@ -103,7 +103,6 @@ fun JoinProScreen(
     onCalculateGoal: () -> Unit,
     onLogin: () -> Unit,
     onOnboarding: () -> Unit,
-
     ) {
 
     val viewModel: JoinProViewModel = hiltViewModel()

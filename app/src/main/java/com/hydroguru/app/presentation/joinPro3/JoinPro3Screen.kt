@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,6 +34,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,33 +47,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.view.WindowInsetsCompat
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.GetProPlace
 import com.hydroguru.app.presentation.common.CustomSwitchButton
+import com.hydroguru.app.presentation.common.RoundedButton
+import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.hydroguru.app.presentation.joinPro.StartButton
 import com.hydroguru.app.presentation.joinPro.SubscriptionManager
 import com.hydroguru.app.presentation.joinPro3.viewmodel.JoinPro3Contract
 import com.hydroguru.app.presentation.joinPro3.viewmodel.JoinPro3ViewModel
+import com.hydroguru.app.presentation.registration.enterName.viewmodel.EnterNameContract
+import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
 import com.hydroguru.app.ui.mvi.use
 import kotlinx.coroutines.delay
 
@@ -90,7 +92,15 @@ fun JoinPro3Screen(
 ) {
     var bottomVisible by remember { mutableStateOf(false) }
     val viewModel: JoinPro3ViewModel = hiltViewModel()
-    val (state, event) = use(viewModel)
+    val (state, event, effect) = use(viewModel)
+    val context = LocalContext.current
+    effect.collectInLaunchedEffect {
+        when (it) {
+            is JoinPro3Contract.Effect.ShowToast -> {
+                Toast.makeText(context, it.message, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         event(JoinPro3Contract.Event.LogEnterScreen(getProPlace))
@@ -146,12 +156,51 @@ private fun TopColumn(
                 .clip(RoundedCornerShape(bottomEnd = 24.dp, bottomStart = 24.dp))
                 .verticalScroll(rememberScrollState()),
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        Row(
+            modifier =
+                Modifier
+                    .statusBarsPadding()
+                    .padding(top = 10.dp, end = 16.dp)
+                    .fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Spacer(Modifier.width(16.dp))
+            if(state.correctDiscountCode!=null && state.isTrialAvailable) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_discount),
+                        tint = colorResource(R.color.ThemeRelatedContent),
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+
+                    Spacer(Modifier.width(8.dp))
+
+                    Text(
+                        text = stringResource(R.string.have_discount_code),
+                        style =
+                            TextStyle(
+                                fontSize = 14.sp,
+                                fontFamily = FontFamily(Font(R.font.nunito)),
+                                fontWeight = FontWeight(400),
+                                color = colorResource(R.color.ThemeRelatedContent),
+                                textAlign = TextAlign.Center,
+                                textDecoration = TextDecoration.Underline,
+                            ),
+                        modifier =
+                            Modifier.clickable {
+                                event(JoinPro3Contract.Event.ChangeDiscountDialogVisibility(true))
+                            },
+                    )
+                }
+            }
+
+            Spacer(Modifier.weight(1f))
+
             Box(
                 modifier =
                     Modifier
-                        .statusBarsPadding()
-                        .padding(top = 10.dp, end = 16.dp)
                         .size(32.dp)
                         .clip(CircleShape)
                         .background(colorResource(R.color.ThemeRelatedContent).copy(alpha = 0.1f))
@@ -173,52 +222,6 @@ private fun TopColumn(
         Pager()
 
         Spacer(Modifier.height(12.dp))
-
-        /*Row(modifier = Modifier.fillMaxWidth()) {
-            PlanItem(
-                modifier = Modifier.weight(1f),
-                bottomAdditionalText = "",
-                topAdditionalText = "",
-                planDurationText = ONE_MONTH_PLAN,
-                middleText = stringResource(R.string.month),
-                priceText = "\$1.99",
-                selectedPlan = state.selectedPlan,
-                trialSelected = state.trialSelected,
-                onClick = {
-                    event(JoinPro3Contract.Event.SelectPlan(it))
-                }
-            )
-            Spacer(Modifier.width(10.dp))
-            PlanItem(
-                modifier = Modifier.weight(1f),
-                bottomAdditionalText = stringResource(R.string.best_offer),
-                topAdditionalText = stringResource(R.string.save_16_8),
-                planDurationText = SIX_MONTHS_PLAN,
-                middleText = stringResource(R.string.months),
-                priceText = "\$9.99",
-                selectedPlan = state.selectedPlan,
-                trialSelected = state.trialSelected,
-                onClick = {
-                    event(JoinPro3Contract.Event.SelectPlan(it))
-
-                }
-            )
-            Spacer(Modifier.width(10.dp))
-            PlanItem(
-                modifier = Modifier.weight(1f),
-                bottomAdditionalText = "",
-                topAdditionalText = stringResource(R.string.save_32_1),
-                planDurationText = "12",
-                middleText = stringResource(R.string.months),
-                priceText = "\$18.99",
-                selectedPlan = state.selectedPlan,
-                trialSelected = state.trialSelected,
-                onClick = {
-                    event(JoinPro3Contract.Event.SelectPlan(it))
-
-                }
-            )
-        }*/
 
         Column(
             modifier =
@@ -309,12 +312,13 @@ private fun TopColumn(
 
                     Text(
                         text = stringResource(R.string._3_days_totally_free_no_charging),
-                        style = TextStyle(
-                            fontSize = 12.sp,
-                            fontFamily = FontFamily(Font(R.font.nunito)),
-                            fontWeight = FontWeight(500),
-                            color = colorResource(R.color.ThemeRelatedContent),
-                        )
+                        style =
+                            TextStyle(
+                                fontSize = 12.sp,
+                                fontFamily = FontFamily(Font(R.font.nunito)),
+                                fontWeight = FontWeight(500),
+                                color = colorResource(R.color.ThemeRelatedContent),
+                            ),
                     )
                 }
 
@@ -340,7 +344,7 @@ private fun TopColumn(
             StartButton(
                 selectedPlan = state.selectedPlan,
                 trialSelected = state.trialSelected,
-                paddingValues = PaddingValues(0.dp)
+                paddingValues = PaddingValues(0.dp),
             ) {
                 val planId =
                     when (state.selectedPlan) {
@@ -370,8 +374,9 @@ private fun TopColumn(
             Text(
                 text =
                     stringResource(
-                        R.string.kick_off_your_journey_with_our_amazing_plan_starting_today_for_just_6_99_every_six_months_you_can_enjoy_all_the_benefits_we_offer),
-                    style =
+                        R.string.kick_off_your_journey_with_our_amazing_plan_starting_today_for_just_6_99_every_six_months_you_can_enjoy_all_the_benefits_we_offer,
+                    ),
+                style =
                     TextStyle(
                         fontSize = 12.sp,
                         lineHeight = 16.sp,
@@ -476,7 +481,179 @@ private fun TopColumn(
             }
         }
 
-        Spacer(modifier = Modifier.navigationBarsPadding().height(32.dp))
+        Spacer(
+            modifier =
+                Modifier
+                    .navigationBarsPadding()
+                    .height(32.dp),
+        )
+    }
+
+    if (state.showDiscountDialog) {
+        DiscountDialog(
+            currentCode = state.currentDiscountText,
+            onCodeChange = {event(JoinPro3Contract.Event.SetDiscountText(it))},
+            onDismiss = {event(JoinPro3Contract.Event.ChangeDiscountDialogVisibility(false))}
+        ) {
+            event(JoinPro3Contract.Event.VerifyDiscountCode)
+            event(JoinPro3Contract.Event.ChangeDiscountDialogVisibility(false))
+        }
+    }
+}
+
+@Composable
+fun DiscountDialog(
+    currentCode: String,
+    onCodeChange: (code: String) -> Unit,
+    onDismiss: () -> Unit,
+    onVerify: () -> Unit,
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(colorResource(R.color.ThemeRelatedMain))
+                    .border(
+                        color = colorResource(R.color.PrimaryColorPrimaryBG),
+                        width = 3.dp,
+                        shape = RoundedCornerShape(24.dp),
+                    ),
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 16.dp, horizontal = 24.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_discount_dialog),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(56.dp)
+                )
+
+                Spacer(Modifier.height(20.dp))
+
+                Text(
+                    text = stringResource(R.string.have_discount_code),
+                    style = TextStyle(
+                        fontSize = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(800),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                        textAlign = TextAlign.Center,
+                    )
+                )
+
+                Spacer(Modifier.height(7.dp))
+
+                Text(
+                    text = stringResource(R.string.complete_the_field_below_to_get_discount),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(600),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                        textAlign = TextAlign.Center,
+                    )
+                )
+
+                Spacer(Modifier.height(20.dp))
+
+                Box(
+                    Modifier
+                        .padding(horizontal = 6.dp)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .border(
+                            color = colorResource(R.color.ThemeRelatedLines),
+                            shape = RoundedCornerShape(12.dp),
+                            width = 1.dp
+                        ),
+                    contentAlignment = Alignment.Center
+                ){
+                TextField(
+                    value = currentCode,
+                    onValueChange = onCodeChange,
+                    colors = TextFieldDefaults.colors().copy(
+                        focusedContainerColor = Color.Transparent,
+                        unfocusedContainerColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        cursorColor = if (currentCode.isEmpty()) Color.Transparent else colorResource(
+                            R.color.ThemeRelatedContent
+                        )
+                    ),
+                    maxLines = 1,
+                    singleLine = true,
+                    textStyle = TextStyle(
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(800),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                        textAlign = TextAlign.Center,
+                    ),
+                    placeholder = {
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = stringResource(R.string.enter_code),
+                                    style = TextStyle(
+                                    fontSize = 16.sp,
+                                    fontFamily = FontFamily(Font(R.font.nunito)),
+                                    fontWeight = FontWeight(700),
+                                    color = colorResource(R.color.ThemeRelatedTertiary),
+                                    textAlign = TextAlign.Center
+                                )
+                            )
+                        }
+
+                    }
+                )
+                }
+
+                Spacer(Modifier.height(20.dp))
+
+                RoundedButton(
+                    paddingValues = PaddingValues(),
+                    containerColorId = if (currentCode.isNotEmpty()) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
+                    textColorId = if (currentCode.isNotEmpty()) R.color.white else R.color.ThemeRelatedSecondary,
+                    text = stringResource(R.string.verify),
+                ) {
+                    if (currentCode.isNotEmpty()) {
+                        onVerify()
+                    }
+                }
+
+            }
+
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(16.dp)
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(colorResource(R.color.ThemeRelatedGrayOnWhite))
+                        .clickable(onClick = onDismiss),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_dismiss),
+                    contentDescription = null,
+                    tint = colorResource(R.color.ThemeRelatedContent),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
     }
 }
 
@@ -498,130 +675,33 @@ private fun Pager() {
     ) { index ->
         if (index % 3 == 0) {
             CarouselItem(
-                headerText1 = stringResource(R.string.elevate_your),
-                headerText2 = stringResource(R.string.hydration_game),
-                bodyText =
-                    stringResource(
-                        R.string.gain_deeper_insights_unlock_premium_features_and_stay_on_top_of_your_water_intake_effortlessly,
-                    ),
-                backgroundColor = Color(0xFF0591E2),
-                headerAdditionalColor = Color.White,
-                imageId = R.drawable.elevate_your_hydration_game,
+                imageId = R.drawable.paywall_just_you_your_goal,
             )
         }
         if (index % 3 == 1) {
             CarouselItem(
-                headerText1 = stringResource(R.string.unlock_pro_stay),
-                headerText2 = stringResource(R.string.hydrated_like_a_pro),
-                bodyText =
-                    stringResource(
-                        R.string.master_your_daily_water_intake_with_smart_tracking_and_exclusive_insights_tailored_just_for_you,
-                    ),
-                backgroundColor = Color(0xFFE2A405),
-                headerAdditionalColor = Color.White,
-                imageId = R.drawable.unlock_pro_stay_hydrated,
+                imageId = R.drawable.paywall_unlimited_insights,
             )
         }
         if (index % 3 == 2) {
             CarouselItem(
-                headerText1 = stringResource(R.string.stay_on_track_),
-                headerText2 = stringResource(R.string.stay_healthy),
-                bodyText = stringResource(R.string.let_waterpulse_pro_handle_your_hydration_needs_while_you_focus_on_what_truly_matters),
-                backgroundColor = Color(0xFF232323),
-                headerAdditionalColor = Color(0xFFFFC055),
-                imageId = R.drawable.stay_on_track_stay_healthy,
+                imageId = R.drawable.paywall_smarter_faster,
             )
         }
     }
 }
 
 @Composable
-private fun CarouselItem(
-    headerText1: String,
-    headerText2: String,
-    bodyText: String,
-    backgroundColor: Color,
-    headerAdditionalColor: Color = Color.White,
-    imageId: Int,
-) {
-    Box(
+private fun CarouselItem(imageId: Int) {
+    Image(
+        painter = painterResource(imageId),
+        contentDescription = null,
         modifier =
             Modifier
                 .fillMaxWidth()
-                .aspectRatio(343 / 171f)
-                .clip(RoundedCornerShape(16.dp))
-                .background(color = backgroundColor),
-    ) {
-        Row(
-            modifier =
-                Modifier
-                    .align(Alignment.CenterStart)
-                    .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(
-                modifier =
-                    Modifier
-                        .padding(start = 15.dp)
-                        .weight(3f),
-            ) {
-                val annotatedString =
-                    buildAnnotatedString {
-                        withStyle(
-                            SpanStyle(
-                                fontSize = 20.sp,
-                                fontFamily = FontFamily(Font(R.font.nunito)),
-                                fontWeight = FontWeight(700),
-                                color = Color.White,
-                            ),
-                        ) {
-                            append(headerText1)
-                        }
-                        withStyle(
-                            SpanStyle(
-                                fontSize = 20.sp,
-                                fontFamily = FontFamily(Font(R.font.nunito)),
-                                fontWeight = FontWeight(700),
-                                color = headerAdditionalColor,
-                            ),
-                        ) {
-                            append(headerText2)
-                        }
-                    }
-                Text(
-                    text = annotatedString,
-                    style =
-                        TextStyle(
-                            fontSize = 20.sp,
-                            fontFamily = FontFamily(Font(R.font.nunito)),
-                            fontWeight = FontWeight(800),
-                            color = Color.White,
-                        ),
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = bodyText,
-                    style =
-                        TextStyle(
-                            fontSize = 12.sp,
-                            fontFamily = FontFamily(Font(R.font.nunito_light)),
-                            fontWeight = FontWeight(600),
-                            color = Color.White,
-                        ),
-                )
-            }
-            Spacer(Modifier.weight(2f))
-        }
-        Image(
-            painter = painterResource(imageId),
-            contentDescription = null,
-            modifier =
-                Modifier
-                    .fillMaxHeight()
-                    .align(Alignment.CenterEnd),
-            contentScale = ContentScale.FillHeight,
-        )
-    }
+                .aspectRatio(361 / 171f)
+                .clip(RoundedCornerShape(16.dp)),
+    )
 }
 
 @Composable

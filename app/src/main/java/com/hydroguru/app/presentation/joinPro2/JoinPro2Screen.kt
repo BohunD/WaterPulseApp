@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -88,12 +89,13 @@ private const val ONE_MONTH_PLAN = "1"
 @Composable
 fun JoinPro2Screen(
     getProPlace: GetProPlace,
+    showLifetime: Boolean,
     onClose: () -> Unit,
     onNext: () -> Unit,
 ) {
     var bottomVisible by remember { mutableStateOf(false) }
     val bottomHeight by animateFloatAsState(
-        targetValue = if (bottomVisible) 1.8f else 0.001f,
+        targetValue = if (bottomVisible) 1.4f else 0.001f,
         animationSpec = tween(durationMillis = 500),
         label = "BottomColumn Animation"
     )
@@ -101,7 +103,6 @@ fun JoinPro2Screen(
     val (state, event) = use(viewModel)
 
     LaunchedEffect(Unit) {
-        Log.d("GET_PRO_PLACE2", getProPlace.name)
         event(JoinPro2Contract.Event.LogEnterScreen(getProPlace))
     }
     Column(
@@ -143,12 +144,11 @@ fun JoinPro2Screen(
 
             LaunchedEffect(Unit) {
                 delay(600)
-                if (remainingTime.isNotEmpty()) {
-
+                if (remainingTime.isNotEmpty() && showLifetime) {
                     bottomVisible = true
                 }
             }
-            if (remainingTime.isNotEmpty()) {
+            if (remainingTime.isNotEmpty() && showLifetime) {
                 BottomColumn(Modifier.weight(bottomHeight), remainingTime){
                     subscriptionManager?.purchaseSubscription("lifetime_plan_id")
                     if (getProPlace == GetProPlace.SETUP_DAILY_GOAL)
@@ -176,7 +176,7 @@ private fun TopColumn(
             .verticalScroll(rememberScrollState())
             .gradientBackground(
                 colors = listOf(
-                    colorResource(R.color.GradientBlue),
+                    colorResource(R.color.ThemeRelatedBG),
                     colorResource(R.color.ThemeRelatedBG),
                     colorResource(R.color.ThemeRelatedBG),
                     colorResource(R.color.ThemeRelatedBG),
@@ -226,7 +226,7 @@ private fun TopColumn(
                 style = TextStyle(
                     fontSize = 18.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                    fontWeight = FontWeight(600),
+                    fontWeight = FontWeight(700),
                     color = colorResource(R.color.ThemeRelatedContent),
                 )
             )
@@ -287,8 +287,8 @@ private fun TopColumn(
                     style = TextStyle(
                         fontSize = 14.sp,
                         lineHeight = 24.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(800),
+                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                        fontWeight = FontWeight(700),
                         color = colorResource(R.color.ThemeRelatedContent),
                     )
                 )
@@ -343,7 +343,6 @@ private fun TopColumn(
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(18.dp))
-        if(!bottomVisible) {
             Row(
                 modifier = Modifier
                     .padding(horizontal = 20.dp)
@@ -424,13 +423,13 @@ private fun TopColumn(
                 )
 
             }
-        }
+
         val bottomBarHeight = with(LocalDensity.current) {
             WindowInsetsCompat.toWindowInsetsCompat(
                 LocalView.current.rootView.rootWindowInsets
             ).systemWindowInsetBottom.toDp()
         }
-        Spacer(Modifier.height(if(bottomVisible) 12.dp else bottomBarHeight + 12.dp))
+        Spacer(Modifier.height(if(bottomVisible) 22.dp else bottomBarHeight + 12.dp))
 
     }
 }
@@ -551,93 +550,7 @@ private fun BottomColumn(modifier: Modifier, remainingTime: String, onPurchase: 
                             .padding(8.dp)
                     )
                 }
-                val bottomBarHeight = with(LocalDensity.current) {
-                    WindowInsetsCompat.toWindowInsetsCompat(
-                        LocalView.current.rootView.rootWindowInsets
-                    ).systemWindowInsetBottom.toDp()
-                }
-                Spacer(Modifier.height(20.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = stringResource(R.string.terms_of_use),
-                        modifier = Modifier
-                            //.weight(1f)
-                            .height(24.dp)
-                            .clickable {
-                                val intent = Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse(context.getString(R.string.terms_of_use_url))
-                                )
-                                context.startActivity(intent)
-                            }
-                            .wrapContentHeight(align = Alignment.CenterVertically),
-                        style = TextStyle(
-                            fontSize = 12.sp,
-                            lineHeight = 24.sp,
-                            fontFamily = FontFamily(Font(R.font.raleway)),
-                            fontWeight = FontWeight(500),
-                            color = colorResource(R.color.ThemeRelatedSecondary),
-                            textAlign = TextAlign.Start,
-                        )
-                    )
-                    VerticalDivider(
-                        thickness = 1.dp,
-                        color = colorResource(R.color.ThemeRelatedLines),
-                        modifier = Modifier.height(24.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.privacy_policy),
-                        modifier = Modifier
-                            // .weight(1f)
-                            .height(24.dp)
-                            .clickable {
-                                val intent = Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse(context.getString(R.string.privacy_policy_url))
-                                )
-                                context.startActivity(intent)
-                            }
-                            .wrapContentHeight(align = Alignment.CenterVertically),
-                        style = TextStyle(
-                            fontSize = 12.sp,
-                            lineHeight = 24.sp,
-                            fontFamily = FontFamily(Font(R.font.raleway)),
-                            fontWeight = FontWeight(500),
-                            color = colorResource(R.color.ThemeRelatedSecondary),
-                            textAlign = TextAlign.Center,
-                        )
-                    )
-                    VerticalDivider(
-                        thickness = 1.dp,
-                        color = colorResource(R.color.ThemeRelatedLines),
-                        modifier = Modifier.height(24.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.manage_subscription),
-                        modifier = Modifier
-                            //.weight(1f)
-                            .height(24.dp)
-                            .clickable { }
-                            .wrapContentHeight(align = Alignment.CenterVertically),
-                        style = TextStyle(
-                            fontSize = 12.sp,
-                            lineHeight = 24.sp,
-                            fontFamily = FontFamily(Font(R.font.raleway)),
-                            fontWeight = FontWeight(500),
-                            color = colorResource(R.color.ThemeRelatedSecondary),
-                            textAlign = TextAlign.End,
-                        ),
-                        overflow = TextOverflow.Ellipsis
-                    )
-
-                }
-
-                Spacer(Modifier.height(bottomBarHeight + 10.dp))
+                Spacer(Modifier.navigationBarsPadding().height( 11.dp))
             }
         }
 }
@@ -661,34 +574,17 @@ private fun Pager() {
         ) { index ->
         if (index % 3 == 0) {
             CarouselItem(
-                headerText1 = stringResource(R.string.elevate_your),
-                headerText2 = stringResource(R.string.hydration_game),
-                bodyText = stringResource(R.string.gain_deeper_insights_unlock_premium_features_and_stay_on_top_of_your_water_intake_effortlessly),
-                backgroundColor = Color(0xFF0591E2),
-                headerAdditionalColor = Color.White,
-                imageId = R.drawable.elevate_your_hydration_game
+                imageId = R.drawable.paywall_just_you_your_goal,
             )
         }
         if (index % 3 == 1) {
-
             CarouselItem(
-                headerText1 = stringResource(R.string.unlock_pro_stay),
-                headerText2 = stringResource(R.string.hydrated_like_a_pro),
-                bodyText = stringResource(R.string.master_your_daily_water_intake_with_smart_tracking_and_exclusive_insights_tailored_just_for_you),
-                backgroundColor = Color(0xFFE2A405),
-                headerAdditionalColor = Color.White,
-                imageId = R.drawable.unlock_pro_stay_hydrated
+                imageId = R.drawable.paywall_unlimited_insights,
             )
         }
         if (index % 3 == 2) {
-
             CarouselItem(
-                headerText1 = stringResource(R.string.stay_on_track_),
-                headerText2 = stringResource(R.string.stay_healthy),
-                bodyText = stringResource(R.string.let_waterpulse_pro_handle_your_hydration_needs_while_you_focus_on_what_truly_matters),
-                backgroundColor = Color(0xFF232323),
-                headerAdditionalColor = Color(0xFFFFC055),
-                imageId = R.drawable.stay_on_track_stay_healthy
+                imageId = R.drawable.paywall_smarter_faster,
             )
         }
     }
@@ -696,84 +592,16 @@ private fun Pager() {
 
 @Composable
 private fun CarouselItem(
-    headerText1: String,
-    headerText2: String,
-    bodyText: String,
-    backgroundColor: Color,
-    headerAdditionalColor: Color = Color.White,
     imageId: Int,
 ) {
-    Box(
+    Image(
+        painter = painterResource(imageId),
+        contentDescription = null,
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(343 / 171f)
+            .aspectRatio(361 / 171f)
             .clip(RoundedCornerShape(16.dp))
-            .background(color = backgroundColor),
-    ) {
-        Row(
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(
-                modifier = Modifier
-                    .padding(start = 15.dp)
-                    .weight(3f)
-            ) {
-                val annotatedString = buildAnnotatedString {
-                    withStyle(
-                        SpanStyle(
-                            fontSize = 20.sp,
-                            fontFamily = FontFamily(Font(R.font.nunito)),
-                            fontWeight = FontWeight(700),
-                            color = Color.White,
-                        )
-                    ) {
-                        append(headerText1)
-                    }
-                    withStyle(
-                        SpanStyle(
-                            fontSize = 20.sp,
-                            fontFamily = FontFamily(Font(R.font.nunito)),
-                            fontWeight = FontWeight(700),
-                            color = headerAdditionalColor,
-                        )
-                    ) {
-                        append(headerText2)
-                    }
-                }
-                Text(
-                    text = annotatedString,
-                    style = TextStyle(
-                        fontSize = 20.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(800),
-                        color = Color.White,
-                    )
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = bodyText,
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito_light)),
-                        fontWeight = FontWeight(600),
-                        color = Color.White,
-                    )
-                )
-            }
-            Spacer(Modifier.weight(2f))
-        }
-        Image(
-            painter = painterResource(imageId),
-            contentDescription = null,
-            modifier = Modifier
-                .fillMaxHeight()
-                .align(Alignment.CenterEnd),
-            contentScale = ContentScale.FillHeight
-        )
-    }
+    )
 }
 
 @Composable

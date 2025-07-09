@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.ViewModel
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.nativead.NativeAd
+import com.hydroguru.app.domain.models.PaywallStage
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.presentation.ads.AdMobBannerAdHelper
 import com.hydroguru.app.presentation.ads.AdMobInterstitialAdHelper
@@ -19,6 +20,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
 @HiltViewModel
@@ -39,11 +42,8 @@ class MainActivityViewModel @Inject constructor(
     private val _isRewardedAdLoaded = MutableStateFlow(false)
     val isRewardedAdLoaded: StateFlow<Boolean> = _isRewardedAdLoaded.asStateFlow()
 
-    private val bannerAdHelper = AdMobBannerAdHelper(context)
-    private val _isBannerAdLoaded = MutableStateFlow(false)
-    val isBannerAdLoaded: StateFlow<Boolean> = _isBannerAdLoaded.asStateFlow()
-    private val _bannerAd = MutableStateFlow<AdView?>(null)
-    val bannerAd: StateFlow<AdView?> = _bannerAd.asStateFlow()
+    private val _paywallStage = MutableStateFlow<PaywallStage?>(null)
+    val paywallStage: StateFlow<PaywallStage?> = _paywallStage.asStateFlow()
 
     private val _showNotificationsAreOffDialog = MutableStateFlow(true)
     val showNotificationsAreOffDialog: StateFlow<Boolean> = _showNotificationsAreOffDialog.asStateFlow()
@@ -57,8 +57,40 @@ class MainActivityViewModel @Inject constructor(
     fun setShowNotificationsAreOffDialog(showed: Boolean){
         _showNotificationsAreOffDialog.value = showed
     }
+
     init {
         loadAllAds()
+        determinePaywallStage()
+    }
+
+    private fun determinePaywallStage() {
+        val installDateStr = sharedPreferencesRepository.getInstallDateTime()
+        if (installDateStr.isBlank()) {
+            Log.d("PAYWALL_STAGE1", "installDateStr.isBlank()")
+
+            _paywallStage.value = null
+            return
+        }
+
+        try {
+            val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+            val installDate = LocalDateTime.parse(installDateStr, formatter)
+
+            val daysSinceInstall = java.time.Duration.between(installDate, java.time.LocalDateTime.now()).toDays()
+            Log.d("PAYWALL_STAGE2", "installDate: $installDate")
+
+            _paywallStage.value = when {
+                daysSinceInstall < 3 -> PaywallStage.LIGHT
+                daysSinceInstall in 3..7 -> PaywallStage.NORMAL_NO_LIFETIME
+                else -> PaywallStage.NORMAL_WITH_LIFETIME
+            }
+            Log.d("PAYWALL_STAGE3", "_paywallStage: ${_paywallStage.value}")
+
+        } catch (e: Exception) {
+            Log.d("PAYWALL_STAGE4", "_paywallStage: null, e: ${e.message.toString()}")
+
+            _paywallStage.value = null
+        }
     }
 
     private fun loadAllAds() {
@@ -66,7 +98,6 @@ class MainActivityViewModel @Inject constructor(
         loadNativeAd()
         loadInterstitialAd()
         loadRewardedAd()
-        loadBannerAd()
     }
 
     private fun changeAppTheme() {
@@ -105,13 +136,6 @@ class MainActivityViewModel @Inject constructor(
         rewardedAdHelper.showRewardedAd(activity) { wasRewarded ->
             onRewarded(wasRewarded)
             loadRewardedAd()
-        }
-    }
-
-    fun loadBannerAd() {
-        val adUnitId = "ca-app-pub-3940256099942544/9214589741"
-        _bannerAd.value = bannerAdHelper.loadBannerAd(adUnitId) {
-            _isBannerAdLoaded.value = true
         }
     }
 }

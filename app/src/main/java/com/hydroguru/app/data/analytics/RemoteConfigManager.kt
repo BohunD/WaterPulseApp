@@ -24,6 +24,7 @@ class RemoteConfigManager @Inject constructor(
         private const val KEY_IS_PROMO_DIALOG_WITH_BUY = "isPromoDialogWithBuy"
         private const val KEY_LOCK_WATER_ADD_PER_SESSION = "lockWaterAddPerSession"
         private const val KEY_ADS_SHOW_LOCATIONS = "adsShowLocations"
+        private const val KEY_DISCOUNT_CODE = "discount_code"
     }
 
     fun fetchRemoteConfig() {
@@ -58,4 +59,5 @@ class RemoteConfigManager @Inject constructor(
 
     fun getAdsShowLocations(): String =
         sharedPreferences.getString(KEY_ADS_SHOW_LOCATIONS, "{}") ?: "{}"
+
 }

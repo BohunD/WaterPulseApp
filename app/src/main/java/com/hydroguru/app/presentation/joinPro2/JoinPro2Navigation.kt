@@ -13,24 +13,26 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.hydroguru.app.domain.models.GetProPlace
 
-const val JOIN_PRO2_SCREEN_ROUTE = "join_pro2_screen/{getProPlaceName}"
+const val JOIN_PRO2_SCREEN_ROUTE = "join_pro2_screen/{getProPlaceName}/{showLifetime}"
 const val PREVIOUS_ROUTE = "getProPlaceName"
+const val SHOW_LIFETIME_ARG = "showLifetime"
 
-fun NavController.navigateToJoinPro2Screen(getProPlaceName: String) = navigate(
-    "join_pro2_screen/$getProPlaceName"
+
+fun NavController.navigateToJoinPro2Screen(getProPlaceName: String, showLifetime: Boolean = true) = navigate(
+    "join_pro2_screen/$getProPlaceName/$showLifetime"
 )
+
 
 fun NavGraphBuilder.joinPro2Screen(
     onClose: () -> Unit,
     onStart: () -> Unit,
-    onSetupDailyGoal: () -> Unit,
-    onLogin: () -> Unit,
-    onOnboarding: () -> Unit,
-
-    ) {
+) {
     composable(
         route = JOIN_PRO2_SCREEN_ROUTE,
-        arguments = listOf(navArgument(PREVIOUS_ROUTE) { type = NavType.StringType }),
+        arguments = listOf(
+            navArgument(PREVIOUS_ROUTE) { type = NavType.StringType },
+            navArgument(SHOW_LIFETIME_ARG) { type = NavType.BoolType }
+        ),
         enterTransition = {
             slideInVertically(
                 initialOffsetY = { it },
@@ -39,10 +41,13 @@ fun NavGraphBuilder.joinPro2Screen(
         },
     ) { backStackEntry ->
         val getProPlaceName = backStackEntry.arguments?.getString(PREVIOUS_ROUTE) ?: ""
-        if(getProPlaceName.isNotEmpty()) {
+        val showLifetime = backStackEntry.arguments?.getBoolean(SHOW_LIFETIME_ARG) ?: false
+
+        if (getProPlaceName.isNotEmpty()) {
             val getProPlace = GetProPlace.valueOf(getProPlaceName)
             JoinPro2Screen(
                 getProPlace = getProPlace,
+                showLifetime = showLifetime,
                 onClose = { onClose() },
                 onNext = { onStart() }
             )

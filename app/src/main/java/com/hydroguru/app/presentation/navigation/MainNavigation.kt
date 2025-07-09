@@ -2,11 +2,13 @@ package com.hydroguru.app.presentation.navigation
 
 import android.util.Log
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.GetProPlace
+import com.hydroguru.app.domain.models.PaywallStage
 import com.hydroguru.app.presentation.aboutApp.aboutAppScreen
 import com.hydroguru.app.presentation.aboutApp.navigateToAboutAppScreen
 import com.hydroguru.app.presentation.dataprivacy.dataPrivacyScreen
@@ -67,16 +69,9 @@ fun MainNavigation(
     mainActivityViewModel: MainActivityViewModel,
 ) {
     val context = LocalContext.current
+    val paywallStage = mainActivityViewModel.paywallStage.collectAsState()
+    Log.d("PAYWALL_STAGE", paywallStage.value?.name.toString())
     NavHost(navController = navController, startDestination = startDestination) {
-        /*onboardingScreen(
-            mainActivityViewModel = mainActivityViewModel,
-            onGetPro = {
-                Log.e("OnGetPro", ONBOARDING_ROUTE)
-                navController.navigateToJoinProScreen(ONBOARDING_ROUTE)
-            }, onSkip = {
-                navController.navigateToLogin()
-                navController.popBackStack(ONBOARDING_ROUTE, true)
-            })*/
         loginScreen(
             onContinueWithGoogle = {
                 navController.navigateToSelectMetricsScreen()
@@ -84,12 +79,20 @@ fun MainNavigation(
             onHomeScreen = { navController.navigateToNavigationBar() },
             onExploreAsGuest = { navController.navigateToSelectMetricsScreen() },
         )
+
         enterNameScreen { navController.navigateToEnterAge() }
+
         enterAgeScreen { navController.navigateToEnterWeight() }
+
         enterWeightScreen(
             mainActivityViewModel = mainActivityViewModel,
             onWatchAd = { navController.navigateToCalculatingGoal(it) },
-            onGetPro = { navController.navigateToJoinProScreen(GetProPlace.CALCULATE_GOAL_DIALOG.name) },
+            onGetPro = { when (paywallStage.value){
+                PaywallStage.LIGHT -> navController.navigateToJoinPro3Screen(GetProPlace.CALCULATE_GOAL_DIALOG.name)
+                PaywallStage.NORMAL_NO_LIFETIME -> navController.navigateToJoinPro2Screen(GetProPlace.CALCULATE_GOAL_DIALOG.name, false)
+                PaywallStage.NORMAL_WITH_LIFETIME -> navController.navigateToJoinPro2Screen(GetProPlace.CALCULATE_GOAL_DIALOG.name)
+                else -> navController.navigateToJoinPro3Screen(GetProPlace.CALCULATE_GOAL_DIALOG.name)
+            } },
             /*onEnterManually = {
                 navController.navigateToSetupDailyGoal(
                     false,
@@ -136,7 +139,21 @@ fun MainNavigation(
             onSounds = {
                 navController.navigateToSoundsScreen()
             },
-            onGetPro = { navController.navigateToJoinPro3Screen(GetProPlace.HOME.name) },
+            onGetPro = {
+                when (paywallStage.value) {
+                    PaywallStage.LIGHT -> navController.navigateToJoinPro3Screen(GetProPlace.HOME.name)
+                    PaywallStage.NORMAL_NO_LIFETIME -> navController.navigateToJoinPro2Screen(
+                        GetProPlace.HOME.name,
+                        false
+                    )
+
+                    PaywallStage.NORMAL_WITH_LIFETIME -> navController.navigateToJoinPro2Screen(
+                        GetProPlace.HOME.name
+                    )
+
+                    else -> navController.navigateToJoinPro3Screen(GetProPlace.HOME.name)
+                }
+            },
             onAboutApp = { navController.navigateToAboutAppScreen() },
             onHistoryReminders = { navController.navigateToHistoryReminders(it) },
             onTips = { navController.navigateToTipsScreen(it) },
@@ -202,8 +219,6 @@ fun MainNavigation(
         )
         selectMetricsScreen {
             val previousDestination = navController.previousBackStackEntry?.destination?.route
-            Log.e("PREVIOUS_BACK_STACK", navController.currentDestination.toString())
-            Log.e("PREVIOUS_BACK_STACK2", NAVIGATION_BAR_ROUTE)
             if (previousDestination == NAVIGATION_BAR_ROUTE) {
                 navController.popBackStack()
             } else {
@@ -213,13 +228,24 @@ fun MainNavigation(
         joinPro2Screen(
             onClose = { navController.popBackStack() },
             onStart = { navController.navigateToNavigationBar() },
-            onOnboarding = { navController.navigateToOnboarding() },
-            onLogin = { navController.navigateToLogin() },
-            onSetupDailyGoal = { navController.navigateToSetupDailyGoal(false, false) },
         )
         widgetSettingsScreen(
             onBackClicked = { navController.popBackStack() },
-            onGetPro = { navController.navigateToJoinPro3Screen(GetProPlace.WIDGET_SETTINGS.name) },
+            onGetPro = {
+                when (paywallStage.value) {
+                    PaywallStage.LIGHT -> navController.navigateToJoinPro3Screen(GetProPlace.WIDGET_SETTINGS.name)
+                    PaywallStage.NORMAL_NO_LIFETIME -> navController.navigateToJoinPro2Screen(
+                        GetProPlace.WIDGET_SETTINGS.name,
+                        false
+                    )
+
+                    PaywallStage.NORMAL_WITH_LIFETIME -> navController.navigateToJoinPro2Screen(
+                        GetProPlace.WIDGET_SETTINGS.name
+                    )
+
+                    else -> navController.navigateToJoinPro3Screen(GetProPlace.WIDGET_SETTINGS.name)
+                }
+            },
         )
         notificationsScreen(
             mainActivityViewModel,

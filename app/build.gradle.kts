@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.ksp)
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
-
+    id("org.jetbrains.kotlin.plugin.serialization") version "1.9.10"
 
 }
 
@@ -121,6 +121,7 @@ dependencies {
     implementation(libs.skydoves.cloudy.v020)
     implementation (libs.glide)
 
+    implementation (libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

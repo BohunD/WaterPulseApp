@@ -5,9 +5,11 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hydroguru.app.data.analytics.AnalyticsManager
+import com.hydroguru.app.domain.models.RemoteDiscountConfig
 import com.hydroguru.app.domain.models.SubscriptionType
 import com.hydroguru.app.domain.repository.DatabaseRepository
 import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
+import com.hydroguru.app.domain.repository.RemoteConfigRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
 import com.hydroguru.app.ui.mvi.mvi
@@ -16,6 +18,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
@@ -35,9 +38,9 @@ class JoinPro3ViewModel @Inject constructor(
     val sharedPreferencesRepository: SharedPreferencesRepository,
     val databaseRepository: DatabaseRepository,
     val firebaseDatabaseRepository: FirebaseDatabaseRepository,
-    private val analyticsManager: AnalyticsManager
-
-) : ViewModel(),
+    private val analyticsManager: AnalyticsManager,
+    private val remoteConfigRepository: RemoteConfigRepository,
+    ) : ViewModel(),
     UnidirectionalViewModel<JoinPro3Contract.State, JoinPro3Contract.Event, JoinPro3Contract.Effect> by mvi(
         JoinPro3Contract.State()
     ) {
@@ -65,10 +68,44 @@ class JoinPro3ViewModel @Inject constructor(
         is JoinPro3Contract.Event.LogEnterScreen -> {
             analyticsManager.logGetProClick(event.place)
         }
+
+        is JoinPro3Contract.Event.ChangeDiscountDialogVisibility -> {
+            updateUiState {
+                copy(showDiscountDialog = event.visible)
+            }
+        }
+
+        is JoinPro3Contract.Event.SetDiscountText -> {
+            updateUiState {
+                copy(currentDiscountText = event.text)
+            }
+        }
+
+        JoinPro3Contract.Event.VerifyDiscountCode -> {
+            verifyDiscountCode()
+        }
     }
 
     init {
         getInfo()
+    }
+
+    private fun verifyDiscountCode(){
+        viewModelScope.launch {
+            if (state.value.correctDiscountCode == null) {
+                emitSideEffect(JoinPro3Contract.Effect.ShowToast("Discount code is not available now"))
+            }
+            else{
+                if(state.value.correctDiscountCode?.discountCode == state.value.currentDiscountText){
+                    emitSideEffect(JoinPro3Contract.Effect.ShowToast("Congratulations! You got ${state.value.correctDiscountCode?.days} free pro days"))
+                    state.value.correctDiscountCode?.days?.toLong()
+                        ?.let { tryTrial(onComplete = {}, daysTrial = it) }
+                    getInfo()
+                }else{
+                    emitSideEffect(JoinPro3Contract.Effect.ShowToast("Code is wrong"))
+                }
+            }
+        }
     }
 
     private fun selectTrial(checked: Boolean){
@@ -97,21 +134,32 @@ class JoinPro3ViewModel @Inject constructor(
     }
 
     private fun getInfo(){
-        val installDateTimeStr = sharedPreferencesRepository.getInstallDateTime()
-        if(installDateTimeStr.isNotEmpty()){
-            val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-            val installDateTime = LocalDateTime.parse(installDateTimeStr, formatter)
-            updateUiState { copy(installDateTime = installDateTime) }
-        }
-        val savedDateStr = sharedPreferencesRepository.getTrialEndDate()
-        val trialAvailable = savedDateStr.isEmpty()
-        updateUiState{
-            copy(isTrialAvailable = trialAvailable)
+        viewModelScope.launch {
+            val discountJson = remoteConfigRepository.fetchDiscountCodeJson()
+
+            val discountCode = try {
+                Json.decodeFromString<RemoteDiscountConfig>(discountJson)
+            } catch (e: Exception) {
+                    e.printStackTrace()
+                null
+            }
+            updateUiState { copy(correctDiscountCode = discountCode) }
+            val installDateTimeStr = sharedPreferencesRepository.getInstallDateTime()
+            if (installDateTimeStr.isNotEmpty()) {
+                val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+                val installDateTime = LocalDateTime.parse(installDateTimeStr, formatter)
+                updateUiState { copy(installDateTime = installDateTime) }
+            }
+            val savedDateStr = sharedPreferencesRepository.getTrialEndDate()
+            val trialAvailable = savedDateStr.isEmpty()
+            updateUiState {
+                copy(isTrialAvailable = trialAvailable)
+            }
         }
     }
 
-    private fun tryTrial(onComplete: ()->Unit){
-        val formattedDateTime = todayDateTime.plusDays(DAYS_TRIAL).format(dateTimeFormatter)
+    private fun tryTrial(onComplete: ()->Unit, daysTrial: Long = DAYS_TRIAL){
+        val formattedDateTime = todayDateTime.plusDays(daysTrial).format(dateTimeFormatter)
         sharedPreferencesRepository.saveTrialEndDate(formattedDateTime)
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()

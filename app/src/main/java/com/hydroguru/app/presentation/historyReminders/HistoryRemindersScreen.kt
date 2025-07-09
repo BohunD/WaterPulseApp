@@ -88,7 +88,7 @@ fun HistoryRemindersScreen(
     ) {
         ButtonBack {
             onBackPressed()
-            mainViewModel.loadBannerAd()
+            mainViewModel.loadNativeAd()
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(

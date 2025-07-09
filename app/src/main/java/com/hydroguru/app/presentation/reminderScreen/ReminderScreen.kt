@@ -99,7 +99,6 @@ fun ReminderScreen(
     var mediaPlayer by remember { mutableStateOf<MediaPlayer?>(null) }
 
 
-
     val bottomBarHeight = with(LocalDensity.current) {
         WindowInsetsCompat.toWindowInsetsCompat(
             LocalView.current.rootView.rootWindowInsets
@@ -113,7 +112,6 @@ fun ReminderScreen(
         onResult = { isGranted ->
             event(ReminderContract.Event.LogPermissionGranted(isGranted))
             if (isGranted) {
-                Log.d("OPENED LAUNCHED333", "")
                 event(ReminderContract.Event.EnableNotifications(true))
             }else{
                 if(wasPermissionRequested)
@@ -126,10 +124,8 @@ fun ReminderScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
 
     LaunchedEffect(Unit) {
-        Log.d("NEED_TO_ENABLE0", "")
 
         if(needToEnableNotifications){
-            Log.d("NEED_TO_ENABLE1", "if(needToEnableNotifications)")
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val permission = Manifest.permission.POST_NOTIFICATIONS
@@ -144,7 +140,6 @@ fun ReminderScreen(
                 }
             } else {
                 event(ReminderContract.Event.EnableNotifications(true))
-                Log.d("NEED_TO_ENABLE2", "event(ReminderContract.Event.EnableNotifications(true))")
             }
 
         }else{

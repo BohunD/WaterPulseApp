@@ -482,7 +482,9 @@ fun HomeScreen(
                     )
                 }
 
-                Column(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()
+                    .background(colorResource(R.color.ThemeRelatedMain))
+                ) {
                     when (state.selectedTab) {
                         HomeScreenTab.CALENDAR -> {
                             state.currentStatisticsDay?.let {
@@ -514,9 +516,9 @@ fun HomeScreen(
                             StatisticsTabContent(state, context, event) { selectedPeriod = it }
                         }
                     }
-                }
 
-                Spacer(modifier = Modifier.height(bottomBarHeight + 151.dp))
+                    Spacer(modifier = Modifier.height(bottomBarHeight + 151.dp))
+                }
             }
         }
         if (state.showIntakeAddedToast) {

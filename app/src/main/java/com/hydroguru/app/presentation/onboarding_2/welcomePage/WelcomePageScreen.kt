@@ -167,7 +167,6 @@ fun WelcomePageScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
 
-
             Spacer(Modifier.weight(23f))
             Text(
                 text = "Welcome aboard!",
@@ -179,7 +178,8 @@ fun WelcomePageScreen(
                 ),
                 modifier = Modifier
                     .padding(horizontal = 24.dp)
-                    .fillMaxWidth()
+                    .fillMaxWidth(),
+                textAlign = TextAlign.Center
             )
             Spacer(Modifier.weight(12f))
 
@@ -190,10 +190,11 @@ fun WelcomePageScreen(
                     lineHeight = 24.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
                     fontWeight = FontWeight(600),
+                    textAlign = TextAlign.Center,
                     color = colorResource(R.color.ThemeRelatedContent),
                 ),
                 modifier = Modifier
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = 16.dp)
                     .fillMaxWidth()
             )
             Spacer(Modifier.weight(59f))

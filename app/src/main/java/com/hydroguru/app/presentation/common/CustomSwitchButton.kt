@@ -73,8 +73,8 @@ fun CustomSwitchButton(
                             Modifier.gradientBackground(
                                 colors =
                                     listOf(
-                                        Color(0xFF218FF6),
-                                        Color(0xFF0A4EF4),
+                                        Color(0xFF058CFA),
+                                        Color(0xFF058CFA),
                                     ),
                                 angle = 270f,
                             )

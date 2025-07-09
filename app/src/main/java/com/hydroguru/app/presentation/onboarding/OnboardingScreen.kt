@@ -1,6 +1,7 @@
 package com.hydroguru.app.presentation.onboarding
 
 import android.app.Activity
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -106,6 +107,7 @@ fun OnboardingContent(
         ).systemWindowInsetBottom.toDp()
     }
     val configuration = LocalContext.current.resources.configuration
+
     val screenWidthPx = with(LocalDensity.current) { configuration.screenWidthDp.dp.toPx() }
     val screenHeightPx = with(LocalDensity.current) { configuration.screenHeightDp.dp.toPx() }
     val averageDimensionPx = (screenWidthPx + screenHeightPx) / 2

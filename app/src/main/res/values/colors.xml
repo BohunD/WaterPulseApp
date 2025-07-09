@@ -12,7 +12,7 @@
     <color name="MainBG">#FFFFFFFF</color>
     <color name="splashBG">#0c1220</color>
     <color name="PrimaryColorPrimaryBG">#331675FF</color>
-    <color name="PrimaryColorPrimary">#1675FF</color>
+    <color name="PrimaryColorPrimary">#058CFA</color>
     <color name="PrimaryColorPrimary10">#1A1675FF</color>
     <color name="PrimaryColorPrimary50">#801675FF</color>
     <color name="ThemeRelatedBG">#EFEFF3</color>
@@ -28,6 +28,7 @@
     <color name="RedGoogleBtn">#EE3D2E</color>
     <color name="BlueFacebookBtn">#2547A8</color>
     <color name="ThemeRelatedLines">#E7E7E9</color>
+    <color name="CalendarTopGradient">#E7E7E9</color>
     <color name="ThemeRelatedWhiteOnWhite">#FFFFFF</color>
     <color name="CalculateDailyGoalBGTop">#74adff</color>
     <color name="CalculateDailyGoalBGBottom">#d0e3ff</color>

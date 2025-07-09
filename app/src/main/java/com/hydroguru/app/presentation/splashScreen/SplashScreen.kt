@@ -155,7 +155,7 @@ fun SplashScreen(
                     .background(colorResource(R.color.splashBG)),
             ) {
                 Image(
-                    painter = painterResource(R.drawable.ic_splash_logo_foreground),
+                    painter = painterResource(R.drawable.ic_logo_smile),
                     contentDescription = null,
                     modifier = Modifier
                         .height(160.dp)

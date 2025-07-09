@@ -187,6 +187,7 @@ fun CalendarView(
             )
         }
         Box(modifier = Modifier.fillMaxWidth()) {
+            Box(Modifier.fillMaxWidth().height(1.dp).background(colorResource(R.color.ThemeRelatedLines)))
             Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -194,7 +195,7 @@ fun CalendarView(
                     .height(32.dp)
                     .gradientBackground(
                         colors = listOf(
-                            colorResource(R.color.ThemeRelatedLines),
+                            colorResource(R.color.CalendarTopGradient),
                             colorResource(R.color.transparent),
                         ), angle = 270f
                     )
@@ -403,6 +404,6 @@ fun getCalendarDropIcon(intake: Int, dailyGoal: Int): Int {
         percentage >= 50 -> R.drawable.ic_calendar_drop_50
         percentage >= 25 -> R.drawable.ic_calendar_drop_25
         percentage > 0 -> R.drawable.ic_calendar_drop_10
-        else -> R.drawable.ic_calendar_drop_0
+        else -> R.drawable.ic_drop_gray
     }
 }

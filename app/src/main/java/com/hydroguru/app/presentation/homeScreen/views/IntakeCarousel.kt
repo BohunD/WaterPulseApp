@@ -1,5 +1,6 @@
 package com.hydroguru.app.presentation.homeScreen.views
 
+import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
@@ -56,6 +57,8 @@ fun IntakeCarousel(waterMeasureName: String, defaultIntake: Int, onSelectIntake:
             onSelectIntake(intakeValues[pagerState.currentPage])
         }
     }
+    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+
     HorizontalPager(
         state = pagerState,
         modifier = Modifier.fillMaxWidth(),
@@ -64,7 +67,7 @@ fun IntakeCarousel(waterMeasureName: String, defaultIntake: Int, onSelectIntake:
          ) { page ->
         val isSelected = pagerState.currentPage == page
 
-        val fontSize = if (isSelected) 40.sp else 20.sp
+        val fontSize = if (isSelected){ if(screenWidthDp> 410) 40.sp else 34.sp} else {if(screenWidthDp> 410) 20.sp else 16.sp}
         val font = Font(R.font.nunito)
         val fontWeight = if (isSelected) FontWeight.W800 else FontWeight.W500
         val fontColor =

@@ -1,6 +1,7 @@
 package com.hydroguru.app.presentation.onboarding_2
 
 
+import android.util.Log
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -42,6 +43,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
@@ -237,7 +239,14 @@ private fun QuestionPage(
     state: OnboardingContract.State,
     event: (OnboardingContract.Event) -> Unit,
 ) {
-    Box(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp
+
+    val adaptiveTitleFontSize = when {
+        screenHeightDp < 700 -> 26.sp
+        screenHeightDp < 900 -> 36.sp
+        else -> 40.sp
+    }
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -276,30 +285,23 @@ private fun QuestionPage(
                         .background(colorResource(R.color.PrimaryColorPrimary))
                 )
             }
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.weight(32f))
+
+            Spacer(Modifier.weight(6f))
+
 
             Text(
                 text = state.currentQuestion?.title ?: "",
                 style = TextStyle(
-                    fontSize = 40.sp,
+                    fontSize = adaptiveTitleFontSize,
                     fontFamily = FontFamily(Font(R.font.nunito)),
                     fontWeight = FontWeight(800),
                     color = colorResource(R.color.ThemeRelatedContent),
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
-            Spacer(Modifier.weight(6f))
-            Text(
-                text = state.currentQuestion?.question ?: "",
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(500),
-                    color = colorResource(R.color.ThemeRelatedContent),
-                ), modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(24.dp))
+
+            Spacer(Modifier.weight(24f))
             state.currentQuestion?.optionsList?.forEach {
                 OptionItem(it, state.selectedOption, isSelected = it == state.selectedOption) {
                     event(OnboardingContract.Event.SelectOption(it))
@@ -315,7 +317,7 @@ private fun QuestionPage(
                     color = colorResource(R.color.ThemeRelatedSecondary),
                 )
             )
-            Spacer(Modifier.height(43.dp))
+            Spacer(Modifier.weight(43f))
             Box(
                 modifier = Modifier
 
@@ -346,7 +348,7 @@ private fun QuestionPage(
                 ).systemWindowInsetBottom.toDp()
             }
             Spacer(modifier = Modifier.height(bottomBarHeight))
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.weight(32f))
         }
         if (state.currentPage == state.allQuestions.size) {
             val statusBarHeight = with(LocalDensity.current) {
@@ -379,6 +381,7 @@ private fun QuestionPage(
         }
     }
 }
+
 @Composable
 private fun OptionItem(
     option: Pair<String, String>,
@@ -421,6 +424,20 @@ private fun OptionItem(
         listOf(Color.Transparent, Color.Transparent)
 
     val interactionSource = remember { MutableInteractionSource() }
+
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp
+
+    val adaptiveFontSize = when {
+        screenHeightDp < 800 -> 14.sp
+        else -> 16.sp
+    }
+
+    val adaptiveEmojiSize = when {
+        screenHeightDp < 700 -> 20.sp
+        screenHeightDp < 900 -> 22.sp
+        else -> 24.sp
+    }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -468,7 +485,7 @@ private fun OptionItem(
             Text(
                 text = option.first,
                 style = TextStyle(
-                    fontSize = 16.sp,
+                    fontSize = adaptiveFontSize,
                     lineHeightStyle = LineHeightStyle(
                         LineHeightStyle.Alignment.Center,
                         trim = LineHeightStyle.Trim.None
@@ -483,7 +500,7 @@ private fun OptionItem(
         Text(
             text = option.second,
             style = TextStyle(
-                fontSize = 24.sp,
+                fontSize = adaptiveEmojiSize,
                 lineHeight = 22.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
                 fontWeight = FontWeight(500),

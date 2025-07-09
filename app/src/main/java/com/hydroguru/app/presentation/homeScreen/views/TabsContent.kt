@@ -57,6 +57,8 @@ internal fun HistoryTabContent(
     onHistoryReminders: () -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(colorResource(R.color.ThemeRelatedLines)))
+
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -64,7 +66,7 @@ internal fun HistoryTabContent(
                 .height(32.dp)
                 .gradientBackground(
                     colors = listOf(
-                        colorResource(R.color.ThemeRelatedLines),
+                        colorResource(R.color.CalendarTopGradient),
                         colorResource(R.color.transparent),
                     ), angle = 270f
                 )
@@ -161,6 +163,7 @@ internal fun StatisticsTabContent(
     selectPeriod: (String) -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(colorResource(R.color.ThemeRelatedLines)))
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -168,7 +171,7 @@ internal fun StatisticsTabContent(
                 .height(32.dp)
                 .gradientBackground(
                     colors = listOf(
-                        colorResource(R.color.ThemeRelatedLines),
+                        colorResource(R.color.CalendarTopGradient),
                         colorResource(R.color.transparent),
                     ), angle = 270f
                 )

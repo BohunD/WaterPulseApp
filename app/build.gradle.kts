@@ -15,7 +15,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.hydroguru.app"
+        applicationId = "com.alinqapps.hydroguru"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

@@ -96,9 +96,9 @@ class JoinPro3ViewModel @Inject constructor(
                 emitSideEffect(JoinPro3Contract.Effect.ShowToast("Discount code is not available now"))
             }
             else{
-                if(state.value.correctDiscountCode?.discountCode == state.value.currentDiscountText){
-                    emitSideEffect(JoinPro3Contract.Effect.ShowToast("Congratulations! You got ${state.value.correctDiscountCode?.days} free pro days"))
-                    state.value.correctDiscountCode?.days?.toLong()
+                if(state.value.correctDiscountCode?.discountCodes?.contains( state.value.currentDiscountText) == true){
+                    emitSideEffect(JoinPro3Contract.Effect.ShowToast("Congratulations! You got 3 free pro days"))
+                    3L
                         ?.let { tryTrial(onComplete = {}, daysTrial = it) }
                     getInfo()
                 }else{

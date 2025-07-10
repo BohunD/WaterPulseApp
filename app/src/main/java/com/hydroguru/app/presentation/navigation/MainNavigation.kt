@@ -102,7 +102,12 @@ fun MainNavigation(
         )
         setupDailyGoalScreen(
             onNext = {
-                navController.navigateToJoinPro2Screen(GetProPlace.SETUP_DAILY_GOAL.name)
+                 when (paywallStage.value){
+                    PaywallStage.LIGHT -> navController.navigateToJoinPro3Screen(GetProPlace.SETUP_DAILY_GOAL.name)
+                    PaywallStage.NORMAL_NO_LIFETIME -> navController.navigateToJoinPro2Screen(GetProPlace.SETUP_DAILY_GOAL.name, false)
+                    PaywallStage.NORMAL_WITH_LIFETIME -> navController.navigateToJoinPro2Screen(GetProPlace.SETUP_DAILY_GOAL.name)
+                    else -> navController.navigateToJoinPro3Screen(GetProPlace.SETUP_DAILY_GOAL.name)
+                }
             },
             onProfile = {
                 navController.popBackStack()

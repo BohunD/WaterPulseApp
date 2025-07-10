@@ -245,19 +245,18 @@ private fun TopColumn(
                 planDurationText = ONE_MONTH_PLAN,
                 priceText = planPrices.value.monthlyPrice,
                 selectedPlan = state.selectedPlan,
-                trialSelected = state.trialSelected,
                 onClick = {
                     event(JoinPro3Contract.Event.SelectPlan(it))
                 },
             )
+
             Spacer(Modifier.height(14.dp))
 
             PlanItem(
                 saveAdditionalText = "Save ${planPrices.value.sixMonthDiscountText}",
-                planDurationText = "6",
+                planDurationText = SIX_MONTHS_PLAN,
                 priceText = planPrices.value.sixMonthPrice,
                 selectedPlan = state.selectedPlan,
-                trialSelected = state.trialSelected,
                 onClick = {
                     event(JoinPro3Contract.Event.SelectPlan(it))
                 },
@@ -721,10 +720,9 @@ fun PlanItem(
     planDurationText: String,
     priceText: String,
     selectedPlan: String?,
-    trialSelected: Boolean,
     onClick: (String) -> Unit,
 ) {
-    val isSelected = (selectedPlan == planDurationText && !trialSelected)
+    val isSelected = (selectedPlan == planDurationText)
     Row(
         modifier =
             Modifier

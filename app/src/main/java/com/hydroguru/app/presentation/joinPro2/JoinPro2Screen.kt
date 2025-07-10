@@ -229,7 +229,6 @@ private fun TopColumn(
                     middleText = stringResource(R.string.month),
                     priceText = planPrices.value.monthlyPrice,
                     selectedPlan = state.selectedPlan,
-                    trialSelected = state.trialSelected,
                     onClick = {
                         event(JoinPro2Contract.Event.SelectPlan(it))
                     }
@@ -243,7 +242,6 @@ private fun TopColumn(
                     middleText = stringResource(R.string.months),
                     priceText = planPrices.value.sixMonthPrice,
                     selectedPlan = state.selectedPlan,
-                    trialSelected = state.trialSelected,
                     onClick = {
                         event(JoinPro2Contract.Event.SelectPlan(it))
 
@@ -258,7 +256,6 @@ private fun TopColumn(
                     middleText = stringResource(R.string.months),
                     priceText = planPrices.value.yearlyPrice,
                     selectedPlan = state.selectedPlan,
-                    trialSelected = state.trialSelected,
                     onClick = {
                         event(JoinPro2Contract.Event.SelectPlan(it))
 
@@ -621,10 +618,9 @@ fun PlanItem(
     middleText: String,
     priceText: String,
     selectedPlan: String?,
-    trialSelected: Boolean,
     onClick: (String) -> Unit,
 ) {
-    val isSelected = (selectedPlan == planDurationText && !trialSelected)
+    val isSelected = (selectedPlan == planDurationText)
     Box(modifier = modifier) {
         Column(
             modifier = Modifier

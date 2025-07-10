@@ -72,14 +72,8 @@ class JoinPro2ViewModel @Inject constructor(
     }
 
     private fun selectTrial(checked: Boolean){
-        val selectedPlan = if(!checked && state.value.selectedPlan==null)
-            SIX_MONTHS_PLAN
-        else state.value.selectedPlan
-        val cancelAnyTimeText = if(checked)
-            "then \$1.99 per month. Cancel anytime"
-        else state.value.cancelAnyTimeText
         updateUiState {
-            copy( trialSelected = checked, selectedPlan = selectedPlan, cancelAnyTimeText = cancelAnyTimeText)
+            copy( trialSelected = checked)
         }
     }
 
@@ -92,7 +86,7 @@ class JoinPro2ViewModel @Inject constructor(
             else->""
         }
         updateUiState {
-            copy(selectedPlan = planDuration, cancelAnyTimeText = text, trialSelected = false)
+            copy(selectedPlan = planDuration, cancelAnyTimeText = text)
         }
     }
 

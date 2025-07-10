@@ -24,7 +24,7 @@ private const val DAYS_TRIAL = 7L
 
 private const val SIX_MONTHS_PLAN = "6"
 
-private const val ONE_MONTH_PLAN = "1"
+const val ONE_MONTH_PLAN = "1"
 
 private const val TWELVE_MONTHS_PLAN = "12"
 

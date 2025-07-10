@@ -1,10 +1,46 @@
 package com.hydroguru.app.presentation.joinPro
 
 import android.app.Activity
+import android.content.Context
 import android.util.Log
 import com.android.billingclient.api.*
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import javax.inject.Inject
 
-class SubscriptionManager(private val activity: Activity) {
+data class SubscriptionPlanPrices(
+    val monthlyPrice: String = "",
+    val sixMonthPrice: String = "",
+    val yearlyPrice: String = "",
+    val sixMonthDiscountText: String = "",
+    val yearlyDiscountText: String = ""
+)
+
+class SubscriptionManager @Inject constructor(
+    @ApplicationContext private val context: Context
+) {
+    private lateinit var billingClient: BillingClient
+
+    val planPrices = MutableStateFlow(SubscriptionPlanPrices())
+
+    fun startBillingConnection(activity: Activity, onReady: () -> Unit = {}) {
+        billingClient = BillingClient.newBuilder(activity)
+            .setListener(purchaseUpdateListener)
+            .enablePendingPurchases()
+            .build()
+
+        billingClient.startConnection(object : BillingClientStateListener {
+            override fun onBillingSetupFinished(result: BillingResult) {
+                if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                    loadAllSubscriptions()
+                    onReady()
+                }
+            }
+
+            override fun onBillingServiceDisconnected() {}
+        })
+    }
+
 
     private val TAG = "SubscriptionManager"
 
@@ -18,28 +54,99 @@ class SubscriptionManager(private val activity: Activity) {
         }
     }
 
-    private val billingClient: BillingClient = BillingClient.newBuilder(activity)
-        .setListener(purchaseUpdateListener)
-        .enablePendingPurchases()
-        .build()
+    fun loadAllSubscriptions() {
+        val productIds = listOf("pro_one_month", "pro_six_month", "pro_one_year")
 
-    fun startBillingConnection(onReady: () -> Unit) {
-        billingClient.startConnection(object : BillingClientStateListener {
-            override fun onBillingSetupFinished(result: BillingResult) {
-                if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                    onReady()
-                } else {
-                    Log.e(TAG, "Error setting up billing: ${result.debugMessage}")
+        val params = QueryProductDetailsParams.newBuilder()
+            .setProductList(
+                productIds.map {
+                    QueryProductDetailsParams.Product.newBuilder()
+                        .setProductId(it)
+                        .setProductType(BillingClient.ProductType.SUBS)
+                        .build()
+                }
+            ).build()
+
+        billingClient.queryProductDetailsAsync(params) { billingResult, productDetailsList ->
+            if (billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
+                Log.e(TAG, "Error loading subscriptions: ${billingResult.debugMessage}")
+                return@queryProductDetailsAsync
+            }
+
+            var monthMicros: Long? = null
+            var sixMonthMicros: Long? = null
+            var yearMicros: Long? = null
+
+            var monthlyPriceText = ""
+            var sixMonthPriceText = ""
+            var yearlyPriceText = ""
+
+            productDetailsList.forEach { product ->
+                val offer = product.subscriptionOfferDetails?.firstOrNull()
+                val pricingPhase = offer?.pricingPhases?.pricingPhaseList?.firstOrNull()
+                val micros = pricingPhase?.priceAmountMicros ?: return@forEach
+                val formattedPrice = pricingPhase.formattedPrice ?: return@forEach
+
+                when (product.productId) {
+                    "pro_one_month" -> {
+                        monthMicros = micros
+                        monthlyPriceText = formattedPrice
+                    }
+
+                    "pro_six_month" -> {
+                        sixMonthMicros = micros
+                        sixMonthPriceText = formattedPrice
+                    }
+
+                    "pro_one_year" -> {
+                        yearMicros = micros
+                        yearlyPriceText = formattedPrice
+                    }
                 }
             }
 
-            override fun onBillingServiceDisconnected() {
-                Log.e(TAG, "Billing service disconnected")
-            }
-        })
+            val (sixMonthDiscount, yearlyDiscount) = calculateDiscounts(
+                monthMicros,
+                sixMonthMicros,
+                yearMicros
+            )
+
+            planPrices.value = SubscriptionPlanPrices(
+                monthlyPrice = monthlyPriceText,
+                sixMonthPrice = sixMonthPriceText,
+                yearlyPrice = yearlyPriceText,
+                sixMonthDiscountText = sixMonthDiscount,
+                yearlyDiscountText = yearlyDiscount
+            )
+
+            Log.d(TAG, "planPrices.value: ${planPrices.value}")
+        }
     }
 
-    fun purchaseSubscription(planId: String) {
+    private fun calculateDiscounts(
+        monthMicros: Long?,
+        sixMonthMicros: Long?,
+        yearMicros: Long?
+    ): Pair<String, String> {
+        if (monthMicros == null || sixMonthMicros == null || yearMicros == null) {
+            return "" to ""
+        }
+
+        val monthlyTotalSixMonth = monthMicros * 6
+        val monthlyTotalYear = monthMicros * 12
+
+        val sixMonthDiscountPercent = ((1 - sixMonthMicros.toDouble() / monthlyTotalSixMonth) * 100).toInt()
+        val yearDiscountPercent = ((1 - yearMicros.toDouble() / monthlyTotalYear) * 100).toInt()
+
+        val sixMonthText = if (sixMonthDiscountPercent > 0) "$sixMonthDiscountPercent%" else ""
+        val yearText = if (yearDiscountPercent > 0) "$yearDiscountPercent%" else ""
+
+        return sixMonthText to yearText
+    }
+
+
+
+    fun purchaseSubscription(planId: String, activity: Activity) {
         val params = QueryProductDetailsParams.newBuilder()
             .setProductList(
                 listOf(

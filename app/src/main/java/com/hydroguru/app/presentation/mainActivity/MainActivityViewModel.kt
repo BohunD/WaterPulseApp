@@ -5,6 +5,7 @@ import android.content.Context
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.nativead.NativeAd
 import com.hydroguru.app.domain.models.PaywallStage
@@ -15,11 +16,14 @@ import com.hydroguru.app.presentation.ads.AdMobNativeAdHelper
 import com.hydroguru.app.presentation.ads.AdMobRewardedAdHelper
 import com.hydroguru.app.presentation.ads.ConsentManager
 import com.hydroguru.app.presentation.homeScreen.TAB_CALENDAR
+import com.hydroguru.app.presentation.joinPro.SubscriptionManager
+import com.hydroguru.app.presentation.joinPro.SubscriptionPlanPrices
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
@@ -27,7 +31,7 @@ import javax.inject.Inject
 @HiltViewModel
 class MainActivityViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val sharedPreferencesRepository: SharedPreferencesRepository
+    private val sharedPreferencesRepository: SharedPreferencesRepository,
 ) : ViewModel() {
 
     private val _nativeAd = MutableStateFlow<NativeAd?>(null)
@@ -54,13 +58,25 @@ class MainActivityViewModel @Inject constructor(
 
     var consentManager : MutableStateFlow<ConsentManager?> = MutableStateFlow(null)
 
+    @Inject lateinit var subscriptionManager: SubscriptionManager
+
+    val planPrices: StateFlow<SubscriptionPlanPrices> get() = subscriptionManager.planPrices
+
+
     fun setShowNotificationsAreOffDialog(showed: Boolean){
         _showNotificationsAreOffDialog.value = showed
     }
-
     init {
         loadAllAds()
         determinePaywallStage()
+    }
+
+    fun initBilling(activity: Activity) {
+        subscriptionManager.startBillingConnection(activity)
+    }
+
+    fun purchase(planId: String, activity: Activity) {
+        subscriptionManager.purchaseSubscription(planId, activity)
     }
 
     private fun determinePaywallStage() {

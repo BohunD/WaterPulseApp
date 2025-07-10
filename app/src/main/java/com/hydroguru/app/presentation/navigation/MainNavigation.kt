@@ -231,6 +231,7 @@ fun MainNavigation(
             }
         }
         joinPro2Screen(
+            mainActivityViewModel = mainActivityViewModel,
             onClose = { navController.popBackStack() },
             onStart = { navController.navigateToNavigationBar() },
         )
@@ -268,9 +269,7 @@ fun MainNavigation(
         joinPro3Screen(
             onClose = { navController.popBackStack() },
             onStart = { navController.navigateToNavigationBar() },
-            onOnboarding = { navController.navigateToOnboarding() },
-            onLogin = { navController.navigateToLogin() },
-            onSetupDailyGoal = { navController.navigateToSetupDailyGoal(false, false) },
+            mainActivityViewModel = mainActivityViewModel
         )
 
         dataPrivacyScreen {

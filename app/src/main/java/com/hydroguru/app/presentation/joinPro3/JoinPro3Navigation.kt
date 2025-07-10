@@ -10,6 +10,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.hydroguru.app.domain.models.GetProPlace
+import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 
 const val JOIN_PRO3_SCREEN_ROUTE = "join_pro3_screen/{getProPlaceName}"
 const val PREVIOUS_ROUTE = "getProPlaceName"
@@ -21,10 +22,7 @@ fun NavController.navigateToJoinPro3Screen(getProPlaceName: String) = navigate(
 fun NavGraphBuilder.joinPro3Screen(
     onClose: () -> Unit,
     onStart: () -> Unit,
-    onSetupDailyGoal: () -> Unit,
-    onLogin: () -> Unit,
-    onOnboarding: () -> Unit,
-
+    mainActivityViewModel: MainActivityViewModel,
     ) {
     composable(
         route = JOIN_PRO3_SCREEN_ROUTE,
@@ -41,6 +39,7 @@ fun NavGraphBuilder.joinPro3Screen(
             val getProPlace = GetProPlace.valueOf(getProPlaceName)
             JoinPro3Screen(
                 getProPlace = getProPlace,
+                mainActivityViewModel = mainActivityViewModel,
                 onClose = { onClose() },
                 onNext = { onStart() }
             )

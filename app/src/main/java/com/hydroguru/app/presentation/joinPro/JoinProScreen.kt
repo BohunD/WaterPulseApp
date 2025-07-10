@@ -110,11 +110,11 @@ fun JoinProScreen(
     val context = LocalContext.current
     val activity = context as? Activity
     val subscriptionManager = remember(activity) { activity?.let { SubscriptionManager(it) } }
-    LaunchedEffect(subscriptionManager) {
+    /*LaunchedEffect(subscriptionManager) {
         subscriptionManager?.startBillingConnection {
             Log.d("JoinProScreen", "Billing client ready")
         }
-    }
+    }*/
     val list =
         listOf(R.drawable.no_annoying_adverting, R.drawable.unlock_pro, R.drawable.stay_on_track)
     val pagerState = rememberPagerState(pageCount = { list.size }, initialPage = 0)
@@ -277,11 +277,11 @@ fun JoinProScreen(
                             onClose()
                         })
                     } else {
-                        planId?.let {
+                        /*planId?.let {
                             subscriptionManager?.purchaseSubscription(it)
                             event(JoinProContract.Event.LogBuyClick(it, getProPlace))
                             onClose()
-                        }
+                        }*/
                     }
                 }
 

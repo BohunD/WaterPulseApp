@@ -3,7 +3,6 @@ package com.hydroguru.app.presentation.joinPro2
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
-import android.util.Log
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -46,22 +45,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
@@ -70,9 +65,9 @@ import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.GetProPlace
 import com.hydroguru.app.presentation.common.CustomSwitchButton
 import com.hydroguru.app.presentation.joinPro.StartButton
-import com.hydroguru.app.presentation.joinPro.SubscriptionManager
 import com.hydroguru.app.presentation.joinPro2.viewmodel.JoinPro2Contract
 import com.hydroguru.app.presentation.joinPro2.viewmodel.JoinPro2ViewModel
+import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.util.gradientBackground
 import com.hydroguru.app.ui.mvi.use
 import kotlinx.coroutines.delay
@@ -88,6 +83,7 @@ private const val ONE_MONTH_PLAN = "1"
 
 @Composable
 fun JoinPro2Screen(
+    mainActivityViewModel: MainActivityViewModel,
     getProPlace: GetProPlace,
     showLifetime: Boolean,
     onClose: () -> Unit,
@@ -111,19 +107,11 @@ fun JoinPro2Screen(
             .background(if (bottomVisible) Color.Black else colorResource(R.color.ThemeRelatedBG))
     ) {
         val context = LocalContext.current
-        val activity = context as? Activity
-        val subscriptionManager = remember(activity) { activity?.let { SubscriptionManager(it) } }
 
-
-        LaunchedEffect(subscriptionManager) {
-            subscriptionManager?.startBillingConnection {
-                Log.d("JoinProScreen", "Billing client ready")
-            }
-        }
         TopColumn(
+            mainActivityViewModel,
             state, event,
             getProPlace,
-            subscriptionManager,
             bottomVisible,
             Modifier
                 .fillMaxWidth()
@@ -150,7 +138,7 @@ fun JoinPro2Screen(
             }
             if (remainingTime.isNotEmpty() && showLifetime) {
                 BottomColumn(Modifier.weight(bottomHeight), remainingTime){
-                    subscriptionManager?.purchaseSubscription("lifetime_plan_id")
+                    mainActivityViewModel.purchase("lifetime_plan_id", context as Activity)
                     if (getProPlace == GetProPlace.SETUP_DAILY_GOAL)
                         onNext()
                     else onClose()                }
@@ -161,14 +149,15 @@ fun JoinPro2Screen(
 
 @Composable
 private fun TopColumn(
+    mainActivityViewModel: MainActivityViewModel,
     state: JoinPro2Contract.State,
     event: (JoinPro2Contract.Event) -> Unit,
     getProPlace: GetProPlace,
-    subscriptionManager: SubscriptionManager?,
     bottomVisible: Boolean,
     modifier: Modifier,
     onClose: () -> Unit,
 ) {
+    val planPrices = mainActivityViewModel.planPrices.collectAsState()
     val context = LocalContext.current
     Column(
         modifier = modifier
@@ -238,7 +227,7 @@ private fun TopColumn(
                     topAdditionalText = "",
                     planDurationText = ONE_MONTH_PLAN,
                     middleText = stringResource(R.string.month),
-                    priceText = "\$1.99",
+                    priceText = planPrices.value.monthlyPrice,
                     selectedPlan = state.selectedPlan,
                     trialSelected = state.trialSelected,
                     onClick = {
@@ -249,10 +238,10 @@ private fun TopColumn(
                 PlanItem(
                     modifier = Modifier.weight(1f),
                     bottomAdditionalText = stringResource(R.string.best_offer),
-                    topAdditionalText = stringResource(R.string.save_16_8),
+                    topAdditionalText = "Save ${planPrices.value.sixMonthDiscountText}",
                     planDurationText = SIX_MONTHS_PLAN,
                     middleText = stringResource(R.string.months),
-                    priceText = "\$9.99",
+                    priceText = planPrices.value.sixMonthPrice,
                     selectedPlan = state.selectedPlan,
                     trialSelected = state.trialSelected,
                     onClick = {
@@ -264,10 +253,10 @@ private fun TopColumn(
                 PlanItem(
                     modifier = Modifier.weight(1f),
                     bottomAdditionalText = "",
-                    topAdditionalText = stringResource(R.string.save_32_1),
-                    planDurationText = "12",
+                    topAdditionalText = "Save ${planPrices.value.yearlyDiscountText}",
+                    planDurationText = TWELVE_MONTHS_PLAN,
                     middleText = stringResource(R.string.months),
-                    priceText = "\$18.99",
+                    priceText = planPrices.value.yearlyPrice,
                     selectedPlan = state.selectedPlan,
                     trialSelected = state.trialSelected,
                     onClick = {
@@ -321,7 +310,7 @@ private fun TopColumn(
                 })
             } else {
                 planId?.let {
-                    subscriptionManager?.purchaseSubscription(it)
+                    mainActivityViewModel.purchase(it, context as Activity)
                     event(JoinPro2Contract.Event.LogBuyClick(it, getProPlace))
                     onClose()
                 }
@@ -330,8 +319,27 @@ private fun TopColumn(
 
         Spacer(Modifier.height(16.dp))
 
+        val price = when(state.selectedPlan){
+            com.hydroguru.app.presentation.joinPro3.ONE_MONTH_PLAN -> planPrices.value.monthlyPrice
+            com.hydroguru.app.presentation.joinPro3.SIX_MONTHS_PLAN -> planPrices.value.sixMonthPrice
+            com.hydroguru.app.presentation.joinPro3.TWELVE_MONTHS_PLAN -> planPrices.value.yearlyPrice
+            else -> " "
+        }
         Text(
-            text = state.cancelAnyTimeText,
+            text =
+                if(state.trialSelected){
+                    stringResource(
+                        R.string.free_trial_for_3_days_then_per_months_cancel_before_the_trial_ends_to_avoid_being_charged,
+                        price,
+                        state.selectedPlan
+                    )
+                }else{
+                    stringResource(
+                        R.string.you_ll_be_charged_now_the_subscription_renews_automatically_every_months_unless_canceled,
+                        price,
+                        state.selectedPlan
+                    )
+                },
             style = TextStyle(
                 fontSize = 12.sp,
                 lineHeight = 24.sp,
@@ -340,7 +348,7 @@ private fun TopColumn(
                 color = colorResource(R.color.ThemeRelatedSecondary),
                 textAlign = TextAlign.Center
             ),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
         )
         Spacer(Modifier.height(18.dp))
             Row(

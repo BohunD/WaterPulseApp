@@ -54,6 +54,9 @@ class MainActivity : AppCompatActivity() {
 
         setContent {
             val viewModel: MainActivityViewModel = hiltViewModel()
+            val context = LocalContext.current
+            val activity = context as Activity
+            viewModel.initBilling(activity)
             LaunchedEffect(Unit) {
                 val consentManager = ConsentManager(this@MainActivity)
                 try {
@@ -64,8 +67,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
             }
-            val context = LocalContext.current
-            val activity = context as Activity
+
             activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
 
             HydroGuruTheme {

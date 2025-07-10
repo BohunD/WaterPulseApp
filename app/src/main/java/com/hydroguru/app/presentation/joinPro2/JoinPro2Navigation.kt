@@ -12,6 +12,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.hydroguru.app.domain.models.GetProPlace
+import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 
 const val JOIN_PRO2_SCREEN_ROUTE = "join_pro2_screen/{getProPlaceName}/{showLifetime}"
 const val PREVIOUS_ROUTE = "getProPlaceName"
@@ -24,6 +25,7 @@ fun NavController.navigateToJoinPro2Screen(getProPlaceName: String, showLifetime
 
 
 fun NavGraphBuilder.joinPro2Screen(
+    mainActivityViewModel: MainActivityViewModel,
     onClose: () -> Unit,
     onStart: () -> Unit,
 ) {
@@ -46,6 +48,7 @@ fun NavGraphBuilder.joinPro2Screen(
         if (getProPlaceName.isNotEmpty()) {
             val getProPlace = GetProPlace.valueOf(getProPlaceName)
             JoinPro2Screen(
+                mainActivityViewModel = mainActivityViewModel,
                 getProPlace = getProPlace,
                 showLifetime = showLifetime,
                 onClose = { onClose() },

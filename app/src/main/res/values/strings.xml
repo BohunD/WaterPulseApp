@@ -172,10 +172,11 @@
     <string name="_59_99">$59.99</string>
     <string name="_1_month_free">1 month free</string>
     <string name="one_time_payment">One-time payment!</string>
-    <string name="month">/month</string>
+    <string name="month_with_slash">/month</string>
+    <string name="month">month</string>
     <string name="trial">" trial"</string>
     <string name="free">free</string>
-    <string name="start_3_days">"Start your 7-day "</string>
+    <string name="start_3_days">"Start your 3-day "</string>
     <string name="then_2_99_per_month_cancel_anytime">then $2.99 per month. Cancel anytime</string>
     <string name="restore">Restore</string>
     <string name="terms_of_use">Terms of use</string>
@@ -440,4 +441,6 @@
     <string name="google_crash_reporting_api_key" translatable="false">AIzaSyA5zjcCgObz1cMrLNFvOvxmrEaheYAyb9I</string>
     <string name="google_storage_bucket" translatable="false">waterpulse-800b0.firebasestorage.app</string>
     <string name="project_id" translatable="false">waterpulse-800b0</string>
+    <string name="free_trial_for_3_days_then_per_months_cancel_before_the_trial_ends_to_avoid_being_charged">Free trial for 3 days. Then %1$s per %2$s months. Cancel before the trial ends to avoid being charged.</string>
+    <string name="you_ll_be_charged_now_the_subscription_renews_automatically_every_months_unless_canceled">You’ll be charged %1$s now. The subscription renews automatically every %2$s months unless canceled.</string>
 </resources>

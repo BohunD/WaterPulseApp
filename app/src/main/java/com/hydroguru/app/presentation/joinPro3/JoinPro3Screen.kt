@@ -39,6 +39,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,21 +73,22 @@ import com.hydroguru.app.presentation.joinPro.StartButton
 import com.hydroguru.app.presentation.joinPro.SubscriptionManager
 import com.hydroguru.app.presentation.joinPro3.viewmodel.JoinPro3Contract
 import com.hydroguru.app.presentation.joinPro3.viewmodel.JoinPro3ViewModel
+import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.registration.enterName.viewmodel.EnterNameContract
 import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
 import com.hydroguru.app.ui.mvi.use
 import kotlinx.coroutines.delay
 
 private const val LIFETIME_PLAN = "Lifetime"
+ const val SIX_MONTHS_PLAN = "6"
+const val TWELVE_MONTHS_PLAN = "12"
 
-private const val SIX_MONTHS_PLAN = "6"
-private const val TWELVE_MONTHS_PLAN = "12"
-
-private const val ONE_MONTH_PLAN = "1"
+const val ONE_MONTH_PLAN = "1"
 
 @Composable
 fun JoinPro3Screen(
     getProPlace: GetProPlace,
+    mainActivityViewModel: MainActivityViewModel,
     onClose: () -> Unit,
     onNext: () -> Unit,
 ) {
@@ -111,20 +113,12 @@ fun JoinPro3Screen(
                 .fillMaxSize()
                 .background(if (bottomVisible) Color.Black else colorResource(R.color.ThemeRelatedBG)),
     ) {
-        val context = LocalContext.current
-        val activity = context as? Activity
-        val subscriptionManager = remember(activity) { activity?.let { SubscriptionManager(it) } }
 
-        LaunchedEffect(subscriptionManager) {
-            subscriptionManager?.startBillingConnection {
-                Log.d("JoinProScreen", "Billing client ready")
-            }
-        }
         TopColumn(
+            mainActivityViewModel,
             state,
             event,
             getProPlace,
-            subscriptionManager,
             bottomVisible,
             Modifier
                 .fillMaxWidth()
@@ -141,15 +135,16 @@ fun JoinPro3Screen(
 
 @Composable
 private fun TopColumn(
+    mainActivityViewModel: MainActivityViewModel,
     state: JoinPro3Contract.State,
     event: (JoinPro3Contract.Event) -> Unit,
     getProPlace: GetProPlace,
-    subscriptionManager: SubscriptionManager?,
     bottomVisible: Boolean,
     modifier: Modifier,
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
+    val planPrices = mainActivityViewModel.planPrices.collectAsState()
     Column(
         modifier =
             modifier
@@ -247,8 +242,8 @@ private fun TopColumn(
 
             PlanItem(
                 saveAdditionalText = "",
-                planDurationText = SIX_MONTHS_PLAN,
-                priceText = "\$9.99",
+                planDurationText = ONE_MONTH_PLAN,
+                priceText = planPrices.value.monthlyPrice,
                 selectedPlan = state.selectedPlan,
                 trialSelected = state.trialSelected,
                 onClick = {
@@ -258,9 +253,9 @@ private fun TopColumn(
             Spacer(Modifier.height(14.dp))
 
             PlanItem(
-                saveAdditionalText = stringResource(R.string.save_16_8),
-                planDurationText = "12",
-                priceText = "\$18.99",
+                saveAdditionalText = "Save ${planPrices.value.sixMonthDiscountText}",
+                planDurationText = "6",
+                priceText = planPrices.value.sixMonthPrice,
                 selectedPlan = state.selectedPlan,
                 trialSelected = state.trialSelected,
                 onClick = {
@@ -362,7 +357,7 @@ private fun TopColumn(
                     )
                 } else {
                     planId?.let {
-                        subscriptionManager?.purchaseSubscription(it)
+                        mainActivityViewModel.purchase(it, activity = context as Activity)
                         event(JoinPro3Contract.Event.LogBuyClick(it, getProPlace))
                         onClose()
                     }
@@ -371,11 +366,27 @@ private fun TopColumn(
 
             Spacer(Modifier.height(16.dp))
 
+            val price = when(state.selectedPlan){
+                ONE_MONTH_PLAN -> planPrices.value.monthlyPrice
+                SIX_MONTHS_PLAN -> planPrices.value.sixMonthPrice
+                TWELVE_MONTHS_PLAN -> planPrices.value.yearlyPrice
+                else -> " "
+            }
             Text(
                 text =
-                    stringResource(
-                        R.string.kick_off_your_journey_with_our_amazing_plan_starting_today_for_just_6_99_every_six_months_you_can_enjoy_all_the_benefits_we_offer,
-                    ),
+                    if(state.trialSelected){
+                        stringResource(
+                            R.string.free_trial_for_3_days_then_per_months_cancel_before_the_trial_ends_to_avoid_being_charged,
+                            price,
+                            state.selectedPlan
+                        )
+                    }else{
+                        stringResource(
+                            R.string.you_ll_be_charged_now_the_subscription_renews_automatically_every_months_unless_canceled,
+                            price,
+                            state.selectedPlan
+                        )
+                    },
                 style =
                     TextStyle(
                         fontSize = 12.sp,
@@ -763,7 +774,7 @@ fun PlanItem(
 
         Column {
             Text(
-                text = priceText,
+                text = planDurationText,
                 style =
                     TextStyle(
                         fontSize = 20.sp,

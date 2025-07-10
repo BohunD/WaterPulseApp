@@ -9,7 +9,7 @@ interface JoinPro3Contract {
     @Immutable
     data class State(
         val isTrialAvailable: Boolean = false,
-        val selectedPlan: String?=null,
+        val selectedPlan: String = com.hydroguru.app.presentation.joinPro3.ONE_MONTH_PLAN,
         val cancelAnyTimeText: String = "Plan start today. Just \$6.99 per 6 months. Cancel anytime",
         val trialSelected: Boolean = true,
         val installDateTime: LocalDateTime?=null,

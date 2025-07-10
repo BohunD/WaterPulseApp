@@ -295,9 +295,9 @@ private fun TopColumn(
             trialSelected = state.trialSelected
         ) {
             val planId = when (state.selectedPlan) {
-                ONE_MONTH_PLAN -> "monthly_plan_id"
-                SIX_MONTHS_PLAN -> "6_months_plan_id"
-                TWELVE_MONTHS_PLAN -> "12_months_plan_id"
+                ONE_MONTH_PLAN -> if(state.trialSelected) "pro-one-month-trial" else "pro-one-month"
+                SIX_MONTHS_PLAN -> if(state.trialSelected) "pro-six-month" else "pro-six-month-trial"
+                TWELVE_MONTHS_PLAN -> if(state.trialSelected) "pro-one-year" else "pro-one-year-trial"
                 LIFETIME_PLAN -> "lifetime_plan_id"
                 else -> null
             }

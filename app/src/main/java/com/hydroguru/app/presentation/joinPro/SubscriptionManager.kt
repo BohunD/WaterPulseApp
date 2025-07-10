@@ -174,6 +174,7 @@ class SubscriptionManager @Inject constructor(
                             )
                             .build()
                         billingClient.launchBillingFlow(activity, billingFlowParams)
+                        Log.e(TAG, "Purchase is successful. planId: $planId, billingFlowParams: $billingFlowParams")
                     } else {
                         Log.e(TAG, "Offer token not found for plan $planId")
                     }

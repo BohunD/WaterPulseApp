@@ -23,7 +23,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
-private const val DAYS_TRIAL = 7L
+private const val DAYS_TRIAL = 3L
 
 private const val SIX_MONTHS_PLAN = "6"
 
@@ -49,7 +49,6 @@ class JoinPro3ViewModel @Inject constructor(
 
     override fun event(event: JoinPro3Contract.Event) = when(event) {
         is JoinPro3Contract.Event.TryTrial -> {
-            Log.d("TRY_TRIAL", "")
             tryTrial(event.onComplete)
         }
 

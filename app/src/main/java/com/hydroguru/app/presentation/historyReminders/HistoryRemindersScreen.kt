@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
@@ -67,7 +68,7 @@ fun HistoryRemindersScreen(
     mainViewModel: MainActivityViewModel,
     date: String,
     onBackPressed: () -> Unit,
-    onTurnOnNotificationsClicked: () -> Unit
+    onTurnOnNotificationsClicked: () -> Unit,
 ) {
     val viewModel: HistoryRemindersViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
@@ -116,23 +117,31 @@ fun HistoryRemindersScreen(
         state.todayIntakesList.forEachIndexed { index, record ->
             DashedVerticalLine(
                 modifier = Modifier
-                    .padding(start = 20.dp, top = if(state.showNextReminder) 4.dp else 0.dp, bottom = 4.dp)
+                    .padding(
+                        start = 20.dp,
+                        top = if (state.showNextReminder) 4.dp else 0.dp,
+                        bottom = 4.dp
+                    )
                     .height(14.dp)
             )
             val historyText = if (state.waterMeasureName == WaterMeasure.LITERS.name)
                 "+" + record.volume.toString() + " " + stringResource(R.string.ml)
-            else "+" + UnitConverter.millilitersToOunces(record.volume).toString() + " " + stringResource(R.string.oz)
+            else "+" + UnitConverter.millilitersToOunces(record.volume)
+                .toString() + " " + stringResource(R.string.oz)
 
             HistoryReminderRow(
                 modifier = Modifier,
                 iconId = R.drawable.ic_drop,
                 text = formatTo12HourTime(state.timeFormatName, record.dateTime),
-                time =  historyText
+                time = historyText
             ) {
                 event(HistoryRemindersContract.Event.ShowRecordOptions(record))
             }
-            Log.d("HISTORY_REMINDERS", "index == 3 && nativeAd != null && state.showAd: ${index == 3 }, ${ nativeAd != null }, ${state.showAd}")
-            if (index == 3 && nativeAd != null && state.showAd) {
+            Log.d(
+                "HISTORY_REMINDERS",
+                "index == 3 && nativeAd != null && state.showAd: ${index == 3}, ${nativeAd != null}, ${state.showAd}"
+            )
+            if (index == 1 && nativeAd != null && state.showAd) {
                 DashedVerticalLine(
                     modifier = Modifier
                         .padding(start = 20.dp, top = 4.dp, bottom = 4.dp)
@@ -141,8 +150,9 @@ fun HistoryRemindersScreen(
                 Box(Modifier.fillMaxWidth()) {
                     val context = LocalContext.current
                     val inflater = LayoutInflater.from(context)
-                    val adView = inflater.inflate(R.layout.native_ad_layout_small, null) as NativeAdView
-                        SmallNativeAd(adView, nativeAd!!)
+                    val adView =
+                        inflater.inflate(R.layout.native_ad_layout_small, null) as NativeAdView
+                    SmallNativeAd(adView, nativeAd!!)
 
                 }
             }
@@ -174,63 +184,14 @@ fun BoxScope.SmallNativeAd(
 ) {
     AndroidView(
         modifier =
-            Modifier
-                .padding(bottom = 8.dp)
-                .align(Alignment.BottomEnd)
-                .clip(RoundedCornerShape(20.dp))
-                .fillMaxWidth(),
+        Modifier
+            .padding(bottom = 8.dp)
+            .align(Alignment.BottomEnd)
+            .clip(RoundedCornerShape(20.dp))
+            .fillMaxWidth(),
         factory = { context ->
-            adView
             adView.headlineView = adView.findViewById(R.id.ad_headline)
             (adView.headlineView as TextView).text = ad.headline
-
-            adView.mediaView = adView.findViewById(R.id.ad_media)
-            val mediaView = adView.mediaView
-
-            mediaView?.setOnHierarchyChangeListener(
-                object : ViewGroup.OnHierarchyChangeListener {
-                    override fun onChildViewAdded(
-                        parent: View,
-                        child: View,
-                    ) {
-                        if (child is ImageView) {
-                            child.adjustViewBounds = true
-                        }
-                    }
-
-                    override fun onChildViewRemoved(
-                        parent: View,
-                        child: View,
-                    ) {
-                    }
-                },
-            )
-
-            mediaView?.setMediaContent(ad.mediaContent)
-            mediaView?.clipToOutline = true
-            mediaView?.outlineProvider =
-                object : ViewOutlineProvider() {
-                    override fun getOutline(
-                        view: View,
-                        outline: Outline,
-                    ) {
-                        outline.setRoundRect(0, 0, view.width, view.height, 20f)
-                    }
-                }
-            mediaView?.post {
-                val aspectRatio = ad.mediaContent?.aspectRatio ?: 1.777f
-                val width = mediaView.width
-                var height = (width / aspectRatio).toInt()
-
-                if (height > width * 0.8f) {
-                    height = (width * 0.8f).toInt()
-                }
-
-                mediaView.layoutParams =
-                    mediaView.layoutParams.apply {
-                        this.height = height
-                    }
-            }
 
             adView.iconView = adView.findViewById(R.id.ad_icon)
             ad.icon?.let { icon ->
@@ -251,8 +212,9 @@ fun BoxScope.SmallNativeAd(
             adView.priceView = adView.findViewById(R.id.tv_price)
             if (!ad.price.isNullOrEmpty()) {
                 (adView.priceView as TextView).text = ad.price
+                adView.priceView?.visibility = View.VISIBLE
             } else {
-                (adView.priceView as TextView).text = context.getString(R.string.free_upper)
+                adView.priceView?.visibility = View.GONE
             }
 
             adView.advertiserView = adView.findViewById(R.id.ad_advertiser)
@@ -262,8 +224,15 @@ fun BoxScope.SmallNativeAd(
                 (adView.advertiserView as TextView).visibility = View.GONE
             }
 
+            adView.storeView = adView.findViewById(R.id.ad_store)
+            if (!ad.store.isNullOrEmpty()) {
+                (adView.storeView as TextView).text = ad.store
+            } else {
+                (adView.storeView as TextView).visibility = View.GONE
+            }
+
             adView.findViewById<RatingBar>(R.id.ad_stars)?.let { ratingBar ->
-                if (ad.starRating != null) {
+                if (ad.starRating != null || ad.starRating == 0.0) {
                     ratingBar.rating = ad.starRating!!.toFloat()
                     ratingBar.progressDrawable.setColorFilter(
                         android.graphics.Color.parseColor("#00A95F"),
@@ -284,63 +253,26 @@ fun BoxScope.SmallNativeAd(
             val adChoicesView = AdChoicesView(context)
             adView.setAdChoicesView(adChoicesView)
 
+            val shimmerCompose = adView.findViewById<ComposeView>(R.id.shimmer_compose)
+
+            shimmerCompose.apply {
+                isClickable = false
+                isFocusable = false
+                isFocusableInTouchMode = false
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+
+            shimmerCompose.setContent {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .shimmerEffect()
+                        .fillMaxSize()
+                )
+            }
+
             adView.setNativeAd(ad)
             adView
         },
     )
-    Row(modifier = Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 12.dp)
-        .fillMaxWidth()){
-        Column(Modifier.width(30.dp)) {
-            Text(
-                text = " ",
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(700),
-                )
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            Text(
-                text = " ",
-                style = TextStyle(
-                    fontSize = 14.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(800),
-                )
-            )
-        }
-
-        Spacer(Modifier.weight(1f))
-        Column(modifier = Modifier
-            .align(Alignment.CenterVertically)) {
-            Text(
-                modifier = Modifier
-                    .width(160.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .shimmerEffect()
-                    .padding(vertical = 6.dp),
-                text = ad.callToAction.toString(),
-                style = TextStyle(
-                    fontSize = 20.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(700),
-                    color = Color.Transparent,
-                )
-            )
-            if(!ad.advertiser.isNullOrEmpty()){
-                Text(
-                    text = "",
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        lineHeight = 16.8.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(400),
-                    )
-                )
-            }
-        }
-    }
-
 }

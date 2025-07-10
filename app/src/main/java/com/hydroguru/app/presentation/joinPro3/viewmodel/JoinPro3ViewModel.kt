@@ -121,15 +121,8 @@ class JoinPro3ViewModel @Inject constructor(
     }
 
     private fun selectPlan(planDuration: String){
-        val text = when(planDuration){
-            ONE_MONTH_PLAN-> "Plan start today. Just \$1.99 per month. Cancel anytime"
-            SIX_MONTHS_PLAN-> "Plan start today. Just \$9.99 per 6 months. Cancel anytime"
-            TWELVE_MONTHS_PLAN-> "Plan start today. Just \$18.99 per 12 months. Cancel anytime"
-            LIFETIME_PLAN  -> "One time payment!"
-            else->""
-        }
         updateUiState {
-            copy(selectedPlan = planDuration, cancelAnyTimeText = text, trialSelected = false)
+            copy(selectedPlan = planDuration)
         }
     }
 

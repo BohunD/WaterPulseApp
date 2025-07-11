@@ -12,6 +12,7 @@ data class SubscriptionPlanPrices(
     val monthlyPrice: String = "",
     val sixMonthPrice: String = "",
     val yearlyPrice: String = "",
+    val lifetimePrice: String = "",
     val sixMonthDiscountText: String = "",
     val yearlyDiscountText: String = ""
 )
@@ -57,7 +58,7 @@ class SubscriptionManager @Inject constructor(
     private val cachedProductDetails = mutableMapOf<String, ProductDetails>()
 
     fun loadAllSubscriptions() {
-        val productIds = listOf("pro_one_month", "pro_six_month", "pro_one_year")
+        val productIds = listOf("pro_one_month", "pro_six_month", "pro_one_year", "pro_lifetime")
 
         val params = QueryProductDetailsParams.newBuilder()
             .setProductList(
@@ -82,10 +83,13 @@ class SubscriptionManager @Inject constructor(
             var monthlyPriceText = ""
             var sixMonthPriceText = ""
             var yearlyPriceText = ""
+            var lifetimePriceText = ""
             cachedProductDetails.clear()
             productDetailsList.forEach { product ->
                 cachedProductDetails[product.productId] = product
                 val offer = product.subscriptionOfferDetails?.firstOrNull()
+                val oneTimeOffer = product.subscriptionOfferDetails
+                Log.d(TAG, "ONE_TIME_OFFER " + oneTimeOffer.toString())
                 val pricingPhase = offer?.pricingPhases?.pricingPhaseList?.firstOrNull()
                 val micros = pricingPhase?.priceAmountMicros ?: return@forEach
                 val formattedPrice = pricingPhase.formattedPrice ?: return@forEach
@@ -105,6 +109,11 @@ class SubscriptionManager @Inject constructor(
                         yearMicros = micros
                         yearlyPriceText = formattedPrice
                     }
+
+                    "pro_lifetime" -> {
+                       // lifetimeMicros = oneTimeOffer?.priceAmountMicros
+                        lifetimePriceText = oneTimeOffer.toString()
+                    }
                 }
             }
 
@@ -118,6 +127,7 @@ class SubscriptionManager @Inject constructor(
                 monthlyPrice = monthlyPriceText,
                 sixMonthPrice = sixMonthPriceText,
                 yearlyPrice = yearlyPriceText,
+                lifetimePrice = lifetimePriceText,
                 sixMonthDiscountText = sixMonthDiscount,
                 yearlyDiscountText = yearlyDiscount
             )

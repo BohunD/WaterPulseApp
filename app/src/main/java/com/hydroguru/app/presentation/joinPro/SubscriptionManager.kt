@@ -12,6 +12,7 @@ data class SubscriptionPlanPrices(
     val monthlyPrice: String = "",
     val sixMonthPrice: String = "",
     val yearlyPrice: String = "",
+    val lifetimePrice: String = "",
     val sixMonthDiscountText: String = "",
     val yearlyDiscountText: String = ""
 )
@@ -57,11 +58,12 @@ class SubscriptionManager @Inject constructor(
     private val cachedProductDetails = mutableMapOf<String, ProductDetails>()
 
     fun loadAllSubscriptions() {
-        val productIds = listOf("pro_one_month", "pro_six_month", "pro_one_year")
+        val subsIds = listOf("pro_one_month", "pro_six_month", "pro_one_year")
+        val inAppIds = listOf("pro_lifetime")
 
-        val params = QueryProductDetailsParams.newBuilder()
+        val subsParams = QueryProductDetailsParams.newBuilder()
             .setProductList(
-                productIds.map {
+                subsIds.map {
                     QueryProductDetailsParams.Product.newBuilder()
                         .setProductId(it)
                         .setProductType(BillingClient.ProductType.SUBS)
@@ -69,64 +71,96 @@ class SubscriptionManager @Inject constructor(
                 }
             ).build()
 
-        billingClient.queryProductDetailsAsync(params) { billingResult, productDetailsList ->
-            if (billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
-                Log.e(TAG, "Error loading subscriptions: ${billingResult.debugMessage}")
-                return@queryProductDetailsAsync
+        val inAppParams = QueryProductDetailsParams.newBuilder()
+            .setProductList(
+                inAppIds.map {
+                    QueryProductDetailsParams.Product.newBuilder()
+                        .setProductId(it)
+                        .setProductType(BillingClient.ProductType.INAPP)
+                        .build()
+                }
+            ).build()
+
+        billingClient.queryProductDetailsAsync(subsParams) { billingResult, subsList ->
+            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                handleProductDetails(subsList)
+            } else {
+                Log.e(TAG, "Error loading subs: ${billingResult.debugMessage}")
             }
+        }
 
-            var monthMicros: Long? = null
-            var sixMonthMicros: Long? = null
-            var yearMicros: Long? = null
+        billingClient.queryProductDetailsAsync(inAppParams) { billingResult, inAppList ->
+            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                handleProductDetails(inAppList)
+            } else {
+                Log.e(TAG, "Error loading inapp: ${billingResult.debugMessage}")
+            }
+        }
+    }
 
-            var monthlyPriceText = ""
-            var sixMonthPriceText = ""
-            var yearlyPriceText = ""
-            cachedProductDetails.clear()
-            productDetailsList.forEach { product ->
-                cachedProductDetails[product.productId] = product
-                val offer = product.subscriptionOfferDetails?.firstOrNull()
-                val pricingPhase = offer?.pricingPhases?.pricingPhaseList?.firstOrNull()
-                val micros = pricingPhase?.priceAmountMicros ?: return@forEach
-                val formattedPrice = pricingPhase.formattedPrice ?: return@forEach
+    private fun handleProductDetails(productDetailsList: List<ProductDetails>) {
+        var monthMicros: Long? = null
+        var sixMonthMicros: Long? = null
+        var yearMicros: Long? = null
 
-                when (product.productId) {
-                    "pro_one_month" -> {
-                        monthMicros = micros
-                        monthlyPriceText = formattedPrice
+        var monthlyPriceText = planPrices.value.monthlyPrice
+        var sixMonthPriceText = planPrices.value.sixMonthPrice
+        var yearlyPriceText = planPrices.value.yearlyPrice
+        var lifetimePriceText = planPrices.value.lifetimePrice
+
+        productDetailsList.forEach { product ->
+            cachedProductDetails[product.productId] = product
+            when (product.productId) {
+                "pro_one_month", "pro_six_month", "pro_one_year" -> {
+                    val offer = product.subscriptionOfferDetails?.firstOrNull()
+                    val pricing = offer?.pricingPhases?.pricingPhaseList?.firstOrNull() ?: return@forEach
+                    val micros = pricing.priceAmountMicros
+                    val formatted = pricing.formattedPrice
+
+                    when (product.productId) {
+                        "pro_one_month" -> {
+                            monthMicros = micros
+                            monthlyPriceText = formatted
+                        }
+
+                        "pro_six_month" -> {
+                            sixMonthMicros = micros
+                            sixMonthPriceText = formatted
+                        }
+
+                        "pro_one_year" -> {
+                            yearMicros = micros
+                            yearlyPriceText = formatted
+                        }
                     }
+                }
 
-                    "pro_six_month" -> {
-                        sixMonthMicros = micros
-                        sixMonthPriceText = formattedPrice
-                    }
-
-                    "pro_one_year" -> {
-                        yearMicros = micros
-                        yearlyPriceText = formattedPrice
+                "pro_lifetime" -> {
+                    val oneTime = product.oneTimePurchaseOfferDetails
+                    if (oneTime != null) {
+                        lifetimePriceText = oneTime.formattedPrice
+                        yearMicros = oneTime.priceAmountMicros
+                    } else {
+                        Log.e(TAG, "pro_lifetime has null oneTimePurchaseOfferDetails")
                     }
                 }
             }
-
-            val (sixMonthDiscount, yearlyDiscount) = calculateDiscounts(
-                monthMicros,
-                sixMonthMicros,
-                yearMicros
-            )
-
-            planPrices.value = SubscriptionPlanPrices(
-                monthlyPrice = monthlyPriceText,
-                sixMonthPrice = sixMonthPriceText,
-                yearlyPrice = yearlyPriceText,
-                sixMonthDiscountText = sixMonthDiscount,
-                yearlyDiscountText = yearlyDiscount
-            )
-
-            Log.d(TAG, "planPrices.value: ${planPrices.value}")
-
-
         }
+
+        val (sixMonthDiscount, yearlyDiscount) = calculateDiscounts(monthMicros, sixMonthMicros, yearMicros)
+
+        planPrices.value = SubscriptionPlanPrices(
+            monthlyPrice = monthlyPriceText,
+            sixMonthPrice = sixMonthPriceText,
+            yearlyPrice = yearlyPriceText,
+            lifetimePrice = lifetimePriceText,
+            sixMonthDiscountText = sixMonthDiscount,
+            yearlyDiscountText = yearlyDiscount
+        )
+
+        Log.d(TAG, "Updated planPrices: ${planPrices.value}")
     }
+
 
     private fun calculateDiscounts(
         monthMicros: Long?,

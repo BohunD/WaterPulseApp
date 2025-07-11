@@ -348,19 +348,13 @@ private fun TopColumn(
                         LIFETIME_PLAN -> "lifetime_plan_id"
                         else -> null
                     }
-                if (state.trialSelected) {
-                    event(
-                        JoinPro3Contract.Event.TryTrial {
-                            onClose()
-                        },
-                    )
-                } else {
+
                     planId?.let {
                         mainActivityViewModel.purchase(it, activity = context as Activity)
                         event(JoinPro3Contract.Event.LogBuyClick(it, getProPlace))
                         onClose()
                     }
-                }
+
             }
 
             Spacer(Modifier.height(16.dp))

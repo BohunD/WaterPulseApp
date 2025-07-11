@@ -342,25 +342,19 @@ private fun TopColumn(
             ) {
                 val planId =
                     when (state.selectedPlan) {
-                        ONE_MONTH_PLAN -> "monthly_plan_id"
-                        SIX_MONTHS_PLAN -> "6_months_plan_id"
-                        TWELVE_MONTHS_PLAN -> "12_months_plan_id"
+                        ONE_MONTH_PLAN -> if(state.trialSelected) "pro-one-month-trial" else "pro-one-month"
+                        SIX_MONTHS_PLAN -> if(state.trialSelected) "pro-six-month-trial" else "pro-six-month"
+                        TWELVE_MONTHS_PLAN -> if(state.trialSelected) "pro-one-year-trial" else "pro-one-year"
                         LIFETIME_PLAN -> "lifetime_plan_id"
                         else -> null
                     }
-                if ((planId == null && state.selectedPlan == null) || state.trialSelected) {
-                    event(
-                        JoinPro3Contract.Event.TryTrial {
-                            onClose()
-                        },
-                    )
-                } else {
+
                     planId?.let {
                         mainActivityViewModel.purchase(it, activity = context as Activity)
                         event(JoinPro3Contract.Event.LogBuyClick(it, getProPlace))
                         onClose()
                     }
-                }
+
             }
 
             Spacer(Modifier.height(16.dp))

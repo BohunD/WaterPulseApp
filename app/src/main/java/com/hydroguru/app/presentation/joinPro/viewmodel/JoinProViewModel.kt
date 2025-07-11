@@ -19,7 +19,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
-private const val DAYS_TRIAL = 7L
+private const val DAYS_TRIAL = 3L
 
 private const val SIX_MONTHS_PLAN = "6"
 

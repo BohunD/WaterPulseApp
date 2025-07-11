@@ -72,7 +72,7 @@ private const val YEARLY = "Yearly"
 
 private const val ALL = "All"
 
-private const val DAYS_TRIAL = 7
+private const val DAYS_TRIAL = 3
 
 
 @HiltViewModel

@@ -54,6 +54,8 @@ class SubscriptionManager @Inject constructor(
         }
     }
 
+    private val cachedProductDetails = mutableMapOf<String, ProductDetails>()
+
     fun loadAllSubscriptions() {
         val productIds = listOf("pro_one_month", "pro_six_month", "pro_one_year")
 
@@ -80,8 +82,9 @@ class SubscriptionManager @Inject constructor(
             var monthlyPriceText = ""
             var sixMonthPriceText = ""
             var yearlyPriceText = ""
-
+            cachedProductDetails.clear()
             productDetailsList.forEach { product ->
+                cachedProductDetails[product.productId] = product
                 val offer = product.subscriptionOfferDetails?.firstOrNull()
                 val pricingPhase = offer?.pricingPhases?.pricingPhaseList?.firstOrNull()
                 val micros = pricingPhase?.priceAmountMicros ?: return@forEach
@@ -120,6 +123,8 @@ class SubscriptionManager @Inject constructor(
             )
 
             Log.d(TAG, "planPrices.value: ${planPrices.value}")
+
+
         }
     }
 
@@ -147,43 +152,61 @@ class SubscriptionManager @Inject constructor(
 
 
     fun purchaseSubscription(planId: String, activity: Activity) {
-        val params = QueryProductDetailsParams.newBuilder()
-            .setProductList(
-                listOf(
-                    QueryProductDetailsParams.Product.newBuilder()
-                        .setProductId(planId)
-                        .setProductType(BillingClient.ProductType.SUBS)
-                        .build()
-                )
-            ).build()
+        Log.d(TAG, "\n==== PURCHASE STARTED ====")
+        Log.d(TAG, "Requested planId: $planId")
 
-        billingClient.queryProductDetailsAsync(params) { billingResult, productDetailsList ->
-            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                val productDetails = productDetailsList.firstOrNull()
-                if (productDetails != null) {
-                    val offerToken = productDetails.subscriptionOfferDetails?.firstOrNull()?.offerToken
-                    if (offerToken != null) {
-                        val billingFlowParams = BillingFlowParams.newBuilder()
-                            .setProductDetailsParamsList(
-                                listOf(
-                                    BillingFlowParams.ProductDetailsParams.newBuilder()
-                                        .setProductDetails(productDetails)
-                                        .setOfferToken(offerToken)
-                                        .build()
-                                )
-                            )
-                            .build()
-                        billingClient.launchBillingFlow(activity, billingFlowParams)
-                    } else {
-                        Log.e(TAG, "Offer token not found for plan $planId")
-                    }
-                } else {
-                    Log.e(TAG, "Product details not found for plan $planId")
-                }
-            } else {
-                Log.e(TAG, "Error querying product details: ${billingResult.debugMessage}")
+        val productId = when {
+            planId.startsWith("pro-one-month") -> "pro_one_month"
+            planId.startsWith("pro-six-month") -> "pro_six_month"
+            planId.startsWith("pro-one-year") -> "pro_one_year"
+            else -> {
+                Log.e(TAG, "Unknown planId: $planId")
+                return
             }
         }
+        Log.d(TAG, "Mapped to productId: $productId")
+
+        val productDetails = cachedProductDetails[productId]
+        if (productDetails == null) {
+            Log.e(TAG, "ProductDetails for $productId not cached")
+            return
+        }
+
+        val offerDetailsList = productDetails.subscriptionOfferDetails
+        if (offerDetailsList.isNullOrEmpty()) {
+            Log.e(TAG, "No offerDetails for $productId")
+            return
+        }
+
+        Log.d(TAG, "Available offers for productId: $productId")
+        offerDetailsList.forEachIndexed { index, offer ->
+            Log.d(TAG, "Offer #$index → basePlanId: ${offer.basePlanId}, offerToken: ${offer.offerToken}, offerTags: ${offer.offerTags}")
+        }
+
+        val selectedOffer = offerDetailsList.firstOrNull { offer ->
+            offer.basePlanId == (planId)
+        } ?: run {
+            Log.e(TAG, "No matching offer found for offerTag = $planId")
+            return
+        }
+
+        Log.d(TAG, "Selected offer → basePlanId: ${selectedOffer.basePlanId}, offerToken: ${selectedOffer.offerToken}")
+
+        val offerToken = selectedOffer.offerToken
+        val billingFlowParams = BillingFlowParams.newBuilder()
+            .setProductDetailsParamsList(
+                listOf(
+                    BillingFlowParams.ProductDetailsParams.newBuilder()
+                        .setProductDetails(productDetails)
+                        .setOfferToken(offerToken)
+                        .build()
+                )
+            )
+            .build()
+
+        val result = billingClient.launchBillingFlow(activity, billingFlowParams)
+        Log.d(TAG, "launchBillingFlow result: ${result.debugMessage} (${result.responseCode})")
+        Log.d(TAG, "==== PURCHASE END ====")
     }
 
     private fun handlePurchase(purchase: Purchase) {

@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +66,7 @@ import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.GetProPlace
 import com.hydroguru.app.presentation.common.CustomSwitchButton
 import com.hydroguru.app.presentation.joinPro.StartButton
+import com.hydroguru.app.presentation.joinPro.SubscriptionPlanPrices
 import com.hydroguru.app.presentation.joinPro2.viewmodel.JoinPro2Contract
 import com.hydroguru.app.presentation.joinPro2.viewmodel.JoinPro2ViewModel
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
@@ -107,9 +109,10 @@ fun JoinPro2Screen(
             .background(if (bottomVisible) Color.Black else colorResource(R.color.ThemeRelatedBG))
     ) {
         val context = LocalContext.current
-
+        val planPrices = mainActivityViewModel.planPrices.collectAsState()
         TopColumn(
             mainActivityViewModel,
+            planPrices = planPrices,
             state, event,
             getProPlace,
             bottomVisible,
@@ -137,7 +140,7 @@ fun JoinPro2Screen(
                 }
             }
             if (remainingTime.isNotEmpty() && showLifetime) {
-                BottomColumn(Modifier.weight(bottomHeight), remainingTime){
+                BottomColumn(lifetimePrice = planPrices.value.lifetimePrice, Modifier.weight(bottomHeight), remainingTime){
                     mainActivityViewModel.purchase("lifetime_plan_id", context as Activity)
                     if (getProPlace == GetProPlace.SETUP_DAILY_GOAL)
                         onNext()
@@ -150,6 +153,7 @@ fun JoinPro2Screen(
 @Composable
 private fun TopColumn(
     mainActivityViewModel: MainActivityViewModel,
+    planPrices: State<SubscriptionPlanPrices>,
     state: JoinPro2Contract.State,
     event: (JoinPro2Contract.Event) -> Unit,
     getProPlace: GetProPlace,
@@ -157,7 +161,6 @@ private fun TopColumn(
     modifier: Modifier,
     onClose: () -> Unit,
 ) {
-    val planPrices = mainActivityViewModel.planPrices.collectAsState()
     val context = LocalContext.current
     Column(
         modifier = modifier
@@ -301,17 +304,13 @@ private fun TopColumn(
                 LIFETIME_PLAN -> "lifetime_plan_id"
                 else -> null
             }
-            if ((planId == null && state.selectedPlan == null) || state.trialSelected) {
-                event(JoinPro2Contract.Event.TryTrial {
-                    onClose()
-                })
-            } else {
+
                 planId?.let {
                     mainActivityViewModel.purchase(it, context as Activity)
                     event(JoinPro2Contract.Event.LogBuyClick(it, getProPlace))
                     onClose()
                 }
-            }
+
         }
 
         Spacer(Modifier.height(16.dp))
@@ -455,7 +454,7 @@ private fun getRemainingTime(installTime: LocalDateTime): String {
 }
 
 @Composable
-private fun BottomColumn(modifier: Modifier, remainingTime: String, onPurchase: ()->Unit) {
+private fun BottomColumn(lifetimePrice: String, modifier: Modifier, remainingTime: String, onPurchase: ()->Unit) {
         Box(modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(topEnd = 24.dp, topStart = 24.dp))
             .gradientBackground(colors = listOf(Color(0xFF656565), Color(0xFF1E1E1E)), angle = 270f)
             .padding(1.dp)) {
@@ -518,7 +517,7 @@ private fun BottomColumn(modifier: Modifier, remainingTime: String, onPurchase: 
                 ) {
                     Column {
                         Text(
-                            text = "$32.00",
+                            text = lifetimePrice,
                             style = TextStyle(
                                 fontSize = 24.sp,
                                 fontFamily = FontFamily(Font(R.font.nunito)),

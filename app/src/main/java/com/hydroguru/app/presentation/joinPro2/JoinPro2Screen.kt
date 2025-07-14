@@ -141,7 +141,7 @@ fun JoinPro2Screen(
             }
             if (remainingTime.isNotEmpty() && showLifetime) {
                 BottomColumn(lifetimePrice = planPrices.value.lifetimePrice, Modifier.weight(bottomHeight), remainingTime){
-                    mainActivityViewModel.purchase("lifetime_plan_id", context as Activity)
+                    mainActivityViewModel.purchase("pro_lifetime", context as Activity)
                     if (getProPlace == GetProPlace.SETUP_DAILY_GOAL)
                         onNext()
                     else onClose()                }
@@ -301,7 +301,7 @@ private fun TopColumn(
                 ONE_MONTH_PLAN -> if(state.trialSelected) "pro-one-month-trial" else "pro-one-month"
                 SIX_MONTHS_PLAN -> if(state.trialSelected) "pro-six-month" else "pro-six-month-trial"
                 TWELVE_MONTHS_PLAN -> if(state.trialSelected) "pro-one-year" else "pro-one-year-trial"
-                LIFETIME_PLAN -> "lifetime_plan_id"
+                LIFETIME_PLAN -> "pro_lifetime"
                 else -> null
             }
 

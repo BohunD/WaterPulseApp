@@ -345,7 +345,7 @@ private fun TopColumn(
                         ONE_MONTH_PLAN -> if(state.trialSelected) "pro-one-month-trial" else "pro-one-month"
                         SIX_MONTHS_PLAN -> if(state.trialSelected) "pro-six-month-trial" else "pro-six-month"
                         TWELVE_MONTHS_PLAN -> if(state.trialSelected) "pro-one-year-trial" else "pro-one-year"
-                        LIFETIME_PLAN -> "lifetime_plan_id"
+                        LIFETIME_PLAN -> "pro_lifetime"
                         else -> null
                     }
 

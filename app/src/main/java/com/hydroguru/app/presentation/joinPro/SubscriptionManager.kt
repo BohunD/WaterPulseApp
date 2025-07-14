@@ -193,6 +193,7 @@ class SubscriptionManager @Inject constructor(
             planId.startsWith("pro-one-month") -> "pro_one_month"
             planId.startsWith("pro-six-month") -> "pro_six_month"
             planId.startsWith("pro-one-year") -> "pro_one_year"
+            planId.startsWith("pro_lifetime") -> "pro_lifetime"
             else -> {
                 Log.e(TAG, "Unknown planId: $planId")
                 return
@@ -201,45 +202,62 @@ class SubscriptionManager @Inject constructor(
         Log.d(TAG, "Mapped to productId: $productId")
 
         val productDetails = cachedProductDetails[productId]
+
         if (productDetails == null) {
             Log.e(TAG, "ProductDetails for $productId not cached")
             return
         }
 
-        val offerDetailsList = productDetails.subscriptionOfferDetails
-        if (offerDetailsList.isNullOrEmpty()) {
-            Log.e(TAG, "No offerDetails for $productId")
-            return
-        }
+        if (productId == "pro_lifetime") {
+            val oneTimeOffer = productDetails.oneTimePurchaseOfferDetails
+            if (oneTimeOffer == null) {
+                Log.e(TAG, "No oneTimePurchaseOfferDetails for pro_lifetime")
+                return
+            }
 
-        Log.d(TAG, "Available offers for productId: $productId")
-        offerDetailsList.forEachIndexed { index, offer ->
-            Log.d(TAG, "Offer #$index → basePlanId: ${offer.basePlanId}, offerToken: ${offer.offerToken}, offerTags: ${offer.offerTags}")
-        }
-
-        val selectedOffer = offerDetailsList.firstOrNull { offer ->
-            offer.basePlanId == (planId)
-        } ?: run {
-            Log.e(TAG, "No matching offer found for offerTag = $planId")
-            return
-        }
-
-        Log.d(TAG, "Selected offer → basePlanId: ${selectedOffer.basePlanId}, offerToken: ${selectedOffer.offerToken}")
-
-        val offerToken = selectedOffer.offerToken
-        val billingFlowParams = BillingFlowParams.newBuilder()
-            .setProductDetailsParamsList(
-                listOf(
-                    BillingFlowParams.ProductDetailsParams.newBuilder()
-                        .setProductDetails(productDetails)
-                        .setOfferToken(offerToken)
-                        .build()
+            val billingFlowParams = BillingFlowParams.newBuilder()
+                .setProductDetailsParamsList(
+                    listOf(
+                        BillingFlowParams.ProductDetailsParams.newBuilder()
+                            .setProductDetails(productDetails)
+                            .build()
+                    )
                 )
-            )
-            .build()
+                .build()
 
-        val result = billingClient.launchBillingFlow(activity, billingFlowParams)
-        Log.d(TAG, "launchBillingFlow result: ${result.debugMessage} (${result.responseCode})")
+            val result = billingClient.launchBillingFlow(activity, billingFlowParams)
+            Log.d(TAG, "launchBillingFlow result: ${result.debugMessage} (${result.responseCode})")
+
+        } else {
+            val offerDetailsList = productDetails.subscriptionOfferDetails
+            if (offerDetailsList.isNullOrEmpty()) {
+                Log.e(TAG, "No offerDetails for $productId")
+                return
+            }
+
+            val selectedOffer = offerDetailsList.firstOrNull { offer ->
+                offer.basePlanId == planId
+            } ?: run {
+                Log.e(TAG, "No matching offer found for offerTag = $planId")
+                return
+            }
+
+            val offerToken = selectedOffer.offerToken
+            val billingFlowParams = BillingFlowParams.newBuilder()
+                .setProductDetailsParamsList(
+                    listOf(
+                        BillingFlowParams.ProductDetailsParams.newBuilder()
+                            .setProductDetails(productDetails)
+                            .setOfferToken(offerToken)
+                            .build()
+                    )
+                )
+                .build()
+
+            val result = billingClient.launchBillingFlow(activity, billingFlowParams)
+            Log.d(TAG, "launchBillingFlow result: ${result.debugMessage} (${result.responseCode})")
+        }
+
         Log.d(TAG, "==== PURCHASE END ====")
     }
 

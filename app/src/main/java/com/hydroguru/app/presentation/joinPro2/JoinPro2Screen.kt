@@ -3,6 +3,7 @@ package com.hydroguru.app.presentation.joinPro2
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -140,11 +141,13 @@ fun JoinPro2Screen(
                 }
             }
             if (remainingTime.isNotEmpty() && showLifetime) {
-                BottomColumn(lifetimePrice = planPrices.value.lifetimePrice, Modifier.weight(bottomHeight), remainingTime){
+                val isLifetimePriceEmpty = checkIfPlanIsEmpty( LIFETIME_PLAN, planPrices.value)
+                BottomColumn(lifetimePrice = planPrices.value.lifetimePrice, Modifier.weight(bottomHeight), remainingTime, isLifetimePriceEmpty){
                     mainActivityViewModel.purchase("pro_lifetime", context as Activity)
                     if (getProPlace == GetProPlace.SETUP_DAILY_GOAL)
                         onNext()
-                    else onClose()                }
+                    else onClose()
+                }
             }
         }
     }
@@ -230,7 +233,7 @@ private fun TopColumn(
                     topAdditionalText = "",
                     planDurationText = ONE_MONTH_PLAN,
                     middleText = stringResource(R.string.month),
-                    priceText = planPrices.value.monthlyPrice,
+                    priceText = if(planPrices.value.monthlyPrice.isNotEmpty()) planPrices.value.monthlyPrice else stringResource(R.string.loading),
                     selectedPlan = state.selectedPlan,
                     onClick = {
                         event(JoinPro2Contract.Event.SelectPlan(it))
@@ -240,10 +243,10 @@ private fun TopColumn(
                 PlanItem(
                     modifier = Modifier.weight(1f),
                     bottomAdditionalText = stringResource(R.string.best_offer),
-                    topAdditionalText = "Save ${planPrices.value.sixMonthDiscountText}",
+                    topAdditionalText = if(planPrices.value.sixMonthDiscountText.isNotEmpty()) "Save ${planPrices.value.sixMonthDiscountText}" else "",
                     planDurationText = SIX_MONTHS_PLAN,
                     middleText = stringResource(R.string.months),
-                    priceText = planPrices.value.sixMonthPrice,
+                    priceText = if(planPrices.value.sixMonthPrice.isNotEmpty()) planPrices.value.sixMonthPrice else stringResource(R.string.loading),
                     selectedPlan = state.selectedPlan,
                     onClick = {
                         event(JoinPro2Contract.Event.SelectPlan(it))
@@ -254,10 +257,10 @@ private fun TopColumn(
                 PlanItem(
                     modifier = Modifier.weight(1f),
                     bottomAdditionalText = "",
-                    topAdditionalText = "Save ${planPrices.value.yearlyDiscountText}",
+                    topAdditionalText =  if(planPrices.value.yearlyDiscountText.isNotEmpty()) "Save ${planPrices.value.yearlyDiscountText}" else "",
                     planDurationText = TWELVE_MONTHS_PLAN,
                     middleText = stringResource(R.string.months),
-                    priceText = planPrices.value.yearlyPrice,
+                    priceText = if(planPrices.value.yearlyPrice.isNotEmpty()) planPrices.value.yearlyPrice else stringResource(R.string.loading),
                     selectedPlan = state.selectedPlan,
                     onClick = {
                         event(JoinPro2Contract.Event.SelectPlan(it))
@@ -304,13 +307,16 @@ private fun TopColumn(
                 LIFETIME_PLAN -> "pro_lifetime"
                 else -> null
             }
-
+            if(checkIfPlanIsEmpty( state.selectedPlan, planPrices.value)){
+                Toast.makeText(context, "An error occurred. Try later", Toast.LENGTH_LONG).show()
+                onClose()
+            }else {
                 planId?.let {
                     mainActivityViewModel.purchase(it, context as Activity)
                     event(JoinPro2Contract.Event.LogBuyClick(it, getProPlace))
                     onClose()
                 }
-
+            }
         }
 
         Spacer(Modifier.height(16.dp))
@@ -454,7 +460,7 @@ private fun getRemainingTime(installTime: LocalDateTime): String {
 }
 
 @Composable
-private fun BottomColumn(lifetimePrice: String, modifier: Modifier, remainingTime: String, onPurchase: ()->Unit) {
+private fun BottomColumn(lifetimePrice: String, modifier: Modifier, remainingTime: String, isPlanPriceEmpty: Boolean, onPurchase: ()->Unit) {
         Box(modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(topEnd = 24.dp, topStart = 24.dp))
             .gradientBackground(colors = listOf(Color(0xFF656565), Color(0xFF1E1E1E)), angle = 270f)
             .padding(1.dp)) {
@@ -517,7 +523,7 @@ private fun BottomColumn(lifetimePrice: String, modifier: Modifier, remainingTim
                 ) {
                     Column {
                         Text(
-                            text = lifetimePrice,
+                            text = if(lifetimePrice.isNotEmpty()) lifetimePrice else stringResource(R.string.loading),
                             style = TextStyle(
                                 fontSize = 24.sp,
                                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -549,7 +555,11 @@ private fun BottomColumn(lifetimePrice: String, modifier: Modifier, remainingTim
                             .clip(RoundedCornerShape(200.dp))
                             .background(Color.White)
                             .clickable {
-                                onPurchase()
+                                if(isPlanPriceEmpty){
+                                    Toast.makeText(context, "An error occured. Try later", Toast.LENGTH_LONG).show()
+                                }else {
+                                    onPurchase()
+                                }
                             }
                             .padding(8.dp)
                     )
@@ -752,4 +762,13 @@ fun PlanItem(
 
 }
 
+ fun checkIfPlanIsEmpty(planId: String, planPrices:SubscriptionPlanPrices): Boolean{
+    return when(planId){
+        ONE_MONTH_PLAN -> planPrices.monthlyPrice.isEmpty()
+        SIX_MONTHS_PLAN -> planPrices.sixMonthPrice.isEmpty()
+        TWELVE_MONTHS_PLAN -> planPrices.yearlyPrice.isEmpty()
+        LIFETIME_PLAN -> planPrices.lifetimePrice.isEmpty()
+        else -> true
+    }
+}
 

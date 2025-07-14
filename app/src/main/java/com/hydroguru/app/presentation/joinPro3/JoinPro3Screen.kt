@@ -71,6 +71,7 @@ import com.hydroguru.app.presentation.common.RoundedButton
 import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.hydroguru.app.presentation.joinPro.StartButton
 import com.hydroguru.app.presentation.joinPro.SubscriptionManager
+import com.hydroguru.app.presentation.joinPro2.checkIfPlanIsEmpty
 import com.hydroguru.app.presentation.joinPro3.viewmodel.JoinPro3Contract
 import com.hydroguru.app.presentation.joinPro3.viewmodel.JoinPro3ViewModel
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
@@ -243,7 +244,7 @@ private fun TopColumn(
             PlanItem(
                 saveAdditionalText = "",
                 planDurationText = ONE_MONTH_PLAN,
-                priceText = planPrices.value.monthlyPrice,
+                priceText = if(planPrices.value.monthlyPrice.isNotEmpty()) planPrices.value.monthlyPrice else stringResource(R.string.loading),
                 selectedPlan = state.selectedPlan,
                 onClick = {
                     event(JoinPro3Contract.Event.SelectPlan(it))
@@ -253,9 +254,9 @@ private fun TopColumn(
             Spacer(Modifier.height(14.dp))
 
             PlanItem(
-                saveAdditionalText = "Save ${planPrices.value.sixMonthDiscountText}",
+                saveAdditionalText = if(planPrices.value.sixMonthDiscountText.isNotEmpty()) "Save ${planPrices.value.sixMonthDiscountText}" else "",
                 planDurationText = SIX_MONTHS_PLAN,
-                priceText = planPrices.value.sixMonthPrice,
+                priceText = if(planPrices.value.sixMonthPrice.isNotEmpty()) planPrices.value.sixMonthPrice else stringResource(R.string.loading),
                 selectedPlan = state.selectedPlan,
                 onClick = {
                     event(JoinPro3Contract.Event.SelectPlan(it))
@@ -348,12 +349,16 @@ private fun TopColumn(
                         LIFETIME_PLAN -> "pro_lifetime"
                         else -> null
                     }
-
+                if(checkIfPlanIsEmpty( state.selectedPlan, planPrices.value)){
+                    Toast.makeText(context, "An error occurred. Try later", Toast.LENGTH_LONG).show()
+                    onClose()
+                }else {
                     planId?.let {
                         mainActivityViewModel.purchase(it, activity = context as Activity)
                         event(JoinPro3Contract.Event.LogBuyClick(it, getProPlace))
                         onClose()
                     }
+                }
 
             }
 

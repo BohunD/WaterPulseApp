@@ -146,12 +146,9 @@ fun TipsScreen(
         }
 
         LaunchedEffect(currentImageIndex, isPaused) {
-            val defaultDuration = 5000L
-            val durationMillis = when {
-                adViewDuration != null && adViewDuration!! > defaultDuration -> adViewDuration!!.toLong()
-                else -> defaultDuration
-            }
-            Log.d("DURATION", durationMillis.toString())
+
+            val durationMillis = 5000L
+
             val stepTime = 50L
             val totalSteps = durationMillis / stepTime
 
@@ -163,15 +160,19 @@ fun TipsScreen(
                 delay(stepTime)
                 progress += 100f / totalSteps
             }
+            if (currentImageIndex == 1 && !state.isProUser) {
 
-            if (currentImageIndex < state.tipImagesList.size - 1) {
-                currentImageIndex++
-                progress = 0f
-                adViewDuration = null
             } else {
-                event(TipsContract.Event.GetNextTip)
+                if (currentImageIndex < state.tipImagesList.size - 1) {
+                    currentImageIndex++
+                    progress = 0f
+                    adViewDuration = null
+                } else {
+                    event(TipsContract.Event.GetNextTip)
+                }
             }
         }
+
 
         effect.collectInLaunchedEffect {
             when (it) {
@@ -195,7 +196,7 @@ fun TipsScreen(
             targetState = state.currentTip,
             transitionSpec = {
                 slideInHorizontally(initialOffsetX = { it }) with
-                    slideOutHorizontally(targetOffsetX = { -it })
+                        slideOutHorizontally(targetOffsetX = { -it })
             },
             label = "TipTransition",
         ) { currentTip ->
@@ -306,7 +307,7 @@ fun TipsScreen(
                     val adView = inflater.inflate(R.layout.native_ad_layout, null) as NativeAdView
                     if (state.tipImagesList[currentImageIndex] == AD) {
                         nativeAd?.let { ad ->
-                            NativeAdView(adView, ad){
+                            NativeAdView(adView, ad) {
                                 adViewDuration = it
                             }
                         }
@@ -425,7 +426,7 @@ fun TipsScreen(
 private fun BoxScope.NativeAdView(
     adView: NativeAdView,
     ad: NativeAd,
-    onGetDuration: (duration: Float?) -> Unit = {}
+    onGetDuration: (duration: Float?) -> Unit = {},
 ) {
     var mediaView by remember { mutableStateOf<MediaView?>(null) }
     LaunchedEffect(mediaView?.mediaContent) {

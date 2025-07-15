@@ -1,5 +1,6 @@
 package com.hydroguru.app.presentation.homeScreen.views
 
+import android.view.LayoutInflater
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,6 +19,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -35,11 +40,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.android.gms.ads.nativead.NativeAdView
 import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.Record
 import com.hydroguru.app.domain.models.TimeFormat
 import com.hydroguru.app.domain.models.WaterMeasure
+import com.hydroguru.app.presentation.historyReminders.SmallNativeAd
 import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract
+import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.util.UnitConverter
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -47,11 +55,17 @@ import java.time.format.DateTimeFormatter
 
 @Composable
 fun HistorySectionWithContent(
+    mainViewModel: MainActivityViewModel,
     state: HomeScreenContract.State,
     onDotsClicked: (Record) -> Unit,
     onReminderDotsClicked: () -> Unit,
     onTurnOnNotificationsClicked: () -> Unit,
 ) {
+    LaunchedEffect(Unit) {
+        mainViewModel.loadNativeAd()
+    }
+
+    val nativeAd by mainViewModel.nativeAd.collectAsState()
     Box(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Spacer(modifier = Modifier.height(18.dp))
@@ -65,36 +79,58 @@ fun HistorySectionWithContent(
                 onReminderDotsClicked()
             }
             if (!state.showNextReminder) {
-                TurnOnNotificationsMessage{onTurnOnNotificationsClicked()}
+                TurnOnNotificationsMessage { onTurnOnNotificationsClicked() }
             }
             state.todayIntakesList.forEachIndexed { index, record ->
                 val historyText = if (state.waterMeasureName == WaterMeasure.LITERS.name)
                     "+" + record.volume.toString() + " " + stringResource(R.string.ml)
-                else "+" + UnitConverter.millilitersToOunces(record.volume).toString() + " " + stringResource(R.string.oz)
+                else "+" + UnitConverter.millilitersToOunces(record.volume)
+                    .toString() + " " + stringResource(R.string.oz)
 
                 if (index <= 2) {
-                    DashedVerticalLine(
-                        modifier = Modifier
-                            .padding(
-                                top = if (!state.showNextReminder && index == 0) 0.dp else 4.dp,
-                                bottom = 4.dp,
-                                start = 36.dp
+                    if (index == 1 && nativeAd != null && !mainViewModel.isProUser.value) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                            DashedVerticalLine(
+                                modifier = Modifier
+                                    .padding(start = 20.dp, top = 4.dp, bottom = 4.dp)
+                                    .height(14.dp)
                             )
-                            .height(14.dp),
-                    )
+                            Box(Modifier.fillMaxWidth()) {
+                                val context = LocalContext.current
+                                val inflater = LayoutInflater.from(context)
+                                val adView = inflater.inflate(
+                                    R.layout.native_ad_layout_small,
+                                    null
+                                ) as NativeAdView
+                                SmallNativeAd(adView, nativeAd!!)
 
-                    HistoryReminderRow(
-                        iconId = R.drawable.ic_drop,
-                        text =  formatTo12HourTime(state.userTimeFormat, record.dateTime),
-                        time = historyText,
-                    ) {
-                        onDotsClicked(record)
+                            }
+                        }
+
+                    } else {
+                        DashedVerticalLine(
+                            modifier = Modifier
+                                .padding(
+                                    top = if (!state.showNextReminder && index == 0) 0.dp else 4.dp,
+                                    bottom = 4.dp,
+                                    start = 36.dp
+                                )
+                                .height(14.dp),
+                        )
+
+                        HistoryReminderRow(
+                            iconId = R.drawable.ic_drop,
+                            text = formatTo12HourTime(state.userTimeFormat, record.dateTime),
+                            time = historyText,
+                        ) {
+                            onDotsClicked(record)
+                        }
                     }
                 } else if (index <= 3) {
                     DashedVerticalLine()
                     HistoryReminderRow(
                         iconId = R.drawable.ic_drop,
-                        text =  formatTo12HourTime(state.userTimeFormat, record.dateTime),
+                        text = formatTo12HourTime(state.userTimeFormat, record.dateTime),
                         time = historyText,
                     ) {
                         onDotsClicked(record)
@@ -111,9 +147,11 @@ fun HistorySectionWithContent(
 @Composable
 fun TurnOnNotificationsMessage(paddingStart: Dp = 36.dp, onClick: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth()) {
-        DashedVerticalLine(modifier = Modifier
-            .padding(top = 4.dp, start = paddingStart)
-            .height(43.dp))
+        DashedVerticalLine(
+            modifier = Modifier
+                .padding(top = 4.dp, start = paddingStart)
+                .height(43.dp)
+        )
         Box(
             modifier = Modifier
                 .padding(start = 17.dp, end = 29.dp, top = 8.dp)
@@ -172,7 +210,10 @@ fun TurnOnNotificationsMessage(paddingStart: Dp = 36.dp, onClick: () -> Unit) {
 fun formatTo12HourTime(timeFormatName: String, inputDateTime: String): String {
     return try {
         val inputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-        val outputFormatter =  if(timeFormatName == TimeFormat.TWELVE.name) DateTimeFormatter.ofPattern("hh:mm a")else DateTimeFormatter.ofPattern("HH:mm")
+        val outputFormatter =
+            if (timeFormatName == TimeFormat.TWELVE.name) DateTimeFormatter.ofPattern("hh:mm a") else DateTimeFormatter.ofPattern(
+                "HH:mm"
+            )
         val dateTime = LocalDateTime.parse(inputDateTime, inputFormatter)
         dateTime.format(outputFormatter)
     } catch (e: Exception) {
@@ -198,7 +239,7 @@ fun HistoryReminderRow(
         Icon(
             painter = painterResource(iconId), contentDescription = null,
             modifier = Modifier.size(40.dp),
-            tint =Color.Unspecified
+            tint = Color.Unspecified
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(
@@ -221,7 +262,8 @@ fun HistoryReminderRow(
             )
         )
         Spacer(modifier = Modifier.width(12.dp))
-        Icon(painter = painterResource(R.drawable.ic_three_dots_vertical),
+        Icon(
+            painter = painterResource(R.drawable.ic_three_dots_vertical),
             contentDescription = null,
             tint = Color.Unspecified,
             modifier = Modifier

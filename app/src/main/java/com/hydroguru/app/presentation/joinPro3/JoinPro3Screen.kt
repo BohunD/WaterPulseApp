@@ -79,6 +79,8 @@ import com.hydroguru.app.presentation.registration.enterName.viewmodel.EnterName
 import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
 import com.hydroguru.app.ui.mvi.use
 import kotlinx.coroutines.delay
+import java.time.Duration
+import java.time.LocalDateTime
 
 private const val LIFETIME_PLAN = "Lifetime"
  const val SIX_MONTHS_PLAN = "6"
@@ -101,6 +103,10 @@ fun JoinPro3Screen(
         when (it) {
             is JoinPro3Contract.Effect.ShowToast -> {
                 Toast.makeText(context, it.message, Toast.LENGTH_LONG).show()
+            }
+
+            JoinPro3Contract.Effect.RefreshUserInfo -> {
+                mainActivityViewModel.refreshUserInfo()
             }
         }
     }
@@ -201,7 +207,14 @@ private fun TopColumn(
                         .clip(CircleShape)
                         .background(colorResource(R.color.ThemeRelatedContent).copy(alpha = 0.1f))
                         .clickable {
-                            onClose()
+                            val installDateTime = state.installDateTime
+                            if (installDateTime != null && Duration.between(installDateTime, LocalDateTime.now()).toDays() >= 2 && state.isProUser!=true) {
+                                mainActivityViewModel.showInterstitialAd(context as Activity) {
+                                    onClose()
+                                }
+                            } else {
+                                onClose()
+                            }
                         }
                         .padding(2.dp),
             ) {

@@ -2,6 +2,7 @@ package com.hydroguru.app.presentation.joinPro3.viewmodel
 
 import com.hydroguru.app.domain.models.GetProPlace
 import com.hydroguru.app.domain.models.RemoteDiscountConfig
+import com.hydroguru.app.presentation.joinPro2.viewmodel.JoinPro2Contract.Effect
 import java.time.LocalDateTime
 import javax.annotation.concurrent.Immutable
 
@@ -15,6 +16,7 @@ interface JoinPro3Contract {
         val installDateTime: LocalDateTime?=null,
         val showDiscountDialog: Boolean = false,
         val currentDiscountText: String = "",
+        val isProUser: Boolean? = null,
         val correctDiscountCode: RemoteDiscountConfig? = null
     )
 
@@ -31,5 +33,6 @@ interface JoinPro3Contract {
 
     sealed interface Effect{
         data class ShowToast(val message: String): Effect
+        data object RefreshUserInfo: Effect
     }
 }

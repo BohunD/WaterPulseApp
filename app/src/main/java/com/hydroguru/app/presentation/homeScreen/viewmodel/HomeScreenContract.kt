@@ -148,5 +148,6 @@ interface HomeScreenContract {
 
     sealed interface Effect {
         data class ShowToast(val text: String): Effect
+        data object RefreshUserData: Effect
     }
 }

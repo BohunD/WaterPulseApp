@@ -89,7 +89,6 @@ fun HistoryRemindersScreen(
     ) {
         ButtonBack {
             onBackPressed()
-            mainViewModel.loadNativeAd()
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
@@ -137,11 +136,7 @@ fun HistoryRemindersScreen(
             ) {
                 event(HistoryRemindersContract.Event.ShowRecordOptions(record))
             }
-            Log.d(
-                "HISTORY_REMINDERS",
-                "index == 3 && nativeAd != null && state.showAd: ${index == 3}, ${nativeAd != null}, ${state.showAd}"
-            )
-            if (index == 1 && nativeAd != null && state.showAd) {
+            if (index == 1 && nativeAd != null && state.showAd && !mainViewModel.isProUser.value) {
                 DashedVerticalLine(
                     modifier = Modifier
                         .padding(start = 20.dp, top = 4.dp, bottom = 4.dp)

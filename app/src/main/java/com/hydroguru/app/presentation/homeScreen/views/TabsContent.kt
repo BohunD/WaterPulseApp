@@ -45,12 +45,14 @@ import com.hydroguru.app.presentation.homeScreen.StatisticsFrameRounded
 import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract.Event
 import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenTab
+import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.util.ShareView
 import com.hydroguru.app.presentation.util.gradientBackground
 
 
 @Composable
 internal fun HistoryTabContent(
+    mainActivityViewModel: MainActivityViewModel,
     state: HomeScreenContract.State,
     event: (Event) -> Unit,
     onReminderScreen: (Boolean) -> Unit,
@@ -85,6 +87,7 @@ internal fun HistoryTabContent(
                         )
                     } else {
                         HistorySectionWithContent(
+                            mainViewModel = mainActivityViewModel,
                             state,
                             onDotsClicked = {
                                 event(Event.ShowRecordOptions(it))

@@ -7,6 +7,7 @@ import com.android.billingclient.api.*
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject
+import javax.inject.Singleton
 
 data class SubscriptionPlanPrices(
     val monthlyPrice: String = "",
@@ -17,12 +18,15 @@ data class SubscriptionPlanPrices(
     val yearlyDiscountText: String = ""
 )
 
+@Singleton
 class SubscriptionManager @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     private lateinit var billingClient: BillingClient
 
     val planPrices = MutableStateFlow(SubscriptionPlanPrices())
+
+    val hasActiveSubscription = MutableStateFlow(false)
 
     fun startBillingConnection(activity: Activity, onReady: () -> Unit = {}) {
         billingClient = BillingClient.newBuilder(activity)
@@ -35,6 +39,29 @@ class SubscriptionManager @Inject constructor(
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                     loadAllSubscriptions()
                     onReady()
+                    billingClient.queryPurchasesAsync(
+                        QueryPurchasesParams.newBuilder()
+                            .setProductType(BillingClient.ProductType.SUBS)
+                            .build()
+                    ) { result, purchases ->
+                        if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                            hasActiveSubscription.value = purchases.any { it.purchaseState == Purchase.PurchaseState.PURCHASED }
+                        }
+                    }
+
+                    billingClient.queryPurchasesAsync(
+                        QueryPurchasesParams.newBuilder()
+                            .setProductType(BillingClient.ProductType.INAPP)
+                            .build()
+                    ) { result, purchases ->
+                        if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                            val isLifetimePurchased = purchases.any { it.products.contains("pro_lifetime") && it.purchaseState == Purchase.PurchaseState.PURCHASED }
+                            if (isLifetimePurchased) {
+                                hasActiveSubscription.value = true
+                            }
+                        }
+                    }
+
                 }
             }
 

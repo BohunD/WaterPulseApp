@@ -189,6 +189,10 @@ fun HomeScreen(
             is HomeScreenContract.Effect.ShowToast -> {
                 Toast.makeText(context, it.text, Toast.LENGTH_LONG).show()
             }
+
+            HomeScreenContract.Effect.RefreshUserData -> {
+                mainViewModel.refreshUserInfo()
+            }
         }
     }
 
@@ -505,7 +509,7 @@ fun HomeScreen(
                         }
 
                         HomeScreenTab.HISTORY -> {
-                            HistoryTabContent(state, event, onReminderScreen) {
+                            HistoryTabContent(mainViewModel, state, event, onReminderScreen) {
                                 onHistoryReminders(
                                     LocalDate.now(),
                                 )

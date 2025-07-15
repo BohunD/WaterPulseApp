@@ -3,6 +3,7 @@ package com.hydroguru.app.presentation.joinPro2
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
@@ -58,6 +60,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -70,8 +73,11 @@ import com.hydroguru.app.presentation.joinPro.StartButton
 import com.hydroguru.app.presentation.joinPro.SubscriptionPlanPrices
 import com.hydroguru.app.presentation.joinPro2.viewmodel.JoinPro2Contract
 import com.hydroguru.app.presentation.joinPro2.viewmodel.JoinPro2ViewModel
+import com.hydroguru.app.presentation.joinPro3.DiscountDialog
+import com.hydroguru.app.presentation.joinPro3.viewmodel.JoinPro3Contract
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.util.gradientBackground
+import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
 import com.hydroguru.app.ui.mvi.use
 import kotlinx.coroutines.delay
 import java.time.Duration
@@ -99,7 +105,20 @@ fun JoinPro2Screen(
         label = "BottomColumn Animation"
     )
     val viewModel: JoinPro2ViewModel = hiltViewModel()
-    val (state, event) = use(viewModel)
+    val (state, event, effect) = use(viewModel)
+    val context = LocalContext.current
+
+    effect.collectInLaunchedEffect {
+        when (it) {
+            is JoinPro2Contract.Effect.ShowToast -> {
+                Toast.makeText(context, it.message, Toast.LENGTH_LONG).show()
+            }
+
+            JoinPro2Contract.Effect.RefreshUserInfo -> {
+                mainActivityViewModel.refreshUserInfo()
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         event(JoinPro2Contract.Event.LogEnterScreen(getProPlace))
@@ -151,6 +170,16 @@ fun JoinPro2Screen(
             }
         }
     }
+    if (state.showDiscountDialog) {
+        DiscountDialog(
+            currentCode = state.currentDiscountText,
+            onCodeChange = {event(JoinPro2Contract.Event.SetDiscountText(it))},
+            onDismiss = {event(JoinPro2Contract.Event.ChangeDiscountDialogVisibility(false))}
+        ) {
+            event(JoinPro2Contract.Event.VerifyDiscountCode)
+            event(JoinPro2Contract.Event.ChangeDiscountDialogVisibility(false))
+        }
+    }
 }
 
 @Composable
@@ -180,28 +209,72 @@ private fun TopColumn(
                 angle = 270f
             )
     ) {
-        val statusBarHeight = with(LocalDensity.current) {
-            WindowInsetsCompat.toWindowInsetsCompat(
-                LocalView.current.rootView.rootWindowInsets
-            ).systemWindowInsetTop.toDp()
-        }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Box(modifier = Modifier
-                .padding(top = statusBarHeight + 10.dp, end = 16.dp)
-                .size(32.dp)
-                .clip(CircleShape)
-                .background(colorResource(R.color.ThemeRelatedContent).copy(alpha = 0.1f))
-                .clickable {
-                    onClose()
+        Row(
+            modifier =
+                Modifier
+                    .statusBarsPadding()
+                    .padding(top = 10.dp, end = 16.dp)
+                    .fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Spacer(Modifier.width(16.dp))
+            if(state.correctDiscountCode!=null && state.isTrialAvailable) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_discount),
+                        tint = colorResource(R.color.ThemeRelatedContent),
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+
+                    Spacer(Modifier.width(8.dp))
+
+                    Text(
+                        text = stringResource(R.string.have_discount_code),
+                        style =
+                            TextStyle(
+                                fontSize = 14.sp,
+                                fontFamily = FontFamily(Font(R.font.nunito)),
+                                fontWeight = FontWeight(400),
+                                color = colorResource(R.color.ThemeRelatedContent),
+                                textAlign = TextAlign.Center,
+                                textDecoration = TextDecoration.Underline,
+                            ),
+                        modifier =
+                            Modifier.clickable {
+                                event(JoinPro2Contract.Event.ChangeDiscountDialogVisibility(true))
+                            },
+                    )
                 }
-                .padding(2.dp)) {
+            }
+
+            Spacer(Modifier.weight(1f))
+
+            Box(
+                modifier =
+                    Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(colorResource(R.color.ThemeRelatedContent).copy(alpha = 0.1f))
+                        .clickable {
+                            val installDateTime = state.installDateTime
+                            if (installDateTime != null && Duration.between(installDateTime, LocalDateTime.now()).toDays() >= 3 && state.isProUser!=true) {
+                                mainActivityViewModel.showInterstitialAd(context as Activity) {
+                                    onClose()
+                                }
+                            } else {
+                                onClose()
+                            }
+                        }
+                        .padding(2.dp),
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_cross),
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
-                    tint = colorResource(R.color.ThemeRelatedContent).copy(alpha = 0.5f)
+                    tint = colorResource(R.color.ThemeRelatedContent).copy(alpha = 0.5f),
                 )
-
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -264,7 +337,6 @@ private fun TopColumn(
                     selectedPlan = state.selectedPlan,
                     onClick = {
                         event(JoinPro2Contract.Event.SelectPlan(it))
-
                     }
                 )
             }

@@ -33,6 +33,7 @@ import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.domain.repository.RemoteConfigRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.presentation.common.formatNumberWithSpaces
+import com.hydroguru.app.presentation.joinPro.SubscriptionManager
 import com.hydroguru.app.presentation.util.convertJsonToTipInfoList
 import com.hydroguru.app.presentation.widget.HorizontalWidget
 import com.hydroguru.app.presentation.widget.VerticalWidget
@@ -85,6 +86,7 @@ class HomeScreenViewModel @Inject constructor(
     private val remoteConfigRepository: RemoteConfigRepository,
     private val analyticsManager: AnalyticsManager,
     private val remoteConfigManager: RemoteConfigManager,
+    private val subscriptionManager: SubscriptionManager,
     @ApplicationContext private val context: Context,
 ) : ViewModel(),
     UnidirectionalViewModel<HomeScreenContract.State, HomeScreenContract.Event, HomeScreenContract.Effect> by mvi(
@@ -780,7 +782,6 @@ class HomeScreenViewModel @Inject constructor(
 
     private fun getInfoFromDB() {
         checkChallenge()
-
         viewModelScope.launch(Dispatchers.IO) {
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
@@ -914,7 +915,7 @@ class HomeScreenViewModel @Inject constructor(
                     changeGetMoreInsightsVisibility(visible = true)
                 }
 
-                if (trialEndDateStr.isNotEmpty() && user?.subscriptionType != SubscriptionType.PAID) {
+                if (trialEndDateStr.isNotEmpty() && !subscriptionManager.hasActiveSubscription.value) {
                     val trialEndDate = LocalDateTime.parse(trialEndDateStr, dateTimeFormatter)
                     if (trialEndDate.plusDays(DAYS_TRIAL.toLong()).isAfter(today)) {
                         user?.let { databaseRepository.updateUser(it.copy(subscriptionType = SubscriptionType.PAID)) }
@@ -923,6 +924,7 @@ class HomeScreenViewModel @Inject constructor(
                         updateUiState {
                             copy(trialAvailable = false)
                         }
+                        emitSideEffect(HomeScreenContract.Effect.RefreshUserData)
                     }
                 }
 
@@ -1090,7 +1092,10 @@ class HomeScreenViewModel @Inject constructor(
                 }
             }
         }
+        Log.d("tipsJson", tipsJson.toString())
         val tipsFromDb = databaseRepository.getAllTips()
+        Log.d("tips from db", databaseRepository.getAllTips().toString())
+
         tipsFromDb.forEach { tip ->
             if (tip.isLocked && tip.unlockDateTime?.isNotEmpty() == true) {
                 val unlockDateTime = try {

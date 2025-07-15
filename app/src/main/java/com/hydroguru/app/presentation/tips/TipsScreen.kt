@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -262,7 +263,7 @@ fun TipsScreen(
                                 Modifier
                                     .fillMaxSize()
                                     .clip(RoundedCornerShape(32.dp))
-                                    .background(Color(0xFF01203A)),
+                                    .background(Color(0xFF01203A))
                         ) {
                             Text(
                                 text = stringResource(R.string.sponsored_4s),
@@ -293,15 +294,6 @@ fun TipsScreen(
                     if (state.tipImagesList[currentImageIndex] == AD) {
                         nativeAd?.let { ad ->
                             NativeAdView(adView, ad)
-                            Box(
-                                Modifier
-                                    .padding(bottom = 28.dp + if (ad.advertiser.isNullOrEmpty()) 12.dp else 40.dp)
-                                    .padding(horizontal = 28.dp)
-                                    .fillMaxWidth()
-                                    .height(60.dp)
-                                    .shimmerEffect()
-                                    .align(Alignment.BottomCenter),
-                            )
                         }
                     }
 
@@ -423,8 +415,8 @@ private fun BoxScope.NativeAdView(
         modifier =
             Modifier
                 .padding(horizontal = 16.dp)
-                .padding(bottom = 26.dp)
-                .align(Alignment.BottomEnd)
+                .padding(bottom = 26.dp, top = 36.dp)
+                .align(Alignment.Center)
                 .clip(RoundedCornerShape(20.dp))
                 .fillMaxWidth(),
         factory = { context ->
@@ -434,6 +426,23 @@ private fun BoxScope.NativeAdView(
 
             adView.mediaView = adView.findViewById(R.id.ad_media)
             val mediaView = adView.mediaView
+            val shimmerCompose = adView.findViewById<ComposeView>(R.id.shimmer_compose)
+
+            shimmerCompose.apply {
+                isClickable = false
+                isFocusable = false
+                isFocusableInTouchMode = false
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+
+            shimmerCompose.setContent {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .shimmerEffect()
+                        .fillMaxSize()
+                )
+            }
 
             mediaView?.setOnHierarchyChangeListener(
                 object : ViewGroup.OnHierarchyChangeListener {
@@ -499,9 +508,11 @@ private fun BoxScope.NativeAdView(
             adView.priceView = adView.findViewById(R.id.tv_price)
             if (!ad.price.isNullOrEmpty()) {
                 (adView.priceView as TextView).text = ad.price
+                adView.priceView?.visibility = View.VISIBLE
             } else {
-                (adView.priceView as TextView).text = context.getString(R.string.free_upper)
+                adView.priceView?.visibility = View.GONE
             }
+
 
             adView.advertiserView = adView.findViewById(R.id.ad_advertiser)
             if (!ad.advertiser.isNullOrEmpty()) {
@@ -510,8 +521,15 @@ private fun BoxScope.NativeAdView(
                 (adView.advertiserView as TextView).visibility = View.GONE
             }
 
+            adView.storeView = adView.findViewById(R.id.ad_store)
+            if (!ad.store.isNullOrEmpty()) {
+                (adView.storeView as TextView).text = ad.store
+            } else {
+                (adView.storeView as TextView).visibility = View.GONE
+            }
+
             adView.findViewById<RatingBar>(R.id.ad_stars)?.let { ratingBar ->
-                if (ad.starRating != null) {
+                if (ad.starRating != null || ad.starRating == 0.0) {
                     ratingBar.rating = ad.starRating!!.toFloat()
                     ratingBar.progressDrawable.setColorFilter(
                         android.graphics.Color.parseColor("#00A95F"),

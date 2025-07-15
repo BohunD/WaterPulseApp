@@ -9,6 +9,8 @@ import com.hydroguru.app.domain.models.SubscriptionType
 import com.hydroguru.app.domain.repository.DatabaseRepository
 import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
+import com.hydroguru.app.presentation.joinPro3.viewmodel.DAYS_TRIAL
+import com.hydroguru.app.presentation.joinPro3.viewmodel.JoinPro3Contract
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
 import com.hydroguru.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -20,7 +22,6 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
-private const val DAYS_TRIAL = 3L
 
 private const val SIX_MONTHS_PLAN = "6"
 
@@ -65,6 +66,20 @@ class JoinPro2ViewModel @Inject constructor(
         is JoinPro2Contract.Event.LogEnterScreen -> {
             analyticsManager.logGetProClick(event.place)
         }
+
+        is JoinPro2Contract.Event.ChangeDiscountDialogVisibility -> {
+            updateUiState {
+                copy(showDiscountDialog = event.visible)
+            }
+        }
+        is JoinPro2Contract.Event.SetDiscountText -> {
+            updateUiState {
+                copy(currentDiscountText = event.text)
+            }
+        }
+        JoinPro2Contract.Event.VerifyDiscountCode -> {
+            verifyDiscountCode()
+        }
     }
 
     init {
@@ -104,8 +119,28 @@ class JoinPro2ViewModel @Inject constructor(
         }
     }
 
-    private fun tryTrial(onComplete: ()->Unit){
-        val formattedDateTime = todayDateTime.plusDays(DAYS_TRIAL).format(dateTimeFormatter)
+
+    private fun verifyDiscountCode(){
+        viewModelScope.launch {
+            if (state.value.correctDiscountCode == null) {
+                emitSideEffect(JoinPro2Contract.Effect.ShowToast("Discount code is not available now"))
+            }
+            else{
+                if(state.value.correctDiscountCode?.discountCodes?.contains( state.value.currentDiscountText) == true){
+                    emitSideEffect(JoinPro2Contract.Effect.ShowToast("Congratulations! You got 3 free pro days"))
+                    updateUiState { copy(isProUser = true) }
+                    tryTrial(onComplete = {}, daysTrial = DAYS_TRIAL)
+                    getInfo()
+                    emitSideEffect(JoinPro2Contract.Effect.RefreshUserInfo)
+                }else{
+                    emitSideEffect(JoinPro2Contract.Effect.ShowToast("Code is wrong"))
+                }
+            }
+        }
+    }
+
+    private fun tryTrial(onComplete: ()->Unit, daysTrial: Long = com.hydroguru.app.presentation.joinPro3.viewmodel.DAYS_TRIAL){
+        val formattedDateTime = todayDateTime.plusDays(daysTrial).format(dateTimeFormatter)
         sharedPreferencesRepository.saveTrialEndDate(formattedDateTime)
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()

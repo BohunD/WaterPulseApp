@@ -48,7 +48,6 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.hydroguru.app.R
-import com.hydroguru.app.auth.FacebookAuthHelper
 import com.hydroguru.app.auth.GoogleAuthHelper
 import com.hydroguru.app.domain.models.LoginSource
 import com.hydroguru.app.presentation.common.LoadingAnimation
@@ -146,8 +145,6 @@ fun LoginScreen(
         Spacer(Modifier.height(33.dp))
 
         GoogleSignInButton(event)
-        Spacer(Modifier.weight(16f))
-        FacebookSignInButton(event)
         Spacer(Modifier.weight(24f))
         DashedLine()
         Spacer(Modifier.weight(24f))
@@ -188,61 +185,6 @@ fun LoginScreen(
     if (state.isLoading) {
         LoadingAnimation()
     }
-}
-
-
-@Composable
-private fun FacebookSignInButton(
-    event: (LoginContract.Event) -> Unit,
-) {
-    val context = LocalContext.current
-    val activity = context as? ComponentActivity
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .clip(RoundedCornerShape(46.dp))
-            .border(color = colorResource(R.color.ThemeRelatedLines), width = 1.dp, shape = RoundedCornerShape(46.dp))
-            .background(colorResource(R.color.ThemeRelatedMain))
-            .clickable {
-                if (activity != null) {
-                    FacebookAuthHelper().signIn(activity) { credential, throwable ->
-                        Log.w("TAG", "FacebookSignInButton: ")
-                        event(LoginContract.Event.SetLoginSource(LoginSource.FACEBOOK))
-                        if (credential != null) {
-                            event.invoke(LoginContract.Event.LogInWithCredential(credential))
-                        }
-                        throwable?.printStackTrace()
-                    }
-                }
-            }
-        ,
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_facebook),
-            tint = colorResource(R.color.BlueFacebookBtn),
-            contentDescription = null,
-            modifier = Modifier
-                .padding(start = 26.dp)
-                .align(Alignment.CenterStart)
-                .height(25.dp)
-                .width(12.dp)
-        )
-
-        Text(
-            text = stringResource(R.string.continue_with_facebook),
-            style =  TextStyle(
-                fontSize = 16.sp,
-                lineHeight = 24.sp,
-                fontFamily = FontFamily(Font(R.font.nunito)),
-                fontWeight = FontWeight(700),
-                color = colorResource(R.color.ThemeRelatedContent),
-            ),
-        )
-    }
-
-
 }
 
 @Composable

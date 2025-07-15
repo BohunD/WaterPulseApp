@@ -87,7 +87,6 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.hydroguru.app.R
-import com.hydroguru.app.auth.FacebookAuthHelper
 import com.hydroguru.app.auth.GoogleAuthHelper
 import com.hydroguru.app.domain.models.Challenge
 import com.hydroguru.app.domain.models.LoginSource
@@ -829,18 +828,7 @@ private fun ManageDialogs(
                         throwable?.printStackTrace()
                     }
                 }
-            },
-            onContinueWithFacebook = {
-                event(Event.SetLoginSource(LoginSource.FACEBOOK))
-                if (activity != null) {
-                    FacebookAuthHelper().signIn(activity) { credential, throwable ->
-                        if (credential != null) {
-                            event.invoke(Event.SignIn(credential))
-                        }
-                        throwable?.printStackTrace()
-                    }
-                }
-            },
+            }
         )
     }
 

@@ -49,7 +49,6 @@ import com.hydroguru.app.presentation.common.CloseButtonRounded
 fun LoginBottomSheet(
     onDismiss: () -> Unit,
     onContinueWithGoogle: () -> Unit,
-    onContinueWithFacebook: () -> Unit,
 ) {
     val bottomSheetState =
         rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -156,47 +155,7 @@ fun LoginBottomSheet(
                     ),
                 )
             }
-            Spacer(Modifier.height(10.dp))
-            Box(
-                modifier = Modifier
-                    .padding(horizontal = 15.dp)
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .clip(RoundedCornerShape(46.dp))
-                    .border(color = colorResource(R.color.ThemeRelatedLines), width = 1.dp, shape = RoundedCornerShape(46.dp))
-                    .background(colorResource(R.color.ThemeRelatedMain))
-                    .clickable {
-                        onContinueWithFacebook()
-                        onDismiss()
-                    }
-                ,
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_facebook),
-                    tint = colorResource(R.color.BlueFacebookBtn),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .padding(start = 26.dp)
-                        .align(Alignment.CenterStart)
-                        .height(25.dp)
-                        .width(12.dp)
-                )
-
-                Text(
-                    text = stringResource(R.string.continue_with_facebook),
-                    style =  TextStyle(
-                        fontSize = 16.sp,
-                        lineHeight = 24.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(700),
-                        color = colorResource(R.color.ThemeRelatedContent),
-                    ),
-                )
-            }
             Spacer(Modifier.height(92.dp))
-
-
         }
     }
 }

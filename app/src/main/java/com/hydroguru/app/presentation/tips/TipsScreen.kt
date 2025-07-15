@@ -81,6 +81,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
 import com.google.android.gms.ads.nativead.AdChoicesView
+import com.google.android.gms.ads.nativead.MediaView
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
 import com.hydroguru.app.R
@@ -112,6 +113,7 @@ fun TipsScreen(
     onHide: () -> Unit,
 ) {
     val context = LocalContext.current
+    var adViewDuration by remember { mutableStateOf<Float?>(null) }
 
     val nativeAd by mainActivityViewModel.nativeAd.collectAsState()
     val viewModel = hiltViewModel<TipsViewModel>()
@@ -144,22 +146,33 @@ fun TipsScreen(
         }
 
         LaunchedEffect(currentImageIndex, isPaused) {
+            val defaultDuration = 5000L
+            val durationMillis = when {
+                adViewDuration != null && adViewDuration!! > defaultDuration -> adViewDuration!!.toLong()
+                else -> defaultDuration
+            }
+            Log.d("DURATION", durationMillis.toString())
+            val stepTime = 50L
+            val totalSteps = durationMillis / stepTime
+
             while (progress < 100f) {
                 if (isPaused) {
-                    delay(50L)
+                    delay(stepTime)
                     continue
                 }
-                delay(50L)
-                progress += 1f
+                delay(stepTime)
+                progress += 100f / totalSteps
             }
 
             if (currentImageIndex < state.tipImagesList.size - 1) {
                 currentImageIndex++
                 progress = 0f
+                adViewDuration = null
             } else {
                 event(TipsContract.Event.GetNextTip)
             }
         }
+
         effect.collectInLaunchedEffect {
             when (it) {
                 TipsContract.Effect.HideTip -> onHide()
@@ -293,7 +306,9 @@ fun TipsScreen(
                     val adView = inflater.inflate(R.layout.native_ad_layout, null) as NativeAdView
                     if (state.tipImagesList[currentImageIndex] == AD) {
                         nativeAd?.let { ad ->
-                            NativeAdView(adView, ad)
+                            NativeAdView(adView, ad){
+                                adViewDuration = it
+                            }
                         }
                     }
 
@@ -410,7 +425,12 @@ fun TipsScreen(
 private fun BoxScope.NativeAdView(
     adView: NativeAdView,
     ad: NativeAd,
+    onGetDuration: (duration: Float?) -> Unit = {}
 ) {
+    var mediaView by remember { mutableStateOf<MediaView?>(null) }
+    LaunchedEffect(mediaView?.mediaContent) {
+        onGetDuration(mediaView?.mediaContent?.duration)
+    }
     AndroidView(
         modifier =
             Modifier
@@ -425,7 +445,7 @@ private fun BoxScope.NativeAdView(
             (adView.headlineView as TextView).text = ad.headline
 
             adView.mediaView = adView.findViewById(R.id.ad_media)
-            val mediaView = adView.mediaView
+            mediaView = adView.mediaView
             val shimmerCompose = adView.findViewById<ComposeView>(R.id.shimmer_compose)
 
             shimmerCompose.apply {
@@ -474,19 +494,21 @@ private fun BoxScope.NativeAdView(
                         outline.setRoundRect(0, 0, view.width, view.height, 20f)
                     }
                 }
-            mediaView?.post {
-                val aspectRatio = ad.mediaContent?.aspectRatio ?: 1.777f
-                val width = mediaView.width
-                var height = (width / aspectRatio).toInt()
+            mediaView?.let { mediaView ->
+                mediaView.post {
+                    val aspectRatio = ad.mediaContent?.aspectRatio ?: 1.777f
+                    val width = mediaView.width
+                    var height = (width / aspectRatio).toInt()
 
-                if (height > width * 0.8f) {
-                    height = (width * 0.8f).toInt()
-                }
-
-                mediaView.layoutParams =
-                    mediaView.layoutParams.apply {
-                        this.height = height
+                    if (height > width * 0.8f) {
+                        height = (width * 0.8f).toInt()
                     }
+
+                    mediaView.layoutParams =
+                        mediaView.layoutParams.apply {
+                            this.height = height
+                        }
+                }
             }
 
             adView.iconView = adView.findViewById(R.id.ad_icon)

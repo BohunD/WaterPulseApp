@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -80,6 +81,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
 import com.google.android.gms.ads.nativead.AdChoicesView
+import com.google.android.gms.ads.nativead.MediaView
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
 import com.hydroguru.app.R
@@ -111,6 +113,7 @@ fun TipsScreen(
     onHide: () -> Unit,
 ) {
     val context = LocalContext.current
+    var adViewDuration by remember { mutableStateOf<Float?>(null) }
 
     val nativeAd by mainActivityViewModel.nativeAd.collectAsState()
     val viewModel = hiltViewModel<TipsViewModel>()
@@ -143,22 +146,34 @@ fun TipsScreen(
         }
 
         LaunchedEffect(currentImageIndex, isPaused) {
+
+            val durationMillis = 5000L
+
+            val stepTime = 50L
+            val totalSteps = durationMillis / stepTime
+
             while (progress < 100f) {
                 if (isPaused) {
-                    delay(50L)
+                    delay(stepTime)
                     continue
                 }
-                delay(50L)
-                progress += 1f
+                delay(stepTime)
+                progress += 100f / totalSteps
             }
+            if (currentImageIndex == 1 && !state.isProUser) {
 
-            if (currentImageIndex < state.tipImagesList.size - 1) {
-                currentImageIndex++
-                progress = 0f
             } else {
-                event(TipsContract.Event.GetNextTip)
+                if (currentImageIndex < state.tipImagesList.size - 1) {
+                    currentImageIndex++
+                    progress = 0f
+                    adViewDuration = null
+                } else {
+                    event(TipsContract.Event.GetNextTip)
+                }
             }
         }
+
+
         effect.collectInLaunchedEffect {
             when (it) {
                 TipsContract.Effect.HideTip -> onHide()
@@ -181,7 +196,7 @@ fun TipsScreen(
             targetState = state.currentTip,
             transitionSpec = {
                 slideInHorizontally(initialOffsetX = { it }) with
-                    slideOutHorizontally(targetOffsetX = { -it })
+                        slideOutHorizontally(targetOffsetX = { -it })
             },
             label = "TipTransition",
         ) { currentTip ->
@@ -262,7 +277,7 @@ fun TipsScreen(
                                 Modifier
                                     .fillMaxSize()
                                     .clip(RoundedCornerShape(32.dp))
-                                    .background(Color(0xFF01203A)),
+                                    .background(Color(0xFF01203A))
                         ) {
                             Text(
                                 text = stringResource(R.string.sponsored_4s),
@@ -292,16 +307,9 @@ fun TipsScreen(
                     val adView = inflater.inflate(R.layout.native_ad_layout, null) as NativeAdView
                     if (state.tipImagesList[currentImageIndex] == AD) {
                         nativeAd?.let { ad ->
-                            NativeAdView(adView, ad)
-                            Box(
-                                Modifier
-                                    .padding(bottom = 28.dp + if (ad.advertiser.isNullOrEmpty()) 12.dp else 40.dp)
-                                    .padding(horizontal = 28.dp)
-                                    .fillMaxWidth()
-                                    .height(60.dp)
-                                    .shimmerEffect()
-                                    .align(Alignment.BottomCenter),
-                            )
+                            NativeAdView(adView, ad) {
+                                adViewDuration = it
+                            }
                         }
                     }
 
@@ -418,13 +426,18 @@ fun TipsScreen(
 private fun BoxScope.NativeAdView(
     adView: NativeAdView,
     ad: NativeAd,
+    onGetDuration: (duration: Float?) -> Unit = {},
 ) {
+    var mediaView by remember { mutableStateOf<MediaView?>(null) }
+    LaunchedEffect(mediaView?.mediaContent) {
+        onGetDuration(mediaView?.mediaContent?.duration)
+    }
     AndroidView(
         modifier =
             Modifier
                 .padding(horizontal = 16.dp)
-                .padding(bottom = 26.dp)
-                .align(Alignment.BottomEnd)
+                .padding(bottom = 26.dp, top = 36.dp)
+                .align(Alignment.Center)
                 .clip(RoundedCornerShape(20.dp))
                 .fillMaxWidth(),
         factory = { context ->
@@ -433,7 +446,24 @@ private fun BoxScope.NativeAdView(
             (adView.headlineView as TextView).text = ad.headline
 
             adView.mediaView = adView.findViewById(R.id.ad_media)
-            val mediaView = adView.mediaView
+            mediaView = adView.mediaView
+            val shimmerCompose = adView.findViewById<ComposeView>(R.id.shimmer_compose)
+
+            shimmerCompose.apply {
+                isClickable = false
+                isFocusable = false
+                isFocusableInTouchMode = false
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+
+            shimmerCompose.setContent {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .shimmerEffect()
+                        .fillMaxSize()
+                )
+            }
 
             mediaView?.setOnHierarchyChangeListener(
                 object : ViewGroup.OnHierarchyChangeListener {
@@ -465,19 +495,21 @@ private fun BoxScope.NativeAdView(
                         outline.setRoundRect(0, 0, view.width, view.height, 20f)
                     }
                 }
-            mediaView?.post {
-                val aspectRatio = ad.mediaContent?.aspectRatio ?: 1.777f
-                val width = mediaView.width
-                var height = (width / aspectRatio).toInt()
+            mediaView?.let { mediaView ->
+                mediaView.post {
+                    val aspectRatio = ad.mediaContent?.aspectRatio ?: 1.777f
+                    val width = mediaView.width
+                    var height = (width / aspectRatio).toInt()
 
-                if (height > width * 0.8f) {
-                    height = (width * 0.8f).toInt()
-                }
-
-                mediaView.layoutParams =
-                    mediaView.layoutParams.apply {
-                        this.height = height
+                    if (height > width * 0.8f) {
+                        height = (width * 0.8f).toInt()
                     }
+
+                    mediaView.layoutParams =
+                        mediaView.layoutParams.apply {
+                            this.height = height
+                        }
+                }
             }
 
             adView.iconView = adView.findViewById(R.id.ad_icon)
@@ -499,9 +531,11 @@ private fun BoxScope.NativeAdView(
             adView.priceView = adView.findViewById(R.id.tv_price)
             if (!ad.price.isNullOrEmpty()) {
                 (adView.priceView as TextView).text = ad.price
+                adView.priceView?.visibility = View.VISIBLE
             } else {
-                (adView.priceView as TextView).text = context.getString(R.string.free_upper)
+                adView.priceView?.visibility = View.GONE
             }
+
 
             adView.advertiserView = adView.findViewById(R.id.ad_advertiser)
             if (!ad.advertiser.isNullOrEmpty()) {
@@ -510,8 +544,15 @@ private fun BoxScope.NativeAdView(
                 (adView.advertiserView as TextView).visibility = View.GONE
             }
 
+            adView.storeView = adView.findViewById(R.id.ad_store)
+            if (!ad.store.isNullOrEmpty()) {
+                (adView.storeView as TextView).text = ad.store
+            } else {
+                (adView.storeView as TextView).visibility = View.GONE
+            }
+
             adView.findViewById<RatingBar>(R.id.ad_stars)?.let { ratingBar ->
-                if (ad.starRating != null) {
+                if (ad.starRating != null || ad.starRating == 0.0) {
                     ratingBar.rating = ad.starRating!!.toFloat()
                     ratingBar.progressDrawable.setColorFilter(
                         android.graphics.Color.parseColor("#00A95F"),

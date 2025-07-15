@@ -87,7 +87,6 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.hydroguru.app.R
-import com.hydroguru.app.auth.FacebookAuthHelper
 import com.hydroguru.app.auth.GoogleAuthHelper
 import com.hydroguru.app.domain.models.Challenge
 import com.hydroguru.app.domain.models.LoginSource
@@ -188,6 +187,10 @@ fun HomeScreen(
         when (it) {
             is HomeScreenContract.Effect.ShowToast -> {
                 Toast.makeText(context, it.text, Toast.LENGTH_LONG).show()
+            }
+
+            HomeScreenContract.Effect.RefreshUserData -> {
+                mainViewModel.refreshUserInfo()
             }
         }
     }
@@ -505,7 +508,7 @@ fun HomeScreen(
                         }
 
                         HomeScreenTab.HISTORY -> {
-                            HistoryTabContent(state, event, onReminderScreen) {
+                            HistoryTabContent(mainViewModel, state, event, onReminderScreen) {
                                 onHistoryReminders(
                                     LocalDate.now(),
                                 )
@@ -825,18 +828,7 @@ private fun ManageDialogs(
                         throwable?.printStackTrace()
                     }
                 }
-            },
-            onContinueWithFacebook = {
-                event(Event.SetLoginSource(LoginSource.FACEBOOK))
-                if (activity != null) {
-                    FacebookAuthHelper().signIn(activity) { credential, throwable ->
-                        if (credential != null) {
-                            event.invoke(Event.SignIn(credential))
-                        }
-                        throwable?.printStackTrace()
-                    }
-                }
-            },
+            }
         )
     }
 

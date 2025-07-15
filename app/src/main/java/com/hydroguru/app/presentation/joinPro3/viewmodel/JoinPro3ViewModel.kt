@@ -11,6 +11,7 @@ import com.hydroguru.app.domain.repository.DatabaseRepository
 import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.domain.repository.RemoteConfigRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
+import com.hydroguru.app.presentation.joinPro2.viewmodel.JoinPro2Contract
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
 import com.hydroguru.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,7 +24,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
-private const val DAYS_TRIAL = 3L
+const val DAYS_TRIAL = 3L
 
 private const val SIX_MONTHS_PLAN = "6"
 
@@ -97,9 +98,10 @@ class JoinPro3ViewModel @Inject constructor(
             else{
                 if(state.value.correctDiscountCode?.discountCodes?.contains( state.value.currentDiscountText) == true){
                     emitSideEffect(JoinPro3Contract.Effect.ShowToast("Congratulations! You got 3 free pro days"))
-                    3L
-                        ?.let { tryTrial(onComplete = {}, daysTrial = it) }
+                     tryTrial(onComplete = {}, daysTrial = DAYS_TRIAL)
+                    updateUiState { copy(isProUser = true) }
                     getInfo()
+                    emitSideEffect(JoinPro3Contract.Effect.RefreshUserInfo)
                 }else{
                     emitSideEffect(JoinPro3Contract.Effect.ShowToast("Code is wrong"))
                 }
@@ -108,9 +110,7 @@ class JoinPro3ViewModel @Inject constructor(
     }
 
     private fun selectTrial(checked: Boolean){
-        val selectedPlan = if(!checked && state.value.selectedPlan==null)
-            SIX_MONTHS_PLAN
-        else state.value.selectedPlan
+        val selectedPlan = state.value.selectedPlan
         val cancelAnyTimeText = if(checked)
             "then \$1.99 per month. Cancel anytime"
         else state.value.cancelAnyTimeText

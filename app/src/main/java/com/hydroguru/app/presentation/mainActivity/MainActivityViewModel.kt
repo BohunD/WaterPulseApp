@@ -9,6 +9,8 @@ import androidx.lifecycle.viewModelScope
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.nativead.NativeAd
 import com.hydroguru.app.domain.models.PaywallStage
+import com.hydroguru.app.domain.models.SubscriptionType
+import com.hydroguru.app.domain.repository.DatabaseRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.presentation.ads.AdMobBannerAdHelper
 import com.hydroguru.app.presentation.ads.AdMobInterstitialAdHelper
@@ -20,10 +22,13 @@ import com.hydroguru.app.presentation.joinPro.SubscriptionManager
 import com.hydroguru.app.presentation.joinPro.SubscriptionPlanPrices
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
@@ -32,6 +37,7 @@ import javax.inject.Inject
 class MainActivityViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val sharedPreferencesRepository: SharedPreferencesRepository,
+    private val databaseRepository: DatabaseRepository,
 ) : ViewModel() {
 
     private val _nativeAd = MutableStateFlow<NativeAd?>(null)
@@ -62,12 +68,14 @@ class MainActivityViewModel @Inject constructor(
 
     val planPrices: StateFlow<SubscriptionPlanPrices> get() = subscriptionManager.planPrices
 
+    private val _isProUser = MutableStateFlow(false)
+    val isProUser: StateFlow<Boolean> = _isProUser
 
     fun setShowNotificationsAreOffDialog(showed: Boolean){
         _showNotificationsAreOffDialog.value = showed
     }
     init {
-        loadAllAds()
+        getUserInfo()
         determinePaywallStage()
     }
 
@@ -82,7 +90,6 @@ class MainActivityViewModel @Inject constructor(
     private fun determinePaywallStage() {
         val installDateStr = sharedPreferencesRepository.getInstallDateTime()
         if (installDateStr.isBlank()) {
-            Log.d("PAYWALL_STAGE1", "installDateStr.isBlank()")
 
             _paywallStage.value = null
             return
@@ -100,12 +107,31 @@ class MainActivityViewModel @Inject constructor(
                 daysSinceInstall in 3..7 -> PaywallStage.NORMAL_NO_LIFETIME
                 else -> PaywallStage.NORMAL_WITH_LIFETIME
             }
-            Log.d("PAYWALL_STAGE3", "_paywallStage: ${_paywallStage.value}")
 
         } catch (e: Exception) {
-            Log.d("PAYWALL_STAGE4", "_paywallStage: null, e: ${e.message.toString()}")
-
             _paywallStage.value = null
+        }
+    }
+
+    private fun getUserInfo(){
+        viewModelScope.launch(Dispatchers.Main) {
+            val user = databaseRepository.getUser()
+            if(user!=null){
+                if(user.subscriptionType == SubscriptionType.PAID){
+                    _isProUser.emit(true)
+                }else{
+                    loadAllAds()
+                }
+            }else{
+                loadAllAds()
+            }
+        }
+    }
+
+    fun refreshUserInfo(){
+        viewModelScope.launch(Dispatchers.IO) {
+            val user = databaseRepository.getUser()
+            _isProUser.emit(user?.subscriptionType == SubscriptionType.PAID)
         }
     }
 
@@ -122,36 +148,52 @@ class MainActivityViewModel @Inject constructor(
     }
 
     fun loadNativeAd() {
-        Log.d("LOAD_AD_NATIVE", "")
-        nativeAdHelper.loadAd("ca-app-pub-3940256099942544/2247696110") { ad ->
-            _nativeAd.value = ad
+        if(!_isProUser.value) {
+            Log.d("LOAD_AD_NATIVE", "")
+            nativeAdHelper.loadAd("ca-app-pub-3940256099942544/2247696110") { ad ->
+                _nativeAd.value = ad
+            }
         }
     }
 
     private fun loadInterstitialAd() {
-        interstitialAdHelper.loadAd("ca-app-pub-3940256099942544/1033173712") { isLoaded ->
-            _isInterstitialLoaded.value = isLoaded
+        if(!_isProUser.value) {
+            Log.d("LOAD_AD_INTERSTITIAL", "")
+            interstitialAdHelper.loadAd("ca-app-pub-3940256099942544/1033173712") { isLoaded ->
+                _isInterstitialLoaded.value = isLoaded
+            }
         }
     }
 
     fun showInterstitialAd(activity: Activity, onAdClosed: () -> Unit) {
-        interstitialAdHelper.showAd(activity) {
+        if(!_isProUser.value) {
+            interstitialAdHelper.showAd(activity) {
+                onAdClosed()
+                _isInterstitialLoaded.value = false
+                loadInterstitialAd()
+            }
+        }else{
             onAdClosed()
-            _isInterstitialLoaded.value = false
-            loadInterstitialAd()
         }
     }
 
     fun loadRewardedAd() {
-        rewardedAdHelper.loadRewardedAd { isLoaded ->
-            _isRewardedAdLoaded.value = isLoaded
+        if(!_isProUser.value) {
+            Log.d("LOAD_AD_REWARDED", "")
+            rewardedAdHelper.loadRewardedAd { isLoaded ->
+                _isRewardedAdLoaded.value = isLoaded
+            }
         }
     }
 
     fun showRewardedAd(activity: Activity, onRewarded: (Boolean) -> Unit) {
-        rewardedAdHelper.showRewardedAd(activity) { wasRewarded ->
-            onRewarded(wasRewarded)
-            loadRewardedAd()
+        if(!_isProUser.value) {
+            rewardedAdHelper.showRewardedAd(activity) { wasRewarded ->
+                onRewarded(wasRewarded)
+                loadRewardedAd()
+            }
+        }else{
+            onRewarded(true)
         }
     }
 }

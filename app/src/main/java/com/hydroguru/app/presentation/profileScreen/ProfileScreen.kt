@@ -59,7 +59,6 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.hydroguru.app.R
-import com.hydroguru.app.auth.FacebookAuthHelper
 import com.hydroguru.app.auth.GoogleAuthHelper
 import com.hydroguru.app.domain.models.LoginSource
 import com.hydroguru.app.domain.models.SubscriptionType
@@ -269,18 +268,6 @@ fun ProfileScreen(
                 if (activity != null) {
                     event(ProfileScreenContract.Event.SetLoginSource(LoginSource.GOOGLE))
                     GoogleAuthHelper().signIn(activity) { credential, throwable ->
-                        if (credential != null) {
-                            event.invoke(ProfileScreenContract.Event.SignIn(credential))
-                        }
-                        throwable?.printStackTrace()
-                    }
-                }
-            },
-            onContinueWithFacebook = {
-                if (activity != null) {
-                    event(ProfileScreenContract.Event.SetLoginSource(LoginSource.FACEBOOK))
-                    FacebookAuthHelper().signIn(activity) { credential, throwable ->
-                        Log.w("TAG", "FacebookSignInButton: ")
                         if (credential != null) {
                             event.invoke(ProfileScreenContract.Event.SignIn(credential))
                         }

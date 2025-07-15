@@ -121,20 +121,36 @@
                 app:layout_constraintEnd_toEndOf="parent" />
 
 
-
-            <TextView
-                android:id="@+id/btn_install"
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Install"
-                android:textAlignment="center"
-                android:textSize="16sp"
-                android:fontFamily="@font/nunito"
-                android:textFontWeight="700"
-                android:background="@drawable/rounded_btn_blue_bg_20"
-                android:textColor="@android:color/white"
-                android:padding="16dp"
-                android:layout_marginTop="12dp"/>
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    android:id="@+id/btn_install"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    android:text="Install"
+                    android:textAlignment="center"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/nunito"
+                    android:textFontWeight="700"
+                    android:background="@drawable/rounded_btn_blue_bg_20"
+                    android:textColor="@android:color/white"
+                    android:padding="16dp" />
+
+                <androidx.compose.ui.platform.ComposeView
+                    android:id="@+id/shimmer_compose"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    app:layout_constraintBottom_toBottomOf="@+id/btn_install"
+                    app:layout_constraintEnd_toEndOf="@id/btn_install"
+                    app:layout_constraintStart_toStartOf="@+id/btn_install"
+                    app:layout_constraintTop_toTopOf="@id/btn_install" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
 
             <TextView
                 android:layout_gravity="center"
@@ -148,6 +164,21 @@
                 android:textSize="12sp"
                 android:maxLines="2"
                 android:layout_marginTop="16dp"
+                android:ellipsize="end"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+            <TextView
+                android:layout_gravity="center"
+                android:id="@+id/ad_store"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="70dp"
+                android:textColor="@color/ThemeRelatedSecondary"
+                android:fontFamily="@font/nunito"
+                android:textFontWeight="400"
+                android:textSize="12sp"
+                android:maxLines="2"
+                android:layout_marginTop="8dp"
                 android:ellipsize="end"
                 app:layout_constraintEnd_toEndOf="parent" />
 

@@ -269,7 +269,7 @@ fun JoinProScreen(
                     val planId = when (state.selectedPlan) {
                         ONE_MONTH_PLAN -> "monthly_plan_id"
                         SIX_MONTHS_PLAN -> "6_months_plan_id"
-                        LIFETIME_PLAN -> "lifetime_plan_id"
+                        LIFETIME_PLAN -> "pro_lifetime"
                         else -> null
                     }
                     if ((planId == null && state.selectedPlan == null) || state.trialSelected) {

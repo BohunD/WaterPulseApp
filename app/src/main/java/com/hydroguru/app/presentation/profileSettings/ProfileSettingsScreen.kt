@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.hydroguru.app.R
-import com.hydroguru.app.auth.FacebookAuthHelper
 import com.hydroguru.app.auth.GoogleAuthHelper
 import com.hydroguru.app.presentation.common.EditMessageDialog
 import com.hydroguru.app.presentation.common.LoadingAnimation
@@ -167,71 +166,6 @@ fun ProfileSettingsScreen(
             )
         )
         Spacer(modifier = Modifier.weight(15f))
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(
-                    colorResource(R.color.ThemeRelatedMain)
-                )
-        ) {
-
-
-            AuthorizationConnectionButton(
-                iconId = R.drawable.ic_google,
-                iconTintId = R.color.RedGoogleBtn,
-                text = stringResource(R.string.google),
-                isConnected = state.isGoogleConnected
-            ) {
-                if (state.isGoogleConnected) {
-                    event(Event.UnlinkGoogle)
-                } else {
-                    if (activity != null) {
-                        GoogleAuthHelper().signIn(activity) { credential, throwable ->
-                            if (credential != null) {
-                                event.invoke(
-                                    Event.LinkWithCredentials(
-                                        credential
-                                    )
-                                )
-                            }
-                            throwable?.printStackTrace()
-                        }
-                    }
-                }
-            }
-            HorizontalDivider(
-                color = colorResource(R.color.ThemeRelatedLines), thickness = 1.5.dp,
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .fillMaxWidth()
-            )
-            AuthorizationConnectionButton(
-                iconId = R.drawable.ic_facebook,
-                iconTintId = R.color.BlueFacebookBtn,
-                text = stringResource(R.string.facebook),
-                isConnected = state.isFacebookConnected
-            ) {
-                if (state.isFacebookConnected) {
-                    event(Event.UnlinkFacebook)
-                } else {
-                    if (activity != null) {
-                        FacebookAuthHelper().signIn(activity) { credential, throwable ->
-                            if (credential != null) {
-                                event.invoke(
-                                    Event.LinkWithCredentials(
-                                        credential
-                                    )
-                                )
-                            }
-                            throwable?.printStackTrace()
-                        }
-                    }
-                }
-
-            }
-
-        }
 
         Spacer(modifier = Modifier.weight(144f))
         DangerZone(onClearData = {

@@ -34,6 +34,7 @@ import com.hydroguru.app.domain.repository.RemoteConfigRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.presentation.common.formatNumberWithSpaces
 import com.hydroguru.app.presentation.joinPro.SubscriptionManager
+import com.hydroguru.app.presentation.tips.viewmodel.TipsContract
 import com.hydroguru.app.presentation.util.convertJsonToTipInfoList
 import com.hydroguru.app.presentation.widget.HorizontalWidget
 import com.hydroguru.app.presentation.widget.VerticalWidget
@@ -430,10 +431,11 @@ class HomeScreenViewModel @Inject constructor(
     private fun startChallenge() {
         viewModelScope.launch {
             val user = databaseRepository.getUser()
-            Log.e("START_CHALLENGE", state.value.selectedChallenge.toString())
             state.value.selectedChallenge?.let { challenge ->
                 user?.copy(currentChallenge = challenge)
-                    ?.let { databaseRepository.updateUser(user = it) }
+                    ?.let {
+                        databaseRepository.updateUser(user = it)
+                    }
                 if (firebaseDatabaseRepository.isUserLoggedIn()) {
                     val firebaseUser = firebaseDatabaseRepository.getUserInfo()
                     firebaseUser?.copy(
@@ -471,7 +473,6 @@ class HomeScreenViewModel @Inject constructor(
                     firebaseUser?.copy(
                         currentChallenge = challenge.copy(startDateTime = null)
                     )?.let {
-                        Log.e("FIREBASE_UPDATE_USER", "UPDATE FROM stop")
                         firebaseDatabaseRepository.updateUser(it)
                     }
                 }
@@ -500,7 +501,7 @@ class HomeScreenViewModel @Inject constructor(
                     var validDaysCount = 0
                     val daysDifference = ChronoUnit.DAYS.between(challengeStart, today).toInt()
 
-                    val yesterdayRecords = databaseRepository.getRecordsForDay(today.minusDays(1))
+                     val yesterdayRecords = databaseRepository.getRecordsForDay(today.minusDays(1))
                     val dayBeforeYesterdayRecords =
                         databaseRepository.getRecordsForDay(today.minusDays(2))
 
@@ -526,8 +527,9 @@ class HomeScreenViewModel @Inject constructor(
                         )
                     }
 
-                    if (validDaysCount >= currentChallenge.durationDays!!) {
+                    if (validDaysCount >= currentChallenge.durationDays!! && !state.value.challengeCompleted) {
                         completeChallenge()
+                        updateUiState { copy(challengeCompleted = true) }
                     }
 
                     Log.e("CHECK_CHALLENGE2", "daysOfChallenge: ${state.value.daysOfChallenge}")
@@ -542,12 +544,14 @@ class HomeScreenViewModel @Inject constructor(
                     )
                 }
                 val user = databaseRepository.getUser()
-                user?.copy(
-                    currentChallenge = Challenge(null, null, null, null),
-                )?.let {
-                    databaseRepository.updateUser(
-                        user = it
-                    )
+                if (user?.currentChallenge?.startDateTime != null && user.currentChallenge.durationDays != null && user.currentChallenge?.rewardProDays != null && user?.currentChallenge?.finishDateTime != null) {
+                    user?.copy(
+                        currentChallenge = Challenge(null, null, null, null),
+                    )?.let {
+                        databaseRepository.updateUser(
+                            user = it
+                        )
+                    }
                 }
                 if (firebaseDatabaseRepository.isUserLoggedIn()) {
                     val firebaseUser = firebaseDatabaseRepository.getUserInfo()
@@ -586,17 +590,25 @@ class HomeScreenViewModel @Inject constructor(
                 challengeIsActive = false,
                 showChallengeFinishedDialog = !dialogShowed,
                 finishedChallengeReward = user?.currentChallenge?.rewardProDays
-                    ?: 0,
+                    ?: user?.completedChallenges?.last()?.rewardProDays ?: 0,
                 finishedChallengeDuration = user?.currentChallenge?.durationDays
-                    ?: 0
+                    ?: user?.completedChallenges?.last()?.durationDays ?: 0,
             )
         }
-        user?.copy(
-            currentChallenge = Challenge(null, null, null, null),
-            completedChallenges = newList
-        )?.let {
+
+        val daysTrial = user?.currentChallenge?.rewardProDays?.toLong() ?: 0L
+        Log.d("DAYS_TRIAl", daysTrial.toString())
+        val formattedDateTime = today.plusDays(daysTrial).format(dateTimeFormatter)
+        sharedPreferencesRepository.saveTrialEndDate(formattedDateTime)
+
+        if (user != null) {
+
             databaseRepository.updateUser(
-                user = it
+                user.copy(
+                    subscriptionType = SubscriptionType.PAID,
+                    currentChallenge = Challenge(null, null, null, null),
+                    completedChallenges = newList
+                )
             )
         }
         if (firebaseDatabaseRepository.isUserLoggedIn()) {
@@ -607,12 +619,20 @@ class HomeScreenViewModel @Inject constructor(
                 firebaseDatabaseRepository.updateUser(
                     it.copy(
                         currentChallenge = Challenge(null, null, null, null),
-                        completedChallenges = newList
+                        completedChallenges = newList,
+                        subscriptionType = SubscriptionType.PAID
                     )
                 )
             }
         }
+        getInfoFromDB()
+        viewModelScope.launch {
+            emitSideEffect(
+                HomeScreenContract.Effect.RefreshUserData
+            )
+        }
     }
+
 
     private val dateTimeFormatter: DateTimeFormatter =
         DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
@@ -786,6 +806,7 @@ class HomeScreenViewModel @Inject constructor(
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
             val trialEndDateStr = sharedPreferencesRepository.getTrialEndDate()
+            Log.d("TRIAL_END:", trialEndDateStr)
             val appSettings = databaseRepository.getAppSettings()
             val soundUri = appSettings?.selectedSoundJson ?: ""
             notificationScheduler.schedule3DaysStaticNotification(
@@ -810,6 +831,7 @@ class HomeScreenViewModel @Inject constructor(
                 sharedPreferencesRepository.getGetMoreInsightsShownDate()
             try {
                 val user = userDeferred.await()
+                Log.d("CHALLENGE: getInfoUser", user.toString())
                 val allRecords = recordsDeferred.await()
                 try {
                     if (!allRecords.isNullOrEmpty()) {
@@ -822,8 +844,12 @@ class HomeScreenViewModel @Inject constructor(
                             }
                                 .first().dateTime, dateTimeFormatter)
                         if (firstRecordDate.isAfter(LocalDate.now().minusDays(3))) {
-                            updateUiState { copy(calendarAnimatedText =
-                            "It might seem a little empty right now, but start tracking your water intake! In just a few days, you'll feel proud of yourself as you visualize your success.") }
+                            updateUiState {
+                                copy(
+                                    calendarAnimatedText =
+                                        "It might seem a little empty right now, but start tracking your water intake! In just a few days, you'll feel proud of yourself as you visualize your success."
+                                )
+                            }
                         }
 
                     }
@@ -917,10 +943,16 @@ class HomeScreenViewModel @Inject constructor(
 
                 if (trialEndDateStr.isNotEmpty() && !subscriptionManager.hasActiveSubscription.value) {
                     val trialEndDate = LocalDateTime.parse(trialEndDateStr, dateTimeFormatter)
-                    if (trialEndDate.plusDays(DAYS_TRIAL.toLong()).isAfter(today)) {
-                        user?.let { databaseRepository.updateUser(it.copy(subscriptionType = SubscriptionType.PAID)) }
+                    val userFromDb = databaseRepository.getUser()
+                    if (trialEndDate.isAfter(today)) {
+                        userFromDb?.let {
+                            databaseRepository.updateUser(it.copy(subscriptionType = SubscriptionType.PAID))
+
+                        }
                     } else {
-                        user?.let { databaseRepository.updateUser(it.copy(subscriptionType = SubscriptionType.FREE)) }
+                        userFromDb?.let {
+                            databaseRepository.updateUser(it.copy(subscriptionType = SubscriptionType.FREE))
+                        }
                         updateUiState {
                             copy(trialAvailable = false)
                         }

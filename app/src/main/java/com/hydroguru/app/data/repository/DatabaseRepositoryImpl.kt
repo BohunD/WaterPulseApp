@@ -88,7 +88,13 @@ class DatabaseRepositoryImpl(
 
     override suspend fun updateUser(user: User) {
         Log.e("UPDATE_USER", user.username)
-        database.userDao().update(user.toEntity())
+        try{
+            database.userDao().update(user.toEntity())
+            Log.e("UPDATE_USER", "UPDATED: $user")
+        }catch (e:Exception){
+            Log.e("UPDATE_USER", e.message.toString())
+        }
+
     }
 
     override suspend fun addAppSettings(entity: AppSettings) {

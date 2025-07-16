@@ -157,9 +157,9 @@ class JoinPro3ViewModel @Inject constructor(
             val user = databaseRepository.getUser()
             val isLoggedIn = firebaseDatabaseRepository.isUserLoggedIn()
             if (user != null) {
-                databaseRepository.addUser(user.copy(subscriptionType = SubscriptionType.PAID))
+                databaseRepository.updateUser(user.copy(subscriptionType = SubscriptionType.PAID))
                 if(isLoggedIn)
-                    firebaseDatabaseRepository.saveUserInfo(user.copy(subscriptionType = SubscriptionType.PAID))
+                    firebaseDatabaseRepository.updateUser(user.copy(subscriptionType = SubscriptionType.PAID))
             }
             withContext(Dispatchers.Main) {
                 onComplete()

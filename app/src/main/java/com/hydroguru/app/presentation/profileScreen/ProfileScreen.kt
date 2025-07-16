@@ -96,7 +96,7 @@ fun ProfileScreen(
     }
     val context = LocalContext.current
     val nativeAd by mainViewModel.nativeAd.collectAsState()
-
+    val isProUser = mainViewModel.isProUser.collectAsState()
 
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -148,7 +148,7 @@ fun ProfileScreen(
             AuthorizedUserHeader(
                 state.user.username,
                 state.user.email,
-                state.user.subscriptionType == SubscriptionType.PAID
+                isPro = isProUser.value
             ) { onProfileSettingsScreen() }
             Spacer(modifier = Modifier.size(16.dp))
 

@@ -90,7 +90,8 @@ interface HomeScreenContract {
         val selectedTab: HomeScreenTab = HomeScreenTab.CALENDAR,
         val showIntakeAddedToast: Boolean = false,
         val unreadNotificationsNumber: Int = 0,
-        val calendarAnimatedText: String?=null
+        val calendarAnimatedText: String?=null,
+        val challengeCompleted: Boolean = false
 
     )
 

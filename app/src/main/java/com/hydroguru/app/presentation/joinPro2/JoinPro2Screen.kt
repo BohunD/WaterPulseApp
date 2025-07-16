@@ -259,7 +259,7 @@ private fun TopColumn(
                         .background(colorResource(R.color.ThemeRelatedContent).copy(alpha = 0.1f))
                         .clickable {
                             val installDateTime = state.installDateTime
-                            if (installDateTime != null && Duration.between(installDateTime, LocalDateTime.now()).toDays() >= 3 && state.isProUser!=true) {
+                            if (installDateTime != null && Duration.between(installDateTime, LocalDateTime.now()).toDays() >= 3 && state.isProUser!=true && mainActivityViewModel.isInterstitialLoaded.value) {
                                 mainActivityViewModel.showInterstitialAd(context as Activity) {
                                     onClose()
                                 }
@@ -658,19 +658,29 @@ private fun Pager() {
         pageSpacing = 12.dp,
 
         ) { index ->
-        if (index % 3 == 0) {
+        if (index % 5 == 0) {
             CarouselItem(
                 imageId = R.drawable.paywall_just_you_your_goal,
             )
         }
-        if (index % 3 == 1) {
+        if (index % 5 == 1) {
             CarouselItem(
                 imageId = R.drawable.paywall_unlimited_insights,
             )
         }
-        if (index % 3 == 2) {
+        if (index % 5 == 2) {
             CarouselItem(
                 imageId = R.drawable.paywall_smarter_faster,
+            )
+        }
+        if (index % 5 == 3) {
+            CarouselItem(
+                imageId = R.drawable.paywall_built_by_us,
+            )
+        }
+        if (index % 5 == 4) {
+            CarouselItem(
+                imageId = R.drawable.paywall_healthy_habits,
             )
         }
     }

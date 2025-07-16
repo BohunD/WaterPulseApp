@@ -208,7 +208,7 @@ private fun TopColumn(
                         .background(colorResource(R.color.ThemeRelatedContent).copy(alpha = 0.1f))
                         .clickable {
                             val installDateTime = state.installDateTime
-                            if (installDateTime != null && Duration.between(installDateTime, LocalDateTime.now()).toDays() >= 2 && state.isProUser!=true) {
+                            if (installDateTime != null && Duration.between(installDateTime, LocalDateTime.now()).toDays() >= 2 && state.isProUser!=true && mainActivityViewModel.isInterstitialLoaded.value) {
                                 mainActivityViewModel.showInterstitialAd(context as Activity) {
                                     onClose()
                                 }
@@ -414,93 +414,83 @@ private fun TopColumn(
         Spacer(Modifier.height(28.dp))
         if (!bottomVisible) {
             Row(
-                modifier =
-                    Modifier
-                        .padding(horizontal = 20.dp)
-                        .fillMaxWidth(),
+                modifier = Modifier
+                    .padding(horizontal = 20.dp)
+                    .fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
                     text = stringResource(R.string.terms_of_use),
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .height(24.dp)
-                            .clickable {
-                                val intent =
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse(context.getString(R.string.terms_of_use_url)),
-                                    )
-                                context.startActivity(intent)
-                            }
-                            .wrapContentHeight(align = Alignment.CenterVertically),
-                    style =
-                        TextStyle(
-                            fontSize = 12.sp,
-                            lineHeight = 24.sp,
-                            fontFamily = FontFamily(Font(R.font.raleway)),
-                            fontWeight = FontWeight(500),
-                            color = colorResource(R.color.ThemeRelatedSecondary),
-                            textAlign = TextAlign.Center,
-                        ),
+                    modifier = Modifier
+                        .height(24.dp)
+                        .clickable {
+                            val intent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse(context.getString(R.string.terms_of_use_url))
+                            )
+                            context.startActivity(intent)
+                        }
+                        .wrapContentHeight(align = Alignment.CenterVertically),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.raleway)),
+                        fontWeight = FontWeight(500),
+                        color = colorResource(R.color.ThemeRelatedSecondary),
+                        textAlign = TextAlign.Center,
+                    )
                 )
                 VerticalDivider(
                     thickness = 1.dp,
                     color = colorResource(R.color.ThemeRelatedLines),
-                    modifier = Modifier.height(24.dp),
+                    modifier = Modifier.height(24.dp)
                 )
                 Text(
                     text = stringResource(R.string.privacy_policy),
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .height(24.dp)
-                            .clickable {
-                                val intent =
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse(context.getString(R.string.privacy_policy_url)),
-                                    )
-                                context.startActivity(intent)
-                            }
-                            .wrapContentHeight(align = Alignment.CenterVertically),
-                    style =
-                        TextStyle(
-                            fontSize = 12.sp,
-                            lineHeight = 24.sp,
-                            fontFamily = FontFamily(Font(R.font.raleway)),
-                            fontWeight = FontWeight(500),
-                            color = colorResource(R.color.ThemeRelatedSecondary),
-                            textAlign = TextAlign.Center,
-                        ),
+                    modifier = Modifier
+                        .height(24.dp)
+                        .clickable {
+                            val intent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse(context.getString(R.string.privacy_policy_url))
+                            )
+                            context.startActivity(intent)
+                        }
+                        .wrapContentHeight(align = Alignment.CenterVertically),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.raleway)),
+                        fontWeight = FontWeight(500),
+                        color = colorResource(R.color.ThemeRelatedSecondary),
+                        textAlign = TextAlign.Center,
+                    )
                 )
                 VerticalDivider(
                     thickness = 1.dp,
                     color = colorResource(R.color.ThemeRelatedLines),
-                    modifier = Modifier.height(24.dp),
+                    modifier = Modifier.height(24.dp)
                 )
                 Text(
                     text = stringResource(R.string.manage_subscription),
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .height(24.dp)
-                            .clickable { }
-                            .wrapContentHeight(align = Alignment.CenterVertically),
-                    style =
-                        TextStyle(
-                            fontSize = 12.sp,
-                            lineHeight = 24.sp,
-                            fontFamily = FontFamily(Font(R.font.raleway)),
-                            fontWeight = FontWeight(500),
-                            color = colorResource(R.color.ThemeRelatedSecondary),
-                            textAlign = TextAlign.Center,
-                        ),
-                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .height(24.dp)
+                        .clickable { }
+                        .wrapContentHeight(align = Alignment.CenterVertically),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.raleway)),
+                        fontWeight = FontWeight(500),
+                        color = colorResource(R.color.ThemeRelatedSecondary),
+                        textAlign = TextAlign.Center,
+                    ),
+                    overflow = TextOverflow.Ellipsis
                 )
+
             }
+
         }
 
         Spacer(
@@ -695,19 +685,29 @@ private fun Pager() {
         contentPadding = PaddingValues(end = 28.dp, start = 16.dp),
         pageSpacing = 12.dp,
     ) { index ->
-        if (index % 3 == 0) {
-            CarouselItem(
+        if (index % 5 == 0) {
+           CarouselItem(
                 imageId = R.drawable.paywall_just_you_your_goal,
             )
         }
-        if (index % 3 == 1) {
+        if (index % 5 == 1) {
             CarouselItem(
                 imageId = R.drawable.paywall_unlimited_insights,
             )
         }
-        if (index % 3 == 2) {
+        if (index % 5 == 2) {
             CarouselItem(
                 imageId = R.drawable.paywall_smarter_faster,
+            )
+        }
+        if (index % 5 == 3) {
+            CarouselItem(
+                imageId = R.drawable.paywall_built_by_us,
+            )
+        }
+        if (index % 5 == 4) {
+            CarouselItem(
+                imageId = R.drawable.paywall_healthy_habits,
             )
         }
     }

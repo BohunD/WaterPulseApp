@@ -401,22 +401,41 @@ class HomeScreenViewModel @Inject constructor(
         val date = dateTimeFormatter.format(today)
         if (visible) {
             val dateFromPrefsStr = sharedPreferencesRepository.getSalesDialogShownDate()
-            if (dateFromPrefsStr.isEmpty()) {
+            val installDateStr = try {
+                sharedPreferencesRepository.getInstallDateTime()
+            }catch (e:Exception){
+                null
+            }
+            val installDate = try {
+                LocalDateTime.parse(installDateStr, dateTimeFormatter)
+            } catch (e: Exception) {
+                null
+            }
+            if (dateFromPrefsStr.isEmpty() && installDate!=null && LocalDateTime.now()
+                    .isAfter(installDate.plusDays(1))
+            ) {
                 sharedPreferencesRepository.saveSalesDialogShownDate(date)
                 updateUiState {
                     copy(showSalesDialog = true)
                 }
             } else {
-                val dateFromPrefs = LocalDateTime.parse(dateFromPrefsStr, dateTimeFormatter)
-
-                if (!(dateFromPrefs.month == today.month && dateFromPrefs.dayOfMonth == today.dayOfMonth)) {
-                    sharedPreferencesRepository.saveSalesDialogShownDate(date)
-                    updateUiState {
-                        copy(showSalesDialog = true)
+                if (dateFromPrefsStr.isNotEmpty()) {
+                    val dateFromPrefs = try {
+                        LocalDateTime.parse(dateFromPrefsStr, dateTimeFormatter)
+                    } catch (e: Exception) {
+                        null
                     }
-                } else {
-                    updateUiState {
-                        copy(showSalesDialog = false)
+                    if (dateFromPrefs != null && !(dateFromPrefs.month == today.month && dateFromPrefs.dayOfMonth == today.dayOfMonth) && installDate != null && LocalDateTime.now()
+                            .isAfter(installDate.plusDays(1))
+                    ) {
+                        sharedPreferencesRepository.saveSalesDialogShownDate(date)
+                        updateUiState {
+                            copy(showSalesDialog = true)
+                        }
+                    } else {
+                        updateUiState {
+                            copy(showSalesDialog = false)
+                        }
                     }
                 }
             }
@@ -501,7 +520,7 @@ class HomeScreenViewModel @Inject constructor(
                     var validDaysCount = 0
                     val daysDifference = ChronoUnit.DAYS.between(challengeStart, today).toInt()
 
-                     val yesterdayRecords = databaseRepository.getRecordsForDay(today.minusDays(1))
+                    val yesterdayRecords = databaseRepository.getRecordsForDay(today.minusDays(1))
                     val dayBeforeYesterdayRecords =
                         databaseRepository.getRecordsForDay(today.minusDays(2))
 

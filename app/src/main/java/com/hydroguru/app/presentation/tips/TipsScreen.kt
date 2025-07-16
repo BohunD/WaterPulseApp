@@ -215,63 +215,63 @@ fun TipsScreen(
         ) { currentTip ->
             Column(
                 modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(Color.Black)
-                    .pointerInput(Unit) {
-                        detectTapGestures(
-                            onPress = { offset ->
-                                val pressStartTime = System.currentTimeMillis()
+                    Modifier
+                        .fillMaxSize()
+                        .background(Color.Black)
+                        .pointerInput(Unit) {
+                            detectTapGestures(
+                                onPress = { offset ->
+                                    val pressStartTime = System.currentTimeMillis()
 
-                                isPaused = true
-                                tryAwaitRelease()
-                                isPaused = false
+                                    isPaused = true
+                                    tryAwaitRelease()
+                                    isPaused = false
 
-                                val pressDuration = System.currentTimeMillis() - pressStartTime
-                                if (pressDuration <= 500) {
-                                    if (offset.x < size.width / 5) {
-                                        if (currentImageIndex > 0) {
-                                            currentImageIndex--
-                                            progress = 0f
-                                        }
-                                    } else if (offset.x > size.width - size.width / 5) {
-                                        if (currentImageIndex < state.tipImagesList.lastIndex) {
-                                            currentImageIndex++
-                                            progress = 0f
-                                        } else {
-                                            event(TipsContract.Event.GetNextTip)
+                                    val pressDuration = System.currentTimeMillis() - pressStartTime
+                                    if (pressDuration <= 500) {
+                                        if (offset.x < size.width / 5) {
+                                            if (currentImageIndex > 0) {
+                                                currentImageIndex--
+                                                progress = 0f
+                                            }
+                                        } else if (offset.x > size.width - size.width / 5) {
+                                            if (currentImageIndex < state.tipImagesList.lastIndex) {
+                                                currentImageIndex++
+                                                progress = 0f
+                                            } else {
+                                                event(TipsContract.Event.GetNextTip)
+                                            }
                                         }
                                     }
-                                }
-                            },
-                        )
-                    },
+                                },
+                            )
+                        },
             ) {
                 Spacer(Modifier.height(statusBarHeight))
                 Spacer(Modifier.height(30.dp))
                 Row(
                     modifier =
-                    Modifier
-                        .padding(horizontal = 16.dp)
-                        .fillMaxWidth(),
+                        Modifier
+                            .padding(horizontal = 16.dp)
+                            .fillMaxWidth(),
                 ) {
                     state.tipImagesList.indices.forEach { index ->
                         Box(
                             modifier =
-                            Modifier
-                                .weight(1f)
-                                .height(2.dp)
-                                .padding(horizontal = 2.dp)
-                                .clip(RoundedCornerShape(32.dp))
-                                .background(if (index < currentImageIndex) Color.White else Color.Gray),
+                                Modifier
+                                    .weight(1f)
+                                    .height(2.dp)
+                                    .padding(horizontal = 2.dp)
+                                    .clip(RoundedCornerShape(32.dp))
+                                    .background(if (index < currentImageIndex) Color.White else Color.Gray),
                         ) {
                             if (index == currentImageIndex) {
                                 Box(
                                     modifier =
-                                    Modifier
-                                        .height(2.dp)
-                                        .fillMaxWidth(progress / 100f)
-                                        .background(Color.White),
+                                        Modifier
+                                            .height(2.dp)
+                                            .fillMaxWidth(progress / 100f)
+                                            .background(Color.White),
                                 )
                             }
                         }
@@ -287,21 +287,21 @@ fun TipsScreen(
                     if (state.tipImagesList[currentImageIndex] == AD) {
                         Box(
                             modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .clip(RoundedCornerShape(32.dp))
-                                .background(Color(0xFF01203A))
+                                Modifier
+                                    .fillMaxSize()
+                                    .clip(RoundedCornerShape(32.dp))
+                                    .background(Color(0xFF01203A))
                         ) {
                             Text(
                                 text = stringResource(R.string.sponsored_4s),
                                 style =
-                                TextStyle(
-                                    fontSize = 13.47.sp,
-                                    lineHeight = 26.94.sp,
-                                    fontFamily = FontFamily(Font(R.font.nunito)),
-                                    fontWeight = FontWeight(700),
-                                    color = Color(0xFFFFFFFF),
-                                ),
+                                    TextStyle(
+                                        fontSize = 13.47.sp,
+                                        lineHeight = 26.94.sp,
+                                        fontFamily = FontFamily(Font(R.font.nunito)),
+                                        fontWeight = FontWeight(700),
+                                        color = Color(0xFFFFFFFF),
+                                    ),
                                 modifier = Modifier.padding(start = 15.dp, top = 25.dp),
                             )
                         }
@@ -341,13 +341,18 @@ fun TipsScreen(
 
                     Box(
                         modifier =
-                        Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(16.dp)
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(Color(0x66000000))
-                            .clickable { onHide() },
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(16.dp)
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(Color(0x66000000))
+                                .clickable {
+                                    if (state.tipImagesList[currentImageIndex] == AD)
+                                        currentImageIndex+=1
+                                    else
+                                        onHide()
+                                },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -355,9 +360,9 @@ fun TipsScreen(
                             contentDescription = null,
                             tint = Color.Unspecified,
                             modifier =
-                            Modifier
-                                .size(44.dp)
-                                .padding(6.dp),
+                                Modifier
+                                    .size(44.dp)
+                                    .padding(6.dp),
                         )
                     }
                 }
@@ -365,17 +370,17 @@ fun TipsScreen(
                 // if (state.tipImagesList[currentImageIndex] != AD) {
                 Row(
                     modifier =
-                    Modifier
-                        .padding(start = 21.dp, end = 39.dp)
-                        .fillMaxWidth(),
+                        Modifier
+                            .padding(start = 21.dp, end = 39.dp)
+                            .fillMaxWidth(),
                     verticalAlignment = Alignment.Bottom,
                 ) {
                     AsyncImage(
                         model = currentTip?.mainImage,
                         modifier =
-                        Modifier
-                            .height(54.dp)
-                            .clip(RoundedCornerShape(4.dp)),
+                            Modifier
+                                .height(54.dp)
+                                .clip(RoundedCornerShape(4.dp)),
                         contentDescription = null,
                         contentScale = ContentScale.FillHeight,
                     )
@@ -384,23 +389,23 @@ fun TipsScreen(
                         Text(
                             text = stringResource(R.string.tip),
                             style =
-                            TextStyle(
-                                fontSize = 14.sp,
-                                lineHeight = 20.sp,
-                                fontFamily = FontFamily(Font(R.font.sf_pro)),
-                                fontWeight = FontWeight(590),
-                                color = Color(0x80FFFFFF),
-                            ),
+                                TextStyle(
+                                    fontSize = 14.sp,
+                                    lineHeight = 20.sp,
+                                    fontFamily = FontFamily(Font(R.font.sf_pro)),
+                                    fontWeight = FontWeight(590),
+                                    color = Color(0x80FFFFFF),
+                                ),
                         )
                         Text(
                             text = currentTip?.title ?: "",
                             style =
-                            TextStyle(
-                                fontSize = 20.sp,
-                                fontFamily = FontFamily(Font(R.font.nunito)),
-                                fontWeight = FontWeight(600),
-                                color = Color(0xFFFFFFFF),
-                            ),
+                                TextStyle(
+                                    fontSize = 20.sp,
+                                    fontFamily = FontFamily(Font(R.font.nunito)),
+                                    fontWeight = FontWeight(600),
+                                    color = Color(0xFFFFFFFF),
+                                ),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -411,14 +416,14 @@ fun TipsScreen(
                         contentDescription = null,
                         tint = Color.White,
                         modifier =
-                        Modifier
-                            .size(28.dp)
-                            .padding(1.dp)
-                            .clip(CircleShape)
-                            .clickable {
-                                shareImage(context, state.tipImagesList[currentImageIndex])
-                                event(TipsContract.Event.LogShareAnalytics(SharePlace.TIPS))
-                            },
+                            Modifier
+                                .size(28.dp)
+                                .padding(1.dp)
+                                .clip(CircleShape)
+                                .clickable {
+                                    shareImage(context, state.tipImagesList[currentImageIndex])
+                                    event(TipsContract.Event.LogShareAnalytics(SharePlace.TIPS))
+                                },
                     )
                 }
                 // }
@@ -457,12 +462,12 @@ private fun BoxScope.NativeAdView(
     var mediaView by remember { mutableStateOf<MediaView?>(null) }
     AndroidView(
         modifier =
-        Modifier
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 26.dp, top = 36.dp)
-            .align(Alignment.Center)
-            .clip(RoundedCornerShape(20.dp))
-            .fillMaxWidth(),
+            Modifier
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 26.dp, top = 36.dp)
+                .align(Alignment.Center)
+                .clip(RoundedCornerShape(20.dp))
+                .fillMaxWidth(),
         factory = { context ->
             adView.headlineView = adView.findViewById(R.id.ad_headline)
             (adView.headlineView as TextView).text = ad.headline

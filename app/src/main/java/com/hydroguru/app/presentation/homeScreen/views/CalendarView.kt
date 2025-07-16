@@ -304,10 +304,11 @@ fun CalendarView(
                                             )
                                         )
                                         Spacer(Modifier.height(8.dp))
-                                        Image(
+                                        Icon(
                                             painter = painterResource(id = icon),
                                             contentDescription = null,
-                                            modifier = Modifier.size(24.dp)
+                                            modifier = Modifier.size(24.dp),
+                                            tint = if(icon == R.drawable.ic_drop_gray) colorResource(R.color.ThemeRelatedLines) else Color.Unspecified
                                         )
                                     }
                                 }

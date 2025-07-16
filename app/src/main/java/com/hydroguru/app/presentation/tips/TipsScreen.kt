@@ -17,6 +17,10 @@ import android.widget.RatingBar
 import android.widget.TextView
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.with
@@ -24,11 +28,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -52,6 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
@@ -94,6 +101,10 @@ import com.hydroguru.app.presentation.tips.viewmodel.TipsContract
 import com.hydroguru.app.presentation.tips.viewmodel.TipsViewModel
 import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
 import com.hydroguru.app.ui.mvi.use
+import com.valentinilk.shimmer.ShimmerBounds
+import com.valentinilk.shimmer.ShimmerTheme
+import com.valentinilk.shimmer.rememberShimmer
+import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -202,63 +213,63 @@ fun TipsScreen(
         ) { currentTip ->
             Column(
                 modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(Color.Black)
-                        .pointerInput(Unit) {
-                            detectTapGestures(
-                                onPress = { offset ->
-                                    val pressStartTime = System.currentTimeMillis()
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onPress = { offset ->
+                                val pressStartTime = System.currentTimeMillis()
 
-                                    isPaused = true
-                                    tryAwaitRelease()
-                                    isPaused = false
+                                isPaused = true
+                                tryAwaitRelease()
+                                isPaused = false
 
-                                    val pressDuration = System.currentTimeMillis() - pressStartTime
-                                    if (pressDuration <= 500) {
-                                        if (offset.x < size.width / 5) {
-                                            if (currentImageIndex > 0) {
-                                                currentImageIndex--
-                                                progress = 0f
-                                            }
-                                        } else if (offset.x > size.width - size.width / 5) {
-                                            if (currentImageIndex < state.tipImagesList.lastIndex) {
-                                                currentImageIndex++
-                                                progress = 0f
-                                            } else {
-                                                event(TipsContract.Event.GetNextTip)
-                                            }
+                                val pressDuration = System.currentTimeMillis() - pressStartTime
+                                if (pressDuration <= 500) {
+                                    if (offset.x < size.width / 5) {
+                                        if (currentImageIndex > 0) {
+                                            currentImageIndex--
+                                            progress = 0f
+                                        }
+                                    } else if (offset.x > size.width - size.width / 5) {
+                                        if (currentImageIndex < state.tipImagesList.lastIndex) {
+                                            currentImageIndex++
+                                            progress = 0f
+                                        } else {
+                                            event(TipsContract.Event.GetNextTip)
                                         }
                                     }
-                                },
-                            )
-                        },
+                                }
+                            },
+                        )
+                    },
             ) {
                 Spacer(Modifier.height(statusBarHeight))
                 Spacer(Modifier.height(30.dp))
                 Row(
                     modifier =
-                        Modifier
-                            .padding(horizontal = 16.dp)
-                            .fillMaxWidth(),
+                    Modifier
+                        .padding(horizontal = 16.dp)
+                        .fillMaxWidth(),
                 ) {
                     state.tipImagesList.indices.forEach { index ->
                         Box(
                             modifier =
-                                Modifier
-                                    .weight(1f)
-                                    .height(2.dp)
-                                    .padding(horizontal = 2.dp)
-                                    .clip(RoundedCornerShape(32.dp))
-                                    .background(if (index < currentImageIndex) Color.White else Color.Gray),
+                            Modifier
+                                .weight(1f)
+                                .height(2.dp)
+                                .padding(horizontal = 2.dp)
+                                .clip(RoundedCornerShape(32.dp))
+                                .background(if (index < currentImageIndex) Color.White else Color.Gray),
                         ) {
                             if (index == currentImageIndex) {
                                 Box(
                                     modifier =
-                                        Modifier
-                                            .height(2.dp)
-                                            .fillMaxWidth(progress / 100f)
-                                            .background(Color.White),
+                                    Modifier
+                                        .height(2.dp)
+                                        .fillMaxWidth(progress / 100f)
+                                        .background(Color.White),
                                 )
                             }
                         }
@@ -274,21 +285,21 @@ fun TipsScreen(
                     if (state.tipImagesList[currentImageIndex] == AD) {
                         Box(
                             modifier =
-                                Modifier
-                                    .fillMaxSize()
-                                    .clip(RoundedCornerShape(32.dp))
-                                    .background(Color(0xFF01203A))
+                            Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(32.dp))
+                                .background(Color(0xFF01203A))
                         ) {
                             Text(
                                 text = stringResource(R.string.sponsored_4s),
                                 style =
-                                    TextStyle(
-                                        fontSize = 13.47.sp,
-                                        lineHeight = 26.94.sp,
-                                        fontFamily = FontFamily(Font(R.font.nunito)),
-                                        fontWeight = FontWeight(700),
-                                        color = Color(0xFFFFFFFF),
-                                    ),
+                                TextStyle(
+                                    fontSize = 13.47.sp,
+                                    lineHeight = 26.94.sp,
+                                    fontFamily = FontFamily(Font(R.font.nunito)),
+                                    fontWeight = FontWeight(700),
+                                    color = Color(0xFFFFFFFF),
+                                ),
                                 modifier = Modifier.padding(start = 15.dp, top = 25.dp),
                             )
                         }
@@ -297,31 +308,40 @@ fun TipsScreen(
                             model = state.tipImagesList[currentImageIndex],
                             contentDescription = null,
                             modifier =
-                                Modifier
-                                    .fillMaxSize()
-                                    .clip(RoundedCornerShape(32.dp)),
+                            Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(32.dp)),
                             contentScale = ContentScale.FillBounds,
                         )
                     }
                     val inflater = LayoutInflater.from(context)
                     val adView = inflater.inflate(R.layout.native_ad_layout, null) as NativeAdView
                     if (state.tipImagesList[currentImageIndex] == AD) {
-                        nativeAd?.let { ad ->
-                            NativeAdView(adView, ad) {
-                                adViewDuration = it
+                        var showAd by remember { mutableStateOf(false) }
+                        LaunchedEffect(currentImageIndex) {
+                            delay(1000) // 1 second
+                            showAd = true
+                        }
+                        if (showAd) {
+                            nativeAd?.let { ad ->
+                                NativeAdView(adView, ad) {
+                                    adViewDuration = it
+                                }
                             }
+                        } else {
+                            ShimmerAdPlaceholderView()
                         }
                     }
 
                     Box(
                         modifier =
-                            Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(16.dp)
-                                .size(44.dp)
-                                .clip(CircleShape)
-                                .background(Color(0x66000000))
-                                .clickable { onHide() },
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(16.dp)
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(Color(0x66000000))
+                            .clickable { onHide() },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -329,9 +349,9 @@ fun TipsScreen(
                             contentDescription = null,
                             tint = Color.Unspecified,
                             modifier =
-                                Modifier
-                                    .size(44.dp)
-                                    .padding(6.dp),
+                            Modifier
+                                .size(44.dp)
+                                .padding(6.dp),
                         )
                     }
                 }
@@ -339,17 +359,17 @@ fun TipsScreen(
                 // if (state.tipImagesList[currentImageIndex] != AD) {
                 Row(
                     modifier =
-                        Modifier
-                            .padding(start = 21.dp, end = 39.dp)
-                            .fillMaxWidth(),
+                    Modifier
+                        .padding(start = 21.dp, end = 39.dp)
+                        .fillMaxWidth(),
                     verticalAlignment = Alignment.Bottom,
                 ) {
                     AsyncImage(
                         model = currentTip?.mainImage,
                         modifier =
-                            Modifier
-                                .height(54.dp)
-                                .clip(RoundedCornerShape(4.dp)),
+                        Modifier
+                            .height(54.dp)
+                            .clip(RoundedCornerShape(4.dp)),
                         contentDescription = null,
                         contentScale = ContentScale.FillHeight,
                     )
@@ -358,23 +378,23 @@ fun TipsScreen(
                         Text(
                             text = stringResource(R.string.tip),
                             style =
-                                TextStyle(
-                                    fontSize = 14.sp,
-                                    lineHeight = 20.sp,
-                                    fontFamily = FontFamily(Font(R.font.sf_pro)),
-                                    fontWeight = FontWeight(590),
-                                    color = Color(0x80FFFFFF),
-                                ),
+                            TextStyle(
+                                fontSize = 14.sp,
+                                lineHeight = 20.sp,
+                                fontFamily = FontFamily(Font(R.font.sf_pro)),
+                                fontWeight = FontWeight(590),
+                                color = Color(0x80FFFFFF),
+                            ),
                         )
                         Text(
                             text = currentTip?.title ?: "",
                             style =
-                                TextStyle(
-                                    fontSize = 20.sp,
-                                    fontFamily = FontFamily(Font(R.font.nunito)),
-                                    fontWeight = FontWeight(600),
-                                    color = Color(0xFFFFFFFF),
-                                ),
+                            TextStyle(
+                                fontSize = 20.sp,
+                                fontFamily = FontFamily(Font(R.font.nunito)),
+                                fontWeight = FontWeight(600),
+                                color = Color(0xFFFFFFFF),
+                            ),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -385,14 +405,14 @@ fun TipsScreen(
                         contentDescription = null,
                         tint = Color.White,
                         modifier =
-                            Modifier
-                                .size(28.dp)
-                                .padding(1.dp)
-                                .clip(CircleShape)
-                                .clickable {
-                                    shareImage(context, state.tipImagesList[currentImageIndex])
-                                    event(TipsContract.Event.LogShareAnalytics(SharePlace.TIPS))
-                                },
+                        Modifier
+                            .size(28.dp)
+                            .padding(1.dp)
+                            .clip(CircleShape)
+                            .clickable {
+                                shareImage(context, state.tipImagesList[currentImageIndex])
+                                event(TipsContract.Event.LogShareAnalytics(SharePlace.TIPS))
+                            },
                     )
                 }
                 // }
@@ -429,22 +449,17 @@ private fun BoxScope.NativeAdView(
     onGetDuration: (duration: Float?) -> Unit = {},
 ) {
     var mediaView by remember { mutableStateOf<MediaView?>(null) }
-    LaunchedEffect(mediaView?.mediaContent) {
-        onGetDuration(mediaView?.mediaContent?.duration)
-    }
     AndroidView(
         modifier =
-            Modifier
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 26.dp, top = 36.dp)
-                .align(Alignment.Center)
-                .clip(RoundedCornerShape(20.dp))
-                .fillMaxWidth(),
+        Modifier
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 26.dp, top = 36.dp)
+            .align(Alignment.Center)
+            .clip(RoundedCornerShape(20.dp))
+            .fillMaxWidth(),
         factory = { context ->
-            adView
             adView.headlineView = adView.findViewById(R.id.ad_headline)
             (adView.headlineView as TextView).text = ad.headline
-
             adView.mediaView = adView.findViewById(R.id.ad_media)
             mediaView = adView.mediaView
             val shimmerCompose = adView.findViewById<ComposeView>(R.id.shimmer_compose)
@@ -484,7 +499,7 @@ private fun BoxScope.NativeAdView(
                 },
             )
 
-            mediaView?.setMediaContent(ad.mediaContent)
+            mediaView?.mediaContent = ad.mediaContent
             mediaView?.clipToOutline = true
             mediaView?.outlineProvider =
                 object : ViewOutlineProvider() {
@@ -571,12 +586,119 @@ private fun BoxScope.NativeAdView(
             }
 
             val adChoicesView = AdChoicesView(context)
-            adView.setAdChoicesView(adChoicesView)
+            adView.adChoicesView = adChoicesView
 
             adView.setNativeAd(ad)
             adView
         },
     )
+}
+
+
+@Composable
+fun ShimmerAdPlaceholderView() {
+    val shimmer = rememberShimmer(
+        shimmerBounds = ShimmerBounds.Window,
+        theme = ShimmerTheme(
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1000, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            blendMode = BlendMode.SrcIn,
+            rotation = 20f,
+            shimmerWidth = 200.dp,
+            shaderColors = listOf(
+                Color.LightGray.copy(alpha = 0.6f),
+                Color.LightGray.copy(alpha = 0.3f),
+                Color.LightGray.copy(alpha = 0.6f)
+            ),
+            shaderColorStops = null // Optional; can be null to auto-space
+        )
+    )
+
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 24.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(colorResource(R.color.ThemeRelatedMain))
+                .padding(16.dp)
+        ) {
+            // Media View
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1.5f)
+                    .shimmer(shimmer)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(colorResource(R.color.ThemeRelatedGrayOnWhite).copy(alpha = 0.3f))
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row {
+                    // Icon
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .shimmer(shimmer)
+                            .background(colorResource(R.color.ThemeRelatedGrayOnWhite).copy(alpha = 0.3f))
+                    )
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    // Advertiser text
+                    Box(
+                        modifier = Modifier
+                            .width(150.dp)
+                            .height(16.dp)
+                            .shimmer(shimmer)
+                            .align(Alignment.CenterVertically)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(colorResource(R.color.ThemeRelatedGrayOnWhite).copy(alpha = 0.3f))
+                    )
+                }
+            }
+
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Body
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.9f)
+                    .height(16.dp)
+                    .shimmer(shimmer)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(colorResource(R.color.ThemeRelatedGrayOnWhite).copy(alpha = 0.3f))
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Icon + Advertiser + CTA
+
+
+            // CTA button
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .shimmer(shimmer)
+                    .clip(RoundedCornerShape(50))
+                    .background(colorResource(R.color.ThemeRelatedGrayOnWhite).copy(alpha = 0.3f))
+            )
+        }
+    }
 }
 
 

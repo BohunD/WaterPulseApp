@@ -81,6 +81,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import coil3.ImageLoader
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
@@ -446,6 +449,13 @@ fun HomeScreen(
                         event(Event.ChangeLoginDialogVisibility(true))
                     })
                 }
+                LaunchedEffect(state.tipsList) {
+                    val allImageUrls = state.tipsList
+                        .mapNotNull { it.images }
+                        .flatten()
+                    preloadTipImages(context, allImageUrls)
+                }
+
                 TipsCollectionsSection(itemsList = state.tipsList, onUpdateTips = {
                     event(Event.UpdateTipsInfo)
                 }) {
@@ -1334,3 +1344,15 @@ fun formatToShortNumber(
         Log.e("DAILY_GOAL_00000", e.message.toString())
         0f
     }
+fun preloadTipImages(context: Context, imageUrls: List<String>) {
+    val imageLoader = ImageLoader(context)
+    imageUrls.forEach { url ->
+        val request = ImageRequest.Builder(context)
+            .data(url)
+            .diskCachePolicy(CachePolicy.ENABLED)
+            .memoryCachePolicy(CachePolicy.ENABLED)
+            .networkCachePolicy(CachePolicy.ENABLED)
+            .build()
+        imageLoader.enqueue(request)
+    }
+}

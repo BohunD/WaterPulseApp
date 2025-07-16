@@ -87,6 +87,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
 import com.google.android.gms.ads.nativead.AdChoicesView
 import com.google.android.gms.ads.nativead.MediaView
 import com.google.android.gms.ads.nativead.NativeAd
@@ -305,12 +307,16 @@ fun TipsScreen(
                         }
                     } else {
                         AsyncImage(
-                            model = state.tipImagesList[currentImageIndex],
+                            model = ImageRequest.Builder(LocalContext.current)
+                                .data(state.tipImagesList[currentImageIndex])
+                                .diskCachePolicy(CachePolicy.ENABLED)
+                                .networkCachePolicy(CachePolicy.ENABLED)
+                                .build(),
                             contentDescription = null,
                             modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .clip(RoundedCornerShape(32.dp)),
+                                Modifier
+                                    .fillMaxSize()
+                                    .clip(RoundedCornerShape(32.dp)),
                             contentScale = ContentScale.FillBounds,
                         )
                     }
@@ -612,7 +618,7 @@ fun ShimmerAdPlaceholderView() {
                 Color.LightGray.copy(alpha = 0.3f),
                 Color.LightGray.copy(alpha = 0.6f)
             ),
-            shaderColorStops = null // Optional; can be null to auto-space
+            shaderColorStops = null
         )
     )
 

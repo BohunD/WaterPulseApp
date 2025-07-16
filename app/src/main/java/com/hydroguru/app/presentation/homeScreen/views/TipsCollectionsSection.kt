@@ -1,5 +1,6 @@
 package com.hydroguru.app.presentation.homeScreen.views
 
+import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
@@ -101,7 +103,6 @@ fun TipsLazyRowItem(item: TipInfo, onUpdateTips: () -> Unit, onClick: () -> Unit
             .clip(RoundedCornerShape(12.dp))
             .then(
                 if (!item.isLocked) {
-
 
                     Modifier
                         .border(

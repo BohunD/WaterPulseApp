@@ -447,4 +447,12 @@
     <string name="welcome_aboard">Welcome aboard!</string>
     <string name="by_continuing_you_agree_to_our">"By continuing, you agree to our "</string>
     <string name="and_acknowledge_that_this_app_does_not_provide_medical_advice">, and acknowledge that this app does not provide medical advice.</string>
+    <string name="your_personalized_daily_water_goal">Your Personalized Daily Water Goal</string>
+    <string name="find_out_how_much_water_you_really_need_based_on_your_lifestyle">Find out how much water you really need – based on your lifestyle.</string>
+    <string name="smart_algorithm_personalized_just_for_you">Smart algorithm, personalized just for you</string>
+    <string name="watch_a_quick_ad_to_unlock_your_personalized_goal_no_cost_no_hassle">Watch a quick ad to unlock your personalized goal - no cost, no hassle!</string>
+    <string name="unlock_full_access">Unlock Full Access</string>
+    <string name="instant_results_premium_features_still_unsure_start_your_free_trial_today">Instant results + premium features\nStill unsure? Start your free trial today</string>
+    <string name="free_trial">Free Trial</string>
+    <string name="prefer_to_set_your_goal_yourself_you_can_do_that_too">Prefer to set your goal yourself? You can do that too.</string>
 </resources>

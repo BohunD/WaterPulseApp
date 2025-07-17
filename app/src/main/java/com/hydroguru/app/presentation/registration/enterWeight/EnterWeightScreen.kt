@@ -153,18 +153,20 @@ fun EnterWeightScreen(mainActivityViewModel: MainActivityViewModel, onCalculatin
             ) {
                 Spacer(modifier = Modifier.weight(1f))
                 Box(Modifier.weight(4f)) {
-                    RoundedButton(
-                        paddingValues = PaddingValues(
-                            start = 24.dp,
-                            top = 8.dp,
-                            end = 24.dp,
-                        ),
-                        containerColorId = if (state.buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
-                        textColorId = if (state.buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
-                        text = stringResource(R.string.next),
-                    ) {
-                        if (state.buttonEnabled) {
-                            event(EnterWeightContract.Event.ChangeDialogVisibility(true))
+                    if(!state.showDialog) {
+                        RoundedButton(
+                            paddingValues = PaddingValues(
+                                start = 24.dp,
+                                top = 8.dp,
+                                end = 24.dp,
+                            ),
+                            containerColorId = if (state.buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
+                            textColorId = if (state.buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
+                            text = stringResource(R.string.next),
+                        ) {
+                            if (state.buttonEnabled) {
+                                event(EnterWeightContract.Event.ChangeDialogVisibility(true))
+                            }
                         }
                     }
                 }

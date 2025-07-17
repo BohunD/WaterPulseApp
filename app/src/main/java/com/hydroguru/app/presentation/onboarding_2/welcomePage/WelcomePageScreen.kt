@@ -6,6 +6,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,8 +17,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.ClickableText
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,13 +37,19 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -50,7 +60,9 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
+import com.google.common.io.Files.append
 import com.hydroguru.app.R
+import com.hydroguru.app.presentation.joinPro.shimmerEffect
 import com.hydroguru.app.presentation.util.gradientBackground
 import kotlinx.coroutines.delay
 
@@ -99,7 +111,7 @@ fun WelcomePageScreen(
                 angle = 270f
             )
     ) {
-        val screenHeight = with(LocalDensity.current){
+        val screenHeight = with(LocalDensity.current) {
             LocalConfiguration.current.screenHeightDp.toDp().toPx()
         }
         Spacer(Modifier.weight(statusBarHeight.value.toFloat()))
@@ -118,7 +130,10 @@ fun WelcomePageScreen(
         LottieAnimation(
             composition = preloaderLottieComposition,
             progress = preloaderProgress,
-            modifier = Modifier.fillMaxWidth().height((screenHeight*0.7).dp).scale(1.2f),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height((screenHeight * 0.6).dp)
+                .scale(1.2f),
             contentScale = ContentScale.FillWidth
         )
         /*Box(
@@ -169,7 +184,7 @@ fun WelcomePageScreen(
 
             Spacer(Modifier.weight(23f))
             Text(
-                text = "Welcome aboard!",
+                text = stringResource(R.string.welcome_aboard),
                 style = TextStyle(
                     fontSize = 32.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -197,14 +212,16 @@ fun WelcomePageScreen(
                     .padding(horizontal = 16.dp)
                     .fillMaxWidth()
             )
-            Spacer(Modifier.weight(59f))
+            Spacer(Modifier.weight(46f))
+
             Box(
                 modifier = Modifier
-
+                    .padding(horizontal = 18.dp)
                     .height(56.dp)
                     .clip(RoundedCornerShape(46.dp))
                     .background(colorResource(R.color.PrimaryColorPrimary))
-                    .width(190.dp)
+                    .fillMaxWidth()
+                    .shimmerEffect()
                     .clickable {
                         onStart()
                     },
@@ -222,87 +239,106 @@ fun WelcomePageScreen(
                     ),
                 )
             }
-            Spacer(Modifier.weight(12f))
-            BottomText(14.sp, onTermsAndConditions = {
-                val intent = Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse(context.getString(R.string.terms_of_use_url))
-                )
-                context.startActivity(intent)
-            }, onPrivacyPolicy = {
-                val intent = Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse(context.getString(R.string.privacy_policy_url))
-                )
-                context.startActivity(intent)
-            })
-            Spacer(modifier = Modifier.height(bottomBarHeight + 8.dp))
+            Spacer(Modifier.weight(31f))
+            BottomText(12.sp)
+            Spacer(modifier = Modifier.height(bottomBarHeight + 20.dp))
 
         }
     }
 }
-
 
 @Composable
 private fun BottomText(
     textSize: TextUnit,
-    onTermsAndConditions: () -> Unit,
-    onPrivacyPolicy: () -> Unit,
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        GrayTextBottom(stringResource(R.string.by_continuing_you_agree_with), textSize)
-        Row(
-            modifier = Modifier
-                .padding(top = 4.dp)
-                .fillMaxWidth(), horizontalArrangement = Arrangement.Center
-        ) {
-            UnderlinedText(
-                stringResource(R.string.terms_conditions),
-                textSize,
-                onTermsAndConditions
+    val context = LocalContext.current
+
+    val termsUrl = context.getString(R.string.terms_of_use_url)
+    val privacyUrl = context.getString(R.string.privacy_policy_url)
+
+    val contentColor = colorResource(R.color.ThemeRelatedContent)
+    val secondaryColor = colorResource(R.color.ThemeRelatedSecondary)
+
+    val annotatedText = remember {
+        buildAnnotatedString {
+            val baseStyle = SpanStyle(
+                fontSize = textSize,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight.Normal,
+                color = secondaryColor,
+                letterSpacing = 0.4.sp
             )
-            GrayTextBottom(stringResource(R.string.and), textSize)
-            UnderlinedText(stringResource(R.string.privacy_policy), textSize, onPrivacyPolicy)
+
+            val linkStyle = SpanStyle(
+                fontSize = textSize,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight.Normal,
+                color = contentColor,
+                textDecoration = TextDecoration.Underline,
+                letterSpacing = 0.4.sp
+            )
+
+            withStyle(baseStyle) {
+                append(context.getString(R.string.by_continuing_you_agree_to_our))
+            }
+
+            withLink(LinkAnnotation.Url(termsUrl)) {
+                withStyle(linkStyle) {
+                    append(context.getString(R.string.terms_conditions))
+                }
+            }
+
+            withStyle(baseStyle) {
+                append(", ")
+            }
+
+            withLink(LinkAnnotation.Url(privacyUrl)) {
+                withStyle(linkStyle) {
+                    append(context.getString(R.string.privacy_policy))
+                }
+            }
+
+            withStyle(baseStyle) {
+                append(context.getString(R.string.and_acknowledge_that_this_app_does_not_provide_medical_advice))
+            }
         }
+    }
+Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+    Box(
+        modifier = Modifier
+            .padding(top = 13.dp)
+            .fillMaxWidth()
+            .border(
+                shape = RoundedCornerShape(16.dp),
+                color = colorResource(R.color.ThemeRelatedLines),
+                width = 1.dp
+            )
+            .background(Color.Transparent)
+            .padding(top = 20.dp, start = 18.dp, end = 18.dp, bottom = 12.dp),
+        contentAlignment = Alignment.Center
+    ){
+        Text(
+            text = annotatedText,
+            style = TextStyle(textAlign = TextAlign.Center),
+            modifier = Modifier
+                .fillMaxWidth()
+        )
+    }
+
+    Box(Modifier
+        .align(Alignment.TopCenter)
+        .width(35.dp)
+        .height(27.dp)
+        .background(color = colorResource(R.color.ThemeRelatedMain))){
+        Icon(
+            painter = painterResource(R.drawable.ic_filelock),
+            contentDescription = null,
+            tint = colorResource(R.color.ThemeRelatedContent),
+            modifier = Modifier.size(24.dp)
+        )
     }
 }
 
-
-@Composable
-private fun GrayTextBottom(text: String, textSize: TextUnit) {
-    Text(
-        text = text,
-        modifier = Modifier,
-        style = TextStyle(
-            fontSize = textSize,
-            lineHeight = 24.sp,
-            fontFamily = FontFamily(Font(R.font.nunito)),
-            fontWeight = FontWeight(500),
-            color = colorResource(R.color.ThemeRelatedSecondary),
-            textAlign = TextAlign.Center,
-            letterSpacing = 0.4.sp,
-        )
-    )
-}
-
-@Composable
-private fun UnderlinedText(text: String, textSize: TextUnit, onClick: () -> Unit) {
-    Text(
-        text = text,
-        style = TextStyle(
-            fontSize = textSize,
-            lineHeight = 24.sp,
-            fontFamily = FontFamily(Font(R.font.nunito)),
-            fontWeight = FontWeight(500),
-            color = colorResource(R.color.ThemeRelatedContent),
-            textAlign = TextAlign.Center,
-            letterSpacing = 0.4.sp,
-            textDecoration = TextDecoration.Underline
-        ),
-        modifier = Modifier.clickable { onClick() }
-    )
 }
 
 @Preview

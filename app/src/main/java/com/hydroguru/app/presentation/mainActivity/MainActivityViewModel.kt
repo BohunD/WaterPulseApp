@@ -44,6 +44,10 @@ class MainActivityViewModel @Inject constructor(
     val nativeAd: StateFlow<NativeAd?> = _nativeAd.asStateFlow()
     private val nativeAdHelper = AdMobNativeAdHelper(context)
 
+    private val _isNativeAdLoaded = MutableStateFlow(false)
+    val isNativeAdLoaded: StateFlow<Boolean> = _isNativeAdLoaded.asStateFlow()
+
+
     private val interstitialAdHelper = AdMobInterstitialAdHelper(context)
     private val _isInterstitialLoaded = MutableStateFlow(false)
     val isInterstitialLoaded: StateFlow<Boolean> = _isInterstitialLoaded.asStateFlow()
@@ -152,6 +156,7 @@ class MainActivityViewModel @Inject constructor(
             Log.d("LOAD_AD_NATIVE", "")
             nativeAdHelper.loadAd("ca-app-pub-3940256099942544/2247696110") { ad ->
                 _nativeAd.value = ad
+                _isNativeAdLoaded.value = ad != null
             }
         }
     }

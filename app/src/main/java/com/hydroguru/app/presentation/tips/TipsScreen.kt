@@ -129,6 +129,7 @@ fun TipsScreen(
     var adViewDuration by remember { mutableStateOf<Float?>(null) }
 
     val nativeAd by mainActivityViewModel.nativeAd.collectAsState()
+    val nativeAdLoaded by mainActivityViewModel.isNativeAdLoaded.collectAsState()
     val viewModel = hiltViewModel<TipsViewModel>()
     val (state, event, effect) = use(viewModel)
     LaunchedEffect(Unit) {
@@ -231,7 +232,10 @@ fun TipsScreen(
                                     if (pressDuration <= 500) {
                                         if (offset.x < size.width / 5) {
                                             if (currentImageIndex > 0) {
-                                                currentImageIndex--
+                                                if(state.tipImagesList[currentImageIndex-1] == AD && !nativeAdLoaded)
+                                                    currentImageIndex-=2
+                                                else
+                                                    currentImageIndex-=1
                                                 progress = 0f
                                             }
                                         } else if (offset.x > size.width - size.width / 5) {
@@ -305,6 +309,10 @@ fun TipsScreen(
                                 modifier = Modifier.padding(start = 15.dp, top = 25.dp),
                             )
                         }
+                        LaunchedEffect(Unit) {
+                            if(!nativeAdLoaded)
+                                currentImageIndex+=1
+                        }
                     } else {
                         AsyncImage(
                             model = ImageRequest.Builder(LocalContext.current)
@@ -325,7 +333,7 @@ fun TipsScreen(
                     if (state.tipImagesList[currentImageIndex] == AD) {
                         var showAd by remember { mutableStateOf(false) }
                         LaunchedEffect(currentImageIndex) {
-                            delay(1000) // 1 second
+                            delay(1000)
                             showAd = true
                         }
                         if (showAd) {
@@ -348,7 +356,7 @@ fun TipsScreen(
                                 .clip(CircleShape)
                                 .background(Color(0x66000000))
                                 .clickable {
-                                    if (state.tipImagesList[currentImageIndex] == AD)
+                                    if (state.tipImagesList[currentImageIndex] == AD && nativeAdLoaded)
                                         currentImageIndex+=1
                                     else
                                         onHide()

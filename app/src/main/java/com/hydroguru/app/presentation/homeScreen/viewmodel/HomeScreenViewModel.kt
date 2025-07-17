@@ -329,6 +329,12 @@ class HomeScreenViewModel @Inject constructor(
                 copy(calendarAnimatedText = event.text)
             }
         }
+
+        HomeScreenContract.Event.HideNotLoggedInDialog -> {
+            updateUiState{
+                copy(showNotLoggedInNotification = false)
+            }
+        }
     }
 
     private fun enableNotifications() {
@@ -818,7 +824,6 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
-
     private fun getInfoFromDB() {
         checkChallenge()
         viewModelScope.launch(Dispatchers.IO) {
@@ -866,7 +871,7 @@ class HomeScreenViewModel @Inject constructor(
                             updateUiState {
                                 copy(
                                     calendarAnimatedText =
-                                        "It might seem a little empty right now, but start tracking your water intake! In just a few days, you'll feel proud of yourself as you visualize your success."
+                                        context.getString(R.string.it_might_seem_a_little_empty_right_now_but_start_tracking_your_water_intake_in_just_a_few_days_you_ll_feel_proud_of_yourself_as_you_visualize_your_success)
                                 )
                             }
                         }

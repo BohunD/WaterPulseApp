@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -27,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hydroguru.app.R
+import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract.Event
 
 @Composable
 fun NotLoggedInNotification(onClose: () -> Unit, onLogin: ()->Unit) {
@@ -94,15 +99,20 @@ fun NotLoggedInNotification(onClose: () -> Unit, onLogin: ()->Unit) {
             }
 
         }
-        /*Icon(
-            painter = painterResource(R.drawable.ic_close_rounded_bold),
-            contentDescription = null,
-            modifier = Modifier
-                .size(27.dp)
-                .padding(1.dp)
-                .clip(RoundedCornerShape(100.dp))
-                .clickable { onClose() },
-            tint = colorResource(R.color.white)
-        )*/
+        Box(modifier = Modifier
+            .padding(top = 12.dp, end = 6.dp)
+            .size(20.dp)
+            .align(Alignment.TopEnd)
+            .clip(CircleShape)
+            .background(
+                colorResource(R.color.white).copy(alpha = 0.2f)
+            )
+            .clickable { onClose() }, contentAlignment = Alignment.Center){
+            Icon(painter = painterResource(R.drawable.ic_cross),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(16.dp))
+        }
+
     }
 }

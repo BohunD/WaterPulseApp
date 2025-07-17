@@ -443,4 +443,5 @@
     <string name="project_id" translatable="false">waterpulse-800b0</string>
     <string name="free_trial_for_3_days_then_per_months_cancel_before_the_trial_ends_to_avoid_being_charged">Free trial for 3 days. Then %1$s per %2$s months. Cancel before the trial ends to avoid being charged.</string>
     <string name="you_ll_be_charged_now_the_subscription_renews_automatically_every_months_unless_canceled">You’ll be charged %1$s now. The subscription renews automatically every %2$s months unless canceled.</string>
+    <string name="it_might_seem_a_little_empty_right_now_but_start_tracking_your_water_intake_in_just_a_few_days_you_ll_feel_proud_of_yourself_as_you_visualize_your_success">It might seem a little empty right now, but start tracking your water intake! In just a few days, you\'ll feel proud of yourself as you visualize your success.</string>
 </resources>

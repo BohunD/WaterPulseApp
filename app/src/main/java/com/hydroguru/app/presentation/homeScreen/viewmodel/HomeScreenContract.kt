@@ -92,7 +92,6 @@ interface HomeScreenContract {
         val unreadNotificationsNumber: Int = 0,
         val calendarAnimatedText: String?=null,
         val challengeCompleted: Boolean = false
-
     )
 
     sealed interface Event {
@@ -144,7 +143,7 @@ interface HomeScreenContract {
         data class SelectTab(val tab: HomeScreenTab): Event
         data class ChangeIntakeAddedToastVisibility(val visible: Boolean): Event
         data class SetCalendarText(val text: String?): Event
-
+        data object HideNotLoggedInDialog: Event
     }
 
     sealed interface Effect {

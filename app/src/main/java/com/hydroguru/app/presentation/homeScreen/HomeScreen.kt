@@ -159,6 +159,7 @@ fun HomeScreen(
     val isRewardedAdLoaded by mainViewModel.isRewardedAdLoaded.collectAsState()
     val coroutineScope = rememberCoroutineScope()
     val activity = context as? ComponentActivity
+    val monthPriceText = mainViewModel.planPrices.collectAsState().value.monthlyPrice
 
     val bottomBarHeight =
         with(LocalDensity.current) {
@@ -547,6 +548,7 @@ fun HomeScreen(
     ManageDialogs(
         state,
         event,
+        monthPriceText,
         context,
         widthDailyGoal,
         heightDailyGoal,
@@ -695,6 +697,7 @@ private fun IntakeAddedToast(
 private fun ManageDialogs(
     state: HomeScreenContract.State,
     event: (Event) -> Unit,
+    monthPriceText: String,
     context: Context,
     widthDailyGoal: Int?,
     heightDailyGoal: Int?,
@@ -802,6 +805,7 @@ private fun ManageDialogs(
     else if (state.showSalesDialog && state.isProUser == false) {
         ShowRandomProDialog(
             buttonText = state.getProDialogButtonText,
+            monthPriceText = monthPriceText,
             onDismiss = { event(Event.ChangeSalesDialogVisibility(false)) },
             onGetPro = {
                 onGetPro()

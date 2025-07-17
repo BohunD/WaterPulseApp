@@ -52,6 +52,7 @@ private const val IMAGE_HEIGHT_DEFAULT = -1
 @Composable
 fun ShowRandomProDialog(
     buttonText: String,
+    monthPriceText: String,
     onDismiss: () -> Unit,
     onGetPro: () -> Unit
 ) {
@@ -60,7 +61,7 @@ fun ShowRandomProDialog(
     when (dialogIndex) {
         0 -> SaveTimeWithProDialog(buttonText, onDismiss, onGetPro)
         1 -> EnjoyAdFreeExperienceDialog(buttonText, onDismiss, onGetPro)
-        2 -> PersonalizeNotificationsDialog(buttonText, onDismiss, onGetPro)
+        2 -> PersonalizeNotificationsDialog(buttonText, monthPriceText, onDismiss, onGetPro)
     }
 }
 
@@ -327,7 +328,7 @@ private fun EnjoyAdFreeExperienceDialogContent(
 
 
 @Composable
-fun PersonalizeNotificationsDialog(buttonText: String, onDismiss: () -> Unit, onGetPro: () -> Unit) {
+fun PersonalizeNotificationsDialog(buttonText: String ,monthPriceText: String, onDismiss: () -> Unit, onGetPro: () -> Unit) {
     Dialog(
         onDismissRequest = {
             onDismiss()
@@ -355,7 +356,7 @@ fun PersonalizeNotificationsDialog(buttonText: String, onDismiss: () -> Unit, on
                     .clip(RoundedCornerShape(21.dp))
             ) {
                 PersonalizeNotificationsDialogContent(
-                    buttonText, onGetPro, onDismiss
+                    buttonText, monthPriceText, onGetPro, onDismiss
                 )
             }
         }
@@ -367,6 +368,7 @@ fun PersonalizeNotificationsDialog(buttonText: String, onDismiss: () -> Unit, on
 @Composable
 private fun PersonalizeNotificationsDialogContent(
     buttonText: String,
+    monthPriceText: String,
     onSeeSuccess: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -419,7 +421,9 @@ private fun PersonalizeNotificationsDialogContent(
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    modifier = Modifier.padding(horizontal = 8.dp).fillMaxWidth(),
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp)
+                        .fillMaxWidth(),
                     text = stringResource(R.string.upgrade_to_pro_and_unlock_the_ability_to_set_custom_messages_and_choose_sounds_that_suit_your_vibe),
                     style = TextStyle(
                         fontSize = 16.sp,
@@ -455,14 +459,14 @@ private fun PersonalizeNotificationsDialogContent(
                 Spacer(Modifier.height(7.dp))
                 Text(
                     text = buildAnnotatedString {
-                        append("Enjoy all premium features for 3 days at no cost.\nAfterward, continue for just ")
+                        append(stringResource(R.string.enjoy_all_premium_features_for_3_days_at_no_cost_afterward_continue_for_just))
                         withStyle(
                             style = SpanStyle(
                                 fontWeight = FontWeight.Bold,
                                 color = colorResource(R.color.ThemeRelatedContent)
                             )
                         ) {
-                            append("$1.99/month")
+                            append("${monthPriceText}/month")
                         }
                         append(". Cancel anytime.")
                     },

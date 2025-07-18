@@ -22,6 +22,7 @@ fun NavController.navigateToJoinPro3Screen(getProPlaceName: String) = navigate(
 fun NavGraphBuilder.joinPro3Screen(
     onClose: () -> Unit,
     onStart: () -> Unit,
+    onCalculatingScreen: (String) -> Unit,
     mainActivityViewModel: MainActivityViewModel,
     ) {
     composable(
@@ -40,6 +41,7 @@ fun NavGraphBuilder.joinPro3Screen(
             JoinPro3Screen(
                 getProPlace = getProPlace,
                 mainActivityViewModel = mainActivityViewModel,
+                onCalculatingScreen = onCalculatingScreen,
                 onClose = { onClose() },
                 onNext = { onStart() }
             )

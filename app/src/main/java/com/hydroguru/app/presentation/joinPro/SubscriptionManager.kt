@@ -17,7 +17,12 @@ data class SubscriptionPlanPrices(
     val sixMonthDiscountText: String = "",
     val yearlyDiscountText: String = ""
 )
-
+enum class PurchaseStatus {
+    Idle,
+    Success,
+    Cancelled,
+    Error
+}
 @Singleton
 class SubscriptionManager @Inject constructor(
     @ApplicationContext private val context: Context
@@ -68,19 +73,36 @@ class SubscriptionManager @Inject constructor(
             override fun onBillingServiceDisconnected() {}
         })
     }
+    val purchaseResult = MutableStateFlow(PurchaseStatus.Idle)
 
 
     private val TAG = "SubscriptionManager"
 
+    fun resetPurchaseStatus() {
+        purchaseResult.value = PurchaseStatus.Idle
+    }
+
     private val purchaseUpdateListener = PurchasesUpdatedListener { result, purchases ->
-        if (result.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) {
-            for (purchase in purchases) {
-                handlePurchase(purchase)
+        when (result.responseCode) {
+            BillingClient.BillingResponseCode.OK -> {
+                if (!purchases.isNullOrEmpty()) {
+                    for (purchase in purchases) {
+                        handlePurchase(purchase)
+                    }
+                    purchaseResult.value = PurchaseStatus.Success
+                }
             }
-        } else {
-            Log.e(TAG, "Error during purchase update: ${result.debugMessage}")
+            BillingClient.BillingResponseCode.USER_CANCELED -> {
+                purchaseResult.value = PurchaseStatus.Cancelled
+                Log.d(TAG, "User cancelled the purchase")
+            }
+            else -> {
+                purchaseResult.value = PurchaseStatus.Error
+                Log.e(TAG, "Purchase failed: ${result.debugMessage}")
+            }
         }
     }
+
 
     private val cachedProductDetails = mutableMapOf<String, ProductDetails>()
 

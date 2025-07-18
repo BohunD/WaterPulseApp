@@ -69,6 +69,7 @@ import com.hydroguru.app.domain.models.GetProPlace
 import com.hydroguru.app.presentation.common.CustomSwitchButton
 import com.hydroguru.app.presentation.common.RoundedButton
 import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract
+import com.hydroguru.app.presentation.joinPro.PurchaseStatus
 import com.hydroguru.app.presentation.joinPro.StartButton
 import com.hydroguru.app.presentation.joinPro.SubscriptionManager
 import com.hydroguru.app.presentation.joinPro2.checkIfPlanIsEmpty
@@ -94,6 +95,7 @@ fun JoinPro3Screen(
     mainActivityViewModel: MainActivityViewModel,
     onClose: () -> Unit,
     onNext: () -> Unit,
+    onCalculatingScreen: (String) -> Unit,
 ) {
     var bottomVisible by remember { mutableStateOf(false) }
     val viewModel: JoinPro3ViewModel = hiltViewModel()
@@ -107,6 +109,8 @@ fun JoinPro3Screen(
 
             JoinPro3Contract.Effect.RefreshUserInfo -> {
                 mainActivityViewModel.refreshUserInfo()
+                if(getProPlace== GetProPlace.CALCULATE_GOAL_DIALOG)
+                    onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
             }
         }
     }
@@ -130,13 +134,17 @@ fun JoinPro3Screen(
             Modifier
                 .fillMaxWidth()
                 .weight(5f),
-        ) {
+            onCalculate = {
+                onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
+            },
+            onClose = {
             if (getProPlace == GetProPlace.SETUP_DAILY_GOAL) {
                 onNext()
             } else {
                 onClose()
             }
         }
+        )
     }
 }
 
@@ -149,9 +157,31 @@ private fun TopColumn(
     bottomVisible: Boolean,
     modifier: Modifier,
     onClose: () -> Unit,
+    onCalculate: () -> Unit
 ) {
     val context = LocalContext.current
     val planPrices = mainActivityViewModel.planPrices.collectAsState()
+    val purchaseStatus by mainActivityViewModel.purchaseResult.collectAsState()
+    LaunchedEffect(purchaseStatus) {
+        if (getProPlace == GetProPlace.CALCULATE_GOAL_DIALOG) {
+            when (purchaseStatus) {
+                PurchaseStatus.Success -> {
+                    onCalculate()
+                    mainActivityViewModel.subscriptionManager.resetPurchaseStatus()
+                }
+                PurchaseStatus.Cancelled,
+                PurchaseStatus.Error -> {
+                    onClose()
+                    mainActivityViewModel.subscriptionManager.resetPurchaseStatus()
+                }
+                else -> Unit
+            }
+        } else if (purchaseStatus == PurchaseStatus.Success) {
+            onClose()
+            mainActivityViewModel.subscriptionManager.resetPurchaseStatus()
+        }
+    }
+
     Column(
         modifier =
             modifier
@@ -362,18 +392,18 @@ private fun TopColumn(
                         LIFETIME_PLAN -> "pro_lifetime"
                         else -> null
                     }
-                if(checkIfPlanIsEmpty( state.selectedPlan, planPrices.value)){
+
+                if(checkIfPlanIsEmpty(state.selectedPlan, planPrices.value)){
                     Toast.makeText(context, "An error occurred. Try later", Toast.LENGTH_LONG).show()
                     onClose()
-                }else {
+                } else {
                     planId?.let {
                         mainActivityViewModel.purchase(it, activity = context as Activity)
                         event(JoinPro3Contract.Event.LogBuyClick(it, getProPlace))
-                        onClose()
                     }
                 }
-
             }
+
 
             Spacer(Modifier.height(16.dp))
 

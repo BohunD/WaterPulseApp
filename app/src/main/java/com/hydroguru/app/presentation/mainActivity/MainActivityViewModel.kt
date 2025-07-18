@@ -18,6 +18,7 @@ import com.hydroguru.app.presentation.ads.AdMobNativeAdHelper
 import com.hydroguru.app.presentation.ads.AdMobRewardedAdHelper
 import com.hydroguru.app.presentation.ads.ConsentManager
 import com.hydroguru.app.presentation.homeScreen.TAB_CALENDAR
+import com.hydroguru.app.presentation.joinPro.PurchaseStatus
 import com.hydroguru.app.presentation.joinPro.SubscriptionManager
 import com.hydroguru.app.presentation.joinPro.SubscriptionPlanPrices
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -71,6 +72,7 @@ class MainActivityViewModel @Inject constructor(
     @Inject lateinit var subscriptionManager: SubscriptionManager
 
     val planPrices: StateFlow<SubscriptionPlanPrices> get() = subscriptionManager.planPrices
+    val purchaseResult: StateFlow<PurchaseStatus> get() = subscriptionManager.purchaseResult
 
     private val _isProUser = MutableStateFlow(false)
     val isProUser: StateFlow<Boolean> = _isProUser

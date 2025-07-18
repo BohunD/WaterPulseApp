@@ -70,6 +70,7 @@ fun MainNavigation(
 ) {
     val context = LocalContext.current
     val paywallStage = mainActivityViewModel.paywallStage.collectAsState()
+    val isProUser = mainActivityViewModel.isProUser.collectAsState()
     Log.d("PAYWALL_STAGE", paywallStage.value?.name.toString())
     NavHost(navController = navController, startDestination = startDestination) {
         loginScreen(
@@ -101,15 +102,24 @@ fun MainNavigation(
             }*/
         )
         setupDailyGoalScreen(
+            mainActivityViewModel,
             onNext = {
-                 when (paywallStage.value){
+                Log.d("IS_PRO_SETUP_DAILY22", "ON NEXT")
+
+                when (paywallStage.value){
                     PaywallStage.LIGHT -> navController.navigateToJoinPro3Screen(GetProPlace.SETUP_DAILY_GOAL.name)
                     PaywallStage.NORMAL_NO_LIFETIME -> navController.navigateToJoinPro2Screen(GetProPlace.SETUP_DAILY_GOAL.name, false)
                     PaywallStage.NORMAL_WITH_LIFETIME -> navController.navigateToJoinPro2Screen(GetProPlace.SETUP_DAILY_GOAL.name)
                     else -> navController.navigateToJoinPro3Screen(GetProPlace.SETUP_DAILY_GOAL.name)
                 }
             },
+            onHomeScreen = {
+                Log.d("IS_PRO_SETUP_DAILY22", "ON_HOME")
+                navController.navigateToNavigationBar()
+            },
             onProfile = {
+                Log.d("IS_PRO_SETUP_DAILY22", "ON PROFILE")
+
                 navController.popBackStack()
             },
         )
@@ -269,6 +279,7 @@ fun MainNavigation(
         joinPro3Screen(
             onClose = { navController.popBackStack() },
             onStart = { navController.navigateToNavigationBar() },
+            onCalculatingScreen = {navController.navigateToCalculatingGoal(it)},
             mainActivityViewModel = mainActivityViewModel
         )
 

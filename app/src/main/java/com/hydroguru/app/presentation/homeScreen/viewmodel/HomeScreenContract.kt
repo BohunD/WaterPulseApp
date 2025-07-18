@@ -50,7 +50,7 @@ interface HomeScreenContract {
         val showFullGoalAchieved: Boolean? = null,
         val nextReminderTime: String = "",
         val showNextReminder: Boolean = false,
-        val notificationsEnabled: Boolean = false,
+        val notificationsEnabled: Boolean = true,
         val adLoaded: Boolean = false,
         val rewardedAd: RewardedAd?=null,
         val availableWeeks: List<String> = listOf(),

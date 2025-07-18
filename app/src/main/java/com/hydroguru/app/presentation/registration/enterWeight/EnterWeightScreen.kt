@@ -189,7 +189,7 @@ fun EnterWeightScreen(mainActivityViewModel: MainActivityViewModel, onCalculatin
                     event(EnterWeightContract.Event.SaveWeight)
                 },
                 onWatchAd = {
-                    if(state.showAd) {
+                    if(state.showAd && mainActivityViewModel.isRewardedAdLoaded.value) {
                         mainActivityViewModel.showRewardedAd(activity) {
                             if (it) {
                                 event(EnterWeightContract.Event.ChangeDialogVisibility(false))

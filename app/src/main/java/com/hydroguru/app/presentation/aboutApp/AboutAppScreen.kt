@@ -86,7 +86,7 @@ fun AboutAppScreen(
             .padding(horizontal = 16.dp)
     ) {
         ButtonBack { onBackPressed() }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.weight(20f))
         val preloaderLottieComposition by rememberLottieComposition(
             LottieCompositionSpec.RawRes(
                 R.raw.smiling
@@ -104,7 +104,7 @@ fun AboutAppScreen(
                 .scale(1.8f)
                 .size(58.dp)
         )
-        Spacer(Modifier.height(15.dp))
+        Spacer(Modifier.weight(15f))
         Text(
             text = stringResource(R.string.about_app),
             style = TextStyle(
@@ -126,7 +126,7 @@ fun AboutAppScreen(
                 color = colorResource(R.color.ThemeRelatedContent),
             )
         )
-        Spacer(Modifier.height(27.dp))
+        Spacer(Modifier.weight(27f))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -170,7 +170,7 @@ fun AboutAppScreen(
                 )
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.weight(12f))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -210,7 +210,7 @@ fun AboutAppScreen(
 
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.weight(12f))
 
         Column(
             modifier = Modifier
@@ -290,7 +290,18 @@ fun AboutAppScreen(
                 )
             }
         }
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = stringResource(R.string.this_app_is_not_a_medical_tool_all_information_including_tips_suggestions_and_reminders_is_for_general_informational_purposes_only_and_should_not_be_considered_medical_advice_please_consult_a_healthcare_professional_if_you_have_any_health_concerns),
+            style = TextStyle(
+                fontSize = 12.sp,
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(400),
+                color = colorResource(R.color.ThemeRelatedSecondary),
+                textAlign = TextAlign.Center,
+            )
+        )
+        Spacer(Modifier.weight(70f))
         Text(
             text = stringResource(R.string.app_version),
             modifier = Modifier.fillMaxWidth(),

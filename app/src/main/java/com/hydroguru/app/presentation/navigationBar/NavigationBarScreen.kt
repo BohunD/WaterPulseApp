@@ -151,7 +151,7 @@ fun NavigationBarScreen(
                     onHydrationTrack = { onHydrationTrack() },
                     onSetupDailyGoal = { onSetupDailyGoal() },
                     onNotifications = onNotifications,
-
+                    onAboutApp = onAboutApp
                 )
                 reminderScreen(
                     mainViewModel = mainActivityViewModel,

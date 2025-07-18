@@ -57,6 +57,7 @@ internal fun HistoryTabContent(
     event: (Event) -> Unit,
     onReminderScreen: (Boolean) -> Unit,
     onHistoryReminders: () -> Unit,
+    onAboutApp: () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(colorResource(R.color.ThemeRelatedLines)))
@@ -130,7 +131,7 @@ internal fun HistoryTabContent(
                         }
                     }
                 })
-            AppTermsPolicyRow()
+            AppTermsPolicyRow(onAboutApp = onAboutApp)
             Spacer(Modifier.height(39.dp))
             Image(
                 painter = painterResource(id = R.drawable.ic_logo_smile_gray),
@@ -164,6 +165,7 @@ internal fun StatisticsTabContent(
     context: Context,
     event: (Event) -> Unit,
     selectPeriod: (String) -> Unit,
+    onAboutApp: () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(colorResource(R.color.ThemeRelatedLines)))
@@ -244,7 +246,7 @@ internal fun StatisticsTabContent(
                     )
                 }
             })
-            AppTermsPolicyRow()
+            AppTermsPolicyRow(onAboutApp = onAboutApp)
             Spacer(Modifier.height(39.dp))
             Image(
                 painter = painterResource(id = R.drawable.ic_logo_smile_gray),

@@ -151,6 +151,7 @@ fun HomeScreen(
     onHydrationTrack: () -> Unit,
     onSetupDailyGoal: () -> Unit,
     onNotifications: () -> Unit,
+    onAboutApp: () -> Unit
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val viewModel: HomeScreenViewModel = hiltViewModel()
@@ -512,22 +513,23 @@ fun HomeScreen(
                                     state.monthStatisticsList,
                                     state.calendarAnimatedText,
                                     event,
-                                ) {
-                                    onHistoryReminders(it)
-                                }
-                            }
-                        }
-
-                        HomeScreenTab.HISTORY -> {
-                            HistoryTabContent(mainViewModel, state, event, onReminderScreen) {
-                                onHistoryReminders(
-                                    LocalDate.now(),
+                                    {onHistoryReminders(it)},
+                                    onAboutApp = onAboutApp
                                 )
                             }
                         }
 
+                        HomeScreenTab.HISTORY -> {
+                            HistoryTabContent(mainViewModel, state, event, onReminderScreen, {
+                                onHistoryReminders(
+                                    LocalDate.now(),
+                                )
+                            },
+                                onAboutApp)
+                        }
+
                         HomeScreenTab.STATISTICS -> {
-                            StatisticsTabContent(state, context, event) { selectedPeriod = it }
+                            StatisticsTabContent(state, context, event, { selectedPeriod = it }, onAboutApp)
                         }
                     }
 

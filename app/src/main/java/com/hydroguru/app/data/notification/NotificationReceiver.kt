@@ -239,7 +239,7 @@ class NotificationReceiver : BroadcastReceiver {
                         )
                         databaseRepository.addNotification(
                             com.hydroguru.app.domain.models.Notification(
-                                id = 0, notificationTypeName = NotificationType.Static3Days.name,
+                                id = 0, notificationTypeName = NotificationType.Static7Days.name,
                                 text = text,
                                 dateTime = LocalDateTime.now().format(formatter),
                                 isRead = false
@@ -305,7 +305,7 @@ class NotificationReceiver : BroadcastReceiver {
                         )
                         databaseRepository.addNotification(
                             com.hydroguru.app.domain.models.Notification(
-                                id = 0, notificationTypeName = NotificationType.Static3Days.name,
+                                id = 0, notificationTypeName = NotificationType.Static30Days.name,
                                 text = text,
                                 dateTime = LocalDateTime.now().format(formatter),
                                 isRead = false

@@ -66,7 +66,8 @@ fun CalendarView(
     statisticsList: List<Pair<String, Int>>,
     calendarAnimatedText: String?,
     event: (Event) -> Unit,
-    onDayClicked: (LocalDate) -> Unit
+    onDayClicked: (LocalDate) -> Unit,
+    onAboutApp: () -> Unit
 ) {
     val firstDayOfMonth = selectedDate.withDayOfMonth(1)
     val daysInMonth = when (firstDayOfMonth.month) {
@@ -321,14 +322,15 @@ fun CalendarView(
             }
             Spacer(Modifier.height(50.dp))
         }
-        AppTermsPolicyRow()
+        AppTermsPolicyRow(onAboutApp)
     }
 }
 
 @Composable
-fun AppTermsPolicyRow(){
+fun AppTermsPolicyRow(
+    onAboutApp: () -> Unit
+){
     Spacer(Modifier.height(16.dp))
-    val context = LocalContext.current
     Row(modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(
             text = stringResource(R.string.hydro_guru_2025),
@@ -354,11 +356,7 @@ fun AppTermsPolicyRow(){
                 textDecoration = TextDecoration.Underline,
             ),
             modifier = Modifier.clickable(interactionSource = null, indication = null, onClick = {
-                val intent = Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse(context.getString(R.string.terms_of_use_url))
-                )
-                context.startActivity(intent)
+                onAboutApp()
             })
         )
     }

@@ -207,14 +207,14 @@ class SetupDailyGoalViewModel @Inject constructor(
     }
 
     private fun calculateDailyWaterIntake(waterMeasureName: String, weightKg: Int, age: Int): Int {
-        val waterPerKg = when {
-            age in 2..8 -> 70
-            age in 9..18 -> 40
-            age in 19..50 -> 35
-            age > 50 -> 30
-            else -> 35
+        val waterPerKg = when (age) {
+            in 1..3 -> 80
+            in 4..8 -> 70
+            in 9..13 -> 55
+            in 14..18 -> 40
+            in 19..50 -> 30
+            else -> 25
         }
-        Log.e("WATER_CALCULATE", "weightKg * waterPerKg: $weightKg * $waterPerKg")
         return if (waterMeasureName == WaterMeasure.OUNCES.name)
             UnitConverter.millilitersToOunces(weightKg * waterPerKg)
         else weightKg * waterPerKg

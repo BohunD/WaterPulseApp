@@ -21,7 +21,7 @@ import com.hydroguru.app.presentation.profileScreen.viewmodel.ProfileScreenContr
 
 private const val APP_LINK_TEXT = "\uD83D\uDCA7 I’m tracking my water intake with HydroGuru!\n" +
         "Stay hydrated and hit your daily goal easily.\n" +
-        "\uD83D\uDCF2 Try it now: [App Link]"
+        "\uD83D\uDCF2 Try it now: https://play.google.com/store/apps/details?id=com.alinqapps.hydroguru"
 
 @Composable
 internal fun AppInfoColumn(

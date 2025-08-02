@@ -8,6 +8,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.nativead.NativeAd
+import com.hydroguru.app.R
+import com.hydroguru.app.data.analytics.AnalyticsEvent
+import com.hydroguru.app.data.analytics.AnalyticsManager
 import com.hydroguru.app.domain.models.PaywallStage
 import com.hydroguru.app.domain.models.SubscriptionType
 import com.hydroguru.app.domain.repository.DatabaseRepository
@@ -39,37 +42,56 @@ class MainActivityViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val databaseRepository: DatabaseRepository,
+    private val analyticsManager: AnalyticsManager,
 ) : ViewModel() {
 
     private val _nativeAd = MutableStateFlow<NativeAd?>(null)
     val nativeAd: StateFlow<NativeAd?> = _nativeAd.asStateFlow()
     private val nativeAdHelper = AdMobNativeAdHelper(context)
 
+    private val _nativeAdBig = MutableStateFlow<NativeAd?>(null)
+    val nativeAdBig: StateFlow<NativeAd?> = _nativeAdBig.asStateFlow()
+    private val _isLoadingNativeAd = MutableStateFlow(false)
+    val isLoadingNativeAd: StateFlow<Boolean> = _isLoadingNativeAd.asStateFlow()
+    private val nativeAdHelperBig = AdMobNativeAdHelper(context)
+    private val _isLoadingNativeAdBig = MutableStateFlow(false)
+    val isLoadingNativeAdBig: StateFlow<Boolean> = _isLoadingNativeAdBig.asStateFlow()
+
     private val _isNativeAdLoaded = MutableStateFlow(false)
     val isNativeAdLoaded: StateFlow<Boolean> = _isNativeAdLoaded.asStateFlow()
+
+    private val _isNativeAdLoadedBig = MutableStateFlow(false)
+    val isNativeAdLoadedBig: StateFlow<Boolean> = _isNativeAdLoadedBig.asStateFlow()
 
 
     private val interstitialAdHelper = AdMobInterstitialAdHelper(context)
     private val _isInterstitialLoaded = MutableStateFlow(false)
     val isInterstitialLoaded: StateFlow<Boolean> = _isInterstitialLoaded.asStateFlow()
+    private val _isLoadingInterstitial = MutableStateFlow(false)
+    val isLoadingInterstitial: StateFlow<Boolean> = _isLoadingInterstitial.asStateFlow()
 
     private val rewardedAdHelper = AdMobRewardedAdHelper(context)
     private val _isRewardedAdLoaded = MutableStateFlow(false)
     val isRewardedAdLoaded: StateFlow<Boolean> = _isRewardedAdLoaded.asStateFlow()
 
+    private val _isLoadingRewardedAd = MutableStateFlow(false)
+    val isLoadingRewardedAd: StateFlow<Boolean> = _isLoadingRewardedAd.asStateFlow()
+
     private val _paywallStage = MutableStateFlow<PaywallStage?>(null)
     val paywallStage: StateFlow<PaywallStage?> = _paywallStage.asStateFlow()
 
     private val _showNotificationsAreOffDialog = MutableStateFlow(true)
-    val showNotificationsAreOffDialog: StateFlow<Boolean> = _showNotificationsAreOffDialog.asStateFlow()
+    val showNotificationsAreOffDialog: StateFlow<Boolean> =
+        _showNotificationsAreOffDialog.asStateFlow()
 
     var currentTab = TAB_CALENDAR
 
-    var showReminderWarning= MutableStateFlow<Boolean>(false)
+    var showReminderWarning = MutableStateFlow<Boolean>(false)
 
-    var consentManager : MutableStateFlow<ConsentManager?> = MutableStateFlow(null)
+    var consentManager: MutableStateFlow<ConsentManager?> = MutableStateFlow(null)
 
-    @Inject lateinit var subscriptionManager: SubscriptionManager
+    @Inject
+    lateinit var subscriptionManager: SubscriptionManager
 
     val planPrices: StateFlow<SubscriptionPlanPrices> get() = subscriptionManager.planPrices
     val purchaseResult: StateFlow<PurchaseStatus> get() = subscriptionManager.purchaseResult
@@ -77,9 +99,10 @@ class MainActivityViewModel @Inject constructor(
     private val _isProUser = MutableStateFlow(false)
     val isProUser: StateFlow<Boolean> = _isProUser
 
-    fun setShowNotificationsAreOffDialog(showed: Boolean){
+    fun setShowNotificationsAreOffDialog(showed: Boolean) {
         _showNotificationsAreOffDialog.value = showed
     }
+
     init {
         getUserInfo()
         determinePaywallStage()
@@ -105,7 +128,8 @@ class MainActivityViewModel @Inject constructor(
             val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
             val installDate = LocalDateTime.parse(installDateStr, formatter)
 
-            val daysSinceInstall = java.time.Duration.between(installDate, java.time.LocalDateTime.now()).toDays()
+            val daysSinceInstall =
+                java.time.Duration.between(installDate, java.time.LocalDateTime.now()).toDays()
             Log.d("PAYWALL_STAGE2", "installDate: $installDate")
 
             _paywallStage.value = when {
@@ -119,22 +143,22 @@ class MainActivityViewModel @Inject constructor(
         }
     }
 
-    private fun getUserInfo(){
+    private fun getUserInfo() {
         viewModelScope.launch(Dispatchers.Main) {
             val user = databaseRepository.getUser()
-            if(user!=null){
-                if(user.subscriptionType == SubscriptionType.PAID){
+            if (user != null) {
+                if (user.subscriptionType == SubscriptionType.PAID) {
                     _isProUser.emit(true)
-                }else{
+                } else {
                     loadAllAds()
                 }
-            }else{
+            } else {
                 loadAllAds()
             }
         }
     }
 
-    fun refreshUserInfo(){
+    fun refreshUserInfo() {
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
             _isProUser.emit(user?.subscriptionType == SubscriptionType.PAID)
@@ -143,7 +167,10 @@ class MainActivityViewModel @Inject constructor(
 
     private fun loadAllAds() {
         changeAppTheme()
+    }
+    public fun loadAds(){
         loadNativeAd()
+        loadNativeAdBig()
         loadInterstitialAd()
         loadRewardedAd()
     }
@@ -154,52 +181,118 @@ class MainActivityViewModel @Inject constructor(
     }
 
     fun loadNativeAd() {
-        if(!_isProUser.value) {
-            Log.d("LOAD_AD_NATIVE", "")
-            nativeAdHelper.loadAd("ca-app-pub-3940256099942544/2247696110") { ad ->
-                _nativeAd.value = ad
-                _isNativeAdLoaded.value = ad != null
-            }
+        if (_isProUser.value) return
+
+        if (_isNativeAdLoaded.value || _isLoadingNativeAd.value) {
+            Log.d("NativeAdSmall", "Loading native SKIPPED")
+            return
+        }
+
+        _isLoadingNativeAd.value = true
+
+        nativeAdHelperBig.loadAd(
+            currentTag = "NativeAdSmall",
+            adUnitId = context.getString(R.string.admob_native_small_id)
+        ) { ad ->
+            Log.w("NativeAdSmall", "loaded: ${ad?.responseInfo?.responseId}")
+            _nativeAd.value = ad
+            _isNativeAdLoaded.value = ad != null
+            _isLoadingNativeAd.value = false
         }
     }
 
-    private fun loadInterstitialAd() {
-        if(!_isProUser.value) {
-            Log.d("LOAD_AD_INTERSTITIAL", "")
-            interstitialAdHelper.loadAd("ca-app-pub-3940256099942544/1033173712") { isLoaded ->
-                _isInterstitialLoaded.value = isLoaded
-            }
+    fun trackAdShown(place: AnalyticsEvent.AdPlace, type: AnalyticsEvent.AdType) {
+        analyticsManager.trackAdShown(place, type)
+    }
+
+    fun trackPurchase(place: AnalyticsEvent.AdPlace, purchaseId: String) {
+        analyticsManager.trackPurchase(place, purchaseId)
+    }
+
+    fun useNativeAd() {
+        _isNativeAdLoaded.value = false
+    }
+
+    fun useNativeAdBig() {
+        _isNativeAdLoadedBig.value = false
+    }
+
+    fun loadNativeAdBig() {
+        if (_isProUser.value) return
+
+        if (_isNativeAdLoadedBig.value || _isLoadingNativeAdBig.value) {
+            Log.d("NativeAdBig", "Loading native SKIPPED")
+            return
+        }
+
+        _isLoadingNativeAdBig.value = true
+
+        nativeAdHelperBig.loadAd(
+            currentTag = "NativeAdBig",
+            adUnitId = context.getString(R.string.admob_native_big_id)
+        ) { ad ->
+            _nativeAdBig.value = ad
+            _isNativeAdLoadedBig.value = ad != null
+            _isLoadingNativeAdBig.value = false
         }
     }
+
+
+    fun loadInterstitialAd() {
+        if (_isInterstitialLoaded.value || _isLoadingInterstitial.value) {
+            Log.d("InterstitialAd", "Skipped: already loaded or loading")
+            return
+        }
+
+        _isLoadingInterstitial.value = true
+        Log.d("InterstitialAd", "Start loading interstitial ad")
+
+        interstitialAdHelper.loadAd(context.getString(R.string.admob_interstitial_id)) { isSuccess ->
+            _isInterstitialLoaded.value = isSuccess
+            _isLoadingInterstitial.value = false
+            Log.d("InterstitialAd", "Loading finished. Success = $isSuccess")
+        }
+    }
+
 
     fun showInterstitialAd(activity: Activity, onAdClosed: () -> Unit) {
-        if(!_isProUser.value) {
+        if (!_isProUser.value) {
             interstitialAdHelper.showAd(activity) {
                 onAdClosed()
                 _isInterstitialLoaded.value = false
                 loadInterstitialAd()
             }
-        }else{
+        } else {
             onAdClosed()
         }
     }
 
     fun loadRewardedAd() {
-        if(!_isProUser.value) {
-            Log.d("LOAD_AD_REWARDED", "")
-            rewardedAdHelper.loadRewardedAd { isLoaded ->
-                _isRewardedAdLoaded.value = isLoaded
-            }
+        if (_isProUser.value) return
+
+        if (_isRewardedAdLoaded.value || _isLoadingRewardedAd.value) {
+            Log.d("RewardAd", "Skipped: already loaded or loading in progress")
+            return
+        }
+
+        Log.d("RewardAd", "Start loading rewarded ad")
+        _isLoadingRewardedAd.value = true
+
+        rewardedAdHelper.loadRewardedAd { isLoaded ->
+            Log.d("RewardAd", "Finished rewarded ad: $isLoaded")
+            _isRewardedAdLoaded.value = isLoaded
+            _isLoadingRewardedAd.value = false
         }
     }
 
     fun showRewardedAd(activity: Activity, onRewarded: (Boolean) -> Unit) {
-        if(!_isProUser.value) {
+        if (!_isProUser.value) {
             rewardedAdHelper.showRewardedAd(activity) { wasRewarded ->
                 onRewarded(wasRewarded)
+                _isRewardedAdLoaded.value = false
                 loadRewardedAd()
             }
-        }else{
+        } else {
             onRewarded(true)
         }
     }

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -67,6 +68,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.hydroguru.app.R
+import com.hydroguru.app.data.analytics.AnalyticsEvent
 import com.hydroguru.app.domain.models.GetProPlace
 import com.hydroguru.app.presentation.common.CustomSwitchButton
 import com.hydroguru.app.presentation.joinPro.StartButton
@@ -76,6 +78,7 @@ import com.hydroguru.app.presentation.joinPro2.viewmodel.JoinPro2ViewModel
 import com.hydroguru.app.presentation.joinPro3.DiscountDialog
 import com.hydroguru.app.presentation.joinPro3.viewmodel.JoinPro3Contract
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
+import com.hydroguru.app.presentation.util.GooglePlayUtils
 import com.hydroguru.app.presentation.util.gradientBackground
 import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
 import com.hydroguru.app.ui.mvi.use
@@ -98,6 +101,10 @@ fun JoinPro2Screen(
     onClose: () -> Unit,
     onNext: () -> Unit,
 ) {
+
+    BackHandler(enabled = true) {
+        // Do nothing — effectively disables the back button
+    }
     var bottomVisible by remember { mutableStateOf(false) }
     val bottomHeight by animateFloatAsState(
         targetValue = if (bottomVisible) 1.4f else 0.001f,
@@ -160,8 +167,17 @@ fun JoinPro2Screen(
                 }
             }
             if (remainingTime.isNotEmpty() && showLifetime) {
-                val isLifetimePriceEmpty = checkIfPlanIsEmpty( LIFETIME_PLAN, planPrices.value)
-                BottomColumn(lifetimePrice = planPrices.value.lifetimePrice, Modifier.weight(bottomHeight), remainingTime, isLifetimePriceEmpty){
+                val isLifetimePriceEmpty = checkIfPlanIsEmpty(LIFETIME_PLAN, planPrices.value)
+                BottomColumn(
+                    lifetimePrice = planPrices.value.lifetimePrice,
+                    Modifier.weight(bottomHeight),
+                    remainingTime,
+                    isLifetimePriceEmpty
+                ) {
+                    mainActivityViewModel.trackPurchase(
+                        AnalyticsEvent.AdPlace.PRO_SCREEN_ONE,
+                        "pro_lifetime"
+                    )
                     mainActivityViewModel.purchase("pro_lifetime", context as Activity)
                     if (getProPlace == GetProPlace.SETUP_DAILY_GOAL)
                         onNext()
@@ -173,11 +189,13 @@ fun JoinPro2Screen(
     if (state.showDiscountDialog) {
         DiscountDialog(
             currentCode = state.currentDiscountText,
-            onCodeChange = {event(JoinPro2Contract.Event.SetDiscountText(it))},
-            onDismiss = {event(JoinPro2Contract.Event.ChangeDiscountDialogVisibility(false))}
+            onCodeChange = { event(JoinPro2Contract.Event.SetDiscountText(it)) },
+            onDismiss = { event(JoinPro2Contract.Event.ChangeDiscountDialogVisibility(false)) }
         ) {
             event(JoinPro2Contract.Event.VerifyDiscountCode)
             event(JoinPro2Contract.Event.ChangeDiscountDialogVisibility(false))
+            if (mainActivityViewModel.isProUser.value)
+                onClose()
         }
     }
 }
@@ -211,15 +229,15 @@ private fun TopColumn(
     ) {
         Row(
             modifier =
-                Modifier
-                    .statusBarsPadding()
-                    .padding(top = 10.dp, end = 16.dp)
-                    .fillMaxWidth(),
+            Modifier
+                .statusBarsPadding()
+                .padding(top = 10.dp, end = 16.dp)
+                .fillMaxWidth(),
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Spacer(Modifier.width(16.dp))
-            if(state.correctDiscountCode!=null && state.isTrialAvailable) {
+            if (state.correctDiscountCode != null && state.isTrialAvailable) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         painter = painterResource(R.drawable.ic_discount),
@@ -233,18 +251,18 @@ private fun TopColumn(
                     Text(
                         text = stringResource(R.string.have_discount_code),
                         style =
-                            TextStyle(
-                                fontSize = 14.sp,
-                                fontFamily = FontFamily(Font(R.font.nunito)),
-                                fontWeight = FontWeight(400),
-                                color = colorResource(R.color.ThemeRelatedContent),
-                                textAlign = TextAlign.Center,
-                                textDecoration = TextDecoration.Underline,
-                            ),
+                        TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(400),
+                            color = colorResource(R.color.ThemeRelatedContent),
+                            textAlign = TextAlign.Center,
+                            textDecoration = TextDecoration.Underline,
+                        ),
                         modifier =
-                            Modifier.clickable {
-                                event(JoinPro2Contract.Event.ChangeDiscountDialogVisibility(true))
-                            },
+                        Modifier.clickable {
+                            event(JoinPro2Contract.Event.ChangeDiscountDialogVisibility(true))
+                        },
                     )
                 }
             }
@@ -253,21 +271,31 @@ private fun TopColumn(
 
             Box(
                 modifier =
-                    Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(colorResource(R.color.ThemeRelatedContent).copy(alpha = 0.1f))
-                        .clickable {
-                            val installDateTime = state.installDateTime
-                            if (installDateTime != null && Duration.between(installDateTime, LocalDateTime.now()).toDays() >= 3 && state.isProUser!=true && mainActivityViewModel.isInterstitialLoaded.value) {
-                                mainActivityViewModel.showInterstitialAd(context as Activity) {
-                                    onClose()
-                                }
-                            } else {
+                Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(colorResource(R.color.ThemeRelatedContent).copy(alpha = 0.1f))
+                    .clickable {
+                        val installDateTime = state.installDateTime
+                        if (installDateTime != null && Duration
+                                .between(
+                                    installDateTime,
+                                    LocalDateTime.now()
+                                )
+                                .toDays() >= 1 && state.isProUser != true && mainActivityViewModel.isInterstitialLoaded.value
+                        ) {
+                            mainActivityViewModel.trackAdShown(
+                                AnalyticsEvent.AdPlace.PRO_SCREEN,
+                                AnalyticsEvent.AdType.INTERSTITIAL
+                            )
+                            mainActivityViewModel.showInterstitialAd(context as Activity) {
                                 onClose()
                             }
+                        } else {
+                            onClose()
                         }
-                        .padding(2.dp),
+                    }
+                    .padding(2.dp),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_cross),
@@ -306,7 +334,9 @@ private fun TopColumn(
                     topAdditionalText = "",
                     planDurationText = ONE_MONTH_PLAN,
                     middleText = stringResource(R.string.month),
-                    priceText = if(planPrices.value.monthlyPrice.isNotEmpty()) planPrices.value.monthlyPrice else stringResource(R.string.loading),
+                    priceText = if (planPrices.value.monthlyPrice.isNotEmpty()) planPrices.value.monthlyPrice else stringResource(
+                        R.string.loading
+                    ),
                     selectedPlan = state.selectedPlan,
                     onClick = {
                         event(JoinPro2Contract.Event.SelectPlan(it))
@@ -316,10 +346,12 @@ private fun TopColumn(
                 PlanItem(
                     modifier = Modifier.weight(1f),
                     bottomAdditionalText = stringResource(R.string.best_offer),
-                    topAdditionalText = if(planPrices.value.sixMonthDiscountText.isNotEmpty()) "Save ${planPrices.value.sixMonthDiscountText}" else "",
+                    topAdditionalText = if (planPrices.value.sixMonthDiscountText.isNotEmpty()) "Save ${planPrices.value.sixMonthDiscountText}" else "",
                     planDurationText = SIX_MONTHS_PLAN,
                     middleText = stringResource(R.string.months),
-                    priceText = if(planPrices.value.sixMonthPrice.isNotEmpty()) planPrices.value.sixMonthPrice else stringResource(R.string.loading),
+                    priceText = if (planPrices.value.sixMonthPrice.isNotEmpty()) planPrices.value.sixMonthPrice else stringResource(
+                        R.string.loading
+                    ),
                     selectedPlan = state.selectedPlan,
                     onClick = {
                         event(JoinPro2Contract.Event.SelectPlan(it))
@@ -330,10 +362,12 @@ private fun TopColumn(
                 PlanItem(
                     modifier = Modifier.weight(1f),
                     bottomAdditionalText = "",
-                    topAdditionalText =  if(planPrices.value.yearlyDiscountText.isNotEmpty()) "Save ${planPrices.value.yearlyDiscountText}" else "",
+                    topAdditionalText = if (planPrices.value.yearlyDiscountText.isNotEmpty()) "Save ${planPrices.value.yearlyDiscountText}" else "",
                     planDurationText = TWELVE_MONTHS_PLAN,
                     middleText = stringResource(R.string.months),
-                    priceText = if(planPrices.value.yearlyPrice.isNotEmpty()) planPrices.value.yearlyPrice else stringResource(R.string.loading),
+                    priceText = if (planPrices.value.yearlyPrice.isNotEmpty()) planPrices.value.yearlyPrice else stringResource(
+                        R.string.loading
+                    ),
                     selectedPlan = state.selectedPlan,
                     onClick = {
                         event(JoinPro2Contract.Event.SelectPlan(it))
@@ -373,17 +407,21 @@ private fun TopColumn(
             trialSelected = state.trialSelected
         ) {
             val planId = when (state.selectedPlan) {
-                ONE_MONTH_PLAN -> if(state.trialSelected) "pro-one-month-trial" else "pro-one-month"
-                SIX_MONTHS_PLAN -> if(state.trialSelected) "pro-six-month" else "pro-six-month-trial"
-                TWELVE_MONTHS_PLAN -> if(state.trialSelected) "pro-one-year" else "pro-one-year-trial"
+                ONE_MONTH_PLAN -> if (state.trialSelected) "pro-one-month-trial" else "pro-one-month"
+                SIX_MONTHS_PLAN -> if (state.trialSelected) "pro-six-month" else "pro-six-month-trial"
+                TWELVE_MONTHS_PLAN -> if (state.trialSelected) "pro-one-year" else "pro-one-year-trial"
                 LIFETIME_PLAN -> "pro_lifetime"
                 else -> null
             }
-            if(checkIfPlanIsEmpty( state.selectedPlan, planPrices.value)){
+            if (checkIfPlanIsEmpty(state.selectedPlan, planPrices.value)) {
                 Toast.makeText(context, "An error occurred. Try later", Toast.LENGTH_LONG).show()
                 onClose()
-            }else {
+            } else {
                 planId?.let {
+                    mainActivityViewModel.trackPurchase(
+                        AnalyticsEvent.AdPlace.PRO_SCREEN_TWO,
+                        it
+                    )
                     mainActivityViewModel.purchase(it, context as Activity)
                     event(JoinPro2Contract.Event.LogBuyClick(it, getProPlace))
                     onClose()
@@ -393,7 +431,7 @@ private fun TopColumn(
 
         Spacer(Modifier.height(16.dp))
 
-        val price = when(state.selectedPlan){
+        val price = when (state.selectedPlan) {
             com.hydroguru.app.presentation.joinPro3.ONE_MONTH_PLAN -> planPrices.value.monthlyPrice
             com.hydroguru.app.presentation.joinPro3.SIX_MONTHS_PLAN -> planPrices.value.sixMonthPrice
             com.hydroguru.app.presentation.joinPro3.TWELVE_MONTHS_PLAN -> planPrices.value.yearlyPrice
@@ -401,19 +439,19 @@ private fun TopColumn(
         }
         Text(
             text =
-                if(state.trialSelected){
-                    stringResource(
-                        R.string.free_trial_for_3_days_then_per_months_cancel_before_the_trial_ends_to_avoid_being_charged,
-                        price,
-                        state.selectedPlan
-                    )
-                }else{
-                    stringResource(
-                        R.string.you_ll_be_charged_now_the_subscription_renews_automatically_every_months_unless_canceled,
-                        price,
-                        state.selectedPlan
-                    )
-                },
+            if (state.trialSelected) {
+                stringResource(
+                    R.string.free_trial_for_3_days_then_per_months_cancel_before_the_trial_ends_to_avoid_being_charged,
+                    price,
+                    state.selectedPlan
+                )
+            } else {
+                stringResource(
+                    R.string.you_ll_be_charged_now_the_subscription_renews_automatically_every_months_unless_canceled,
+                    price,
+                    state.selectedPlan
+                )
+            },
             style = TextStyle(
                 fontSize = 12.sp,
                 lineHeight = 24.sp,
@@ -422,96 +460,98 @@ private fun TopColumn(
                 color = colorResource(R.color.ThemeRelatedSecondary),
                 textAlign = TextAlign.Center
             ),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
         )
         Spacer(Modifier.height(18.dp))
-            Row(
+        Row(
+            modifier = Modifier
+                .padding(horizontal = 20.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = stringResource(R.string.terms_of_use),
                 modifier = Modifier
-                    .padding(horizontal = 20.dp)
-                    .fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = stringResource(R.string.terms_of_use),
-                    modifier = Modifier
-                        //.weight(1f)
-                        .height(24.dp)
-                        .clickable {
-                            val intent = Intent(
-                                Intent.ACTION_VIEW,
-                                Uri.parse(context.getString(R.string.terms_of_use_url))
-                            )
-                            context.startActivity(intent)
-                        }
-                        .wrapContentHeight(align = Alignment.CenterVertically),
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        lineHeight = 24.sp,
-                        fontFamily = FontFamily(Font(R.font.raleway)),
-                        fontWeight = FontWeight(500),
-                        color = colorResource(R.color.ThemeRelatedSecondary),
-                        textAlign = TextAlign.Center,
-                    )
+                    //.weight(1f)
+                    .height(24.dp)
+                    .clickable {
+                        val intent = Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse(context.getString(R.string.terms_of_use_url))
+                        )
+                        context.startActivity(intent)
+                    }
+                    .wrapContentHeight(align = Alignment.CenterVertically),
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    lineHeight = 24.sp,
+                    fontFamily = FontFamily(Font(R.font.raleway)),
+                    fontWeight = FontWeight(500),
+                    color = colorResource(R.color.ThemeRelatedSecondary),
+                    textAlign = TextAlign.Center,
                 )
-                VerticalDivider(
-                    thickness = 1.dp,
-                    color = colorResource(R.color.ThemeRelatedLines),
-                    modifier = Modifier.height(24.dp)
+            )
+            VerticalDivider(
+                thickness = 1.dp,
+                color = colorResource(R.color.ThemeRelatedLines),
+                modifier = Modifier.height(24.dp)
+            )
+            Text(
+                text = stringResource(R.string.privacy_policy),
+                modifier = Modifier
+                    // .weight(1f)
+                    .height(24.dp)
+                    .clickable {
+                        val intent = Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse(context.getString(R.string.privacy_policy_url))
+                        )
+                        context.startActivity(intent)
+                    }
+                    .wrapContentHeight(align = Alignment.CenterVertically),
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    lineHeight = 24.sp,
+                    fontFamily = FontFamily(Font(R.font.raleway)),
+                    fontWeight = FontWeight(500),
+                    color = colorResource(R.color.ThemeRelatedSecondary),
+                    textAlign = TextAlign.Center,
                 )
-                Text(
-                    text = stringResource(R.string.privacy_policy),
-                    modifier = Modifier
-                        // .weight(1f)
-                        .height(24.dp)
-                        .clickable {
-                            val intent = Intent(
-                                Intent.ACTION_VIEW,
-                                Uri.parse(context.getString(R.string.privacy_policy_url))
-                            )
-                            context.startActivity(intent)
-                        }
-                        .wrapContentHeight(align = Alignment.CenterVertically),
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        lineHeight = 24.sp,
-                        fontFamily = FontFamily(Font(R.font.raleway)),
-                        fontWeight = FontWeight(500),
-                        color = colorResource(R.color.ThemeRelatedSecondary),
-                        textAlign = TextAlign.Center,
-                    )
-                )
-                VerticalDivider(
-                    thickness = 1.dp,
-                    color = colorResource(R.color.ThemeRelatedLines),
-                    modifier = Modifier.height(24.dp)
-                )
-                Text(
-                    text = stringResource(R.string.manage_subscription),
-                    modifier = Modifier
-                        //.weight(1f)
-                        .height(24.dp)
-                        .clickable { }
-                        .wrapContentHeight(align = Alignment.CenterVertically),
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        lineHeight = 24.sp,
-                        fontFamily = FontFamily(Font(R.font.raleway)),
-                        fontWeight = FontWeight(500),
-                        color = colorResource(R.color.ThemeRelatedSecondary),
-                        textAlign = TextAlign.Center,
-                    ),
-                    overflow = TextOverflow.Ellipsis
-                )
+            )
+            VerticalDivider(
+                thickness = 1.dp,
+                color = colorResource(R.color.ThemeRelatedLines),
+                modifier = Modifier.height(24.dp)
+            )
+            Text(
+                text = stringResource(R.string.manage_subscription),
+                modifier = Modifier
+                    //.weight(1f)
+                    .height(24.dp)
+                    .clickable { GooglePlayUtils.openGooglePlaySubscriptions(context) }
+                    .wrapContentHeight(align = Alignment.CenterVertically),
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    lineHeight = 24.sp,
+                    fontFamily = FontFamily(Font(R.font.raleway)),
+                    fontWeight = FontWeight(500),
+                    color = colorResource(R.color.ThemeRelatedSecondary),
+                    textAlign = TextAlign.Center,
+                ),
+                overflow = TextOverflow.Ellipsis
+            )
 
-            }
+        }
 
         val bottomBarHeight = with(LocalDensity.current) {
             WindowInsetsCompat.toWindowInsetsCompat(
                 LocalView.current.rootView.rootWindowInsets
             ).systemWindowInsetBottom.toDp()
         }
-        Spacer(Modifier.height(if(bottomVisible) 22.dp else bottomBarHeight + 12.dp))
+        Spacer(Modifier.height(if (bottomVisible) 22.dp else bottomBarHeight + 12.dp))
 
     }
 }
@@ -532,113 +572,133 @@ private fun getRemainingTime(installTime: LocalDateTime): String {
 }
 
 @Composable
-private fun BottomColumn(lifetimePrice: String, modifier: Modifier, remainingTime: String, isPlanPriceEmpty: Boolean, onPurchase: ()->Unit) {
-        Box(modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(topEnd = 24.dp, topStart = 24.dp))
+private fun BottomColumn(
+    lifetimePrice: String,
+    modifier: Modifier,
+    remainingTime: String,
+    isPlanPriceEmpty: Boolean,
+    onPurchase: () -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(topEnd = 24.dp, topStart = 24.dp))
             .gradientBackground(colors = listOf(Color(0xFF656565), Color(0xFF1E1E1E)), angle = 270f)
-            .padding(1.dp)) {
-            val context = LocalContext.current
-            Column(
-                modifier = modifier
-                    .verticalScroll(rememberScrollState())
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(topEnd = 23.dp, topStart = 23.dp))
-                    .background(Color(0xFF1E1E1E))
-                    .padding(16.dp)
+            .padding(1.dp)
+    ) {
+        val context = LocalContext.current
+        Column(
+            modifier = modifier
+                .verticalScroll(rememberScrollState())
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(topEnd = 23.dp, topStart = 23.dp))
+                .background(Color(0xFF1E1E1E))
+                .padding(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Text(
+                    text = stringResource(R.string.lifetime_plan_),
+                    style = TextStyle(
+                        fontSize = 18.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(700),
+                        color = Color.White,
+                    )
+                )
+
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = stringResource(R.string.limited_offer),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 20.sp,
+                        fontFamily = FontFamily(Font(R.font.sf_pro)),
+                        fontWeight = FontWeight(800),
+                        color = Color(0xFFFFFFFF),
+                    ),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(
+                            color = Color(0xFFFF455E),
+                            shape = RoundedCornerShape(size = 6.dp)
+                        )
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                )
+            }
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = remainingTime,
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontWeight = FontWeight(600),
+                    color = Color.White.copy(alpha = 0.4f),
+                )
+            )
+            Spacer(Modifier.height(24.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column {
                     Text(
-                        text = stringResource(R.string.lifetime_plan_),
+                        text = if (lifetimePrice.isNotEmpty()) lifetimePrice else stringResource(R.string.loading),
                         style = TextStyle(
-                            fontSize = 18.sp,
+                            fontSize = 24.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
                             fontWeight = FontWeight(700),
                             color = Color.White,
                         )
                     )
-
-                    Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.height(4.dp))
                     Text(
-                        text = stringResource(R.string.limited_offer),
+                        text = stringResource(R.string.pay_once_pro_plan_forever),
                         style = TextStyle(
                             fontSize = 12.sp,
-                            lineHeight = 20.sp,
-                            fontFamily = FontFamily(Font(R.font.sf_pro)),
-                            fontWeight = FontWeight(800),
-                            color = Color(0xFFFFFFFF),
-                        ),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(
-                                color = Color(0xFFFF455E),
-                                shape = RoundedCornerShape(size = 6.dp)
-                            )
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(400),
+                            color = Color.White.copy(alpha = 0.4f),
+                        )
                     )
                 }
-                Spacer(Modifier.height(2.dp))
                 Text(
-                    text = remainingTime,
+                    text = stringResource(R.string.purchase_lifetime_plan),
                     style = TextStyle(
-                        fontSize = 12.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontSize = 14.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
                         fontWeight = FontWeight(600),
-                        color = Color.White.copy(alpha = 0.4f),
-                    )
-                )
-                Spacer(Modifier.height(24.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column {
-                        Text(
-                            text = if(lifetimePrice.isNotEmpty()) lifetimePrice else stringResource(R.string.loading),
-                            style = TextStyle(
-                                fontSize = 24.sp,
-                                fontFamily = FontFamily(Font(R.font.nunito)),
-                                fontWeight = FontWeight(700),
-                                color = Color.White,
-                            )
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = stringResource(R.string.pay_once_pro_plan_forever),
-                            style = TextStyle(
-                                fontSize = 12.sp,
-                                fontFamily = FontFamily(Font(R.font.nunito)),
-                                fontWeight = FontWeight(400),
-                                color = Color.White.copy(alpha = 0.4f),
-                            )
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.purchase_lifetime_plan),
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                            fontWeight = FontWeight(600),
-                            color = colorResource(R.color.dark),
-                            textAlign = TextAlign.Center
-                        ),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(200.dp))
-                            .background(Color.White)
-                            .clickable {
-                                if(isPlanPriceEmpty){
-                                    Toast.makeText(context, "An error occured. Try later", Toast.LENGTH_LONG).show()
-                                }else {
-                                    onPurchase()
-                                }
+                        color = colorResource(R.color.dark),
+                        textAlign = TextAlign.Center
+                    ),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(200.dp))
+                        .background(Color.White)
+                        .clickable {
+                            if (isPlanPriceEmpty) {
+                                Toast
+                                    .makeText(
+                                        context,
+                                        "An error occured. Try later",
+                                        Toast.LENGTH_LONG
+                                    )
+                                    .show()
+                            } else {
+                                onPurchase()
                             }
-                            .padding(8.dp)
-                    )
-                }
-                Spacer(Modifier.navigationBarsPadding().height( 11.dp))
+                        }
+                        .padding(8.dp)
+                )
             }
+            Spacer(
+                Modifier
+                    .navigationBarsPadding()
+                    .height(11.dp)
+            )
         }
+    }
 }
 
 @Composable
@@ -844,8 +904,8 @@ fun PlanItem(
 
 }
 
- fun checkIfPlanIsEmpty(planId: String, planPrices:SubscriptionPlanPrices): Boolean{
-    return when(planId){
+fun checkIfPlanIsEmpty(planId: String, planPrices: SubscriptionPlanPrices): Boolean {
+    return when (planId) {
         ONE_MONTH_PLAN -> planPrices.monthlyPrice.isEmpty()
         SIX_MONTHS_PLAN -> planPrices.sixMonthPrice.isEmpty()
         TWELVE_MONTHS_PLAN -> planPrices.yearlyPrice.isEmpty()

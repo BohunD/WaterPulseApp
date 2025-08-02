@@ -123,20 +123,20 @@ class JoinPro2ViewModel @Inject constructor(
     private fun verifyDiscountCode(){
         viewModelScope.launch {
             if (state.value.correctDiscountCode == null) {
-                emitSideEffect(JoinPro2Contract.Effect.ShowToast("Discount code is not available now"))
-            }
-            else{
-                if(state.value.correctDiscountCode?.discountCodes?.contains( state.value.currentDiscountText) == true){
-                    emitSideEffect(JoinPro2Contract.Effect.ShowToast("Congratulations! You got 3 free pro days"))
+                emitSideEffect(JoinPro2Contract.Effect.ShowToast("Promo codes are currently unavailable."))
+            } else {
+                if (state.value.correctDiscountCode?.discountCodes?.contains(state.value.currentDiscountText) == true) {
+                    emitSideEffect(JoinPro2Contract.Effect.ShowToast("Success! You've unlocked 3 days of PRO access."))
                     updateUiState { copy(isProUser = true) }
                     tryTrial(onComplete = {}, daysTrial = DAYS_TRIAL)
                     getInfo()
                     emitSideEffect(JoinPro2Contract.Effect.RefreshUserInfo)
-                }else{
-                    emitSideEffect(JoinPro2Contract.Effect.ShowToast("Code is wrong"))
+                } else {
+                    emitSideEffect(JoinPro2Contract.Effect.ShowToast("Invalid code. Please check and try again."))
                 }
             }
         }
+
     }
 
     private fun tryTrial(onComplete: ()->Unit, daysTrial: Long = com.hydroguru.app.presentation.joinPro3.viewmodel.DAYS_TRIAL){

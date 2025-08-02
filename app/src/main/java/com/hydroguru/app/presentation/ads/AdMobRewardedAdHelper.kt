@@ -8,6 +8,7 @@ import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.OnUserEarnedRewardListener
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import com.hydroguru.app.R
 
 class AdMobRewardedAdHelper(private val context: Context) {
 
@@ -19,18 +20,18 @@ class AdMobRewardedAdHelper(private val context: Context) {
         val adRequest = AdRequest.Builder().build()
         RewardedAd.load(
             context,
-            "ca-app-pub-3940256099942544/5224354917",
+            context.getString(R.string.admob_rewarded_id),
             adRequest,
             object : RewardedAdLoadCallback() {
                 override fun onAdFailedToLoad(adError: LoadAdError) {
-                    Log.d("AdMobHelper", "Ad failed to load: $adError")
+                    Log.d("RewardAd", "Ad failed to load: $adError")
                     rewardedAd = null
                     isAdLoaded = false
                     onAdLoaded(false)
                 }
 
                 override fun onAdLoaded(ad: RewardedAd) {
-                    Log.d("AdMobHelper", "Ad was loaded.")
+                    Log.d("RewardAd", "Ad was loaded.")
                     rewardedAd = ad
                     isAdLoaded = true
                     onAdLoaded(true)
@@ -51,7 +52,6 @@ class AdMobRewardedAdHelper(private val context: Context) {
                     Log.d("AdMobHelper", "Ad was closed.")
                     rewardedAd = null
                     isAdLoaded = false
-                    loadRewardedAd { isAdLoaded = it }
                     onRewarded(userEarnedReward)
                 }
             }

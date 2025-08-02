@@ -72,13 +72,6 @@ import com.hydroguru.app.presentation.onboarding_2.viewmodel.OnboardingContract
 import com.hydroguru.app.presentation.onboarding_2.viewmodel.OnboardingViewModel
 import com.hydroguru.app.ui.mvi.use
 
-data class OnboardingQuestion(
-    val title: String,
-    val question: String,
-    val optionsList: List<Pair<String, String>>,
-    val advice: String,
-)
-
 @Composable
 fun OnboardingScreen(onBack: () -> Unit, onGetStarted: () -> Unit) {
     val viewModel: OnboardingViewModel = hiltViewModel()

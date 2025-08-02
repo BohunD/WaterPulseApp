@@ -27,6 +27,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,9 +41,11 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.hydroguru.app.R
+import com.hydroguru.app.data.analytics.AnalyticsEvent
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.splashScreen.viewmodel.SplashScreenContract
 import com.hydroguru.app.presentation.splashScreen.viewmodel.SplashScreenViewModel
+import com.hydroguru.app.presentation.util.SessionTracker
 import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
 import com.hydroguru.app.ui.mvi.use
 import kotlinx.coroutines.delay
@@ -52,14 +55,15 @@ import kotlinx.coroutines.withTimeoutOrNull
 fun SplashScreen(
     mainActivityViewModel: MainActivityViewModel,
     onOnboardingScreen: () -> Unit,
-    onWelcomePageScreen: ()->Unit,
+    onWelcomePageScreen: () -> Unit,
     onNavigationBarScreen: () -> Unit,
-    onSelectMetricsScreen:()->Unit,
+    onSelectMetricsScreen: () -> Unit,
     onEnterNameScreen: () -> Unit,
     onEnterAgeScreen: () -> Unit,
     onEnterWeightScreen: () -> Unit,
     onSetupDailyGoalScreen: () -> Unit,
 ) {
+    var isPro: Boolean? = null
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -70,30 +74,15 @@ fun SplashScreen(
         val context = LocalContext.current
         val activity = context as Activity
         val interstitialLoaded by mainActivityViewModel.isInterstitialLoaded.collectAsState()
-
+        val isProState = rememberUpdatedState(newValue = state.isProUser == true)
+        val welcomeAdShowedState = rememberUpdatedState(newValue = state.welcomeAdShowed == false)
         var showImage by remember { mutableStateOf(false) }
 
         LaunchedEffect(Unit) {
             event(SplashScreenContract.Event.CheckIfUserIsGuestOrLoggedIn)
             showImage = true
         }
-        LaunchedEffect(state.isProUser, interstitialLoaded) {
-            Log.d("IS_PRO", "${state.isProUser}")
-            val isLoaded = withTimeoutOrNull(5000) {
-                while (!interstitialLoaded) {
-                    delay(100)
-                }
-                true
-            } ?: false
 
-            if (isLoaded && !state.welcomeAdShowed && state.isProUser == false && state.showAd) {
-                mainActivityViewModel.showInterstitialAd(activity) {
-                    event(SplashScreenContract.Event.SetWelcomeAdShowed(true))
-                }
-            } else {
-                event(SplashScreenContract.Event.SetWelcomeAdShowed(true))
-            }
-        }
         val requestPermissionLauncher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.RequestPermission(),
             onResult = { isGranted ->
@@ -112,13 +101,43 @@ fun SplashScreen(
             }
         )
 
+
+        LaunchedEffect(state.isProUser) {
+            state.isProUser?.let {
+                isPro = it
+            }
+        }
+
         effect.collectInLaunchedEffect {
             when (it) {
                 SplashScreenContract.Effect.OpenEnterAgeScreen -> onEnterAgeScreen()
                 SplashScreenContract.Effect.OpenEnterDailyGoalScreen -> onSetupDailyGoalScreen()
                 SplashScreenContract.Effect.OpenEnterNameScreen -> onEnterNameScreen()
                 SplashScreenContract.Effect.OpenEnterWeightScreen -> onEnterWeightScreen()
-                SplashScreenContract.Effect.OpenHomeScreen -> onNavigationBarScreen()
+                SplashScreenContract.Effect.OpenHomeScreen -> {
+                    val isProUser = isProState.value
+                    val shouldTrigger = SessionTracker(context).shouldTrigger()
+                    val isLoaded = withTimeoutOrNull(5000) {
+                        while (!interstitialLoaded) {
+                            delay(100)
+                            if (isProUser || !shouldTrigger) return@withTimeoutOrNull true
+                        }
+                        true
+                    } ?: false
+                    val shouldShowAd = isLoaded && !isProUser && shouldTrigger && state.showAd
+                    if (shouldShowAd) {
+                        mainActivityViewModel.trackAdShown(
+                            AnalyticsEvent.AdPlace.SPLASH_SCREEN,
+                            AnalyticsEvent.AdType.INTERSTITIAL
+                        )
+                        mainActivityViewModel.showInterstitialAd(activity) {
+                            onNavigationBarScreen()
+                        }
+                    } else {
+                        onNavigationBarScreen()
+                    }
+                }
+
                 SplashScreenContract.Effect.RequestPermission -> {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         val permission = Manifest.permission.POST_NOTIFICATIONS

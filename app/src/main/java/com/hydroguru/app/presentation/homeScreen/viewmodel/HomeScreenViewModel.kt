@@ -331,7 +331,7 @@ class HomeScreenViewModel @Inject constructor(
         }
 
         HomeScreenContract.Event.HideNotLoggedInDialog -> {
-            updateUiState{
+            updateUiState {
                 copy(showNotLoggedInNotification = false)
             }
         }
@@ -409,7 +409,7 @@ class HomeScreenViewModel @Inject constructor(
             val dateFromPrefsStr = sharedPreferencesRepository.getSalesDialogShownDate()
             val installDateStr = try {
                 sharedPreferencesRepository.getInstallDateTime()
-            }catch (e:Exception){
+            } catch (e: Exception) {
                 null
             }
             val installDate = try {
@@ -417,7 +417,7 @@ class HomeScreenViewModel @Inject constructor(
             } catch (e: Exception) {
                 null
             }
-            if (dateFromPrefsStr.isEmpty() && installDate!=null && LocalDateTime.now()
+            if (dateFromPrefsStr.isEmpty() && installDate != null && LocalDateTime.now()
                     .isAfter(installDate.plusDays(1))
             ) {
                 sharedPreferencesRepository.saveSalesDialogShownDate(date)
@@ -431,8 +431,10 @@ class HomeScreenViewModel @Inject constructor(
                     } catch (e: Exception) {
                         null
                     }
-                    if (dateFromPrefs != null && !(dateFromPrefs.month == today.month && dateFromPrefs.dayOfMonth == today.dayOfMonth) && installDate != null && LocalDateTime.now()
-                            .isAfter(installDate.plusDays(1))
+                    if (dateFromPrefs != null && !(dateFromPrefs.month == today.month
+                                && dateFromPrefs.dayOfMonth == today.dayOfMonth)
+                        && installDate != null
+                        && LocalDateTime.now().isAfter(installDate.plusDays(1))
                     ) {
                         sharedPreferencesRepository.saveSalesDialogShownDate(date)
                         updateUiState {
@@ -871,7 +873,7 @@ class HomeScreenViewModel @Inject constructor(
                             updateUiState {
                                 copy(
                                     calendarAnimatedText =
-                                        context.getString(R.string.it_might_seem_a_little_empty_right_now_but_start_tracking_your_water_intake_in_just_a_few_days_you_ll_feel_proud_of_yourself_as_you_visualize_your_success)
+                                    context.getString(R.string.it_might_seem_a_little_empty_right_now_but_start_tracking_your_water_intake_in_just_a_few_days_you_ll_feel_proud_of_yourself_as_you_visualize_your_success)
                                 )
                             }
                         }

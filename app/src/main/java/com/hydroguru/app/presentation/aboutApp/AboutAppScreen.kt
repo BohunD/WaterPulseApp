@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -65,6 +66,9 @@ fun AboutAppScreen(
     val viewModel: AboutAppViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
     val context = LocalContext.current
+    val appVersion = remember {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
 
     DisposableEffect(lifecycleOwner) {
@@ -143,7 +147,7 @@ fun AboutAppScreen(
                 painter = painterResource(R.drawable.ic_contact_email),
                 modifier = Modifier.size(24.dp),
                 contentDescription = null,
-                tint = Color.Unspecified
+                tint = colorResource(R.color.ThemeRelatedTertiary)
             )
             Spacer(Modifier.width(12.dp))
             Column {
@@ -170,44 +174,47 @@ fun AboutAppScreen(
                 )
             }
         }
-        Spacer(Modifier.weight(12f))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(
-                    colorResource(R.color.ThemeRelatedMain)
+        if (false) {
+            Spacer(Modifier.weight(12f))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        colorResource(R.color.ThemeRelatedMain)
+                    )
+                    .clickable {
+                        onDataPrivacyScreen()
+                    }
+                    .padding(16.dp), verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_data_and_privacy),
+                    modifier = Modifier.size(24.dp),
+                    contentDescription = null,
+                    tint = colorResource(R.color.ThemeRelatedTertiary)
                 )
-                .clickable {
-                    onDataPrivacyScreen()
-                }
-                .padding(16.dp), verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_data_and_privacy),
-                modifier = Modifier.size(24.dp),
-                contentDescription = null,
-                tint = Color.Unspecified
-            )
-            Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.data_privacy_settings),
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(500),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(500),
                         color = colorResource(R.color.ThemeRelatedContent),
                     )
                 )
 
-            Spacer(Modifier.weight(1f))
+                Spacer(Modifier.weight(1f))
 
-            Icon(painter = painterResource(R.drawable.ic_arrow_next_gray),
-                contentDescription = null,
-                tint = colorResource(R.color.ThemeRelatedTertiary),
-                modifier = Modifier.size(20.dp)
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_next_gray),
+                    contentDescription = null,
+                    tint = colorResource(R.color.ThemeRelatedTertiary),
+                    modifier = Modifier.size(20.dp)
                 )
 
+            }
         }
 
         Spacer(Modifier.weight(12f))
@@ -230,11 +237,12 @@ fun AboutAppScreen(
                     .clickable {
                         val intent = Intent(
                             Intent.ACTION_VIEW,
-                            Uri.parse(context.getString(R.string.privacy_policy_url))
+                            Uri.parse(context.getString(R.string.terms_of_use_url))
                         )
                         context.startActivity(intent)
                     }
-                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = stringResource(R.string.terms_of_use),
@@ -248,7 +256,8 @@ fun AboutAppScreen(
 
                 Spacer(Modifier.weight(1f))
 
-                Icon(painter = painterResource(R.drawable.ic_open_link),
+                Icon(
+                    painter = painterResource(R.drawable.ic_open_link),
                     contentDescription = null,
                     tint = colorResource(R.color.ThemeRelatedTertiary),
                     modifier = Modifier.size(20.dp)
@@ -265,11 +274,12 @@ fun AboutAppScreen(
                     .clickable {
                         val intent = Intent(
                             Intent.ACTION_VIEW,
-                            Uri.parse(context.getString(R.string.terms_of_use_url))
+                            Uri.parse(context.getString(R.string.privacy_policy_url))
                         )
                         context.startActivity(intent)
                     }
-                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically
+                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp, top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = stringResource(R.string.privacy_policy),
@@ -283,7 +293,8 @@ fun AboutAppScreen(
 
                 Spacer(Modifier.weight(1f))
 
-                Icon(painter = painterResource(R.drawable.ic_open_link),
+                Icon(
+                    painter = painterResource(R.drawable.ic_open_link),
                     contentDescription = null,
                     tint = colorResource(R.color.ThemeRelatedTertiary),
                     modifier = Modifier.size(20.dp)
@@ -303,7 +314,7 @@ fun AboutAppScreen(
         )
         Spacer(Modifier.weight(70f))
         Text(
-            text = stringResource(R.string.app_version),
+            text = stringResource(R.string.app_version, appVersion?:"1.0"),
             modifier = Modifier.fillMaxWidth(),
             style = TextStyle(
                 fontSize = 16.sp,
@@ -313,10 +324,12 @@ fun AboutAppScreen(
                 textAlign = TextAlign.Center,
             )
         )
-        val bottomBarHeight = with (LocalDensity.current){WindowInsetsCompat.toWindowInsetsCompat(
-            androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
-        ).systemWindowInsetBottom.toDp()}
-        Spacer(Modifier.height(bottomBarHeight+26.dp))
+        val bottomBarHeight = with(LocalDensity.current) {
+            WindowInsetsCompat.toWindowInsetsCompat(
+                androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+            ).systemWindowInsetBottom.toDp()
+        }
+        Spacer(Modifier.height(bottomBarHeight + 26.dp))
     }
     if (state.showEmailSender) {
         OpenEmailSender(ctx = context)

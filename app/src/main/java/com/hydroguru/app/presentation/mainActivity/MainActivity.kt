@@ -20,6 +20,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
+import com.google.android.gms.ads.MobileAds
 import com.hydroguru.app.data.analytics.AnalyticsManager
 import com.hydroguru.app.domain.models.PushAction
 import com.hydroguru.app.domain.models.PushType
@@ -60,10 +61,21 @@ class MainActivity : AppCompatActivity() {
             LaunchedEffect(Unit) {
                 val consentManager = ConsentManager(this@MainActivity)
                 try {
-                    viewModel.consentManager.value = (consentManager)
+                    Log.d("MobileAds", "Initializing consent manager...")
+                    viewModel.consentManager.value = consentManager
+
+                    Log.d("MobileAds", "Calling setupConsent()...")
                     viewModel.consentManager.value?.setupConsent()
-                }catch (e:Exception){
-                    Log.e("CONSENT_ERROR", e.message.toString())
+
+                } catch (e: Exception) {
+                    Log.e("MobileAds", "Consent setup failed: ${e.message}", e)
+                }
+
+// Proceed with AdMob init regardless of consent errors
+                Log.d("MobileAds", "Initializing MobileAds...")
+                MobileAds.initialize(context) {
+                    Log.d("MobileAds", "MobileAds initialized successfully. Loading ads...")
+                    viewModel.loadAds()
                 }
 
             }

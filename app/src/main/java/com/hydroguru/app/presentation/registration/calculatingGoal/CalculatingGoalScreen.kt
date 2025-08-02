@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.hydroguru.app.R
+import com.hydroguru.app.data.analytics.AnalyticsEvent
 import com.hydroguru.app.presentation.common.RoundedButton
 import com.hydroguru.app.presentation.common.WavesBox
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
@@ -81,6 +82,10 @@ fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: St
         targetPercentage = 100f
         if(text == context.getString(R.string.configuring_manual_goal_mode) || text==context.getString(R.string.calculating_statistics)){
             if(interstitialAdLoaded && !isProUser && showAd){
+                mainActivityViewModel.trackAdShown(
+                    AnalyticsEvent.AdPlace.GOAL_CALCULATION,
+                    AnalyticsEvent.AdType.INTERSTITIAL
+                )
                 mainActivityViewModel.showInterstitialAd(activity){
                     if(text == context.getString(R.string.configuring_manual_goal_mode)) {
                         onNext(false)

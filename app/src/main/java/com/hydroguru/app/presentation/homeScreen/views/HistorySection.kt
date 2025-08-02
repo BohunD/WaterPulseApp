@@ -19,10 +19,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,15 +43,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
 import com.hydroguru.app.R
+import com.hydroguru.app.data.analytics.AnalyticsEvent
 import com.hydroguru.app.domain.models.Record
 import com.hydroguru.app.domain.models.TimeFormat
 import com.hydroguru.app.domain.models.WaterMeasure
 import com.hydroguru.app.presentation.historyReminders.SmallNativeAd
+import com.hydroguru.app.presentation.historyReminders.viewmodel.HistoryRemindersContract
 import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.util.UnitConverter
+import kotlinx.coroutines.flow.firstOrNull
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -61,11 +68,15 @@ fun HistorySectionWithContent(
     onReminderDotsClicked: () -> Unit,
     onTurnOnNotificationsClicked: () -> Unit,
 ) {
+    var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
     LaunchedEffect(Unit) {
-        mainViewModel.loadNativeAd()
+        if (nativeAd == null) {
+            nativeAd = mainViewModel.nativeAd.firstOrNull { it != null }
+            if (nativeAd == null)
+                mainViewModel.loadNativeAd()
+        }
     }
 
-    val nativeAd by mainViewModel.nativeAd.collectAsState()
     Box(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Spacer(modifier = Modifier.height(18.dp))
@@ -90,6 +101,14 @@ fun HistorySectionWithContent(
                 if (index <= 2) {
                     if (index == 1 && nativeAd != null && !mainViewModel.isProUser.value) {
                         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                            LaunchedEffect(index) {
+                                mainViewModel.useNativeAd()
+                                mainViewModel.loadNativeAd()
+                                mainViewModel.trackAdShown(
+                                    AnalyticsEvent.AdPlace.HISTORY_SCREEN,
+                                    AnalyticsEvent.AdType.NATIVE
+                                )
+                            }
                             DashedVerticalLine(
                                 modifier = Modifier
                                     .padding(start = 20.dp, top = 4.dp, bottom = 4.dp)
@@ -103,7 +122,6 @@ fun HistorySectionWithContent(
                                     null
                                 ) as NativeAdView
                                 SmallNativeAd(adView, nativeAd!!)
-
                             }
                         }
 

@@ -2,6 +2,7 @@ package com.hydroguru.app.presentation.ads
 
 import android.content.Context
 import android.util.Log
+import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdLoader
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.nativead.NativeAd
@@ -9,9 +10,10 @@ import com.google.android.gms.ads.nativead.NativeAdOptions
 
 class AdMobNativeAdHelper(private val context: Context) {
     private var nativeAd: NativeAd? = null
-    private val tag = "AdMobNativeAdHelper"
+    private var tag = "AdMobNativeAdHelper"
 
-    fun loadAd(adUnitId: String, onLoadingFinished: (NativeAd?) -> Unit) {
+    fun loadAd(currentTag: String, adUnitId: String, onLoadingFinished: (NativeAd?) -> Unit) {
+        tag = currentTag
         Log.d(tag, "Loading native ad with unit ID: $adUnitId")
         val adLoader = AdLoader.Builder(context, adUnitId)
             .forNativeAd { ad: NativeAd ->
@@ -19,7 +21,7 @@ class AdMobNativeAdHelper(private val context: Context) {
                 nativeAd = ad
                 onLoadingFinished(ad)
             }
-            .withAdListener(object : com.google.android.gms.ads.AdListener() {
+            .withAdListener(object : AdListener() {
                 override fun onAdFailedToLoad(error: com.google.android.gms.ads.LoadAdError) {
                     Log.e(tag, "Native ad failed to load: ${error.message}")
                     nativeAd = null

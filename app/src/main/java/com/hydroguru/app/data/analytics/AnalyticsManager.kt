@@ -35,6 +35,26 @@ class AnalyticsManager @Inject constructor(@ApplicationContext private val conte
         logEvent(AnalyticsEvent.GET_PRO_CLICK, "place" to place.name.lowercase())
     }
 
+    fun trackAdShown(place: AnalyticsEvent.AdPlace, type: AnalyticsEvent.AdType) {
+        Log.d("AdAnalytics", "Ad shown | place=${place.name.lowercase()}, type=${type.name.lowercase()}")
+
+        logEvent(
+            AnalyticsEvent.SHOW_AD,
+            AnalyticsEvent.AD_PLACE to place.name.lowercase(),
+            AnalyticsEvent.AD_TYPE to type.name.lowercase()
+        )
+    }
+
+    fun trackPurchase(place: AnalyticsEvent.AdPlace, purchaseId: String) {
+        Log.d("AdAnalytics", "Purchase clicked | place=${place.name.lowercase()}, purchaseId=$purchaseId")
+
+        logEvent(
+            AnalyticsEvent.CLICK_PURCHASE,
+            AnalyticsEvent.PURCHASE_PLACE to place.name.lowercase(),
+            AnalyticsEvent.PURCHASE_ID to purchaseId
+        )
+    }
+
     fun logBuyClick(subscriptionId: String, place: GetProPlace) {
         logEvent(
             AnalyticsEvent.BUY_CLICK,
@@ -44,7 +64,7 @@ class AnalyticsManager @Inject constructor(@ApplicationContext private val conte
     }
 
     fun logStartSession(isChallengeActive: Boolean) {
-        logEvent(AnalyticsEvent.START_SESSION, "isChalangeActive" to isChallengeActive)
+        logEvent(AnalyticsEvent.START_SESSION, "isChallengeActive" to isChallengeActive)
     }
 
     fun logLogin(source: LoginSource) {

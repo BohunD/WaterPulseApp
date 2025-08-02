@@ -91,6 +91,7 @@ import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.hydroguru.app.R
 import com.hydroguru.app.auth.GoogleAuthHelper
+import com.hydroguru.app.data.analytics.AnalyticsEvent
 import com.hydroguru.app.domain.models.Challenge
 import com.hydroguru.app.domain.models.LoginSource
 import com.hydroguru.app.domain.models.SharePlace
@@ -151,7 +152,7 @@ fun HomeScreen(
     onHydrationTrack: () -> Unit,
     onSetupDailyGoal: () -> Unit,
     onNotifications: () -> Unit,
-    onAboutApp: () -> Unit
+    onAboutApp: () -> Unit,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
     val viewModel: HomeScreenViewModel = hiltViewModel()
@@ -237,59 +238,59 @@ fun HomeScreen(
     var selectedPeriod by remember { mutableStateOf("") }
     Box(
         modifier =
-            Modifier
-                .fillMaxSize(),
+        Modifier
+            .fillMaxSize(),
     ) {
         Box(
             modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(colorResource(R.color.ThemeRelatedBg2))
-                    .verticalScroll(rememberScrollState())
-                    .gradientBackground(
-                        colors =
-                            listOf(
-                                Color(0xFF5FEEF2).copy(alpha = 0.7f),
-                                Color(0xFF5FEEF2).copy(alpha = 0.5f),
-                                colorResource(R.color.transparent),
-                                colorResource(R.color.transparent),
-                                colorResource(R.color.transparent),
-                                colorResource(R.color.transparent),
-                                colorResource(R.color.transparent),
-                                colorResource(R.color.transparent),
-                            ),
-                        angle = 270f,
+            Modifier
+                .fillMaxSize()
+                .background(colorResource(R.color.ThemeRelatedBg2))
+                .verticalScroll(rememberScrollState())
+                .gradientBackground(
+                    colors =
+                    listOf(
+                        Color(0xFF5FEEF2).copy(alpha = 0.7f),
+                        Color(0xFF5FEEF2).copy(alpha = 0.5f),
+                        colorResource(R.color.transparent),
+                        colorResource(R.color.transparent),
+                        colorResource(R.color.transparent),
+                        colorResource(R.color.transparent),
+                        colorResource(R.color.transparent),
+                        colorResource(R.color.transparent),
                     ),
+                    angle = 270f,
+                ),
         ) {
             Box(
                 modifier =
-                    Modifier
-                        .height(400.dp)
-                        .fillMaxWidth()
-                        .align(Alignment.TopEnd)
-                        .offset(x = 150.dp, y = (-20).dp)
-                        .background(
-                            brush =
-                                Brush.radialGradient(
-                                    colors =
-                                        listOf(
-                                            Color(0xFF058CFA).copy(alpha = 0.6f),
-                                            Color(0xFF058CFA).copy(alpha = 0.3f),
-                                            Color.Transparent,
-                                        ),
-                                    radius = 500f,
-                                ),
-                            shape = CircleShape,
+                Modifier
+                    .height(400.dp)
+                    .fillMaxWidth()
+                    .align(Alignment.TopEnd)
+                    .offset(x = 150.dp, y = (-20).dp)
+                    .background(
+                        brush =
+                        Brush.radialGradient(
+                            colors =
+                            listOf(
+                                Color(0xFF058CFA).copy(alpha = 0.6f),
+                                Color(0xFF058CFA).copy(alpha = 0.3f),
+                                Color.Transparent,
+                            ),
+                            radius = 500f,
                         ),
+                        shape = CircleShape,
+                    ),
             )
 
             Column(
                 modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(
-                            Color.Transparent,
-                        ),
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Color.Transparent,
+                    ),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(Modifier.height(statusBarHeight))
@@ -297,50 +298,51 @@ fun HomeScreen(
                 Spacer(Modifier.height(16.dp))
                 Row(
                     modifier =
-                        Modifier
-                            .padding(horizontal = 17.dp)
-                            .fillMaxWidth(),
+                    Modifier
+                        .padding(horizontal = 17.dp)
+                        .fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column {
                         Text(
                             text = stringResource(R.string.welcome),
                             style =
-                                TextStyle(
-                                    fontSize = 14.sp,
-                                    fontFamily = FontFamily(Font(R.font.nunito_light)),
-                                    fontWeight = FontWeight(400),
-                                    color = colorResource(R.color.ThemeRelatedContent),
-                                ),
+                            TextStyle(
+                                fontSize = 14.sp,
+                                fontFamily = FontFamily(Font(R.font.nunito_light)),
+                                fontWeight = FontWeight(400),
+                                color = colorResource(R.color.ThemeRelatedContent),
+                            ),
                         )
                         Text(
                             text = state.username,
                             style =
-                                TextStyle(
-                                    fontSize = 32.sp,
-                                    fontFamily = FontFamily(Font(R.font.nunito)),
-                                    fontWeight = FontWeight(800),
-                                    color = colorResource(R.color.ThemeRelatedContent),
-                                    textAlign = TextAlign.Center,
-                                ),
+                            TextStyle(
+                                fontSize = 32.sp,
+                                fontFamily = FontFamily(Font(R.font.nunito)),
+                                fontWeight = FontWeight(800),
+                                color = colorResource(R.color.ThemeRelatedContent),
+                                textAlign = TextAlign.Center,
+                            ),
                         )
                     }
                     Spacer(Modifier.weight(1f))
                     Box(
                         modifier =
-                            Modifier
-                                .height(40.dp)
-                                .width(46.dp),
+                        Modifier
+                            .height(40.dp)
+                            .width(46.dp),
                     ) {
                         Box(
                             modifier =
-                                Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        color = Color(0x33FFFFFF),
-                                        shape = RoundedCornerShape(size = 100.dp),
-                                    ).clickable { onNotifications() },
+                            Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    color = Color(0x33FFFFFF),
+                                    shape = RoundedCornerShape(size = 100.dp),
+                                )
+                                .clickable { onNotifications() },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
@@ -354,20 +356,21 @@ fun HomeScreen(
                             Text(
                                 text = state.unreadNotificationsNumber.toString(),
                                 style =
-                                    TextStyle(
-                                        fontSize = 11.sp,
-                                        fontFamily = FontFamily(Font(R.font.nunito)),
-                                        fontWeight = FontWeight(700),
-                                        color = colorResource(R.color.white),
-                                        textAlign = TextAlign.Center,
-                                    ),
+                                TextStyle(
+                                    fontSize = 11.sp,
+                                    fontFamily = FontFamily(Font(R.font.nunito)),
+                                    fontWeight = FontWeight(700),
+                                    color = colorResource(R.color.white),
+                                    textAlign = TextAlign.Center,
+                                ),
                                 modifier =
-                                    Modifier
-                                        .size(
-                                            16.dp,
-                                        ).align(Alignment.TopEnd)
-                                        .clip(CircleShape)
-                                        .background(colorResource(R.color.SuccessFail100)),
+                                Modifier
+                                    .size(
+                                        16.dp,
+                                    )
+                                    .align(Alignment.TopEnd)
+                                    .clip(CircleShape)
+                                    .background(colorResource(R.color.SuccessFail100)),
                             )
                         }
                     }
@@ -387,13 +390,13 @@ fun HomeScreen(
                         composition = preloaderLottieComposition,
                         progress = preloaderProgress,
                         modifier =
-                            Modifier
-                                .scale(1.8f)
-                                .size(44.dp)
-                                   .clickable(
-                                       interactionSource = interactionSource,
-                                       indication = null
-                                   ) {
+                        Modifier
+                            .scale(1.8f)
+                            .size(44.dp)
+                            .clickable(
+                                interactionSource = interactionSource,
+                                indication = null
+                            ) {
                                 val intent = Intent(context, MainActivity::class.java)
                                 context.startActivity(intent)
                             },
@@ -413,12 +416,12 @@ fun HomeScreen(
                 Text(
                     text = stringResource(R.string.add_water_intake),
                     style =
-                        TextStyle(
-                            fontSize = 14.sp,
-                            fontFamily = FontFamily(Font(R.font.nunito)),
-                            fontWeight = FontWeight(500),
-                            color = colorResource(R.color.StaticSecondary),
-                        ),
+                    TextStyle(
+                        fontSize = 14.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(500),
+                        color = colorResource(R.color.StaticSecondary),
+                    ),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -473,32 +476,43 @@ fun HomeScreen(
                 Row(modifier = Modifier.fillMaxWidth()) {
                     TabView(
                         modifier =
-                            Modifier
-                                .weight(1f)
-                                .clickable(indication = null, interactionSource = null, onClick =  { event(Event.SelectTab(HomeScreenTab.CALENDAR)) }),
+                        Modifier
+                            .weight(1f)
+                            .clickable(
+                                indication = null,
+                                interactionSource = null,
+                                onClick = { event(Event.SelectTab(HomeScreenTab.CALENDAR)) }),
                         tab = HomeScreenTab.CALENDAR,
                         isSelected = state.selectedTab == HomeScreenTab.CALENDAR,
                     )
                     TabView(
                         modifier =
-                            Modifier
-                                .weight(1f)
-                                .clickable(indication = null, interactionSource = null, onClick =  { event(Event.SelectTab(HomeScreenTab.HISTORY)) }),
+                        Modifier
+                            .weight(1f)
+                            .clickable(
+                                indication = null,
+                                interactionSource = null,
+                                onClick = { event(Event.SelectTab(HomeScreenTab.HISTORY)) }),
                         tab = HomeScreenTab.HISTORY,
                         isSelected = state.selectedTab == HomeScreenTab.HISTORY,
                     )
                     TabView(
                         modifier =
-                            Modifier
-                                .weight(1f)
-                                .clickable(indication = null, interactionSource = null, onClick = { event(Event.SelectTab(HomeScreenTab.STATISTICS)) }),
+                        Modifier
+                            .weight(1f)
+                            .clickable(
+                                indication = null,
+                                interactionSource = null,
+                                onClick = { event(Event.SelectTab(HomeScreenTab.STATISTICS)) }),
                         tab = HomeScreenTab.STATISTICS,
                         isSelected = state.selectedTab == HomeScreenTab.STATISTICS,
                     )
                 }
 
-                Column(Modifier.fillMaxWidth()
-                    .background(colorResource(R.color.ThemeRelatedMain))
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(colorResource(R.color.ThemeRelatedMain))
                 ) {
                     when (state.selectedTab) {
                         HomeScreenTab.CALENDAR -> {
@@ -513,23 +527,31 @@ fun HomeScreen(
                                     state.monthStatisticsList,
                                     state.calendarAnimatedText,
                                     event,
-                                    {onHistoryReminders(it)},
+                                    { onHistoryReminders(it) },
                                     onAboutApp = onAboutApp
                                 )
                             }
                         }
 
                         HomeScreenTab.HISTORY -> {
-                            HistoryTabContent(mainViewModel, state, event, onReminderScreen, {
-                                onHistoryReminders(
-                                    LocalDate.now(),
-                                )
-                            },
-                                onAboutApp)
+                            HistoryTabContent(
+                                mainViewModel, state, event, onReminderScreen, {
+                                    onHistoryReminders(
+                                        LocalDate.now(),
+                                    )
+                                },
+                                onAboutApp
+                            )
                         }
 
                         HomeScreenTab.STATISTICS -> {
-                            StatisticsTabContent(state, context, event, { selectedPeriod = it }, onAboutApp)
+                            StatisticsTabContent(
+                                state,
+                                context,
+                                event,
+                                { selectedPeriod = it },
+                                onAboutApp
+                            )
                         }
                     }
 
@@ -598,43 +620,44 @@ private fun IntakeAddedToast(
 
         Box(
             modifier =
-                Modifier
-                    .padding(bottom = 110.dp + bottomBarHeight)
-                    .fillMaxWidth(0.7f)
-                    .clip(RoundedCornerShape(75.dp))
-                    .gradientBackground(
-                        colors =
-                            listOf(
-                                colorResource(R.color.ThemeRelatedSecondary),
-                                colorResource(R.color.NavBarGradient1),
-                                colorResource(R.color.NavBarGradient2),
-                            ),
-                        angle = 270f,
-                    ).padding(0.7.dp),
+            Modifier
+                .padding(bottom = 110.dp + bottomBarHeight)
+                .fillMaxWidth(0.7f)
+                .clip(RoundedCornerShape(75.dp))
+                .gradientBackground(
+                    colors =
+                    listOf(
+                        colorResource(R.color.ThemeRelatedSecondary),
+                        colorResource(R.color.NavBarGradient1),
+                        colorResource(R.color.NavBarGradient2),
+                    ),
+                    angle = 270f,
+                )
+                .padding(0.7.dp),
         ) {
             Row(
                 modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(75.dp))
-                        .gradientBackground(
-                            colors =
-                                listOf(
-                                    colorResource(R.color.NavBarGradient1),
-                                    colorResource(R.color.NavBarGradient2),
-                                ),
-                            angle = 270f,
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(75.dp))
+                    .gradientBackground(
+                        colors =
+                        listOf(
+                            colorResource(R.color.NavBarGradient1),
+                            colorResource(R.color.NavBarGradient2),
                         ),
+                        angle = 270f,
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_tick_green),
                     contentDescription = null,
                     modifier =
-                        Modifier
-                            .padding(start = 12.dp, top = 12.dp, bottom = 12.dp)
-                            .size(16.dp)
-                            .scale(1.1f),
+                    Modifier
+                        .padding(start = 12.dp, top = 12.dp, bottom = 12.dp)
+                        .size(16.dp)
+                        .scale(1.1f),
                     tint = Color.Unspecified,
                 )
                 Spacer(Modifier.width(8.dp))
@@ -642,12 +665,12 @@ private fun IntakeAddedToast(
                 Text(
                     text = stringResource(R.string.added, intakeVolume.first, intakeVolume.second),
                     style =
-                        TextStyle(
-                            fontSize = 14.sp,
-                            fontFamily = FontFamily(Font(R.font.lato)),
-                            fontWeight = FontWeight(400),
-                            color = Color.White,
-                        ),
+                    TextStyle(
+                        fontSize = 14.sp,
+                        fontFamily = FontFamily(Font(R.font.lato)),
+                        fontWeight = FontWeight(400),
+                        color = Color.White,
+                    ),
                     modifier = Modifier.padding(top = 12.dp, bottom = 12.dp),
                 )
 
@@ -658,19 +681,20 @@ private fun IntakeAddedToast(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier =
-                        Modifier
-                            .defaultMinSize(minHeight = 40.dp)
-                            .clickable(
-                                interactionSource = interactionSource,
-                                indication = null,
-                            ) {
-                                visible = false
-                                event(Event.ClickBack)
-                                CoroutineScope(Dispatchers.Main).launch {
-                                    delay(300)
-                                    event(Event.ChangeIntakeAddedToastVisibility(false))
-                                }
-                            }.padding(end = 12.dp),
+                    Modifier
+                        .defaultMinSize(minHeight = 40.dp)
+                        .clickable(
+                            interactionSource = interactionSource,
+                            indication = null,
+                        ) {
+                            visible = false
+                            event(Event.ClickBack)
+                            CoroutineScope(Dispatchers.Main).launch {
+                                delay(300)
+                                event(Event.ChangeIntakeAddedToastVisibility(false))
+                            }
+                        }
+                        .padding(end = 12.dp),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_undo),
@@ -682,12 +706,12 @@ private fun IntakeAddedToast(
                     Text(
                         text = stringResource(R.string.undo),
                         style =
-                            TextStyle(
-                                fontSize = 14.sp,
-                                fontFamily = FontFamily(Font(R.font.lato)),
-                                fontWeight = FontWeight(400),
-                                color = Color.White.copy(alpha = 0.5f),
-                            ),
+                        TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = FontFamily(Font(R.font.lato)),
+                            fontWeight = FontWeight(400),
+                            color = Color.White.copy(alpha = 0.5f),
+                        ),
                     )
                 }
             }
@@ -736,9 +760,7 @@ private fun ManageDialogs(
                 mainViewModel.setShowNotificationsAreOffDialog(false)
             }
         }
-    }
-
-    else if (state.showHalfGoalAchieved == true) {
+    } else if (state.showHalfGoalAchieved == true) {
         DailyGoalAchievedDialog(
             isFull = false,
             onDismiss = { event(Event.SetHalfGoalAchievedVisibility(false)) },
@@ -770,8 +792,7 @@ private fun ManageDialogs(
             }
             event(Event.LogShareAnalytics(SharePlace.HALF_GOAL_ACHIEVED_DIALOG))
         }
-    }
-    else if (state.showFullGoalAchieved == true) {
+    } else if (state.showFullGoalAchieved == true) {
         DailyGoalAchievedDialog(
             isFull = true,
             onDismiss = { event(Event.SetFullGoalAchievedVisibility(false)) },
@@ -803,35 +824,39 @@ private fun ManageDialogs(
             }
             event(Event.LogShareAnalytics(SharePlace.GOAL_ACHIEVED_DIALOG))
         }
-    }
-    else if (state.showSalesDialog && state.isProUser == false) {
+    } else if (state.showSalesDialog && state.isProUser == false) {
         ShowRandomProDialog(
             buttonText = state.getProDialogButtonText,
             monthPriceText = monthPriceText,
-            onDismiss = { event(Event.ChangeSalesDialogVisibility(false)) },
+            onDismiss = {
+                mainViewModel.trackAdShown(
+                    AnalyticsEvent.AdPlace.PRO_DIALOG,
+                    AnalyticsEvent.AdType.INTERSTITIAL
+                )
+                mainViewModel.showInterstitialAd(context as Activity) {
+                    event(Event.ChangeSalesDialogVisibility(false))
+                }
+            },
             onGetPro = {
                 onGetPro()
                 event(Event.ChangeSalesDialogVisibility(false))
             },
         )
-    }
-    else if (state.showRemoveRecordBottomSheet) {
+    } else if (state.showRemoveRecordBottomSheet) {
         ConfirmDeleteModalBottomSheet(
             header = stringResource(R.string.record_options),
             buttonText = stringResource(R.string.remove),
             onRemove = { event(Event.DeleteRecord) },
             onDismiss = { event(Event.HideRecordOptions) },
         )
-    }
-    else if (state.showRemoveReminderBottomSheet) {
+    } else if (state.showRemoveReminderBottomSheet) {
         ConfirmDeleteModalBottomSheet(
             header = stringResource(R.string.reminder_options),
             buttonText = stringResource(R.string.remove),
             onRemove = { event(Event.CancelNextReminder) },
             onDismiss = { event(Event.ShowRemoveReminderBottomSheet(false)) },
         )
-    }
-    else if (state.showLoginDialog) {
+    } else if (state.showLoginDialog) {
         LoginBottomSheet(
             onDismiss = { event(Event.ChangeLoginDialogVisibility(false)) },
             onContinueWithGoogle = {
@@ -846,9 +871,7 @@ private fun ManageDialogs(
                 }
             }
         )
-    }
-
-    else if (state.showChallengeFinishedDialog) {
+    } else if (state.showChallengeFinishedDialog) {
         ChallengeFinishedDialog(
             challengeDuration = state.finishedChallengeDuration,
             challengeReward = state.finishedChallengeReward,
@@ -856,9 +879,7 @@ private fun ManageDialogs(
         ) {
             event(Event.ChangeChallengeFinishedDialogVisibility(false))
         }
-    }
-
-    else if (state.showCalculateTotalDrankBottomSheet) {
+    } else if (state.showCalculateTotalDrankBottomSheet) {
         CalculateTotalDrankBottomSheet(
             onDismiss = {
                 event(Event.ChangeTotalDrankBottomSheetVisibility(false))
@@ -867,6 +888,10 @@ private fun ManageDialogs(
                 if (state.showTotalDrankAd) {
                     coroutineScope.launch {
                         activity?.let {
+                            mainViewModel.trackAdShown(
+                                AnalyticsEvent.AdPlace.STATS_CALCULATION,
+                                AnalyticsEvent.AdType.REWARDED
+                            )
                             mainViewModel.showRewardedAd(it) { success ->
                                 if (success) {
                                     event(Event.GetTotalDrank(selectedPeriod))
@@ -883,8 +908,7 @@ private fun ManageDialogs(
                 }
             },
         )
-    }
-    else if (state.showAfterTwoIntakesDialog) {
+    } else if (state.showAfterTwoIntakesDialog) {
         AfterTwoIntakesDialog(onGotIt = { doNotShow ->
             if (doNotShow) {
                 event(Event.SetDoNotShowAfterTwoIntakesDialog)
@@ -893,12 +917,15 @@ private fun ManageDialogs(
         }, onDismiss = {
             event(Event.ChangeAfterTwoIntakesDialogVisibility(false))
         })
-    }
-    else if (state.showAfterThreeIntakesDialog) {
+    } else if (state.showAfterThreeIntakesDialog) {
         AfterThreeIntakesDialog(
             onWatchAd = {
                 coroutineScope.launch {
                     activity?.let {
+                        mainViewModel.trackAdShown(
+                            AnalyticsEvent.AdPlace.INTAKE_LIMIT_DIALOG,
+                            AnalyticsEvent.AdType.REWARDED
+                        )
                         mainViewModel.showRewardedAd(it) { success ->
                             if (success) {
                                 event(Event.AddWaterIntake)
@@ -911,14 +938,16 @@ private fun ManageDialogs(
             },
             onDismiss = { event(Event.ChangeAfterThreeIntakesDialogVisibility(false)) },
         )
-    }
-
-    else if (state.showUnlockTipsDialog) {
+    } else if (state.showUnlockTipsDialog) {
         state.selectedTip?.let { tip ->
             UnlockTipDialog(
                 tip,
                 onWatchAd = {
                     if (state.showUnlockTipDialogAd) {
+                        mainViewModel.trackAdShown(
+                            AnalyticsEvent.AdPlace.TIPS_SCREEN,
+                            AnalyticsEvent.AdType.REWARDED
+                        )
                         mainViewModel.showRewardedAd(activity as Activity) {
                             val unlockedTip = tip.copy(isLocked = false)
                             event(Event.UpdateTip(unlockedTip))
@@ -935,8 +964,7 @@ private fun ManageDialogs(
                 onDismiss = { event(Event.ChangeUnlockTipDialogVisibility(false)) },
             )
         }
-    }
-    else if (state.showChallengeDialog && !state.challengeIsActive) {
+    } else if (state.showChallengeDialog && !state.challengeIsActive) {
         HydrationChallengeDialog(
             selectedChallengeDuration = state.selectedChallenge?.durationDays ?: 3,
             onStart = { event(Event.StartChallenge) },
@@ -957,16 +985,15 @@ private fun ManageDialogs(
                         durationDays = challengeDuration,
                         rewardProDays = rewardDays,
                         finishDateTime =
-                            LocalDateTime
-                                .now()
-                                .plusDays(challengeDuration.toLong())
-                                .format(dateTimeFormatter),
+                        LocalDateTime
+                            .now()
+                            .plusDays(challengeDuration.toLong())
+                            .format(dateTimeFormatter),
                     )
                 event(Event.SelectChallenge(challenge))
             },
         )
-    }
-    else if (state.showRateUsDialog) {
+    } else if (state.showRateUsDialog) {
         RateUsDialog(
             selectedRate = state.selectedRating,
             onSelectRating = { event(Event.SelectRating(it)) },
@@ -996,14 +1023,14 @@ fun ButtonsRow(
         if (showBackBtn) {
             Box(
                 modifier =
-                    Modifier
-                        .size(64.dp)
-                        .clip(CircleShape)
-                        .background(colorResource(R.color.HomeHydrationGoalContainer))
-                        .clickable {
-                            hapticHelper.low()
-                            onBackBtnClicked()
-                        },
+                Modifier
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .background(colorResource(R.color.HomeHydrationGoalContainer))
+                    .clickable {
+                        hapticHelper.low()
+                        onBackBtnClicked()
+                    },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -1020,23 +1047,23 @@ fun ButtonsRow(
 
         Box(
             modifier =
-                Modifier
-                    .size(80.dp)
-                    .clip(CircleShape)
-                    .background(colorResource(R.color.HomeHydrationGoalContainer))
-                    .clickable {
-                        hapticHelper.medium()
-                        onPlusBtnClicked()
-                    },
+            Modifier
+                .size(80.dp)
+                .clip(CircleShape)
+                .background(colorResource(R.color.HomeHydrationGoalContainer))
+                .clickable {
+                    hapticHelper.medium()
+                    onPlusBtnClicked()
+                },
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_plus),
                 contentDescription = null,
                 modifier =
-                    Modifier
-                        .padding(1.dp)
-                        .size(32.dp),
+                Modifier
+                    .padding(1.dp)
+                    .size(32.dp),
                 tint = Color.White,
             )
         }
@@ -1066,37 +1093,39 @@ fun ChallengeButton(
     }
     Box(
         modifier =
-            Modifier
-                .size(80.dp)
-                .background(
-                    brush =
-                        Brush.radialGradient(
-                            colors =
-                                listOf(
-                                    Color(0xFFFFCE0A),
-                                    Color(0xFFFFCE0A),
-                                    Color.Transparent,
-                                ),
-                        ),
-                ).padding(bottom = 4.dp),
+        Modifier
+            .size(80.dp)
+            .background(
+                brush =
+                Brush.radialGradient(
+                    colors =
+                    listOf(
+                        Color(0xFFFFCE0A),
+                        Color(0xFFFFCE0A),
+                        Color.Transparent,
+                    ),
+                ),
+            )
+            .padding(bottom = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier =
-                Modifier
-                    .padding(top = 1.5.dp)
-                    .size(62.dp)
-                    .clip(CircleShape)
-                    .gradientBackground(
-                        colors =
-                            listOf(
-                                colorResource(R.color.ChallengeYellowGradientStart),
-                                colorResource(R.color.ChallengeYellowGradientEnd),
-                            ),
-                        angle = 315f,
-                    ).clickable {
-                        onClick()
-                    },
+            Modifier
+                .padding(top = 1.5.dp)
+                .size(62.dp)
+                .clip(CircleShape)
+                .gradientBackground(
+                    colors =
+                    listOf(
+                        colorResource(R.color.ChallengeYellowGradientStart),
+                        colorResource(R.color.ChallengeYellowGradientEnd),
+                    ),
+                    angle = 315f,
+                )
+                .clickable {
+                    onClick()
+                },
             contentAlignment = Alignment.Center,
         ) {
             AnimatedContent(
@@ -1104,16 +1133,16 @@ fun ChallengeButton(
                 targetState = showIcon,
                 transitionSpec = {
                     (
-                        slideInVertically(
-                            animationSpec = tween(700),
-                            initialOffsetY = { fullHeight: Int -> fullHeight },
-                        ) + fadeIn() with slideOutVertically(
-                            animationSpec = tween(700),
-                            targetOffsetY = { fullHeight: Int -> -fullHeight },
-                        ) + fadeOut()
-                    ).using(
-                        SizeTransform(clip = true),
-                    )
+                            slideInVertically(
+                                animationSpec = tween(700),
+                                initialOffsetY = { fullHeight: Int -> fullHeight },
+                            ) + fadeIn() with slideOutVertically(
+                                animationSpec = tween(700),
+                                targetOffsetY = { fullHeight: Int -> -fullHeight },
+                            ) + fadeOut()
+                            ).using(
+                            SizeTransform(clip = true),
+                        )
                 },
             ) { isIconVisible ->
                 if (isIconVisible) {
@@ -1121,10 +1150,10 @@ fun ChallengeButton(
                         painter = painterResource(R.drawable.ic_challenge_calendar),
                         contentDescription = null,
                         modifier =
-                            Modifier
-                                .align(Alignment.Center)
-                                .padding(top = 2.dp)
-                                .size(56.dp),
+                        Modifier
+                            .align(Alignment.Center)
+                            .padding(top = 2.dp)
+                            .size(56.dp),
                         tint = Color.Unspecified,
                     )
                 } else {
@@ -1143,32 +1172,32 @@ fun ChallengeButton(
                                 strokeCap = StrokeCap.Round,
                                 gapSize = 0.dp,
                                 modifier =
-                                    Modifier
-                                        .padding(4.dp)
-                                        .fillMaxSize(),
+                                Modifier
+                                    .padding(4.dp)
+                                    .fillMaxSize(),
                             )
                             Text(
                                 text = "$challengeDuration/$challengeTarget",
                                 style =
-                                    TextStyle(
-                                        fontSize = 14.sp,
-                                        fontFamily = FontFamily(Font(R.font.nunito)),
-                                        fontWeight = FontWeight(700),
-                                        color = colorResource(R.color.BlueJoinProGradient1),
-                                        textAlign = TextAlign.Center,
-                                    ),
+                                TextStyle(
+                                    fontSize = 14.sp,
+                                    fontFamily = FontFamily(Font(R.font.nunito)),
+                                    fontWeight = FontWeight(700),
+                                    color = colorResource(R.color.BlueJoinProGradient1),
+                                    textAlign = TextAlign.Center,
+                                ),
                             )
                         } else {
                             Text(
                                 text = stringResource(R.string.hydration_challenge),
                                 style =
-                                    TextStyle(
-                                        fontSize = 10.sp,
-                                        fontFamily = FontFamily(Font(R.font.nunito)),
-                                        fontWeight = FontWeight(700),
-                                        color = colorResource(R.color.HomeHydrationGoalContainer),
-                                        textAlign = TextAlign.Center,
-                                    ),
+                                TextStyle(
+                                    fontSize = 10.sp,
+                                    fontFamily = FontFamily(Font(R.font.nunito)),
+                                    fontWeight = FontWeight(700),
+                                    color = colorResource(R.color.HomeHydrationGoalContainer),
+                                    textAlign = TextAlign.Center,
+                                ),
                             )
                         }
                     }
@@ -1182,35 +1211,36 @@ fun ChallengeButton(
 private fun GetMoreInsightsTooltip(onClose: () -> Unit) {
     Box(
         modifier =
-            Modifier
-                .padding(top = 62.dp, start = 10.dp),
+        Modifier
+            .padding(top = 62.dp, start = 10.dp),
     ) {
         Box(
             Modifier.padding(4.dp),
         ) {
             Column(
                 modifier =
-                    Modifier
-                        .padding(top = 12.dp)
-                        .shadow(
-                            elevation = 24.dp,
-                            ambientColor = colorResource(R.color.black),
-                            spotColor = colorResource(R.color.black),
-                        ).clip(RoundedCornerShape(12.dp))
-                        .background(colorResource(R.color.PrimaryColorPrimary))
-                        .padding(start = 13.dp, top = 13.dp, bottom = 13.dp, end = 9.dp),
+                Modifier
+                    .padding(top = 12.dp)
+                    .shadow(
+                        elevation = 24.dp,
+                        ambientColor = colorResource(R.color.black),
+                        spotColor = colorResource(R.color.black),
+                    )
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(colorResource(R.color.PrimaryColorPrimary))
+                    .padding(start = 13.dp, top = 13.dp, bottom = 13.dp, end = 9.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = stringResource(R.string.get_more_insights),
                         style =
-                            TextStyle(
-                                fontSize = 14.sp,
-                                lineHeight = 20.sp,
-                                fontFamily = FontFamily(Font(R.font.nunito)),
-                                fontWeight = FontWeight(700),
-                                color = colorResource(R.color.white),
-                            ),
+                        TextStyle(
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(700),
+                            color = colorResource(R.color.white),
+                        ),
                     )
                     Spacer(Modifier.width(50.dp))
                     Icon(
@@ -1218,35 +1248,37 @@ private fun GetMoreInsightsTooltip(onClose: () -> Unit) {
                         contentDescription = null,
                         tint = Color.Unspecified,
                         modifier =
-                            Modifier
-                                .size(24.dp)
-                                .clickable {
-                                    onClose()
-                                }.padding(1.dp),
+                        Modifier
+                            .size(24.dp)
+                            .clickable {
+                                onClose()
+                            }
+                            .padding(1.dp),
                     )
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = stringResource(R.string.review_your_water_consumption_for_previous_period),
                     style =
-                        TextStyle(
-                            fontSize = 12.sp,
-                            lineHeight = 16.sp,
-                            fontFamily = FontFamily(Font(R.font.nunito)),
-                            fontWeight = FontWeight(400),
-                            color = colorResource(R.color.white),
-                        ),
+                    TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(400),
+                        color = colorResource(R.color.white),
+                    ),
                 )
             }
             Box(
                 modifier =
-                    Modifier
-                        .padding(top = 6.dp, start = 26.dp)
-                        .size(14.dp)
-                        .rotate(45f)
-                        .clip(
-                            RoundedCornerShape(2.dp),
-                        ).background(colorResource(R.color.PrimaryColorPrimary)),
+                Modifier
+                    .padding(top = 6.dp, start = 26.dp)
+                    .size(14.dp)
+                    .rotate(45f)
+                    .clip(
+                        RoundedCornerShape(2.dp),
+                    )
+                    .background(colorResource(R.color.PrimaryColorPrimary)),
             )
         }
     }
@@ -1268,14 +1300,14 @@ internal fun FrameContentWithoutData(
     Text(
         text = text,
         style =
-            TextStyle(
-                fontSize = 16.sp,
-                lineHeight = 24.sp,
-                fontFamily = FontFamily(Font(R.font.nunito_light)),
-                fontWeight = FontWeight(500),
-                color = colorResource(R.color.ThemeRelatedSecondary),
-                textAlign = TextAlign.Center,
-            ),
+        TextStyle(
+            fontSize = 16.sp,
+            lineHeight = 24.sp,
+            fontFamily = FontFamily(Font(R.font.nunito_light)),
+            fontWeight = FontWeight(500),
+            color = colorResource(R.color.ThemeRelatedSecondary),
+            textAlign = TextAlign.Center,
+        ),
     )
     Spacer(modifier = Modifier.size(64.dp))
 }
@@ -1284,43 +1316,44 @@ internal fun FrameContentWithoutData(
 fun StatisticsFrameRounded(
     headerText: String,
     content:
-        @Composable()
-        (ColumnScope.() -> Unit),
+    @Composable()
+    (ColumnScope.() -> Unit),
     headerButton:
-        @Composable()
-        (RowScope.() -> Unit)? = null,
+    @Composable()
+    (RowScope.() -> Unit)? = null,
 ) {
     Column(
         modifier =
-            Modifier
-                .padding(start = 16.dp, end = 16.dp, top = 16.dp)
-                .shadow(
-                    elevation = 16.dp,
-                    shape = RoundedCornerShape(size = 17.dp),
-                    spotColor = Color.Black.copy(alpha = 0.3f),
-                ).fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(colorResource(R.color.ThemeRelatedWhiteOnWhite)),
+        Modifier
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp)
+            .shadow(
+                elevation = 16.dp,
+                shape = RoundedCornerShape(size = 17.dp),
+                spotColor = Color.Black.copy(alpha = 0.3f),
+            )
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(colorResource(R.color.ThemeRelatedWhiteOnWhite)),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(
             modifier =
-                Modifier
-                    .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 16.dp)
-                    .fillMaxWidth(),
+            Modifier
+                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 16.dp)
+                .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
                 text = headerText,
                 style =
-                    TextStyle(
-                        fontSize = 18.sp,
-                        lineHeight = 24.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                        fontWeight = FontWeight(700),
-                        color = colorResource(R.color.ThemeRelatedContent),
-                    ),
+                TextStyle(
+                    fontSize = 18.sp,
+                    lineHeight = 24.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                    fontWeight = FontWeight(700),
+                    color = colorResource(R.color.ThemeRelatedContent),
+                ),
             )
             headerButton?.let { it() }
         }
@@ -1350,6 +1383,7 @@ fun formatToShortNumber(
         Log.e("DAILY_GOAL_00000", e.message.toString())
         0f
     }
+
 fun preloadTipImages(context: Context, imageUrls: List<String>) {
     val imageLoader = ImageLoader(context)
     imageUrls.forEach { url ->

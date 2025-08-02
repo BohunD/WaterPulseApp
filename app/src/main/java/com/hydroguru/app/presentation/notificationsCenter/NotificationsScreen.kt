@@ -74,8 +74,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
 import com.hydroguru.app.R
+import com.hydroguru.app.data.analytics.AnalyticsEvent
 import com.hydroguru.app.data.notification.NotificationType
 import com.hydroguru.app.domain.models.Notification
 import com.hydroguru.app.presentation.common.ButtonBack
@@ -86,6 +88,7 @@ import com.hydroguru.app.presentation.notificationsCenter.viewmodel.Notification
 import com.hydroguru.app.presentation.notificationsCenter.viewmodel.NotificationsViewModel
 import com.hydroguru.app.presentation.reminderScreen.views.TurnOnNotificationsDialog
 import com.hydroguru.app.ui.mvi.use
+import kotlinx.coroutines.flow.firstOrNull
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
@@ -98,19 +101,20 @@ fun NotificationsScreen(
     onTips: () -> Unit,
     onChallengeNotification: () -> Unit,
     onReminder: () -> Unit,
-    onStatistics: ()->Unit,
+    onStatistics: () -> Unit,
 ) {
     val viewModel: NotificationsViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
+    var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
     LaunchedEffect(Unit) {
+        if (nativeAd == null) {
+            nativeAd = mainActivityViewModel.nativeAd.firstOrNull { it != null }
+            if (nativeAd == null)
+                mainActivityViewModel.loadNativeAd()
+        }
         event(NotificationsContract.Event.GetData)
     }
     val context = LocalContext.current
-    LaunchedEffect(Unit) {
-        mainActivityViewModel.loadNativeAd()
-    }
-    val nativeAd by mainActivityViewModel.nativeAd.collectAsState()
-
     val allNotifications = (state.todayNotifications + state.last30DaysNotifications)
         .sortedByDescending { it.dateTime }
     val waterReminderLimit = 100
@@ -145,8 +149,8 @@ fun NotificationsScreen(
         onResult = { isGranted ->
             if (isGranted) {
                 event(NotificationsContract.Event.CheckNotificationsRequest)
-            }else{
-                if(wasPermissionRequested)
+            } else {
+                if (wasPermissionRequested)
                     event(NotificationsContract.Event.ChangeTurnOnNotificationsDialogVisibility(true))
                 event(NotificationsContract.Event.CheckNotificationsRequest)
 
@@ -201,17 +205,18 @@ fun NotificationsScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val unreadNumber = todayNotifications.filter { !it.isRead }.size + last30DaysNotifications.filter { !it.isRead }.size
+                val unreadNumber =
+                    todayNotifications.filter { !it.isRead }.size + last30DaysNotifications.filter { !it.isRead }.size
                 Text(
                     text =
-                        if(unreadNumber>0)
+                    if (unreadNumber > 0)
                         stringResource(
                             R.string.value_unreads,
                             unreadNumber,
-                    )else{
-                            stringResource(R.string.all_read)
-                        },
-                        style = TextStyle(
+                        ) else {
+                        stringResource(R.string.all_read)
+                    },
+                    style = TextStyle(
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
                         fontFamily = FontFamily(Font(R.font.sf_pro)),
@@ -220,7 +225,7 @@ fun NotificationsScreen(
                     )
                 )
                 Spacer(Modifier.weight(1f))
-                if(unreadNumber>0) {
+                if (unreadNumber > 0) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
@@ -275,8 +280,9 @@ fun NotificationsScreen(
                         .clip(CircleShape)
                         .background(colorResource(R.color.ThemeRelatedGrayOnWhite)),
                     contentAlignment = Alignment.Center
-                ){
-                    Icon(painter = painterResource(R.drawable.ic_alert_empty),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_alert_empty),
                         contentDescription = null,
                         tint = colorResource(R.color.ThemeRelatedContent),
                         modifier = Modifier.size(32.dp)
@@ -320,42 +326,47 @@ fun NotificationsScreen(
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
             Spacer(Modifier.height(24.dp))
-            todayNotifications.forEachIndexed {index,  notification ->
+            todayNotifications.forEachIndexed { index, notification ->
                 key(notification.id) {
-                    NotificationItem(notification, onDelete =  { deletedNotification ->
+                    NotificationItem(notification, onDelete = { deletedNotification ->
                         event(NotificationsContract.Event.DeleteNotification(deletedNotification))
                     }, onClick = {
                         event(NotificationsContract.Event.ReadNotification(notification))
-                        when(notification.notificationTypeName){
-                            NotificationType.Static3Days.name-> {
+                        when (notification.notificationTypeName) {
+                            NotificationType.Static3Days.name -> {
                                 mainActivityViewModel.currentTab = TAB_STATISTICS
                                 onStatistics()
                             }
-                            NotificationType.Static7Days.name-> {
-                                mainActivityViewModel.currentTab = TAB_STATISTICS
-                                onStatistics()
-                            }
-                            NotificationType.Static30Days.name-> {
-                                mainActivityViewModel.currentTab = TAB_STATISTICS
-                                onStatistics()
-                            }
-                            NotificationType.FiftyPercentGoal.name-> {
-                                mainActivityViewModel.currentTab = TAB_STATISTICS
-                                onStatistics()
-                            }
-                            NotificationType.OneHundredPercentGoal.name-> onStatistics()
-                            NotificationType.RedAlarm.name-> onBackClicked()
-                            NotificationType.OrangeAlarm.name-> onBackClicked()
-                            NotificationType.WaterReminder.name-> onBackClicked()
-                            NotificationType.TipsReminder.name-> onTips()
-                            NotificationType.ChallengeReminder.name-> if(state.challengeIsActive) onChallengeNotification() else onBackClicked()
-                            NotificationType.NotificationsDisabled.name-> onReminder()
 
-                            NotificationType.BatterySavingModeActive.name-> {
+                            NotificationType.Static7Days.name -> {
+                                mainActivityViewModel.currentTab = TAB_STATISTICS
+                                onStatistics()
+                            }
+
+                            NotificationType.Static30Days.name -> {
+                                mainActivityViewModel.currentTab = TAB_STATISTICS
+                                onStatistics()
+                            }
+
+                            NotificationType.FiftyPercentGoal.name -> {
+                                mainActivityViewModel.currentTab = TAB_STATISTICS
+                                onStatistics()
+                            }
+
+                            NotificationType.OneHundredPercentGoal.name -> onStatistics()
+                            NotificationType.RedAlarm.name -> onBackClicked()
+                            NotificationType.OrangeAlarm.name -> onBackClicked()
+                            NotificationType.WaterReminder.name -> onBackClicked()
+                            NotificationType.TipsReminder.name -> onTips()
+                            NotificationType.ChallengeReminder.name -> if (state.challengeIsActive) onChallengeNotification() else onBackClicked()
+                            NotificationType.NotificationsDisabled.name -> onReminder()
+
+                            NotificationType.BatterySavingModeActive.name -> {
                                 requestIgnoreBatteryOptimizations(context)
 
                             }
-                            NotificationType.NotificationsPermissionGranted.name->{
+
+                            NotificationType.NotificationsPermissionGranted.name -> {
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                     val permission = Manifest.permission.POST_NOTIFICATIONS
                                     if (ContextCompat.checkSelfPermission(
@@ -372,19 +383,30 @@ fun NotificationsScreen(
                     })
                 }
                 Spacer(Modifier.height(8.dp))
-                if(index==1&& nativeAd != null ) {
-                    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                if (index == 1 && nativeAd != null) {
+                    LaunchedEffect(index) {
+                        mainActivityViewModel.useNativeAd()
+                        mainActivityViewModel.loadNativeAd()
+                        mainActivityViewModel.trackAdShown(
+                            AnalyticsEvent.AdPlace.NOTIFICATION_SCREEN,
+                            AnalyticsEvent.AdType.NATIVE
+                        )
+                    }
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                    ) {
                         val context = LocalContext.current
                         val inflater = LayoutInflater.from(context)
                         val adView =
                             inflater.inflate(R.layout.native_ad_layout_small, null) as NativeAdView
                         SmallNativeAd(adView, nativeAd!!)
-
                     }
                 }
 
             }
-            if(last30DaysNotifications.isNotEmpty()) {
+            if (last30DaysNotifications.isNotEmpty()) {
                 Text(
                     text = stringResource(R.string.last_30_days),
                     style = TextStyle(
@@ -433,7 +455,7 @@ fun NotificationsScreen(
 fun NotificationItem(
     notification: Notification,
     onDelete: (Notification) -> Unit,
-    onClick: ()->Unit
+    onClick: () -> Unit,
 ) {
     var offsetX by remember { mutableStateOf(0f) }
     var isVisible by remember { mutableStateOf(true) }
@@ -444,7 +466,7 @@ fun NotificationItem(
         modifier = Modifier
             .fillMaxWidth()
             .background(colorResource(R.color.ThemeRelatedMain))
-            .clickable { onClick()}
+            .clickable { onClick() }
     ) {
         Box(
             Modifier
@@ -536,7 +558,7 @@ fun NotificationItem(
                     NotificationType.NotificationsDisabled.name,
                     NotificationType.NotificationsPermissionGranted.name,
                     NotificationType.BatterySavingModeActive.name,
-                        -> {
+                    -> {
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
@@ -620,17 +642,24 @@ fun NotificationItem(
                         append(getTimeAgo(notification.dateTime))
                     }
                 }
-                Box(Modifier
-                    .weight(1f)) {
-                    Box(modifier = Modifier.size(16.dp).rotate(45f).align(Alignment.CenterStart).then(
-                        if (notification.notificationTypeName == NotificationType.WaterReminder.name) {
-                            Modifier
-                                .background(colorResource(R.color.ThemeRelatedGrayOnWhite))
-                                .padding(12.dp)
-                        } else {
-                            Modifier
-                        }
-                    )
+                Box(
+                    Modifier
+                        .weight(1f)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(16.dp)
+                            .rotate(45f)
+                            .align(Alignment.CenterStart)
+                            .then(
+                                if (notification.notificationTypeName == NotificationType.WaterReminder.name) {
+                                    Modifier
+                                        .background(colorResource(R.color.ThemeRelatedGrayOnWhite))
+                                        .padding(12.dp)
+                                } else {
+                                    Modifier
+                                }
+                            )
                     )
                     Text(
                         text = annotatedText,
@@ -643,7 +672,9 @@ fun NotificationItem(
                                 colorResource(R.color.ThemeRelatedContent)
                             else colorResource(R.color.white),
                         ),
-                        modifier = Modifier.padding(start = 4.dp).fillMaxWidth()
+                        modifier = Modifier
+                            .padding(start = 4.dp)
+                            .fillMaxWidth()
                             .then(
                                 if (notification.notificationTypeName == NotificationType.WaterReminder.name) {
                                     Modifier

@@ -16,7 +16,7 @@ class GoogleAuthHelper {
         val gso = GetGoogleIdOption.Builder()
             .setAutoSelectEnabled(false)
             .setFilterByAuthorizedAccounts(false)
-            .setServerClientId(activity.getString(R.string.default_web_client_id))
+            .setServerClientId(activity.getString(R.string.web_client_id))
             .build()
 
         val request = GetCredentialRequest.Builder()

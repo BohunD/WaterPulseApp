@@ -26,9 +26,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +53,7 @@ import com.google.android.gms.ads.nativead.AdChoicesView
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
 import com.hydroguru.app.R
+import com.hydroguru.app.data.analytics.AnalyticsEvent
 import com.hydroguru.app.domain.models.WaterMeasure
 import com.hydroguru.app.presentation.common.ButtonBack
 import com.hydroguru.app.presentation.common.ConfirmDeleteModalBottomSheet
@@ -62,6 +67,8 @@ import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.util.UnitConverter
 import com.hydroguru.app.ui.mvi.use
 import com.hydroguru.app.presentation.joinPro.shimmerEffect
+import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
+import kotlinx.coroutines.flow.firstOrNull
 
 @Composable
 fun HistoryRemindersScreen(
@@ -72,12 +79,14 @@ fun HistoryRemindersScreen(
 ) {
     val viewModel: HistoryRemindersViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
-    LaunchedEffect(Unit) {
-        mainViewModel.loadNativeAd()
-    }
 
-    val nativeAd by mainViewModel.nativeAd.collectAsState()
+    var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
     LaunchedEffect(Unit) {
+        if (nativeAd == null) {
+            nativeAd = mainViewModel.nativeAd.firstOrNull { it != null }
+            if (nativeAd == null)
+                mainViewModel.loadNativeAd()
+        }
         event(HistoryRemindersContract.Event.SetDate(date))
     }
     Column(
@@ -137,6 +146,14 @@ fun HistoryRemindersScreen(
                 event(HistoryRemindersContract.Event.ShowRecordOptions(record))
             }
             if (index == 1 && nativeAd != null && state.showAd && !mainViewModel.isProUser.value) {
+                LaunchedEffect(index) {
+                    mainViewModel.useNativeAd()
+                    mainViewModel.loadNativeAd()
+                    mainViewModel.trackAdShown(
+                        AnalyticsEvent.AdPlace.HISTORY_SCREEN,
+                        AnalyticsEvent.AdType.NATIVE
+                    )
+                }
                 DashedVerticalLine(
                     modifier = Modifier
                         .padding(start = 20.dp, top = 4.dp, bottom = 4.dp)
@@ -148,7 +165,6 @@ fun HistoryRemindersScreen(
                     val adView =
                         inflater.inflate(R.layout.native_ad_layout_small, null) as NativeAdView
                     SmallNativeAd(adView, nativeAd!!)
-
                 }
             }
 
@@ -185,6 +201,9 @@ fun BoxScope.SmallNativeAd(
             .clip(RoundedCornerShape(20.dp))
             .fillMaxWidth(),
         factory = { context ->
+
+            Log.w("NativeAdSmall", "show: ${ad.responseInfo?.responseId}" )
+
             adView.headlineView = adView.findViewById(R.id.ad_headline)
             (adView.headlineView as TextView).text = ad.headline
 

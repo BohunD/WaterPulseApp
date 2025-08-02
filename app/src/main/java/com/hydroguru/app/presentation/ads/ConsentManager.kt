@@ -1,4 +1,5 @@
 package com.hydroguru.app.presentation.ads
+
 import android.app.Activity
 import android.util.Log
 import com.google.android.ump.ConsentDebugSettings
@@ -10,6 +11,7 @@ import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+
 class ConsentManager(private val activity: Activity) {
 
     private val tag = "ConsentManager"
@@ -17,17 +19,15 @@ class ConsentManager(private val activity: Activity) {
     private var consentForm: ConsentForm? = null
 
     suspend fun setupConsent() = suspendCancellableCoroutine<Unit> { continuation ->
-        val debugSettings = ConsentDebugSettings.Builder(activity)
-            .setDebugGeography(ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA)
-            .build()
-
         val params = ConsentRequestParameters.Builder()
-            .setConsentDebugSettings(debugSettings)
             .setTagForUnderAgeOfConsent(false)
             .build()
 
         consentInformation = UserMessagingPlatform.getConsentInformation(activity)
-        Log.e(tag, "ConsentInformation: $consentInformation")
+        if (consentInformation?.canRequestAds() == true) {
+            continuation.resume(Unit)
+            return@suspendCancellableCoroutine
+        }
         consentInformation?.requestConsentInfoUpdate(
             activity,
             params,
@@ -58,7 +58,7 @@ class ConsentManager(private val activity: Activity) {
                 if (consentInformation?.consentStatus == ConsentInformation.ConsentStatus.REQUIRED) {
                     consentForm.show(activity) {
                         if (consentInformation?.consentStatus == ConsentInformation.ConsentStatus.OBTAINED) {
-                            // TODO can show ads
+
                         }
                         continuation.resume(Unit)
                     }

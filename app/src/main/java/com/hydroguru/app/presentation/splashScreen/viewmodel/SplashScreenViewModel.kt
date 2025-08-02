@@ -158,9 +158,7 @@ class SplashScreenViewModel @Inject constructor(
             } else if (databaseRepository.getUser()?.dailyGoal == null || databaseRepository.getUser()?.dailyGoal == 0) {
                 emitSideEffect(effect = SplashScreenContract.Effect.OpenEnterDailyGoalScreen)
             } else {
-                Log.e("SIDE_EFFECT_SPLASH", "OpenHomeScreen")
                 emitSideEffect(effect = SplashScreenContract.Effect.OpenHomeScreen)
-
             }
         }
     }

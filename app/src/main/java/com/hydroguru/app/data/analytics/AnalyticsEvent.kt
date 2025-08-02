@@ -10,4 +10,30 @@ object AnalyticsEvent {
     const val LOGIN = "wp_login"
     const val PUSH_ACTION = "wp_push_action"
     const val PUSH_PERMISSION = "wp_push_permission"
+    const val SHOW_AD = "wp_ad_show"
+    const val AD_PLACE = "wp_ad_place"
+    const val AD_TYPE = "wp_ad_type"
+
+    const val CLICK_PURCHASE = "wp_purchase_click"
+    const val PURCHASE_ID = "wp_purchase_id"
+    const val PURCHASE_PLACE = "wp_purchase_place"
+    enum class AdType {
+        INTERSTITIAL,
+        REWARDED,
+        NATIVE
+    }
+
+    enum class AdPlace(val value: String) {
+        INTAKE_LIMIT_DIALOG("intake_limit_dialog"),
+        STATS_CALCULATION("stats_calculation"),
+        GOAL_CALCULATION("goal_calculation"),
+        PRO_DIALOG("pro_dialog"),
+        PRO_SCREEN("pro_screen"),
+        PRO_SCREEN_ONE("pro_screen_one"),
+        PRO_SCREEN_TWO("pro_screen_two"),
+        TIPS_SCREEN("tips_screen"),
+        SPLASH_SCREEN("splash_screen"),
+        NOTIFICATION_SCREEN("notification_screen"),
+        HISTORY_SCREEN("history_screen"),
+    }
 }

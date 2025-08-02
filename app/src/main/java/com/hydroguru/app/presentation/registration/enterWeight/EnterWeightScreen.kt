@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.hydroguru.app.R
+import com.hydroguru.app.data.analytics.AnalyticsEvent
 import com.hydroguru.app.presentation.common.RoundedButton
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.registration.enterAge.PlusMinusButton
@@ -190,6 +191,10 @@ fun EnterWeightScreen(mainActivityViewModel: MainActivityViewModel, onCalculatin
                 },
                 onWatchAd = {
                     if(state.showAd && mainActivityViewModel.isRewardedAdLoaded.value) {
+                        mainActivityViewModel.trackAdShown(
+                            AnalyticsEvent.AdPlace.GOAL_CALCULATION,
+                            AnalyticsEvent.AdType.REWARDED
+                        )
                         mainActivityViewModel.showRewardedAd(activity) {
                             if (it) {
                                 event(EnterWeightContract.Event.ChangeDialogVisibility(false))

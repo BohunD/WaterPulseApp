@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -83,6 +84,7 @@ import com.hydroguru.app.domain.models.GetProPlace
 import com.hydroguru.app.presentation.common.CustomSwitchButton
 import com.hydroguru.app.presentation.joinPro.viewmodel.JoinProViewModel
 import com.hydroguru.app.presentation.joinPro.viewmodel.JoinProContract
+import com.hydroguru.app.presentation.util.GooglePlayUtils
 import com.hydroguru.app.presentation.util.gradientBackground
 import com.hydroguru.app.ui.mvi.use
 import kotlinx.coroutines.delay
@@ -104,7 +106,9 @@ fun JoinProScreen(
     onLogin: () -> Unit,
     onOnboarding: () -> Unit,
     ) {
-
+    BackHandler(enabled = true) {
+        // Do nothing — effectively disables the back button
+    }
     val viewModel: JoinProViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
     val context = LocalContext.current
@@ -364,7 +368,7 @@ fun JoinProScreen(
                         modifier = Modifier
                             //.weight(1f)
                             .height(24.dp)
-                            .clickable { }
+                            .clickable { GooglePlayUtils.openGooglePlaySubscriptions(context)}
                             .wrapContentHeight(align = Alignment.CenterVertically),
                         style = TextStyle(
                             fontSize = 12.sp,

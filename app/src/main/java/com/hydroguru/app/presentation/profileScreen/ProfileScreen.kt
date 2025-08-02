@@ -95,7 +95,6 @@ fun ProfileScreen(
         event(ProfileScreenContract.Event.GetInfoFromDb)
     }
     val context = LocalContext.current
-    val nativeAd by mainViewModel.nativeAd.collectAsState()
     val isProUser = mainViewModel.isProUser.collectAsState()
 
     val lifecycleOwner = LocalLifecycleOwner.current

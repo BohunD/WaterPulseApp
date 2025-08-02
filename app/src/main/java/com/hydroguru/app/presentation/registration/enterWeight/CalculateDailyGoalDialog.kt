@@ -1,5 +1,9 @@
 package com.hydroguru.app.presentation.registration.enterWeight
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -53,7 +58,12 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.hydroguru.app.R
+import com.hydroguru.app.presentation.joinPro.shimmerEffect
 import com.hydroguru.app.presentation.util.gradientBackground
+import com.valentinilk.shimmer.ShimmerBounds
+import com.valentinilk.shimmer.ShimmerTheme
+import com.valentinilk.shimmer.rememberShimmer
+import com.valentinilk.shimmer.shimmer
 
 @Composable
 internal fun CalculateDailyGoalDialog(
@@ -246,6 +256,7 @@ private fun DialogContent(
 
         Spacer(modifier = Modifier.height(18.dp))
 
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -255,6 +266,7 @@ private fun DialogContent(
                     colors = listOf(Color(0xFFF92E71), Color(0xFF06466E)),
                     angle = 0f
                 )
+                .shimmerEffect()
                 .padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

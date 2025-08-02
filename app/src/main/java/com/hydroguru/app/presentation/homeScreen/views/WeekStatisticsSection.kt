@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hydroguru.app.R
+import com.hydroguru.app.data.analytics.AnalyticsEvent
 import com.hydroguru.app.domain.models.WaterMeasure
 import com.hydroguru.app.presentation.common.RoundedButton
 import com.hydroguru.app.presentation.homeScreen.formatToShortNumber
@@ -188,6 +189,10 @@ fun StatisticsChart(
                 if (isProUser == false && showAd) {
                     coroutineScope.launch {
                         activity?.let {
+                            mainViewModel.trackAdShown(
+                                AnalyticsEvent.AdPlace.STATS_CALCULATION,
+                                AnalyticsEvent.AdType.REWARDED
+                            )
                             mainViewModel.showRewardedAd(it) { success ->
                                 if (success) {
                                     onContinueFromDataStoredDeeply()

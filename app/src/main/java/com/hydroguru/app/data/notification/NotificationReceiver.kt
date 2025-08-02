@@ -743,8 +743,8 @@ class NotificationReceiver : BroadcastReceiver {
             .setContentText("")
             .setCustomContentView(customSmallLayout)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setAutoCancel(true)
-            //.setSilent(true)
+            .setAutoCancel(false)
+            .setGroup(null)
             .setContentIntent(openAppPendingIntent)
         //.setDeleteIntent(dismissPendingIntent)
         customLayout?.let {

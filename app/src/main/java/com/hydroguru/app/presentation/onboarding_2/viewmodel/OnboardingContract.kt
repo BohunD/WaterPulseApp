@@ -1,6 +1,6 @@
 package com.hydroguru.app.presentation.onboarding_2.viewmodel
 
-import com.hydroguru.app.presentation.onboarding_2.OnboardingQuestion
+import com.hydroguru.app.domain.models.OnboardingQuestion
 import javax.annotation.concurrent.Immutable
 
 interface OnboardingContract {

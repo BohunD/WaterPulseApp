@@ -13,7 +13,7 @@ import com.google.android.gms.ads.LoadAdError
 class AdMobInterstitialAdHelper(private val context: Context) {
 
     private var interstitialAd: InterstitialAd? = null
-    private val tag = "AdMobInterstitialAdHelper"
+    private val tag = "InterstitialAd"
 
     fun loadAd(adUnitId: String, onLoadingFinished: (Boolean) -> Unit) {
         Log.d(tag, "Loading ad with unit ID: $adUnitId")
@@ -56,6 +56,7 @@ class AdMobInterstitialAdHelper(private val context: Context) {
             Log.d(tag, "Showing ad")
             interstitialAd?.show(activity)
         } else {
+            onAdClosed()
             Log.d(tag, "Ad is not ready to be shown")
         }
     }

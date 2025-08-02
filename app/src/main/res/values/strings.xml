@@ -46,9 +46,8 @@
     <string name="setup_my_own">Your own goal</string>
     <string name="calculating_daily_goal">Calculating your daily goal</string>
     <string name="cancel">Cancel</string>
-    <string name="web_client_id">318225433276-dokaallrl3ja4tp0daqnd3o2j1p9m6i6.apps.googleusercontent.com</string>
-    <string name="facebook_app_id">512100271216743</string>
-    <string name="facebook_client_token">e2599545a5f2bfa5c3c32c96517a8804</string>
+    <string name="web_client_id">285950480306-aog8h35v4453vh9javv8vhrm65g7noh9.apps.googleusercontent.com</string>
+
     <string name="water_intake_today">Water Intake Today</string>
     <string name="slash">"/ "</string>
     <string name="_150_ml">150 ml</string>
@@ -188,9 +187,9 @@
     <string name="time_to_hydrate">Time to hydrate!</string>
     <string name="keep_your_body_refreshed">Keep your body refreshed.</string>
     <string name="hydroguru_helps_you_stay_hydrated_and_healthy_by_tracking_your_daily_water_intake_with_personalized_reminders_and_easy_to_use_features_it_s_your_perfect_companion_for_maintaining_optimal_hydration_every_day">HydroGuru helps you stay hydrated and healthy by tracking your daily water intake. With personalized reminders and easy-to-use features, it’s your perfect companion for maintaining optimal hydration every day!</string>
-    <string name="waterpulse_gmail_com">hydroguru@gmail.com</string>
+    <string name="waterpulse_gmail_com">alinqapps@gmail.com</string>
     <string name="any_questions_contact_us_via_email">Any questions? Contact us via email</string>
-    <string name="app_version">ver. 1.0.0</string>
+    <string name="app_version">ver. %1$s</string>
     <string name="choose_an_email_client">"Choose an Email client : "</string>
     <string name="message_rfc822">message/rfc822</string>
     <string name="it_is_extremely_important_for_us_to_know_your_opinion">It is extremely important for us to know your opinion</string>
@@ -218,7 +217,7 @@
     <string name="don_t_show_this_again">Don’t show this again</string>
     <string name="got_it">Got it!</string>
     <string name="add_more_water">Add More Water?</string>
-    <string name="stay_on_track_with_your_hydration_goals_watch_a_short_ad_to_unlock_additional_entries_and_keep_going">Stay on track with your hydration goals! Watch a short ad to unlock additional entries and keep going!</string>
+    <string name="stay_on_track_with_your_hydration_goals_watch_a_short_ad_to_unlock_additional_entries_and_keep_going">We care about helping you build a healthy hydration habit. That’s why we limit entries per session — to gently guide you, not overwhelm.\n\nWant to keep going? Just watch a quick ad to unlock more entries!</string>
     <string name="watch_ad_to_unlock">Watch Ad to Unlock</string>
     <string name="waterpulse">hudroguru</string>
     <string name="my">"My "</string>
@@ -236,8 +235,8 @@
     <string name="tired_of_ads_upgrade_to_pro_and_remove_all_ads_for_a_seamless_and_uninterrupted_experience">Tired of ads? Upgrade to Pro and remove all ads for a seamless and uninterrupted experience.</string>
     <string name="personalize_your_notifications">Personalize Your Notifications!</string>
     <string name="upgrade_to_pro_and_unlock_the_ability_to_set_custom_messages_and_choose_sounds_that_suit_your_vibe">Upgrade to Pro and unlock the ability to set custom messages and choose sounds that suit your vibe.</string>
-    <string name="privacy_policy_url">https://hydroguru.app/privacy-policy/</string>
-    <string name="terms_of_use_url">https://hydroguru.app/terms-of-use/</string>
+    <string name="privacy_policy_url">https://docs.google.com/document/d/e/2PACX-1vQm4xbYwvAGeE-T5tePQzxCuqFGQiWRDDR3R_8WzoF1JU3uN8OTUYEKPKU66mYjMCMGG06XhFZUdNsA/pub</string>
+    <string name="terms_of_use_url">https://docs.google.com/document/d/e/2PACX-1vQ_ptjSbwgGLNZsbhIij3V0sxCgaOQh8bD2RRyRsZdsOSl7_T4Qf9BDonBaQZBF9rzteP8pabsvRFXk/pub</string>
     <string name="renews_monthly_cancel_anytime">Renews monthly. Cancel anytime.</string>
     <string name="save_44">save 44%</string>
     <string name="_6_month">/6 month</string>
@@ -255,7 +254,7 @@
     <string name="if_you_don_t_want_to_wait_you_can_unlock_it_right_now">If you don\'t want to wait, you can unlock it right now.</string>
     <string name="watch_ad_to_unlock_now">Watch Ad to Unlock now</string>
     <string name="tip">Tip</string>
-    <string name="sharing_text">💧 I’m tracking my water intake with HydroGuru!\nStay hydrated and hit your daily goal easily.\n📲 Try it now: [App Link]</string>
+    <string name="sharing_text">💧 I’m tracking my water intake with HydroGuru!\nStay hydrated and hit your daily goal easily.\n📲 Try it now: https://play.google.com/store/apps/details?id=com.alinqapps.hydroguru</string>
     <string name="with_hudroguru_tracking_your_water_intake_has_never_been_easier_let_s_hydrate_smart">With HydroGuru, tracking your water intake has never been easier. Let\'s hydrate smart! 💧</string>
     <string name="let_s_start">Let’s Start</string>
     <string name="stay_informed_about_your_hydration_schedule_and_receive_essential_updates_tailored_to_your_needs">Stay informed about your hydration schedule and receive essential updates tailored to your needs.</string>
@@ -433,7 +432,6 @@
     <string name="enter_code">Enter code</string>
     <string name="verify">Verify</string>
 
-    <string name="default_web_client_id" translatable="false">318225433276-dokaallrl3ja4tp0daqnd3o2j1p9m6i6.apps.googleusercontent.com</string>
     <string name="firebase_database_url" translatable="false">https://waterpulse-800b0-default-rtdb.firebaseio.com</string>
     <string name="gcm_defaultSenderId" translatable="false">318225433276</string>
     <string name="google_api_key" translatable="false">AIzaSyA5zjcCgObz1cMrLNFvOvxmrEaheYAyb9I</string>
@@ -450,6 +448,8 @@
     <string name="your_personalized_daily_water_goal">Your Personalized Daily Water Goal</string>
     <string name="find_out_how_much_water_you_really_need_based_on_your_lifestyle">Find out how much water you really need – based on your lifestyle.</string>
     <string name="smart_algorithm_personalized_just_for_you">Smart algorithm, personalized just for you</string>
+    <string name="preparing_ads">We\'re preparing your ad... 1 sec left</string>
+    <string name="skip_ad">Skip Ad</string>
     <string name="watch_a_quick_ad_to_unlock_your_personalized_goal_no_cost_no_hassle">Watch a quick ad to unlock your personalized goal - no cost, no hassle!</string>
     <string name="unlock_full_access">Unlock Full Access</string>
     <string name="instant_results_premium_features_still_unsure_start_your_free_trial_today">Instant results + premium features\nStill unsure? Start your free trial today</string>

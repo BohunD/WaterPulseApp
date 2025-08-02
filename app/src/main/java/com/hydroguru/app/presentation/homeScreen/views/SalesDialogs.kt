@@ -74,8 +74,8 @@ fun SaveTimeWithProDialog(buttonText: String, onDismiss: () -> Unit, onGetPro: (
         },
         properties = DialogProperties().let {
             DialogProperties(
-                dismissOnBackPress = it.dismissOnBackPress,
-                dismissOnClickOutside = it.dismissOnClickOutside,
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
                 securePolicy = it.securePolicy,
                 usePlatformDefaultWidth = false,
             )
@@ -204,8 +204,8 @@ fun EnjoyAdFreeExperienceDialog(buttonText: String, onDismiss: () -> Unit, onGet
         },
         properties = DialogProperties().let {
             DialogProperties(
-                dismissOnBackPress = it.dismissOnBackPress,
-                dismissOnClickOutside = it.dismissOnClickOutside,
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
                 securePolicy = it.securePolicy,
                 usePlatformDefaultWidth = false,
             )
@@ -335,8 +335,8 @@ fun PersonalizeNotificationsDialog(buttonText: String ,monthPriceText: String, o
         },
         properties = DialogProperties().let {
             DialogProperties(
-                dismissOnBackPress = it.dismissOnBackPress,
-                dismissOnClickOutside = it.dismissOnClickOutside,
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
                 securePolicy = it.securePolicy,
                 usePlatformDefaultWidth = false,
             )

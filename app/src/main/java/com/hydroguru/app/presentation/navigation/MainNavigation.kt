@@ -104,8 +104,10 @@ fun MainNavigation(
         setupDailyGoalScreen(
             mainActivityViewModel,
             onNext = {
-                Log.d("IS_PRO_SETUP_DAILY22", "ON NEXT")
-
+                if(isProUser.value) {
+                    navController.navigateToNavigationBar()
+                    return@setupDailyGoalScreen
+                }
                 when (paywallStage.value){
                     PaywallStage.LIGHT -> navController.navigateToJoinPro3Screen(GetProPlace.SETUP_DAILY_GOAL.name)
                     PaywallStage.NORMAL_NO_LIFETIME -> navController.navigateToJoinPro2Screen(GetProPlace.SETUP_DAILY_GOAL.name, false)

@@ -50,14 +50,9 @@ class OnboardingViewModel @Inject constructor(
 
                 val type = object :TypeToken<List<OnboardingQuestion>>() {}.type
                 val questions: List<OnboardingQuestion> = gson.fromJson(questionsJson, type)
-
-                Log.w("TAGG", "fetchData: ${questions.size}" )
-
-
                     updateUiState {
                         copy(allQuestions = questions, buttonEnabled = true)
                     }
-
             } catch (e: Exception) {
                 e.printStackTrace()
             }

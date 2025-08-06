@@ -296,8 +296,8 @@ private fun QuestionPage(
 
             Spacer(Modifier.weight(24f))
             state.currentQuestion?.optionsList?.forEach {
-                OptionItem(it, state.selectedOption, isSelected = it == state.selectedOption) {
-                    event(OnboardingContract.Event.SelectOption(it))
+                OptionItem(it.toPair(), state.selectedOption, isSelected = it.toPair() == state.selectedOption) {
+                    event(OnboardingContract.Event.SelectOption(it.toPair()))
                 }
                 Spacer(Modifier.height(8.dp))
             }
@@ -377,7 +377,7 @@ private fun QuestionPage(
 
 @Composable
 private fun OptionItem(
-    option: Pair<String, String>,
+    option: Pair<String, String>?,
     selectedOption: Pair<String, String>?,
     isSelected: Boolean,
     onClick: () -> Unit,
@@ -476,7 +476,7 @@ private fun OptionItem(
             contentAlignment = Alignment.CenterStart
         ) {
             Text(
-                text = option.first,
+                text = option?.first?:"",
                 style = TextStyle(
                     fontSize = adaptiveFontSize,
                     lineHeightStyle = LineHeightStyle(
@@ -491,7 +491,7 @@ private fun OptionItem(
         }
 
         Text(
-            text = option.second,
+            text = option?.second?:"",
             style = TextStyle(
                 fontSize = adaptiveEmojiSize,
                 lineHeight = 22.sp,

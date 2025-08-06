@@ -24,6 +24,7 @@
 -keep class com.hydroguru.app.domain.models.Sound { *; }
 -keep class com.hydroguru.app.domain.models.TipInfo { *; }
 -keep class com.hydroguru.app.domain.models.OnboardingQuestion { *; }
+-keep class com.hydroguru.app.domain.models.CustomPair { *; }
 
 # Keep Room entities (if used with Room database)
 -keep class com.hydroguru.app.data.db.** { *; }
@@ -88,4 +89,8 @@
 # Optional but useful
 -keepattributes Signature
 -keepattributes *Annotation*
+
+-dontwarn androidx.appcompat.graphics.drawable.DrawableWrapper
+-dontwarn com.google.auto.value.AutoValue$Builder
+-dontwarn com.google.auto.value.AutoValue
 

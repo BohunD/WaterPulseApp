@@ -71,6 +71,7 @@ import com.hydroguru.app.R
 import com.hydroguru.app.data.analytics.AnalyticsEvent
 import com.hydroguru.app.domain.models.GetProPlace
 import com.hydroguru.app.presentation.common.CustomSwitchButton
+import com.hydroguru.app.presentation.joinPro.PurchaseStatus
 import com.hydroguru.app.presentation.joinPro.StartButton
 import com.hydroguru.app.presentation.joinPro.SubscriptionPlanPrices
 import com.hydroguru.app.presentation.joinPro2.viewmodel.JoinPro2Contract
@@ -130,6 +131,13 @@ fun JoinPro2Screen(
     LaunchedEffect(Unit) {
         event(JoinPro2Contract.Event.LogEnterScreen(getProPlace))
     }
+    val purchaseStatus by mainActivityViewModel.purchaseResult.collectAsState()
+    LaunchedEffect(purchaseStatus) {
+        if (purchaseStatus == PurchaseStatus.Success) {
+            onClose()
+            mainActivityViewModel.subscriptionManager.resetPurchaseStatus()
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -179,9 +187,6 @@ fun JoinPro2Screen(
                         "pro_lifetime"
                     )
                     mainActivityViewModel.purchase("pro_lifetime", context as Activity)
-                    if (getProPlace == GetProPlace.SETUP_DAILY_GOAL)
-                        onNext()
-                    else onClose()
                 }
             }
         }
@@ -407,9 +412,9 @@ private fun TopColumn(
             trialSelected = state.trialSelected
         ) {
             val planId = when (state.selectedPlan) {
-                ONE_MONTH_PLAN -> if (state.trialSelected) "pro-one-month-trial" else "pro-one-month"
-                SIX_MONTHS_PLAN -> if (state.trialSelected) "pro-six-month" else "pro-six-month-trial"
-                TWELVE_MONTHS_PLAN -> if (state.trialSelected) "pro-one-year" else "pro-one-year-trial"
+                ONE_MONTH_PLAN -> if (!state.trialSelected) "pro-one-month" else "pro-one-month-trial"
+                SIX_MONTHS_PLAN -> if (!state.trialSelected) "pro-six-month" else "pro-six-month-trial"
+                TWELVE_MONTHS_PLAN -> if (!state.trialSelected) "pro-one-year" else "pro-one-year-trial"
                 LIFETIME_PLAN -> "pro_lifetime"
                 else -> null
             }
@@ -424,7 +429,6 @@ private fun TopColumn(
                     )
                     mainActivityViewModel.purchase(it, context as Activity)
                     event(JoinPro2Contract.Event.LogBuyClick(it, getProPlace))
-                    onClose()
                 }
             }
         }

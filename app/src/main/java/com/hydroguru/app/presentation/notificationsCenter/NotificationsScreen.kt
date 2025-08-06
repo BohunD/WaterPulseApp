@@ -107,7 +107,7 @@ fun NotificationsScreen(
     val (state, event) = use(viewModel)
     var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
     LaunchedEffect(Unit) {
-        if (nativeAd == null) {
+        if (!mainActivityViewModel.isProUser.value && nativeAd == null) {
             nativeAd = mainActivityViewModel.nativeAd.firstOrNull { it != null }
             if (nativeAd == null)
                 mainActivityViewModel.loadNativeAd()

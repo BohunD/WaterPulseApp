@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,7 +31,9 @@ internal fun AppInfoColumn(
     onAboutApp: ()->Unit
 ) {
     val context = LocalContext.current
-
+    val appVersion = remember {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    }
     Column(
         modifier = Modifier
             .padding(horizontal = 16.dp)
@@ -46,7 +49,7 @@ internal fun AppInfoColumn(
             leftIconId = R.drawable.ic_profile_about_app,
             leftIconSize = 24.dp,
             text = stringResource(R.string.about_app),
-            rightText = stringResource(R.string.ver, state.currentAppVersion),
+            rightText = stringResource(R.string.ver, appVersion?:"1.0.0"),
             showRightIcon = true,
             rightIconTintId = R.color.ThemeRelatedTertiary,
         ) {

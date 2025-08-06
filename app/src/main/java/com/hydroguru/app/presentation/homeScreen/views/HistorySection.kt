@@ -70,7 +70,7 @@ fun HistorySectionWithContent(
 ) {
     var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
     LaunchedEffect(Unit) {
-        if (nativeAd == null) {
+        if (!mainViewModel.isProUser.value && nativeAd == null) {
             nativeAd = mainViewModel.nativeAd.firstOrNull { it != null }
             if (nativeAd == null)
                 mainViewModel.loadNativeAd()

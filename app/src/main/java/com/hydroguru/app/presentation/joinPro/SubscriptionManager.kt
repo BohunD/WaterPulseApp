@@ -15,17 +15,19 @@ data class SubscriptionPlanPrices(
     val yearlyPrice: String = "",
     val lifetimePrice: String = "",
     val sixMonthDiscountText: String = "",
-    val yearlyDiscountText: String = ""
+    val yearlyDiscountText: String = "",
 )
+
 enum class PurchaseStatus {
     Idle,
     Success,
     Cancelled,
     Error
 }
+
 @Singleton
 class SubscriptionManager @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
 ) {
     private lateinit var billingClient: BillingClient
 
@@ -33,46 +35,8 @@ class SubscriptionManager @Inject constructor(
 
     val hasActiveSubscription = MutableStateFlow(false)
 
-    fun startBillingConnection(activity: Activity, onReady: () -> Unit = {}) {
-        billingClient = BillingClient.newBuilder(activity)
-            .setListener(purchaseUpdateListener)
-            .enablePendingPurchases()
-            .build()
+    private var connectionCounter = 0
 
-        billingClient.startConnection(object : BillingClientStateListener {
-            override fun onBillingSetupFinished(result: BillingResult) {
-                if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                    loadAllSubscriptions()
-                    onReady()
-                    billingClient.queryPurchasesAsync(
-                        QueryPurchasesParams.newBuilder()
-                            .setProductType(BillingClient.ProductType.SUBS)
-                            .build()
-                    ) { result, purchases ->
-                        if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                            hasActiveSubscription.value = purchases.any { it.purchaseState == Purchase.PurchaseState.PURCHASED }
-                        }
-                    }
-
-                    billingClient.queryPurchasesAsync(
-                        QueryPurchasesParams.newBuilder()
-                            .setProductType(BillingClient.ProductType.INAPP)
-                            .build()
-                    ) { result, purchases ->
-                        if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                            val isLifetimePurchased = purchases.any { it.products.contains("pro_lifetime") && it.purchaseState == Purchase.PurchaseState.PURCHASED }
-                            if (isLifetimePurchased) {
-                                hasActiveSubscription.value = true
-                            }
-                        }
-                    }
-
-                }
-            }
-
-            override fun onBillingServiceDisconnected() {}
-        })
-    }
     val purchaseResult = MutableStateFlow(PurchaseStatus.Idle)
 
 
@@ -82,23 +46,121 @@ class SubscriptionManager @Inject constructor(
         purchaseResult.value = PurchaseStatus.Idle
     }
 
+    fun startBillingConnection(activity: Activity) {
+        billingClient =
+            BillingClient.newBuilder(activity)
+                .setListener(purchaseUpdateListener)
+                .enablePendingPurchases(
+                    PendingPurchasesParams.newBuilder()
+                        .enablePrepaidPlans()
+                        .enableOneTimeProducts()
+                        .build()
+                )
+                .enableAutoServiceReconnection()
+                .build()
+        startConnection()
+    }
+
+    private fun startConnection() {
+        billingClient.startConnection(object : BillingClientStateListener {
+            override fun onBillingSetupFinished(result: BillingResult) {
+                if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                    checkOwnedSubscriptions()
+                    loadProductDetails()
+                }
+            }
+
+            override fun onBillingServiceDisconnected() {
+                if (connectionCounter < 3) {
+                    connectionCounter.inc()
+                    billingClient.startConnection(this)
+                }
+            }
+        })
+    }
+
+
+    fun checkOwnedSubscriptions() {
+        Log.d(TAG, "Checking owned subscriptions...")
+
+        billingClient.queryPurchasesAsync(
+            QueryPurchasesParams.newBuilder()
+                .setProductType(BillingClient.ProductType.SUBS)
+                .build()
+        ) { billingResult, purchasesList ->
+            Log.d(TAG, "SUBS response code: ${billingResult.responseCode}")
+            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                if (purchasesList.isNotEmpty()) {
+                    Log.d(TAG, "Active subscriptions found: ${purchasesList.size}")
+                    purchasesList.forEach {
+                        Log.d(
+                            TAG,
+                            "Subscription purchase: ${it.products}, state: ${it.purchaseState}, acknowledged: ${it.isAcknowledged}"
+                        )
+                    }
+                    hasActiveSubscription.value = true
+                } else {
+                    Log.d(TAG, "No active subscriptions found.")
+                }
+            } else {
+                Log.e(
+                    TAG,
+                    "Failed to query SUBS purchases. Response code: ${billingResult.responseCode}"
+                )
+            }
+        }
+
+        billingClient.queryPurchasesAsync(
+            QueryPurchasesParams.newBuilder()
+                .setProductType(BillingClient.ProductType.INAPP)
+                .build()
+        ) { billingResult, purchasesList ->
+            Log.d(TAG, "INAPP response code: ${billingResult.responseCode}")
+            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                if (purchasesList.isNotEmpty()) {
+                    Log.d(TAG, "Non-subscription purchases found: ${purchasesList.size}")
+                    purchasesList.forEach {
+                        Log.d(
+                            TAG,
+                            "In-app purchase: ${it.products}, state: ${it.purchaseState}, acknowledged: ${it.isAcknowledged}"
+                        )
+                    }
+                    hasActiveSubscription.value = true
+                } else {
+                    Log.d(TAG, "No in-app purchases found.")
+                }
+            } else {
+                Log.e(
+                    TAG,
+                    "Failed to query INAPP purchases. Response code: ${billingResult.responseCode}"
+                )
+            }
+        }
+    }
+
+
     private val purchaseUpdateListener = PurchasesUpdatedListener { result, purchases ->
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
-                if (!purchases.isNullOrEmpty()) {
-                    for (purchase in purchases) {
-                        handlePurchase(purchase)
-                    }
-                    purchaseResult.value = PurchaseStatus.Success
-                }
+                Log.d(TAG, "Purchase successful: ${purchases?.map { it.products }}")
+                handlePurchases(purchases)
+                purchaseResult.value = PurchaseStatus.Success
             }
+
             BillingClient.BillingResponseCode.USER_CANCELED -> {
+                Log.w(TAG, "Purchase canceled by user")
                 purchaseResult.value = PurchaseStatus.Cancelled
-                Log.d(TAG, "User cancelled the purchase")
             }
+
+            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
+                Log.w(TAG, "Item already owned — checking purchases")
+                handlePurchases(purchases)
+                purchaseResult.value = PurchaseStatus.Success
+            }
+
             else -> {
+                Log.e(TAG, "Purchase failed: ${result.debugMessage} [code=${result.responseCode}]")
                 purchaseResult.value = PurchaseStatus.Error
-                Log.e(TAG, "Purchase failed: ${result.debugMessage}")
             }
         }
     }
@@ -106,10 +168,11 @@ class SubscriptionManager @Inject constructor(
 
     private val cachedProductDetails = mutableMapOf<String, ProductDetails>()
 
-    fun loadAllSubscriptions() {
+    fun loadProductDetails() {
         val subsIds = listOf("pro_one_month", "pro_six_month", "pro_one_year")
         val inAppIds = listOf("pro_lifetime")
 
+        // Load subscriptions
         val subsParams = QueryProductDetailsParams.newBuilder()
             .setProductList(
                 subsIds.map {
@@ -118,8 +181,25 @@ class SubscriptionManager @Inject constructor(
                         .setProductType(BillingClient.ProductType.SUBS)
                         .build()
                 }
-            ).build()
+            )
+            .build()
 
+        billingClient.queryProductDetailsAsync(subsParams) { result, subsDetails ->
+            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                Log.d(TAG, "Loaded ${subsDetails.productDetailsList.size} SUBS products")
+                subsDetails.productDetailsList.forEach {
+                    Log.d(
+                        TAG,
+                        "SUBS: ${it.productId} - offers=${it.subscriptionOfferDetails?.size ?: 0}"
+                    )
+                }
+                handleProductDetails(subsDetails.productDetailsList)
+            } else {
+                Log.e(TAG, "Failed to load SUBS: ${result.debugMessage} [${result.responseCode}]")
+            }
+        }
+
+        // Load in-apps
         val inAppParams = QueryProductDetailsParams.newBuilder()
             .setProductList(
                 inAppIds.map {
@@ -128,24 +208,22 @@ class SubscriptionManager @Inject constructor(
                         .setProductType(BillingClient.ProductType.INAPP)
                         .build()
                 }
-            ).build()
+            )
+            .build()
 
-        billingClient.queryProductDetailsAsync(subsParams) { billingResult, subsList ->
-            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                handleProductDetails(subsList)
+        billingClient.queryProductDetailsAsync(inAppParams) { result, inAppDetails ->
+            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                Log.d(TAG, "Loaded ${inAppDetails.productDetailsList.size} INAPP products")
+                inAppDetails.productDetailsList.forEach {
+                    Log.d(TAG, "INAPP: ${it.productId}")
+                }
+                handleProductDetails(inAppDetails.productDetailsList)
             } else {
-                Log.e(TAG, "Error loading subs: ${billingResult.debugMessage}")
-            }
-        }
-
-        billingClient.queryProductDetailsAsync(inAppParams) { billingResult, inAppList ->
-            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                handleProductDetails(inAppList)
-            } else {
-                Log.e(TAG, "Error loading inapp: ${billingResult.debugMessage}")
+                Log.e(TAG, "Failed to load INAPP: ${result.debugMessage} [${result.responseCode}]")
             }
         }
     }
+
 
     private fun handleProductDetails(productDetailsList: List<ProductDetails>) {
         var monthMicros: Long? = null
@@ -162,7 +240,8 @@ class SubscriptionManager @Inject constructor(
             when (product.productId) {
                 "pro_one_month", "pro_six_month", "pro_one_year" -> {
                     val offer = product.subscriptionOfferDetails?.firstOrNull()
-                    val pricing = offer?.pricingPhases?.pricingPhaseList?.firstOrNull() ?: return@forEach
+                    val pricing =
+                        offer?.pricingPhases?.pricingPhaseList?.firstOrNull() ?: return@forEach
                     val micros = pricing.priceAmountMicros
                     val formatted = pricing.formattedPrice
 
@@ -196,7 +275,14 @@ class SubscriptionManager @Inject constructor(
             }
         }
 
-        val (sixMonthDiscount, yearlyDiscount) = calculateDiscounts(monthMicros, sixMonthMicros, yearMicros)
+
+        val (sixMonthDiscount, yearlyDiscount) = if (
+            monthMicros != null && sixMonthMicros != null && yearMicros != null
+        ) {
+            calculateDiscounts(monthMicros, sixMonthMicros, yearMicros)
+        } else {
+            planPrices.value.sixMonthDiscountText to planPrices.value.yearlyDiscountText
+        }
 
         planPrices.value = SubscriptionPlanPrices(
             monthlyPrice = monthlyPriceText,
@@ -214,7 +300,7 @@ class SubscriptionManager @Inject constructor(
     private fun calculateDiscounts(
         monthMicros: Long?,
         sixMonthMicros: Long?,
-        yearMicros: Long?
+        yearMicros: Long?,
     ): Pair<String, String> {
         if (monthMicros == null || sixMonthMicros == null || yearMicros == null) {
             return "" to ""
@@ -223,7 +309,8 @@ class SubscriptionManager @Inject constructor(
         val monthlyTotalSixMonth = monthMicros * 6
         val monthlyTotalYear = monthMicros * 12
 
-        val sixMonthDiscountPercent = ((1 - sixMonthMicros.toDouble() / monthlyTotalSixMonth) * 100).toInt()
+        val sixMonthDiscountPercent =
+            ((1 - sixMonthMicros.toDouble() / monthlyTotalSixMonth) * 100).toInt()
         val yearDiscountPercent = ((1 - yearMicros.toDouble() / monthlyTotalYear) * 100).toInt()
 
         val sixMonthText = if (sixMonthDiscountPercent > 0) "$sixMonthDiscountPercent%" else ""
@@ -231,7 +318,6 @@ class SubscriptionManager @Inject constructor(
 
         return sixMonthText to yearText
     }
-
 
 
     fun purchaseSubscription(planId: String, activity: Activity) {
@@ -258,17 +344,17 @@ class SubscriptionManager @Inject constructor(
         }
 
         if (productId == "pro_lifetime") {
-            val oneTimeOffer = productDetails.oneTimePurchaseOfferDetails
-            if (oneTimeOffer == null) {
+            val offerToken = productDetails.oneTimePurchaseOfferDetails?.offerToken
+            if (offerToken == null) {
                 Log.e(TAG, "No oneTimePurchaseOfferDetails for pro_lifetime")
                 return
             }
-
             val billingFlowParams = BillingFlowParams.newBuilder()
                 .setProductDetailsParamsList(
                     listOf(
                         BillingFlowParams.ProductDetailsParams.newBuilder()
                             .setProductDetails(productDetails)
+                            .setOfferToken(offerToken)
                             .build()
                     )
                 )
@@ -276,7 +362,6 @@ class SubscriptionManager @Inject constructor(
 
             val result = billingClient.launchBillingFlow(activity, billingFlowParams)
             Log.d(TAG, "launchBillingFlow result: ${result.debugMessage} (${result.responseCode})")
-
         } else {
             val offerDetailsList = productDetails.subscriptionOfferDetails
             if (offerDetailsList.isNullOrEmpty()) {
@@ -290,6 +375,13 @@ class SubscriptionManager @Inject constructor(
                 Log.e(TAG, "No matching offer found for offerTag = $planId")
                 return
             }
+
+            val phaseDescriptions =
+                selectedOffer.pricingPhases.pricingPhaseList.joinToString("\n") { phase ->
+                    "Price: ${phase.priceAmountMicros / 1_000_000.0} ${phase.priceCurrencyCode}, " +
+                            "Period: ${phase.billingPeriod}, Recurrence: ${phase.recurrenceMode}"
+                }
+            Log.d(TAG, "Pricing phases:\n$phaseDescriptions")
 
             val offerToken = selectedOffer.offerToken
             val billingFlowParams = BillingFlowParams.newBuilder()
@@ -310,19 +402,27 @@ class SubscriptionManager @Inject constructor(
         Log.d(TAG, "==== PURCHASE END ====")
     }
 
-    private fun handlePurchase(purchase: Purchase) {
-        if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED && !purchase.isAcknowledged) {
-            val acknowledgeParams = AcknowledgePurchaseParams.newBuilder()
-                .setPurchaseToken(purchase.purchaseToken)
-                .build()
-
-            billingClient.acknowledgePurchase(acknowledgeParams) { billingResult ->
-                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    Log.d(TAG, "Purchase acknowledged: ${purchase.products}")
-                } else {
-                    Log.e(TAG, "Error acknowledging purchase: ${billingResult.debugMessage}")
-                }
+    private fun handlePurchases(purchases: List<Purchase?>?) {
+        purchases?.forEach {
+            if (it != null && it.purchaseState == Purchase.PurchaseState.PURCHASED) {
+                if (!it.isAcknowledged) acknowledgePurchase(it) else makeProAccount(it)
             }
         }
+    }
+
+    private fun acknowledgePurchase(purchase: Purchase) {
+        val params: AcknowledgePurchaseParams =
+            AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchase.purchaseToken).build()
+        billingClient.acknowledgePurchase(params, acknowledgeListener)
+    }
+
+    private val acknowledgeListener = AcknowledgePurchaseResponseListener {
+        if (it.responseCode == BillingClient.BillingResponseCode.OK || it.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+            makeProAccount()
+        }
+    }
+
+    private fun makeProAccount(purchase: Purchase? = null) {
+        hasActiveSubscription.value = true
     }
 }

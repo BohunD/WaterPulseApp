@@ -25,8 +25,8 @@ android {
 
     buildTypes {
         debug {
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -40,6 +40,7 @@ android {
                 "proguard-rules.pro"
             )
         }
+
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -95,11 +96,6 @@ dependencies {
     implementation (libs.user.messaging.platform)
 
     implementation (libs.androidx.constraintlayout)
-
-
-
-
-
 
     implementation (libs.firebase.auth)
     implementation (libs.androidx.credentials)

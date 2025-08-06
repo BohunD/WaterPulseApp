@@ -71,7 +71,6 @@ class MainActivity : AppCompatActivity() {
                     Log.e("MobileAds", "Consent setup failed: ${e.message}", e)
                 }
 
-// Proceed with AdMob init regardless of consent errors
                 Log.d("MobileAds", "Initializing MobileAds...")
                 MobileAds.initialize(context) {
                     Log.d("MobileAds", "MobileAds initialized successfully. Loading ads...")

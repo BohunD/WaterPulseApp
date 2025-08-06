@@ -629,7 +629,6 @@ class HomeScreenViewModel @Inject constructor(
         sharedPreferencesRepository.saveTrialEndDate(formattedDateTime)
 
         if (user != null) {
-
             databaseRepository.updateUser(
                 user.copy(
                     subscriptionType = SubscriptionType.PAID,
@@ -639,10 +638,8 @@ class HomeScreenViewModel @Inject constructor(
             )
         }
         if (firebaseDatabaseRepository.isUserLoggedIn()) {
-
             val firebaseUser = firebaseDatabaseRepository.getUserInfo()
             firebaseUser?.let {
-
                 firebaseDatabaseRepository.updateUser(
                     it.copy(
                         currentChallenge = Challenge(null, null, null, null),
@@ -973,7 +970,6 @@ class HomeScreenViewModel @Inject constructor(
                     if (trialEndDate.isAfter(today)) {
                         userFromDb?.let {
                             databaseRepository.updateUser(it.copy(subscriptionType = SubscriptionType.PAID))
-
                         }
                     } else {
                         userFromDb?.let {

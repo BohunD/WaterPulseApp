@@ -21,6 +21,7 @@ import com.hydroguru.app.presentation.ads.AdMobNativeAdHelper
 import com.hydroguru.app.presentation.ads.AdMobRewardedAdHelper
 import com.hydroguru.app.presentation.ads.ConsentManager
 import com.hydroguru.app.presentation.homeScreen.TAB_CALENDAR
+import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.hydroguru.app.presentation.joinPro.PurchaseStatus
 import com.hydroguru.app.presentation.joinPro.SubscriptionManager
 import com.hydroguru.app.presentation.joinPro.SubscriptionPlanPrices
@@ -109,6 +110,28 @@ class MainActivityViewModel @Inject constructor(
     }
 
     fun initBilling(activity: Activity) {
+        viewModelScope.launch {
+            subscriptionManager.hasActiveSubscription.collect { isPro ->
+                val trialEndDateStr = sharedPreferencesRepository.getTrialEndDate()
+                val now = LocalDateTime.now()
+                val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+
+                val subscriptionType = when {
+                    trialEndDateStr.isNotBlank() -> {
+                        val trialEndDate = LocalDateTime.parse(trialEndDateStr, formatter)
+                        if (trialEndDate.isAfter(now) || isPro) SubscriptionType.PAID else SubscriptionType.FREE
+                    }
+
+                    isPro -> SubscriptionType.PAID
+                    else -> SubscriptionType.FREE
+                }
+
+                _isProUser.value = subscriptionType == SubscriptionType.PAID
+                databaseRepository.getUser()?.let {
+                    databaseRepository.updateUser(it.copy(subscriptionType = subscriptionType))
+                }
+            }
+        }
         subscriptionManager.startBillingConnection(activity)
     }
 
@@ -165,10 +188,13 @@ class MainActivityViewModel @Inject constructor(
         }
     }
 
+
     private fun loadAllAds() {
         changeAppTheme()
     }
-    public fun loadAds(){
+
+    public fun loadAds() {
+        if (_isProUser.value) return
         loadNativeAd()
         loadNativeAdBig()
         loadInterstitialAd()
@@ -239,6 +265,8 @@ class MainActivityViewModel @Inject constructor(
 
 
     fun loadInterstitialAd() {
+        if (_isProUser.value) return
+
         if (_isInterstitialLoaded.value || _isLoadingInterstitial.value) {
             Log.d("InterstitialAd", "Skipped: already loaded or loading")
             return

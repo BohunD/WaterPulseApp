@@ -16,6 +16,7 @@ import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
 import com.hydroguru.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
@@ -184,25 +185,58 @@ class SplashScreenViewModel @Inject constructor(
 
     private suspend fun syncFirebaseRecordsWithLocalDatabase() {
         try {
+            Log.d("SYNC", "Start syncing Firebase data")
             updateUiState { copy(isLoading = true) }
-            val firebaseRecords = firebaseRepository.getRecords()
-            val user = firebaseRepository.getUserInfo()
-            val isProUser = user?.subscriptionType == SubscriptionType.PAID
-            val settings = firebaseRepository.getAppSettings()
-            if (settings == null && databaseRepository.getAppSettings() == null)
+
+            val firebaseRecords = withTimeoutOrNull(5000) {
+                firebaseRepository.getRecords()
+            } ?: run {
+                Log.d("SYNC", "Timeout or failed to load records")
+                return
+            }
+
+            val user = withTimeoutOrNull(5000) {
+                firebaseRepository.getUserInfo()
+            } ?: run {
+                Log.d("SYNC", "Timeout or failed to load user info")
+                return
+            }
+
+            val settings = withTimeoutOrNull(5000) {
+                firebaseRepository.getAppSettings()
+            } ?: run {
+                Log.d("SYNC", "Timeout or failed to load settings")
+                null
+            }
+
+            if (settings == null && databaseRepository.getAppSettings() == null) {
+                Log.d("SYNC", "Saving default settings")
                 saveAppSettingsToDb()
+            }
+
+            Log.d("SYNC", "Adding ${firebaseRecords.size} records to DB")
             firebaseRecords.forEach { record ->
                 databaseRepository.addRecord(record)
             }
+
             if (user != null) {
+                Log.d("SYNC", "Saving user to DB")
                 databaseRepository.addUser(user)
             }
+
+            val isProUser = user.subscriptionType == SubscriptionType.PAID
             if (state.value.isProUser == false && isProUser) {
                 updateUiState { copy(isProUser = true) }
+                Log.e("SYNC", "User upgraded to PRO")
             }
+
+            Log.d("SYNC", "Sync completed")
+
         } catch (e: Exception) {
             e.printStackTrace()
+            Log.e("SYNC", "Unexpected error: ${e.message}")
         }
+
     }
 
 

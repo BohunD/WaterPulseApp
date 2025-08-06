@@ -275,7 +275,6 @@ fun ReminderScreen(
         MessageBox(
             state.isProUser,
             state.currentMessage, isActive = state.notificationsEnabled,
-
             onClick = {
                 if (state.isProUser) {
                     event(ReminderContract.Event.ChangeEditMessageDialogVisibility(true))
@@ -284,7 +283,11 @@ fun ReminderScreen(
                 }
             },
             onContainerClicked = {
-                onJoinPro()
+                if (state.isProUser) {
+                    event(ReminderContract.Event.ChangeEditMessageDialogVisibility(true))
+                } else {
+                    onJoinPro()
+                }
             })
         if (state.notificationsEnabled) {
             Spacer(modifier = Modifier.height(12.dp))

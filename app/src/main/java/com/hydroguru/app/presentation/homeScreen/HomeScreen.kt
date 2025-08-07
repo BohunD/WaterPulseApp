@@ -162,6 +162,7 @@ fun HomeScreen(
     val coroutineScope = rememberCoroutineScope()
     val activity = context as? ComponentActivity
     val monthPriceText = mainViewModel.planPrices.collectAsState().value.monthlyPrice
+    val isProUser = mainViewModel.isProUser.collectAsState()
 
     val bottomBarHeight =
         with(LocalDensity.current) {
@@ -187,6 +188,11 @@ fun HomeScreen(
     LaunchedEffect(isRewardedAdLoaded) {
         if (!isRewardedAdLoaded && state.isProUser == false) {
             mainViewModel.loadRewardedAd()
+        }
+    }
+    LaunchedEffect(isProUser) {
+        if (isProUser.value && state.isProUser != true) {
+            viewModel.forceProUser()
         }
     }
     effect.collectInLaunchedEffect {

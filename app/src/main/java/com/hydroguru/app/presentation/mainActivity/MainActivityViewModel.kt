@@ -14,6 +14,7 @@ import com.hydroguru.app.data.analytics.AnalyticsManager
 import com.hydroguru.app.domain.models.PaywallStage
 import com.hydroguru.app.domain.models.SubscriptionType
 import com.hydroguru.app.domain.repository.DatabaseRepository
+import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.presentation.ads.AdMobBannerAdHelper
 import com.hydroguru.app.presentation.ads.AdMobInterstitialAdHelper
@@ -43,6 +44,7 @@ class MainActivityViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val databaseRepository: DatabaseRepository,
+    private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
     private val analyticsManager: AnalyticsManager,
 ) : ViewModel() {
 
@@ -129,6 +131,10 @@ class MainActivityViewModel @Inject constructor(
                 _isProUser.value = subscriptionType == SubscriptionType.PAID
                 databaseRepository.getUser()?.let {
                     databaseRepository.updateUser(it.copy(subscriptionType = subscriptionType))
+                    val user = databaseRepository.getUser()
+                    if (user != null) {
+                        firebaseDatabaseRepository.saveUserInfo(it.copy(subscriptionType = subscriptionType))
+                    }
                 }
             }
         }
@@ -173,10 +179,10 @@ class MainActivityViewModel @Inject constructor(
                 if (user.subscriptionType == SubscriptionType.PAID) {
                     _isProUser.emit(true)
                 } else {
-                    loadAllAds()
+                    changeAppTheme()
                 }
             } else {
-                loadAllAds()
+                changeAppTheme()
             }
         }
     }
@@ -188,10 +194,6 @@ class MainActivityViewModel @Inject constructor(
         }
     }
 
-
-    private fun loadAllAds() {
-        changeAppTheme()
-    }
 
     public fun loadAds() {
         if (_isProUser.value) return

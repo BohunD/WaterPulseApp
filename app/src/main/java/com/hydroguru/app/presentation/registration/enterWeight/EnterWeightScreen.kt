@@ -60,7 +60,11 @@ import com.hydroguru.app.presentation.registration.enterWeight.viewmodel.EnterWe
 import com.hydroguru.app.ui.mvi.use
 
 @Composable
-fun EnterWeightScreen(mainActivityViewModel: MainActivityViewModel, onCalculatingScreen: (String) -> Unit, onGetPro: () -> Unit) {
+fun EnterWeightScreen(
+    mainActivityViewModel: MainActivityViewModel,
+    onCalculatingScreen: (String) -> Unit,
+    onGetPro: () -> Unit,
+) {
     val viewModel: EnterWeightViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
     val bottomBarHeight = with(LocalDensity.current) {
@@ -100,7 +104,7 @@ fun EnterWeightScreen(mainActivityViewModel: MainActivityViewModel, onCalculatin
                 modifier = Modifier.size(56.dp),
                 contentDescription = null,
                 painter = painterResource(R.drawable.ic_scales),
-                tint =  if (!state.showDialog) Color.Unspecified else Color.White.copy(alpha = 0.2f)
+                tint = if (!state.showDialog) Color.Unspecified else Color.White.copy(alpha = 0.2f)
             )
             Spacer(Modifier.width(40.dp))
 
@@ -154,7 +158,7 @@ fun EnterWeightScreen(mainActivityViewModel: MainActivityViewModel, onCalculatin
             ) {
                 Spacer(modifier = Modifier.weight(1f))
                 Box(Modifier.weight(4f)) {
-                    if(!state.showDialog) {
+                    if (!state.showDialog) {
                         RoundedButton(
                             paddingValues = PaddingValues(
                                 start = 24.dp,
@@ -190,7 +194,7 @@ fun EnterWeightScreen(mainActivityViewModel: MainActivityViewModel, onCalculatin
                     event(EnterWeightContract.Event.SaveWeight)
                 },
                 onWatchAd = {
-                    if(state.showAd && mainActivityViewModel.isRewardedAdLoaded.value) {
+                    if (state.showAd && mainActivityViewModel.isRewardedAdLoaded.value) {
                         mainActivityViewModel.trackAdShown(
                             AnalyticsEvent.AdPlace.GOAL_CALCULATION,
                             AnalyticsEvent.AdType.REWARDED
@@ -202,7 +206,7 @@ fun EnterWeightScreen(mainActivityViewModel: MainActivityViewModel, onCalculatin
                                 onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
                             }
                         }
-                    }else{
+                    } else {
                         event(EnterWeightContract.Event.ChangeDialogVisibility(false))
                         event(EnterWeightContract.Event.SaveWeight)
                         onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
@@ -211,7 +215,10 @@ fun EnterWeightScreen(mainActivityViewModel: MainActivityViewModel, onCalculatin
                 onGetPro = {
                     event(EnterWeightContract.Event.ChangeDialogVisibility(false))
                     event(EnterWeightContract.Event.SaveWeight)
-                    onGetPro()
+                    if (mainActivityViewModel.isProUser.value)
+                        onCalculatingScreen(context.getString(R.string.configuring_manual_goal_mode))
+                    else
+                        onGetPro()
                 },
                 onEnterManually = {
                     event(EnterWeightContract.Event.ChangeDialogVisibility(false))
@@ -233,7 +240,7 @@ private fun InputWeightRow(
 ) {
     val focusRequester = FocusRequester()
     val keyboardController = LocalSoftwareKeyboardController.current
-    val textFieldValue =  TextFieldValue(text = value, selection = TextRange(value.length))
+    val textFieldValue = TextFieldValue(text = value, selection = TextRange(value.length))
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -250,7 +257,9 @@ private fun InputWeightRow(
             onMinusClicked()
         }
         TextField(
-            modifier = Modifier.width(90.dp).focusRequester(focusRequester),
+            modifier = Modifier
+                .width(90.dp)
+                .focusRequester(focusRequester),
             maxLines = 1,
             value = textFieldValue,
             onValueChange = { newValue ->

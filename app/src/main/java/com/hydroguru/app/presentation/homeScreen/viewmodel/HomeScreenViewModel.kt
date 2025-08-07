@@ -1602,7 +1602,11 @@ class HomeScreenViewModel @Inject constructor(
             firebaseRecords.forEach { record ->
                 databaseRepository.addRecord(record)
             }
-            databaseRepository.addUser(user)
+            if (databaseRepository.getUser()?.subscriptionType == SubscriptionType.PAID) {
+                databaseRepository.addUser(user.copy(subscriptionType = SubscriptionType.PAID))
+                firebaseDatabaseRepository.updateUser(user.copy(subscriptionType = SubscriptionType.PAID))
+            } else
+                databaseRepository.addUser(user)
 
         } catch (e: Exception) {
             e.printStackTrace()
@@ -1666,5 +1670,22 @@ class HomeScreenViewModel @Inject constructor(
 
     suspend fun areNotificationsEnabled(): Boolean {
         return databaseRepository.getAppSettings()?.notificationsEnabled ?: false
+    }
+
+    fun forceProUser() {
+        viewModelScope.launch {
+            databaseRepository.getUser()?.let { localUser ->
+                databaseRepository.updateUser(localUser.copy(subscriptionType = SubscriptionType.PAID))
+
+                if (firebaseDatabaseRepository.isUserLoggedIn()) {
+                    firebaseDatabaseRepository.getUserInfo()?.let { remoteUser ->
+                        firebaseDatabaseRepository.updateUser(remoteUser.copy(subscriptionType = SubscriptionType.PAID))
+                    }
+                }
+
+                updateUiState { copy(isProUser = true) }
+            }
+        }
+
     }
 }

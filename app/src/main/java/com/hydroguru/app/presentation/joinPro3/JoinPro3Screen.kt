@@ -179,8 +179,7 @@ private fun TopColumn(
                 }
 
                 PurchaseStatus.Cancelled,
-                PurchaseStatus.Error,
-                -> {
+                PurchaseStatus.Error, -> {
                     onClose()
                     mainActivityViewModel.subscriptionManager.resetPurchaseStatus()
                 }

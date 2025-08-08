@@ -31,6 +31,11 @@ class AnalyticsManager @Inject constructor(@ApplicationContext private val conte
         logEvent(AnalyticsEvent.TIP_UNLOCK, "id" to id)
     }
 
+    fun logWaterIntake() {
+        logEvent(AnalyticsEvent.ADD_WATER_INTAKE)
+    }
+
+
     fun logGetProClick(place: GetProPlace) {
         logEvent(AnalyticsEvent.GET_PRO_CLICK, "place" to place.name.lowercase())
     }

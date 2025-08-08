@@ -444,7 +444,10 @@ fun HomeScreen(
                     challengeDuration = state.daysOfChallenge,
                     challengeTarget = state.challengeTargetDays,
                     onBackBtnClicked = { event(Event.ClickBack) },
-                    onPlusBtnClicked = { event(Event.AddWaterIntake) },
+                    onPlusBtnClicked = {
+                        mainViewModel.trackWaterIntake()
+                        event(Event.AddWaterIntake)
+                    },
                     onChallengeButtonClicked = {
                         if (state.challengeIsActive) {
                             onHydrationTrack()

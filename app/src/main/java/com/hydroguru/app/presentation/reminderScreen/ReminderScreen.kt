@@ -153,7 +153,7 @@ fun ReminderScreen(
 
     LaunchedEffect(state.showDisableEnergySavingToggle, state.notificationsEnabled) {
         delay(100)
-        mainViewModel.showReminderWarning.value = state.showDisableEnergySavingToggle|| !state.notificationsEnabled
+        mainViewModel.showReminderWarning.value = !state.notificationsEnabled
     }
 
     DisposableEffect(lifecycleOwner) {

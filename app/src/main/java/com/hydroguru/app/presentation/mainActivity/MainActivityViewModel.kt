@@ -131,8 +131,8 @@ class MainActivityViewModel @Inject constructor(
                 _isProUser.value = subscriptionType == SubscriptionType.PAID
                 databaseRepository.getUser()?.let {
                     databaseRepository.updateUser(it.copy(subscriptionType = subscriptionType))
-                    val user = databaseRepository.getUser()
-                    if (user != null) {
+                    val isUserLoggedIn = firebaseDatabaseRepository.isUserLoggedIn()
+                    if (isUserLoggedIn) {
                         firebaseDatabaseRepository.saveUserInfo(it.copy(subscriptionType = subscriptionType))
                     }
                 }
@@ -236,6 +236,11 @@ class MainActivityViewModel @Inject constructor(
     fun trackPurchase(place: AnalyticsEvent.AdPlace, purchaseId: String) {
         analyticsManager.trackPurchase(place, purchaseId)
     }
+
+    fun trackWaterIntake() {
+        analyticsManager.logWaterIntake()
+    }
+
 
     fun useNativeAd() {
         _isNativeAdLoaded.value = false

@@ -13,6 +13,7 @@ object AnalyticsEvent {
     const val SHOW_AD = "wp_ad_show"
     const val AD_PLACE = "wp_ad_place"
     const val AD_TYPE = "wp_ad_type"
+    const val ADD_WATER_INTAKE = "wp_add_water_intake"
 
     const val CLICK_PURCHASE = "wp_purchase_click"
     const val PURCHASE_ID = "wp_purchase_id"

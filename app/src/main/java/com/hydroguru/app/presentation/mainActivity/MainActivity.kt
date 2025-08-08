@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.compose.setContent
@@ -85,13 +86,25 @@ class MainActivity : AppCompatActivity() {
                 val view = LocalView.current
                 if (!view.isInEditMode) {
                     SideEffect {
-                        val window = (view.context as Activity).window
+                        val window = (view.context as? Activity)?.window ?: return@SideEffect
+
                         WindowCompat.setDecorFitsSystemWindows(window, false)
+
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                            // Android 14+ edge-to-edge improvements
+                            window.setDecorFitsSystemWindows(false)
+                            window.isStatusBarContrastEnforced = false
+                            window.isNavigationBarContrastEnforced = false
+                        }
+
                         window.statusBarColor = Color.TRANSPARENT
-                        WindowInsetsControllerCompat(
-                            window,
-                            window.decorView
-                        ).isAppearanceLightStatusBars = !isDarkMode()
+                        window.navigationBarColor = Color.TRANSPARENT
+
+                        val controller = WindowInsetsControllerCompat(window, window.decorView)
+                        controller.isAppearanceLightStatusBars = !isDarkMode()
+                        controller.isAppearanceLightNavigationBars = !isDarkMode()
+                        controller.systemBarsBehavior =
+                            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                     }
                 }
 

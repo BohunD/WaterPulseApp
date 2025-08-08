@@ -155,26 +155,15 @@ fun ProfileSettingsScreen(
                 color = colorResource(R.color.ThemeRelatedSecondary),
             )
         )
-        Spacer(modifier = Modifier.weight(21f))
-        Text(
-            text = stringResource(R.string.authorization),
-            style = TextStyle(
-                fontSize = 20.sp,
-                fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                fontWeight = FontWeight(700),
-                color = colorResource(R.color.ThemeRelatedContent),
-            )
-        )
-        Spacer(modifier = Modifier.weight(15f))
 
-        Spacer(modifier = Modifier.weight(144f))
+        Spacer(modifier = Modifier.weight(100f))
         DangerZone(onClearData = {
             event(Event.ChangeClearDataBottomSheetVisibility(true))
         },
             onDeleteAccount = {
                 event(Event.ChangeDeleteAccountBottomSheetVisibility(true))
             })
-        Spacer(modifier = Modifier.weight(43f))
+        Spacer(modifier = Modifier.weight(50f))
 
     }
     if (state.showChangeUsernameDialog) {

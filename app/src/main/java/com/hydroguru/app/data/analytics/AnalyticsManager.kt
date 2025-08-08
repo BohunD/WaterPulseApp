@@ -1,6 +1,7 @@
 package com.hydroguru.app.data.analytics
 
 import android.content.Context
+import android.os.Bundle
 import android.util.Log
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.hydroguru.app.domain.models.GetProPlace
@@ -89,7 +90,13 @@ class AnalyticsManager @Inject constructor(@ApplicationContext private val conte
     }
 
     private fun logEvent(name: String, vararg params: Pair<String, Any?>) {
-        val bundle = android.os.Bundle().apply {
+        if (params.isEmpty()) {
+            firebaseAnalytics.logEvent(name, null)
+            Log.d("ANALYTICS", "Logged: $name, No params")
+            return
+        }
+
+        val bundle = Bundle().apply {
             params.forEach { (key, value) ->
                 when (value) {
                     is String -> putString(key, value)
@@ -100,7 +107,9 @@ class AnalyticsManager @Inject constructor(@ApplicationContext private val conte
                 }
             }
         }
+
         firebaseAnalytics.logEvent(name, bundle)
         Log.d("ANALYTICS", "Logged: $name, Params: ${params.toList()}")
     }
+
 }

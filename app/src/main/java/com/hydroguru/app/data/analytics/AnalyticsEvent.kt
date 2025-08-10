@@ -16,6 +16,7 @@ object AnalyticsEvent {
     const val ADD_WATER_INTAKE = "wp_add_water_intake"
 
     const val CLICK_PURCHASE = "wp_purchase_click"
+    const val DONE_PURCHASE = "wp_purchase_done"
     const val PURCHASE_ID = "wp_purchase_id"
     const val PURCHASE_PLACE = "wp_purchase_place"
     enum class AdType {

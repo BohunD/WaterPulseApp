@@ -139,6 +139,9 @@ class MainActivityViewModel @Inject constructor(
             }
         }
         subscriptionManager.startBillingConnection(activity)
+        subscriptionManager.setPurchaseListener {
+            trackPurchase(AnalyticsEvent.AdPlace.PRO_SCREEN, it, true)
+        }
     }
 
     fun purchase(planId: String, activity: Activity) {
@@ -233,8 +236,12 @@ class MainActivityViewModel @Inject constructor(
         analyticsManager.trackAdShown(place, type)
     }
 
-    fun trackPurchase(place: AnalyticsEvent.AdPlace, purchaseId: String) {
-        analyticsManager.trackPurchase(place, purchaseId)
+    fun trackPurchase(
+        place: AnalyticsEvent.AdPlace,
+        purchaseId: String,
+        isPurchaseDone: Boolean = false,
+    ) {
+        analyticsManager.trackPurchase(place, purchaseId, isPurchaseDone)
     }
 
     fun trackWaterIntake() {

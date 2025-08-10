@@ -216,7 +216,7 @@ fun EnterWeightScreen(
                     event(EnterWeightContract.Event.ChangeDialogVisibility(false))
                     event(EnterWeightContract.Event.SaveWeight)
                     if (mainActivityViewModel.isProUser.value)
-                        onCalculatingScreen(context.getString(R.string.configuring_manual_goal_mode))
+                        onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
                     else
                         onGetPro()
                 },

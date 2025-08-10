@@ -16,6 +16,8 @@ import com.hydroguru.app.domain.repository.DatabaseRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import pro.userx.UserX
+import pro.userx.userattributes.Attribute
 import java.time.LocalDateTime
 
 class DatabaseRepositoryImpl(
@@ -80,6 +82,17 @@ class DatabaseRepositoryImpl(
 
     override suspend fun addUser(entity: User) {
         database.userDao().insert(entity.toEntity())
+        try{
+            UserX.applyUserAttributes(
+                Attribute.numberAttribute("dailyGoal").set(entity.dailyGoal.toLong()),
+                Attribute.stringAttribute("subscriptionType").set(entity.subscriptionType.toString()),
+                Attribute.stringAttribute("userType").set(entity.userType.toString()),
+                Attribute.numberAttribute("age").set(entity.age.toLong()),
+            );
+            UserX.setUserId(entity.id)
+        }catch (e:Exception){
+            e.printStackTrace()
+        }
     }
 
     override suspend fun getUser(): User? {
@@ -93,6 +106,18 @@ class DatabaseRepositoryImpl(
             Log.e("UPDATE_USER", "UPDATED: $user")
         }catch (e:Exception){
             Log.e("UPDATE_USER", e.message.toString())
+        }
+
+        try{
+            UserX.applyUserAttributes(
+                Attribute.numberAttribute("dailyGoal").set(user.dailyGoal.toLong()),
+                Attribute.stringAttribute("subscriptionType").set(user.subscriptionType.toString()),
+                Attribute.stringAttribute("userType").set(user.userType.toString()),
+                Attribute.numberAttribute("age").set(user.age.toLong()),
+            );
+            UserX.setUserId(user.id)
+        }catch (e:Exception){
+            e.printStackTrace()
         }
 
     }

@@ -14,7 +14,7 @@ class FirebaseDatabaseRepositoryImpl : FirebaseDatabaseRepository {
     private val database = FirebaseDatabase.getInstance().reference
     private val auth = FirebaseAuth.getInstance()
 
-    companion object{
+    companion object {
         private const val USERS = "users"
         private const val INFO = "info"
         private const val RECORDS = "records"
@@ -29,10 +29,10 @@ class FirebaseDatabaseRepositoryImpl : FirebaseDatabaseRepository {
 
                 userRef.child(INFO).setValue(userInfo.copy(id = uid)).await()
             } else {
-                throw Exception("User is not authenticated")
+                Log.e("FbDb", "User is not authenticated")
             }
         } catch (e: Exception) {
-            throw Exception("Failed to save user info: ${e.message}")
+            Log.e("FbDb", "Failed to save user info: ${e.message}")
         }
     }
 
@@ -46,16 +46,15 @@ class FirebaseDatabaseRepositoryImpl : FirebaseDatabaseRepository {
                     Log.d("FIREBASE_UPDATE_USER", user.toString())
                     userRef.setValue(user).await()
                 } else {
-                    throw Exception("Provided user ID does not match the current user ID")
+                    Log.e("FbDb","Provided user ID does not match the current user ID")
                 }
             } else {
-                throw Exception("User is not authenticated")
+                Log.e("FbDb","User is not authenticated")
             }
         } catch (e: Exception) {
-            throw Exception("Failed to update user: ${e.message}")
+            Log.e("FbDb","Failed to update user: ${e.message}")
         }
     }
-
 
 
     override suspend fun saveRecord(record: Record) {
@@ -82,7 +81,8 @@ class FirebaseDatabaseRepositoryImpl : FirebaseDatabaseRepository {
 
     override suspend fun getUserInfo(): User? {
         return try {
-            val userSnapshot = database.child(USERS).child(auth.uid.toString()).child(INFO).get().await()
+            val userSnapshot =
+                database.child(USERS).child(auth.uid.toString()).child(INFO).get().await()
             userSnapshot.getValue(User::class.java)
         } catch (e: Exception) {
             throw Exception("Failed to retrieve user info: ${e.message}")
@@ -128,7 +128,6 @@ class FirebaseDatabaseRepositoryImpl : FirebaseDatabaseRepository {
             throw Exception("Failed to delete the last record: ${e.message}")
         }
     }
-
 
 
     override suspend fun deleteRecord(record: Record) {
@@ -238,7 +237,6 @@ class FirebaseDatabaseRepositoryImpl : FirebaseDatabaseRepository {
             throw Exception("Failed to update app settings: ${e.message}")
         }
     }
-
 
 
     override fun isUserLoggedIn(): Boolean {

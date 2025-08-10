@@ -10,6 +10,7 @@ import com.hydroguru.app.domain.models.PushAction
 import com.hydroguru.app.domain.models.PushType
 import com.hydroguru.app.domain.models.SharePlace
 import dagger.hilt.android.qualifiers.ApplicationContext
+import pro.userx.UserX
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -42,7 +43,10 @@ class AnalyticsManager @Inject constructor(@ApplicationContext private val conte
     }
 
     fun trackAdShown(place: AnalyticsEvent.AdPlace, type: AnalyticsEvent.AdType) {
-        Log.d("AdAnalytics", "Ad shown | place=${place.name.lowercase()}, type=${type.name.lowercase()}")
+        Log.d(
+            "AdAnalytics",
+            "Ad shown | place=${place.name.lowercase()}, type=${type.name.lowercase()}"
+        )
 
         logEvent(
             AnalyticsEvent.SHOW_AD,
@@ -51,11 +55,17 @@ class AnalyticsManager @Inject constructor(@ApplicationContext private val conte
         )
     }
 
-    fun trackPurchase(place: AnalyticsEvent.AdPlace, purchaseId: String) {
-        Log.d("AdAnalytics", "Purchase clicked | place=${place.name.lowercase()}, purchaseId=$purchaseId")
-
+    fun trackPurchase(
+        place: AnalyticsEvent.AdPlace,
+        purchaseId: String,
+        isPurchaseDone: Boolean = false
+    ) {
+        Log.d(
+            "AdAnalytics",
+            "Purchase clicked | place=${place.name.lowercase()}, purchaseId=$purchaseId"
+        )
         logEvent(
-            AnalyticsEvent.CLICK_PURCHASE,
+            if (isPurchaseDone) AnalyticsEvent.DONE_PURCHASE else AnalyticsEvent.CLICK_PURCHASE,
             AnalyticsEvent.PURCHASE_PLACE to place.name.lowercase(),
             AnalyticsEvent.PURCHASE_ID to purchaseId
         )
@@ -109,7 +119,15 @@ class AnalyticsManager @Inject constructor(@ApplicationContext private val conte
         }
 
         firebaseAnalytics.logEvent(name, bundle)
-        Log.d("ANALYTICS", "Logged: $name, Params: ${params.toList()}")
+
+        UserX.addEvent(name, toHashMap(*params))
+
+    }
+
+    private fun toHashMap(vararg params: Pair<String, Any?>): HashMap<String, String> {
+        return params.associate { (key, value) ->
+            key to (value?.toString() ?: "")
+        } as HashMap<String, String>
     }
 
 }

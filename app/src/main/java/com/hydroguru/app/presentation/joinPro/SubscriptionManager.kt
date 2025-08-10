@@ -42,6 +42,12 @@ class SubscriptionManager @Inject constructor(
 
     private val TAG = "SubscriptionManager"
 
+    private var purchaseListener: ((String) -> Unit)? = null
+
+    fun setPurchaseListener(listener: (String) -> Unit) {
+        purchaseListener = listener
+    }
+
     fun resetPurchaseStatus() {
         purchaseResult.value = PurchaseStatus.Idle
     }
@@ -424,5 +430,6 @@ class SubscriptionManager @Inject constructor(
 
     private fun makeProAccount(purchase: Purchase? = null) {
         hasActiveSubscription.value = true
+        purchaseListener?.invoke(purchase?.products?.firstOrNull() ?: "NULL")
     }
 }

@@ -428,7 +428,6 @@ private fun TopColumn(
                         it
                     )
                     mainActivityViewModel.purchase(it, context as Activity)
-                    event(JoinPro2Contract.Event.LogBuyClick(it, getProPlace))
                 }
             }
         }

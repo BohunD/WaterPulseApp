@@ -233,6 +233,7 @@ fun EnterWeightScreen(
 
         val context = LocalContext.current
         val activity = context as Activity
+
         if (state.showDialog) {
             CalculateDailyGoalDialog(
                 onDismiss = {

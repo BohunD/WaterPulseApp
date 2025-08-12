@@ -14,7 +14,7 @@ object UnitConverter {
     private const val OUNCES_TO_ML = 1 / ML_TO_OUNCES
 
     fun litersToOunces(liters: Float): Float {
-        return liters.toFloat() * LITERS_TO_OUNCES.toFloat()
+        return liters * LITERS_TO_OUNCES.toFloat()
     }
 
     fun ouncesToLiters(ounces: Double): Double {

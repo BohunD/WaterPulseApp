@@ -28,7 +28,6 @@
     <string name="enter_your_name">Enter your name</string>
     <string name="your_name">Your First Name</string>
     <string name="enter_your_age">Enter your age</string>
-    <string name="this_amount_we_will_use_to_motivate_you_and_count_success">This helps us calculate your optimal hydration goal</string>
     <string name="years">years</string>
     <string name="minus">-</string>
     <string name="plus">+</string>
@@ -36,16 +35,16 @@
     <string name="enter_your_weight">Enter your weight</string>
     <string name="_0">0</string>
     <string name="calculate_your_water_daily_goal">Calculate your daily water goal</string>
-    <string name="we_will_calculate_your_daily_water_goal_on_our_servers_with_ai_assistant">We will calculate your daily water goal using our AI assistant</string>
+    <string name="we_will_calculate_your_daily_water_goal_on_our_servers">We will calculate your daily water goal on our servers</string>
     <string name="watch_add_calculate_free"><![CDATA[Watch Ad & Calculate for Free]]></string>
     <string name="enter_manually">Enter Manually</string>
     <string name="setup_water_daily_goal">Set Up Your Daily Water Goal</string>
     <string name="ml">mL</string>
     <string name="health_experts_used_to_recommend_eight_glasses_which_equals_about_2_000_liters">Experts recommend drinking about 2 liters (or eight glasses) of water daily</string>
     <string name="recommended_daily_amount_of_water">Recommended daily amount of water</string>
-    <string name="based_on_your_age_and_weight">Based on your age and weight</string>
+    <string name="based_on_your_data">Based on your data</string>
     <string name="continue_with_recommended">Continue with recommended</string>
-    <string name="setup_my_own">Your own goal</string>
+    <string name="setup_my_own">Setup my own</string>
     <string name="calculating_daily_goal">Calculating your daily goal</string>
     <string name="cancel">Cancel</string>
     <string name="web_client_id">285950480306-aog8h35v4453vh9javv8vhrm65g7noh9.apps.googleusercontent.com</string>
@@ -201,7 +200,7 @@
     <string name="you_need_to_enable_notifications_in_settings">You need to enable notifications in settings</string>
     <string name="permission_required">Permission required</string>
     <string name="go_to_settings">Go to settings</string>
-    <string name="calculating_your_daily_goal">Calculating your daily goal...</string>
+    <string name="calculating_your_daily_goal">Calculating daily goal...</string>
     <string name="configuring_manual_goal_mode">Configuring manual goal mode...</string>
     <string name="daily_suggestions">Daily\nSuggestions</string>
     <string name="add_from_messages">Notification\nInput</string>
@@ -477,4 +476,11 @@
     <string name="step_3_of_4_weight">Step 3 of 4: Weight</string>
     <string name="switch_to_pounds_lb">Switch to Pounds (lb)</string>
     <string name="switch_to_kilograms_kg">Switch to Kilograms (kg)</string>
+    <string name="enjoy_premium_features_with_instant_results_start_your_free_trial">Enjoy premium features with instant results. Start your free trial!</string>
+    <string name="watch_add_calculate_with_smart_algorithm"><![CDATA[Watch Add & Calculate with Smart Algorithm]]></string>
+    <string name="step_3_of_4_goal">Step 3 of 4: Goal</string>
+    <string name="water_daily_goal">Water Daily Goal</string>
+    <string name="switch_to_ounces_oz">Switch to Ounces (Oz)</string>
+    <string name="switch_to_liters_ml">Switch to Liters (mL)</string>
+    <string name="this_amount_we_will_use_to_motivate_you_and_count_success">This amount we will use to motivate you and count success</string>
 </resources>

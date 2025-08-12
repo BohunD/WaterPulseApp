@@ -20,6 +20,7 @@ fun NavController.navigateToSetupDailyGoal(isCalculated: Boolean, fromProfile: B
 
 fun NavGraphBuilder.setupDailyGoalScreen(
     mainActivityViewModel: MainActivityViewModel,
+    onBack: () -> Unit,
     onNext: () -> Unit,
     onHomeScreen: () -> Unit,
     onProfile: () -> Unit,
@@ -34,12 +35,12 @@ fun NavGraphBuilder.setupDailyGoalScreen(
         val fromProfile = backStackEntry.arguments?.getBoolean(FROM_PROFILE) ?: false
         val isProUser = mainActivityViewModel.isProUser.collectAsState().value
         if(isProUser && !fromProfile){
-            SetupDailyGoalScreen(isCalculated, onHomeScreen)
+            SetupDailyGoalScreen(onBack, isCalculated, onHomeScreen)
         }
         else if (fromProfile) {
-            SetupDailyGoalScreen(isCalculated, onProfile)
+            SetupDailyGoalScreen(onBack, isCalculated, onProfile)
         } else {
-            SetupDailyGoalScreen(isCalculated, onNext)
+            SetupDailyGoalScreen(onBack, isCalculated, onNext)
         }
     }
 }

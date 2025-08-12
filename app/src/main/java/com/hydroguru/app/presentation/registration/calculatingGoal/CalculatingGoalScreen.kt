@@ -109,16 +109,7 @@ Box(modifier = Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        Color(0xFF22A7EF),
-                        Color(0xFFAEE0FA),
-                    ),
-                    center = Offset(x = 700f, y = 350f),
-                    radius = 1000f
-                )
-            ),
+            .background(colorResource(R.color.ThemeRelatedBg2)),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
@@ -135,12 +126,12 @@ Box(modifier = Modifier.fillMaxSize()) {
             Spacer(modifier = Modifier.weight(205f))
 
             Text(
-                text = "${animatedPercentage.toInt()} %",
+                text = "${animatedPercentage.toInt()}%",
                 style = TextStyle(
                     fontSize = 70.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
                     fontWeight = FontWeight(900),
-                    color = Color(0xFF058CFA),
+                    color = colorResource(R.color.ThemeRelatedContent),
                     textAlign = TextAlign.Center,
                 )
             )
@@ -160,7 +151,7 @@ Box(modifier = Modifier.fillMaxSize()) {
                     text = stringResource(R.string.cancel),
                     containerColorId = R.color.ThemeRelatedBG,
                     textColorId = R.color.ThemeRelatedContent,
-                    fontWeight = FontWeight(800),
+                    fontWeight = FontWeight(900),
                     paddingValues = PaddingValues(horizontal = 24.dp),
                 ) {
                     onCancel()

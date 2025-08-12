@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hydroguru.app.domain.models.UserType
 import com.hydroguru.app.domain.models.WaterMeasure
+import com.hydroguru.app.domain.models.WeightMeasure
 import com.hydroguru.app.domain.repository.DatabaseRepository
 import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.presentation.util.UnitConverter
@@ -17,6 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.math.roundToInt
 
 const val GOAL_STEP = 100
 
@@ -51,6 +53,34 @@ class SetupDailyGoalViewModel @Inject constructor(
         is SetupDailyGoalContract.Event.ChangeGoalDialogVisibility -> {
             updateUiState { copy(showDialog = event.visible) }
         }
+
+        SetupDailyGoalContract.Event.SwitchWaterMeasure -> switchWaterMeasure()
+    }
+
+    private fun switchWaterMeasure() {
+        if (state.value.waterMeasureName == WaterMeasure.LITERS.name) {
+            updateUiState {
+                copy(
+                    waterMeasureName = WaterMeasure.OUNCES.name,
+                    currentDailyGoal = UnitConverter.litersToOunces(state.value.currentDailyGoal.toFloat()/1000).roundToInt()
+                        .toString(),
+                    goalStep = 1,
+                    goalMaxValue = UnitConverter.millilitersToOunces(GOAL_MAX_VALUE),
+                    goalMinValue = UnitConverter.millilitersToOunces(GOAL_MIN_VALUE)
+                )
+            }
+        } else {
+            updateUiState {
+                copy(
+                    waterMeasureName = WaterMeasure.LITERS.name,
+                    currentDailyGoal = (UnitConverter.ouncesToLiters(state.value.currentDailyGoal.toDouble()) * 1000)
+                        .roundToInt().toString(),
+                    goalStep = GOAL_STEP,
+                    goalMaxValue = GOAL_MAX_VALUE,
+                    goalMinValue = GOAL_MIN_VALUE
+                )
+            }
+        }
     }
 
     init {
@@ -81,8 +111,7 @@ class SetupDailyGoalViewModel @Inject constructor(
                                 currentDailyGoal = user.dailyGoal.toString()
                             )
                         }
-                }
-                else{
+                } else {
                     if (user?.waterMeasure == WaterMeasure.OUNCES.name)
                         updateUiState {
                             copy(
@@ -129,7 +158,8 @@ class SetupDailyGoalViewModel @Inject constructor(
                         if (state.value.waterMeasureName == WaterMeasure.OUNCES.name)
                             currentGoal = UnitConverter.ouncesToMilliliters(currentGoal.toDouble())
                         val updatedUser = user.copy(
-                            dailyGoal = currentGoal
+                            dailyGoal = currentGoal,
+                            waterMeasure = state.value.waterMeasureName
                         )
                         databaseRepository.addUser(updatedUser)
 

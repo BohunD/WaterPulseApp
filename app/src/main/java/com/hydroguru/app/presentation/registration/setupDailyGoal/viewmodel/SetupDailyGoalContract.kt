@@ -23,6 +23,7 @@ interface SetupDailyGoalContract {
         data class SaveDailyGoal(val goal: String?=null): Event
         data object IncrementDailyGoal: Event
         data object DecrementDailyGoal: Event
+        data object SwitchWaterMeasure: Event
 
     }
 

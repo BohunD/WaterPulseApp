@@ -107,15 +107,10 @@ fun MainNavigation(
                     else -> navController.navigateToJoinPro3Screen(GetProPlace.CALCULATE_GOAL_DIALOG.name)
                 }
             },
-            /*onEnterManually = {
-                navController.navigateToSetupDailyGoal(
-                    false,
-                    fromProfile = false
-                )
-            }*/
         )
         setupDailyGoalScreen(
             mainActivityViewModel,
+            onBack = {navController.popBackStack()},
             onNext = {
                 if (isProUser.value) {
                     navController.navigateToNavigationBar()

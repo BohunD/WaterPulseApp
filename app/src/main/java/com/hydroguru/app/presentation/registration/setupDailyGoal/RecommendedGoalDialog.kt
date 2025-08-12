@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -38,9 +40,15 @@ import com.hydroguru.app.domain.models.WaterMeasure
 import com.hydroguru.app.presentation.common.RoundedButton
 import com.hydroguru.app.presentation.common.RoundedButtonCenterContent
 import com.hydroguru.app.presentation.common.formatNumberAddSpace
+import com.hydroguru.app.presentation.util.gradientBackground
 
 @Composable
-fun RecommendedAmountOfWaterDialog(waterMeasureName: String, recommendedGoal: String, onContinue: () -> Unit, onSetupOwn: () -> Unit) {
+fun RecommendedAmountOfWaterDialog(
+    waterMeasureName: String,
+    recommendedGoal: String,
+    onContinue: () -> Unit,
+    onSetupOwn: () -> Unit,
+) {
     val interactionSource = remember { MutableInteractionSource() }
 
     Dialog(
@@ -75,7 +83,7 @@ fun RecommendedAmountOfWaterDialog(waterMeasureName: String, recommendedGoal: St
                     }
                     Box(
                         modifier = Modifier
-                            .padding(bottom = bottomBarHeight+24.dp)
+                            .padding(bottom = bottomBarHeight + 24.dp)
                             .fillMaxWidth(0.9f)
                             .clip(RoundedCornerShape(24.dp))
                             .background(colorResource(R.color.RecommendedGoalBlueBG))
@@ -83,7 +91,10 @@ fun RecommendedAmountOfWaterDialog(waterMeasureName: String, recommendedGoal: St
                             .clip(RoundedCornerShape(20.dp))
                             .align(Alignment.BottomCenter),
                     ) {
-                        DialogContent(waterMeasureName, recommendedGoal, { onContinue() }) { onSetupOwn() }
+                        DialogContent(
+                            waterMeasureName,
+                            recommendedGoal,
+                            { onContinue() }) { onSetupOwn() }
                     }
                 }
             )
@@ -93,7 +104,12 @@ fun RecommendedAmountOfWaterDialog(waterMeasureName: String, recommendedGoal: St
 }
 
 @Composable
-private fun DialogContent(waterMeasureName: String, recommendedGoal: String, onContinue: () -> Unit, onSetupOwn: () -> Unit) {
+private fun DialogContent(
+    waterMeasureName: String,
+    recommendedGoal: String,
+    onContinue: () -> Unit,
+    onSetupOwn: () -> Unit,
+) {
 
     Column(
         modifier = Modifier
@@ -104,44 +120,60 @@ private fun DialogContent(waterMeasureName: String, recommendedGoal: String, onC
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        Spacer(Modifier.height(59.dp))
-            Text(
-                text = formatNumberAddSpace( recommendedGoal) + " "+ if (waterMeasureName == WaterMeasure.LITERS.name) stringResource(R.string.ml) else stringResource(
-                    R.string.oz
-                ),
-                style = TextStyle(
-                    fontSize = 46.55.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                    fontWeight = FontWeight(900),
-                    color = colorResource(R.color.RecommendedGoalText),
-                    textAlign = TextAlign.Center,
+        Spacer(Modifier.height(13.dp))
+        Text(
+            text = formatNumberAddSpace(recommendedGoal) + " " + if (waterMeasureName == WaterMeasure.LITERS.name) stringResource(
+                R.string.ml
+            ) else stringResource(
+                R.string.oz
+            ),
+            style = TextStyle(
+                fontSize = 46.55.sp,
+                fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                fontWeight = FontWeight(900),
+                color = colorResource(R.color.white),
+                textAlign = TextAlign.Center,
+            ),
+            modifier = Modifier
+                .padding(horizontal = 6.dp)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .gradientBackground(
+                    colors = listOf(Color(0xFFF92E71), Color(0xFF06466E)),
+                    angle = 0f
                 )
-            )
+                .padding(vertical = 33.dp)
+        )
 
-        Spacer(Modifier.height(44.dp))
+        Spacer(Modifier.height(16.dp))
         Text(
             text = stringResource(R.string.recommended_daily_amount_of_water),
+            modifier = Modifier.padding(horizontal = 14.dp),
             style = TextStyle(
                 fontSize = 32.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                fontWeight = FontWeight(800),
+                fontWeight = FontWeight(900),
                 color = colorResource(R.color.ThemeRelatedContent),
                 textAlign = TextAlign.Center,
             )
         )
-        Spacer(Modifier.height(10.dp))
+
+        Spacer(Modifier.height(14.dp))
+
         Text(
-            text = stringResource(R.string.based_on_your_age_and_weight),
+            text = stringResource(R.string.based_on_your_data),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
-                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontFamily = FontFamily(Font(R.font.nunito_bold)),
                 fontWeight = FontWeight(600),
                 color = colorResource(R.color.ThemeRelatedContent),
                 textAlign = TextAlign.Center,
             )
         )
+
         Spacer(Modifier.height(32.dp))
+
         RoundedButton(
             text = stringResource(R.string.continue_with_recommended),
             textColorId = R.color.white, containerColorId = R.color.PrimaryColorPrimary,
@@ -149,16 +181,28 @@ private fun DialogContent(waterMeasureName: String, recommendedGoal: String, onC
         ) {
             onContinue()
         }
+
         Spacer(Modifier.height(16.dp))
 
-            RoundedButtonCenterContent(
-                modifier = Modifier.background(colorResource(R.color.ThemeRelatedGrayOnWhite)),
-                text = stringResource(R.string.setup_my_own),
-                textColorId = R.color.ThemeRelatedContent,
-                paddingValues = PaddingValues(),
-                iconId = R.drawable.ic_edit,
-                iconWidth = 24.dp, iconHeight = 24.dp,
-            ) { onSetupOwn() }
+        RoundedButtonCenterContent(
+            modifier = Modifier.background(colorResource(R.color.ThemeRelatedGrayOnWhite)),
+            text = stringResource(R.string.setup_my_own),
+            textColorId = R.color.ThemeRelatedContent,
+            paddingValues = PaddingValues(),
+            iconId = R.drawable.ic_edit,
+            iconWidth = 24.dp, iconHeight = 24.dp,
+        ) { onSetupOwn() }
         Spacer(Modifier.height(15.dp))
     }
+}
+
+@Composable
+@Preview
+private fun RecommendedAmountOfWaterDialogPreview() {
+    RecommendedAmountOfWaterDialog(
+        waterMeasureName = WaterMeasure.OUNCES.name,
+        recommendedGoal = "2000",
+        onContinue = {},
+        onSetupOwn = {}
+    )
 }

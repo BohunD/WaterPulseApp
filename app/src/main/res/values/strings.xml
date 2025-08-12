@@ -17,6 +17,8 @@
     <string name="continue_with_facebook">Continue with Facebook</string>
     <string name="explore_as_guest">Explore as a Guest</string>
     <string name="continue_with_google">Continue with Google</string>
+    <string name="i_already_have_an_account">I already have an account</string>
+    <string name="i_am_new_here">I am new here</string>
     <string name="if_you_continue_as_a_guest_you_may_lose_your_progress">Your progress and data won’t be saved</string>
     <string name="and">" and "</string>
     <string name="privacy_policy">Privacy Policy</string>
@@ -24,7 +26,7 @@
     <string name="terms_conditions">Terms &amp; Conditions</string>
     <string name="complete_registration">Complete\nRegistration</string>
     <string name="enter_your_name">Enter your name</string>
-    <string name="your_name">Your Name</string>
+    <string name="your_name">Your First Name</string>
     <string name="enter_your_age">Enter your age</string>
     <string name="this_amount_we_will_use_to_motivate_you_and_count_success">This helps us calculate your optimal hydration goal</string>
     <string name="years">years</string>
@@ -457,4 +459,22 @@
     <string name="prefer_to_set_your_goal_yourself_you_can_do_that_too">Prefer to set your goal yourself? You can do that too.</string>
     <string name="enjoy_all_premium_features_for_3_days_at_no_cost_afterward_continue_for_just">"Enjoy all premium features for 3 days at no cost.\nAfterward, continue for just "</string>
     <string name="this_app_is_not_a_medical_tool_all_information_including_tips_suggestions_and_reminders_is_for_general_informational_purposes_only_and_should_not_be_considered_medical_advice_please_consult_a_healthcare_professional_if_you_have_any_health_concerns">This app is not a medical tool. All information, including tips, suggestions, and reminders, is for general informational purposes only and should not be considered medical advice. Please consult a healthcare professional if you have any health concerns.</string>
+    <string name="or">OR</string>
+    <string name="healthy_habits_real_results">Healthy Habits\nReal Results</string>
+    <string name="onboarding_healthy_habits_body">💧 Hydrate smarter, live better.\n⚡️ Subscribe and invest in a better you.\n🥇 Consistency today leads to wellness tomorrow.</string>
+    <string name="built_by_us_perfected_by_you">Built by us.\nPerfected by you.</string>
+    <string name="built_by_us_perfected_by_you_body">🌟 You\'re not just early — you\'re vital.\n🚀 Your support makes this app shine.\n💖 Join the buzz everyone will soon be talking about.</string>
+    <string name="choose_the_option_that_works_best_for_you">Choose the option that works best for you</string>
+    <string name="personalised_setup">Personalised setup</string>
+    <string name="set_up_quickly">Set up quickly</string>
+    <string name="based_on_your_weight_only">Based on your weight only</string>
+    <string name="enter_your_age_weight">"Enter your age, weight "</string>
+    <string name="so_we_will_know_more_about_you">So we will know more about you</string>
+    <string name="setup_later_on_settings">Setup later on settings</string>
+    <string name="step_2_of_4_age">Step 2 of 4: Age</string>
+    <string name="this_will_help_calculate_you_and_measure_your_goal">This will help calculate you and measure your goal.</string>
+    <string name="i_don_t_want_to_answer">I don’t want to answer</string>
+    <string name="step_3_of_4_weight">Step 3 of 4: Weight</string>
+    <string name="switch_to_pounds_lb">Switch to Pounds (lb)</string>
+    <string name="switch_to_kilograms_kg">Switch to Kilograms (kg)</string>
 </resources>

@@ -1,6 +1,8 @@
 package com.hydroguru.app.presentation.registration.enterName
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,10 +17,12 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -57,13 +61,15 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.hydroguru.app.R
+import com.hydroguru.app.presentation.common.ButtonBack
 import com.hydroguru.app.presentation.common.RoundedButton
+import com.hydroguru.app.presentation.onboarding_2.viewmodel.OnboardingContract
 import com.hydroguru.app.presentation.registration.enterName.viewmodel.EnterNameContract
 import com.hydroguru.app.presentation.registration.enterName.viewmodel.EnterNameViewModel
 import com.hydroguru.app.ui.mvi.use
 
 @Composable
-fun EnterNameScreen(onNext: () -> Unit) {
+fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
     val viewModel: EnterNameViewModel = hiltViewModel()
     val (state, event) = use(viewModel)
     val bottomBarHeight = with(LocalDensity.current) {
@@ -71,165 +77,158 @@ fun EnterNameScreen(onNext: () -> Unit) {
             androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
         ).systemWindowInsetBottom.toDp()
     }
-    Box(modifier = Modifier.fillMaxSize()) {
-        val statusBarHeight = with(LocalDensity.current) {
-            WindowInsetsCompat.toWindowInsetsCompat(
-                androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
-            ).systemWindowInsetTop.toDp()
-        }
-        Column(
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colorResource(R.color.ThemeRelatedBg2)),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
             modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black)
+                .fillMaxWidth()
+                .padding(horizontal = 22.dp)
         ) {
-
-            Spacer(Modifier.height(statusBarHeight + 23.dp))
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 50.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Icon(
-                    modifier = Modifier
-                        .height(40.dp)
-                        .alpha(0.2f),
-                    contentDescription = null,
-                    painter = painterResource(R.drawable.ic_calculator),
-                    tint = Color.White
-                )
-                val preloaderLottieComposition by rememberLottieComposition(
-                    LottieCompositionSpec.RawRes(
-                        R.raw.smiling
-                    )
-                )
-
-
-                val preloaderProgress by animateLottieCompositionAsState(
-                    preloaderLottieComposition,
-                    iterations = LottieConstants.IterateForever,
-                    isPlaying = true
-                )
-                LottieAnimation(
-                    composition = preloaderLottieComposition,
-                    progress = preloaderProgress,
-                    modifier = Modifier
-                        .scale(1.6f)
-                        .size(56.dp)
-                )
-                Icon(
-                    modifier = Modifier
-                        .height(40.dp)
-                        .alpha(0.2f),
-                    contentDescription = null,
-                    painter = painterResource(R.drawable.ic_calendar_outlined),
-                    tint = Color.White
-                )
-            }
-            Spacer(Modifier.height(19.dp))
-
-
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-                    .background(colorResource(R.color.ThemeRelatedBg2))
-                    .padding(horizontal = 22.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Spacer(Modifier.height(24.dp))
-
-                Text(
-                    text = stringResource(R.string.complete_registration),
-                    modifier = Modifier.padding(top = 14.dp),
-                    style = TextStyle(
-                        fontSize = 32.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                        fontWeight = FontWeight(1000),
-                        color = colorResource(R.color.ThemeRelatedContent),
-                        textAlign = TextAlign.Center,
-                    )
-                )
-                Text(
-                    text = stringResource(R.string.enter_your_name),
-                    style = TextStyle(
-                        fontSize = 16.sp,
-                        fontFamily = FontFamily(Font(R.font.nunito)),
-                        fontWeight = FontWeight(600),
-                        color = colorResource(R.color.ThemeRelatedContent),
-                        textAlign = TextAlign.Center,
-                    )
-                )
-
-                Spacer(Modifier.weight(1f))
-                InputNameTextField(state, event)
-                Spacer(Modifier.weight(1f))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .imePadding()
-                ) {
-                    Spacer(modifier = Modifier.weight(1f))
-                    Box(Modifier.weight(4f)) {
-                        RoundedButton(
-                            paddingValues = PaddingValues(
-                                start = 24.dp,
-                                top = 8.dp,
-                                end = 24.dp,
-                                //bottom = 40.dp
-                            ),
-                            containerColorId = if (state.buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
-                            textColorId = if (state.buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
-                            text = stringResource(R.string.next),
-                        ) {
-                            if (state.buttonEnabled) {
-                                onNext()
-                                event(EnterNameContract.Event.SaveName)
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.weight(1f))
-
-                }
-                Spacer(modifier = Modifier.height(24.dp))
-                if (!isKeyboardOpen()) {
-                    Spacer(modifier = Modifier.height(bottomBarHeight))
-                }
-
-            }
-        }
-        Box(modifier = Modifier
-            .padding(top = statusBarHeight + 83.dp)
-            .align(Alignment.TopCenter)) {
-
+            ButtonBack { goBack() }
             Text(
-                text = stringResource(R.string._welcome),
+                text = "Step 1 of 4: Name",
                 style = TextStyle(
-                    fontSize = 14.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito_light)),
+                    fontSize = 16.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito)),
                     fontWeight = FontWeight(600),
-                    color = colorResource(R.color.ThemeRelatedContent),
+                    color = colorResource(R.color.ThemeRelatedSecondary),
                     textAlign = TextAlign.Center,
                 ),
-                modifier = Modifier.padding(top = 3.dp)
-                    .shadow( shape = CircleShape, elevation = 4.dp, spotColor = Color.Black, ambientColor = Color.Black)
-                    //.shadow(elevation = 4.dp, spotColor = Color(0x0A000000), ambientColor = Color(0x0A000000))
-                    .clip(CircleShape)
-                    .background(colorResource(R.color.ThemeRelatedMain))
-                    .padding(horizontal = 8.dp, vertical = 3.dp)
-            )
-            Box(
                 modifier = Modifier
-                    .size(9.dp)
-                    .rotate(45f)
-                    .background(colorResource(R.color.ThemeRelatedMain))
-                    .align(Alignment.TopCenter)
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 12.dp)
             )
         }
+
+        Spacer(Modifier.height(18.dp))
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 22.dp)
+                .height(8.dp)
+                .clip(RoundedCornerShape(43.dp))
+                .background(colorResource(R.color.ThemeRelatedGrayOnWhite))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(1f / 4f)
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(43.dp))
+                    .background(colorResource(R.color.PrimaryColorPrimary))
+            )
+        }
+
+        Spacer(Modifier.height(25.dp))
+
+        Text(
+            text = stringResource(R.string.enter_your_name),
+            style = TextStyle(
+                fontSize = 32.sp,
+                fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                fontWeight = FontWeight(1000),
+                color = colorResource(R.color.ThemeRelatedContent),
+                textAlign = TextAlign.Center,
+            )
+        )
+
+        Spacer(Modifier.height(10.dp))
+
+        Text(
+            text = stringResource(R.string.so_we_will_know_more_about_you),
+            modifier = Modifier.padding(horizontal = 100.dp),
+            style = TextStyle(
+                fontSize = 16.sp,
+                fontFamily = FontFamily(Font(R.font.nunito_light)),
+                fontWeight = FontWeight(700),
+                color = colorResource(R.color.ThemeRelatedContent),
+                textAlign = TextAlign.Center,
+            )
+        )
+
+        Spacer(Modifier.weight(1f))
+
+        InputNameTextField(state, event)
+
+        Spacer(Modifier.weight(1f))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+        ) {
+            Spacer(modifier = Modifier.weight(1f))
+            Box(Modifier.weight(4f)) {
+                RoundedButton(
+                    paddingValues = PaddingValues(
+                        start = 24.dp,
+                        top = 8.dp,
+                        end = 24.dp,
+                    ),
+                    containerColorId = if (state.buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
+                    textColorId = if (state.buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
+                    text = stringResource(R.string.next),
+                ) {
+                    if (state.buttonEnabled) {
+                        onNext()
+                        event(EnterNameContract.Event.SaveName)
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = colorResource(R.color.ThemeRelatedLines),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .imePadding()
+                .background(colorResource(R.color.ThemeRelatedGrayOnWhite))
+                .clickable {
+                    event(EnterNameContract.Event.OnSetupLaterClick)
+                    onNext()
+                }
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+
+            Spacer(Modifier.size(24.dp))
+
+            Text(
+                text = stringResource(R.string.setup_later_on_settings),
+                fontSize = 14.sp,
+                color = colorResource(R.color.ThemeRelatedContent),
+                fontWeight = FontWeight(700),
+                fontFamily = FontFamily(Font(R.font.nunito))
+            )
+
+            Icon(
+                painter = painterResource(R.drawable.ic_double_arrow_right),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = colorResource(R.color.ThemeRelatedSecondary)
+            )
+        }
+
+        if (!isKeyboardOpen()) {
+            Spacer(modifier = Modifier.height(bottomBarHeight))
+        }
+
     }
+
 }
 
 @Composable

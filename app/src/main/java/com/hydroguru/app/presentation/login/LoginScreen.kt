@@ -242,11 +242,11 @@ private fun GoogleSignInButton(
 
 
 @Composable
-private fun DashedLine() {
+fun DashedLine(modifier: Modifier = Modifier) {
     val pathEffect = PathEffect.dashPathEffect(floatArrayOf(15f, 15f), 0f)
     val lineColor = colorResource(R.color.ThemeRelatedLines)
     Canvas(
-        Modifier
+        modifier
             .fillMaxWidth()
     ) {
         drawLine(

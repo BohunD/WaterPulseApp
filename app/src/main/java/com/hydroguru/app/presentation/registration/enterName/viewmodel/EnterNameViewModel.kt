@@ -29,6 +29,14 @@ class EnterNameViewModel @Inject constructor(private val databaseRepository: Dat
         is EnterNameContract.Event.SetUserType -> {
             updateUiState { copy(userType = userType) }
         }
+
+        EnterNameContract.Event.OnSetupLaterClick -> {
+            val randomName = "HydroGuru_${(100..999).random()}"
+            updateUiState{
+                copy(currentName = randomName)
+            }
+            saveName(randomName)
+        }
     }
     init {
         getNameFromDB()
@@ -45,11 +53,11 @@ class EnterNameViewModel @Inject constructor(private val databaseRepository: Dat
         }
     }
 
-    private fun saveName() {
+    private fun saveName(name: String?=null) {
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
             user?.let {
-                databaseRepository.addUser(user.copy(username = state.value.currentName))
+                databaseRepository.addUser(user.copy(username = name?:state.value.currentName))
             }
         }
     }

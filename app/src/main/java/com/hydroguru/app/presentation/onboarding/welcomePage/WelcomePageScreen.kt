@@ -144,7 +144,7 @@ fun WelcomePageScreen(
 @Preview
 @Composable
 fun prev(){
-    com.hydroguru.app.presentation.onboarding_2.welcomePage.WelcomePageScreen {
+    com.hydroguru.app.presentation.welcomePage.WelcomePageScreen({}) {
 
     }
 }

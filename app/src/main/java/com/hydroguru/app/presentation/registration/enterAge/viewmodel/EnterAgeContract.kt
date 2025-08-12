@@ -15,6 +15,7 @@ interface EnterAgeContract {
         data object SaveAge: Event
         data object IncrementAge: Event
         data object DecrementAge: Event
+        data object OnDontWantToAnswerClick: Event
 
     }
 

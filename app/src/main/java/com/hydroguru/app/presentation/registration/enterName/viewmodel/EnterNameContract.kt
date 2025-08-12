@@ -15,7 +15,7 @@ interface EnterNameContract {
         data class SetUserType(val userType: String): Event
         data class SetName(val name: String): Event
         data object SaveName: Event
-
+        data object OnSetupLaterClick: Event
     }
 
     sealed interface Effect{

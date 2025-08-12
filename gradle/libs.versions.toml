@@ -1,4 +1,5 @@
 [versions]
+accompanistSnapper = "0.30.1"
 agp = "8.7.3"
 appcompatVersion = "1.7.0"
 billingKtx = "8.0.0"
@@ -50,6 +51,7 @@ firebaseMessagingKtx = "24.1.2"
 
 
 [libraries]
+accompanist-snapper = { module = "com.google.accompanist:accompanist-snapper", version.ref = "accompanistSnapper" }
 androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintlayout" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }

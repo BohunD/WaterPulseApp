@@ -6,7 +6,7 @@ import androidx.navigation.compose.composable
 
 const val WELCOME_PAGE_ROUTE = "welcome_page"
 
-fun NavController.navigateToWelcomePage() = navigate(com.hydroguru.app.presentation.onboarding_2.welcomePage.WELCOME_PAGE_ROUTE)
+fun NavController.navigateToWelcomePage() = navigate(com.hydroguru.app.presentation.welcomePage.WELCOME_PAGE_ROUTE)
 
 fun NavGraphBuilder.welcomePage(
     onStart:()->Unit

@@ -11,6 +11,7 @@ interface EnterWeightContract {
         var showDialog: Boolean = false,
         val weightUnit: String = "kg",
         val weightMeasureName : String = WeightMeasure.KILOGRAMS.name,
+        val initialWeightMeasureName : String = WeightMeasure.KILOGRAMS.name,
         val weightMinValue: Int = 30,
         val weightMaxValue: Int = 255,
         val showAd: Boolean = false,
@@ -22,7 +23,7 @@ interface EnterWeightContract {
         data object SaveWeight: Event
         data object IncrementWeight: Event
         data object DecrementWeight: Event
-
+        data object SwitchWeightMeasure: Event
     }
 
     sealed interface Effect{

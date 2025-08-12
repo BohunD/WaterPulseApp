@@ -20,7 +20,6 @@ import com.hydroguru.app.presentation.hydrationChallenge.challengeHistory.naviga
 import com.hydroguru.app.presentation.hydrationChallenge.hydrationTrack.hydrationTrackScreen
 import com.hydroguru.app.presentation.hydrationChallenge.hydrationTrack.navigateToHydrationTrackScreen
 import com.hydroguru.app.presentation.joinPro.joinProScreen
-import com.hydroguru.app.presentation.joinPro.navigateToJoinProScreen
 import com.hydroguru.app.presentation.joinPro2.joinPro2Screen
 import com.hydroguru.app.presentation.joinPro2.navigateToJoinPro2Screen
 import com.hydroguru.app.presentation.joinPro3.joinPro3Screen
@@ -34,10 +33,10 @@ import com.hydroguru.app.presentation.navigationBar.navigationBarScreen
 import com.hydroguru.app.presentation.notificationsCenter.NOTIFICATIONS_ROUTE
 import com.hydroguru.app.presentation.notificationsCenter.navigateToNotifications
 import com.hydroguru.app.presentation.notificationsCenter.notificationsScreen
-import com.hydroguru.app.presentation.onboarding_2.navigateToOnboarding
+import com.hydroguru.app.presentation.onboarding_2.navigateToSelectOnboardingType
 import com.hydroguru.app.presentation.onboarding_2.onboardingScreen
-import com.hydroguru.app.presentation.onboarding_2.welcomePage.navigateToWelcomePage
-import com.hydroguru.app.presentation.onboarding_2.welcomePage.welcomePage
+import com.hydroguru.app.presentation.welcomePage.navigateToWelcomePage
+import com.hydroguru.app.presentation.welcomePage.welcomePage
 import com.hydroguru.app.presentation.profileScreen.PROFILE_SCREEN_ROUTE
 import com.hydroguru.app.presentation.profileSettings.navigateToProfileSettingsScreen
 import com.hydroguru.app.presentation.profileSettings.profileSettingsScreen
@@ -81,19 +80,33 @@ fun MainNavigation(
             onExploreAsGuest = { navController.navigateToSelectMetricsScreen() },
         )
 
-        enterNameScreen { navController.navigateToEnterAge() }
+        enterNameScreen(
+            onBack = { navController.popBackStack() },
+            onNext = { navController.navigateToEnterAge() })
 
-        enterAgeScreen { navController.navigateToEnterWeight() }
+        enterAgeScreen(
+            onBack = { navController.popBackStack() },
+            { navController.navigateToEnterWeight() })
 
         enterWeightScreen(
             mainActivityViewModel = mainActivityViewModel,
+            goBack = { navController.popBackStack() },
             onWatchAd = { navController.navigateToCalculatingGoal(it) },
-            onGetPro = { when (paywallStage.value){
-                PaywallStage.LIGHT -> navController.navigateToJoinPro3Screen(GetProPlace.CALCULATE_GOAL_DIALOG.name)
-                PaywallStage.NORMAL_NO_LIFETIME -> navController.navigateToJoinPro2Screen(GetProPlace.CALCULATE_GOAL_DIALOG.name, false)
-                PaywallStage.NORMAL_WITH_LIFETIME -> navController.navigateToJoinPro2Screen(GetProPlace.CALCULATE_GOAL_DIALOG.name)
-                else -> navController.navigateToJoinPro3Screen(GetProPlace.CALCULATE_GOAL_DIALOG.name)
-            } },
+            onGetPro = {
+                when (paywallStage.value) {
+                    PaywallStage.LIGHT -> navController.navigateToJoinPro3Screen(GetProPlace.CALCULATE_GOAL_DIALOG.name)
+                    PaywallStage.NORMAL_NO_LIFETIME -> navController.navigateToJoinPro2Screen(
+                        GetProPlace.CALCULATE_GOAL_DIALOG.name,
+                        false
+                    )
+
+                    PaywallStage.NORMAL_WITH_LIFETIME -> navController.navigateToJoinPro2Screen(
+                        GetProPlace.CALCULATE_GOAL_DIALOG.name
+                    )
+
+                    else -> navController.navigateToJoinPro3Screen(GetProPlace.CALCULATE_GOAL_DIALOG.name)
+                }
+            },
             /*onEnterManually = {
                 navController.navigateToSetupDailyGoal(
                     false,
@@ -104,14 +117,21 @@ fun MainNavigation(
         setupDailyGoalScreen(
             mainActivityViewModel,
             onNext = {
-                if(isProUser.value) {
+                if (isProUser.value) {
                     navController.navigateToNavigationBar()
                     return@setupDailyGoalScreen
                 }
-                when (paywallStage.value){
+                when (paywallStage.value) {
                     PaywallStage.LIGHT -> navController.navigateToJoinPro3Screen(GetProPlace.SETUP_DAILY_GOAL.name)
-                    PaywallStage.NORMAL_NO_LIFETIME -> navController.navigateToJoinPro2Screen(GetProPlace.SETUP_DAILY_GOAL.name, false)
-                    PaywallStage.NORMAL_WITH_LIFETIME -> navController.navigateToJoinPro2Screen(GetProPlace.SETUP_DAILY_GOAL.name)
+                    PaywallStage.NORMAL_NO_LIFETIME -> navController.navigateToJoinPro2Screen(
+                        GetProPlace.SETUP_DAILY_GOAL.name,
+                        false
+                    )
+
+                    PaywallStage.NORMAL_WITH_LIFETIME -> navController.navigateToJoinPro2Screen(
+                        GetProPlace.SETUP_DAILY_GOAL.name
+                    )
+
                     else -> navController.navigateToJoinPro3Screen(GetProPlace.SETUP_DAILY_GOAL.name)
                 }
             },
@@ -194,7 +214,7 @@ fun MainNavigation(
             onSetupDailyGoal = { navController.navigateToCalculatingGoal(text = context.getString(R.string.calculating_your_daily_goal)) },
             onLogin = { navController.navigateToLogin() },
             onOnboarding = {
-                navController.navigateToOnboarding(4)
+                navController.navigateToSelectOnboardingType()
             },
         )
         historyRemindersScreen(
@@ -206,7 +226,7 @@ fun MainNavigation(
         )
         splashScreen(
             mainActivityViewModel = mainActivityViewModel,
-            onOnboarding = { navController.navigateToOnboarding(0) },
+            onOnboarding = { navController.navigateToSelectOnboardingType() },
             onWelcomePageScreen = { navController.navigateToWelcomePage() },
             onNavigationBarScreen = { navController.navigateToNavigationBar() },
             onEnterWeightScreen = { navController.navigateToEnterWeight() },
@@ -221,18 +241,18 @@ fun MainNavigation(
             },
         )
         tipsScreen(mainActivityViewModel, onHide = { navController.popBackStack() })
-        welcomePage {
-            navController.navigateToOnboarding(0)
-        }
+        welcomePage(
+            onHomeScreen = { navController.navigateToNavigationBar() },
+            onStart = { navController.navigateToSelectOnboardingType() }
+        )
         hydrationTrackScreen(
             onHistory = { navController.navigateToChallengeHistory() },
             onBack = { navController.popBackStack() },
         )
         challengeHistoryScreen { navController.popBackStack() }
         onboardingScreen(
-            mainActivityViewModel = mainActivityViewModel,
-            onBack = { navController.popBackStack() },
-            onGetStarted = { navController.navigateToLogin() },
+            goToEnterWeightScreen = { navController.navigateToEnterWeight() },
+            goToEnterNameScreen = { navController.navigateToEnterName() }
         )
         selectMetricsScreen {
             val previousDestination = navController.previousBackStackEntry?.destination?.route
@@ -281,7 +301,7 @@ fun MainNavigation(
         joinPro3Screen(
             onClose = { navController.popBackStack() },
             onStart = { navController.navigateToNavigationBar() },
-            onCalculatingScreen = {navController.navigateToCalculatingGoal(it)},
+            onCalculatingScreen = { navController.navigateToCalculatingGoal(it) },
             mainActivityViewModel = mainActivityViewModel
         )
 

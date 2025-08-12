@@ -34,6 +34,11 @@ class EnterAgeViewModel @Inject constructor(private val databaseRepository: Data
         EnterAgeContract.Event.IncrementAge -> {
             incrementAge()
         }
+
+        EnterAgeContract.Event.OnDontWantToAnswerClick -> {
+            updateUiState { copy(currentAge = "25") }
+            saveAge(25)
+        }
     }
 
     init {
@@ -51,11 +56,11 @@ class EnterAgeViewModel @Inject constructor(private val databaseRepository: Data
         }
     }
 
-    private fun saveAge(){
+    private fun saveAge(age: Int?=null){
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
             user?.let {
-                databaseRepository.addUser(user.copy(age = state.value.currentAge.toInt()))
+                databaseRepository.addUser(user.copy(age = age?:state.value.currentAge.toInt()))
             }
         }
     }

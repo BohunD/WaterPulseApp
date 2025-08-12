@@ -9,11 +9,12 @@ const val ENTER_AGE_ROUTE = "enter_age"
 fun NavController.navigateToEnterAge() = navigate(ENTER_AGE_ROUTE)
 
 fun NavGraphBuilder.enterAgeScreen(
-    onNext: ()->Unit
+    onBack: () -> Unit,
+    onNext: () -> Unit,
 ) {
     composable(
         route = ENTER_AGE_ROUTE,
     ) {
-        EnterAgeScreen(onNext)
+        EnterAgeScreen(onBack, onNext)
     }
 }

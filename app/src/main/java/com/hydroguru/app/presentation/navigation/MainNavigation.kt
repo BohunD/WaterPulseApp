@@ -163,7 +163,7 @@ fun MainNavigation(
                 navController.navigateToProfileSettingsScreen()
             },
             onLogOut = {
-                navController.navigateToLogin()
+                navController.navigateToWelcomePage()
             },
             onRegistration = {
                 navController.navigateToSelectMetricsScreen()

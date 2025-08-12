@@ -157,25 +157,28 @@ class ProfileScreenViewModel @Inject constructor(
         accountCreatedDateTime: String? = null,
         userEmail: String? = null,
     ) {
-        val user = User(
-            id = "1",
-            username = "",
-            photoUrl = "",
-            dailyGoal = 0,
-            email = userEmail ?: "",
-            age = 0,
-            weight = 0,
-            userType = userType,
-            subscriptionType = SubscriptionType.FREE,
-            accountCreatedDateTime = accountCreatedDateTime ?: "",
-            accountUpdatedDateTime = "",
-            currentChallenge = Challenge(null, null, null, null),
-            completedChallenges = listOf()
-        )
-
         viewModelScope.launch(Dispatchers.IO) {
-            databaseRepository.addUser(user)
-            emitSideEffect(ProfileScreenContract.Effect.GoToRegistration)
+            var user = databaseRepository.getUser()
+            if(user == null) {
+                user = User(
+                    id = "1",
+                    username = "",
+                    photoUrl = "",
+                    dailyGoal = 0,
+                    email = userEmail ?: "",
+                    age = 0,
+                    weight = 0,
+                    userType = userType,
+                    subscriptionType = SubscriptionType.FREE,
+                    accountCreatedDateTime = accountCreatedDateTime ?: "",
+                    accountUpdatedDateTime = "",
+                    currentChallenge = Challenge(null, null, null, null),
+                    completedChallenges = listOf()
+                )
+                databaseRepository.addUser(user)
+            }else{
+                databaseRepository.updateUser(user.copy(userType = UserType.AUTHORIZED))
+            }
         }
     }
 

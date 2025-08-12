@@ -128,9 +128,9 @@ fun JoinPro3Screen(
     }
     Column(
         modifier =
-        Modifier
-            .fillMaxSize()
-            .background(if (bottomVisible) Color.Black else colorResource(R.color.ThemeRelatedBG)),
+            Modifier
+                .fillMaxSize()
+                .background(if (bottomVisible) Color.Black else colorResource(R.color.ThemeRelatedBG)),
     ) {
 
         TopColumn(
@@ -179,7 +179,8 @@ private fun TopColumn(
                 }
 
                 PurchaseStatus.Cancelled,
-                PurchaseStatus.Error, -> {
+                PurchaseStatus.Error,
+                    -> {
                     onClose()
                     mainActivityViewModel.subscriptionManager.resetPurchaseStatus()
                 }
@@ -194,16 +195,16 @@ private fun TopColumn(
 
     Column(
         modifier =
-        modifier
-            .clip(RoundedCornerShape(bottomEnd = 24.dp, bottomStart = 24.dp))
-            .verticalScroll(rememberScrollState()),
+            modifier
+                .clip(RoundedCornerShape(bottomEnd = 24.dp, bottomStart = 24.dp))
+                .verticalScroll(rememberScrollState()),
     ) {
         Row(
             modifier =
-            Modifier
-                .statusBarsPadding()
-                .padding(top = 10.dp, end = 16.dp)
-                .fillMaxWidth(),
+                Modifier
+                    .statusBarsPadding()
+                    .padding(top = 10.dp, end = 16.dp)
+                    .fillMaxWidth(),
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -222,18 +223,18 @@ private fun TopColumn(
                     Text(
                         text = stringResource(R.string.have_discount_code),
                         style =
-                        TextStyle(
-                            fontSize = 14.sp,
-                            fontFamily = FontFamily(Font(R.font.nunito)),
-                            fontWeight = FontWeight(400),
-                            color = colorResource(R.color.ThemeRelatedContent),
-                            textAlign = TextAlign.Center,
-                            textDecoration = TextDecoration.Underline,
-                        ),
+                            TextStyle(
+                                fontSize = 14.sp,
+                                fontFamily = FontFamily(Font(R.font.nunito)),
+                                fontWeight = FontWeight(400),
+                                color = colorResource(R.color.ThemeRelatedContent),
+                                textAlign = TextAlign.Center,
+                                textDecoration = TextDecoration.Underline,
+                            ),
                         modifier =
-                        Modifier.clickable {
-                            event(JoinPro3Contract.Event.ChangeDiscountDialogVisibility(true))
-                        },
+                            Modifier.clickable {
+                                event(JoinPro3Contract.Event.ChangeDiscountDialogVisibility(true))
+                            },
                     )
                 }
             }
@@ -242,31 +243,31 @@ private fun TopColumn(
 
             Box(
                 modifier =
-                Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(colorResource(R.color.ThemeRelatedContent).copy(alpha = 0.1f))
-                    .clickable {
-                        val installDateTime = state.installDateTime
-                        if (installDateTime != null && Duration
-                                .between(
-                                    installDateTime,
-                                    LocalDateTime.now()
+                    Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(colorResource(R.color.ThemeRelatedContent).copy(alpha = 0.1f))
+                        .clickable {
+                            val installDateTime = state.installDateTime
+                            if (installDateTime != null && Duration
+                                    .between(
+                                        installDateTime,
+                                        LocalDateTime.now()
+                                    )
+                                    .toDays() >= 1 && state.isProUser != true && mainActivityViewModel.isInterstitialLoaded.value
+                            ) {
+                                mainActivityViewModel.trackAdShown(
+                                    AnalyticsEvent.AdPlace.PRO_SCREEN,
+                                    AnalyticsEvent.AdType.INTERSTITIAL
                                 )
-                                .toDays() >= 1 && state.isProUser != true && mainActivityViewModel.isInterstitialLoaded.value
-                        ) {
-                            mainActivityViewModel.trackAdShown(
-                                AnalyticsEvent.AdPlace.PRO_SCREEN,
-                                AnalyticsEvent.AdType.INTERSTITIAL
-                            )
-                            mainActivityViewModel.showInterstitialAd(context as Activity) {
+                                mainActivityViewModel.showInterstitialAd(context as Activity) {
+                                    onClose()
+                                }
+                            } else {
                                 onClose()
                             }
-                        } else {
-                            onClose()
                         }
-                    }
-                    .padding(2.dp),
+                        .padding(2.dp),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_cross),
@@ -284,28 +285,27 @@ private fun TopColumn(
 
         Column(
             modifier =
-            Modifier
-                .padding(16.dp)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(colorResource(R.color.ThemeRelatedMain))
-                .padding(24.dp),
+                Modifier
+                    .padding(16.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(colorResource(R.color.ThemeRelatedMain))
+                    .padding(24.dp),
         ) {
             Text(
                 text = stringResource(R.string.select_your_plan),
                 style =
-                TextStyle(
-                    fontSize = 24.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                    fontWeight = FontWeight(700),
-                    color = colorResource(R.color.ThemeRelatedContent),
-                ),
+                    TextStyle(
+                        fontSize = 24.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                        fontWeight = FontWeight(700),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                    ),
             )
 
             Spacer(modifier = Modifier.height(24.dp))
 
             PlanItem(
-                saveAdditionalText = "",
                 planDurationText = ONE_MONTH_PLAN,
                 priceText = if (planPrices.value.monthlyPrice.isNotEmpty()) planPrices.value.monthlyPrice else stringResource(
                     R.string.loading
@@ -316,37 +316,49 @@ private fun TopColumn(
                 },
             )
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(4.dp))
 
-            PlanItem(
-                saveAdditionalText = if (planPrices.value.sixMonthDiscountText.isNotEmpty()) "Save ${planPrices.value.sixMonthDiscountText}" else "",
-                planDurationText = SIX_MONTHS_PLAN,
-                priceText = if (planPrices.value.sixMonthPrice.isNotEmpty()) planPrices.value.sixMonthPrice else stringResource(
-                    R.string.loading
-                ),
-                selectedPlan = state.selectedPlan,
-                onClick = {
-                    event(JoinPro3Contract.Event.SelectPlan(it))
-                },
-            )
+            if (planPrices.value.sixMonthDiscountText.isNotEmpty()){
+                PlanItemWithSave(
+                    planDurationText = SIX_MONTHS_PLAN,
+                    priceText = planPrices.value.sixMonthPrice,
+                    selectedPlan = state.selectedPlan,
+                    onClick = {
+                        event(JoinPro3Contract.Event.SelectPlan(it))
+                    },
+                    saveAdditionalText = "Save ${planPrices.value.sixMonthDiscountText}",
+                    crossedText = multiplyPriceString(priceText = planPrices.value.monthlyPrice, multiplier = 6),
+                )
+            }else {
+                PlanItem(
+                    planDurationText = SIX_MONTHS_PLAN,
+                    priceText = if (planPrices.value.sixMonthPrice.isNotEmpty()) planPrices.value.sixMonthPrice else stringResource(
+                        R.string.loading
+                    ),
+                    selectedPlan = state.selectedPlan,
+                    onClick = {
+                        event(JoinPro3Contract.Event.SelectPlan(it))
+                    },
+                )
+            }
 
             Spacer(Modifier.height(14.dp))
 
             Row(
                 modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(
-                        if (state.trialSelected) {
-                            colorResource(R.color.AccentsC20)
-                        } else {
-                            colorResource(
-                                R.color.ThemeRelatedGrayOnWhite,
-                            )
-                        },
-                    )
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(
+                            if (state.trialSelected) {
+                                colorResource(R.color.AccentsC20)
+                            } else {
+                                colorResource(
+                                    R.color.ThemeRelatedGrayOnWhite,
+                                )
+                            },
+                        )
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -363,24 +375,24 @@ private fun TopColumn(
                     Text(
                         text = stringResource(R.string.not_sure_enable_free_trial),
                         style =
-                        TextStyle(
-                            fontSize = 14.sp,
-                            lineHeight = 24.sp,
-                            fontFamily = FontFamily(Font(R.font.nunito)),
-                            fontWeight = FontWeight(800),
-                            color = colorResource(R.color.ThemeRelatedContent),
-                        ),
+                            TextStyle(
+                                fontSize = 14.sp,
+                                lineHeight = 24.sp,
+                                fontFamily = FontFamily(Font(R.font.nunito)),
+                                fontWeight = FontWeight(800),
+                                color = colorResource(R.color.ThemeRelatedContent),
+                            ),
                     )
 
                     Text(
                         text = stringResource(R.string._3_days_totally_free_no_charging),
                         style =
-                        TextStyle(
-                            fontSize = 12.sp,
-                            fontFamily = FontFamily(Font(R.font.nunito)),
-                            fontWeight = FontWeight(500),
-                            color = colorResource(R.color.ThemeRelatedContent),
-                        ),
+                            TextStyle(
+                                fontSize = 12.sp,
+                                fontFamily = FontFamily(Font(R.font.nunito)),
+                                fontWeight = FontWeight(500),
+                                color = colorResource(R.color.ThemeRelatedContent),
+                            ),
                     )
                 }
 
@@ -388,10 +400,10 @@ private fun TopColumn(
 
                 CustomSwitchButton(
                     modifier =
-                    Modifier
-                        .padding(1.dp)
-                        .width(57.dp)
-                        .height(28.dp),
+                        Modifier
+                            .padding(1.dp)
+                            .width(57.dp)
+                            .height(28.dp),
                     onText = "",
                     offText = "",
                     isChecked = state.trialSelected,
@@ -444,28 +456,28 @@ private fun TopColumn(
             }
             Text(
                 text =
-                if (state.trialSelected) {
-                    stringResource(
-                        R.string.free_trial_for_3_days_then_per_months_cancel_before_the_trial_ends_to_avoid_being_charged,
-                        price,
-                        state.selectedPlan
-                    )
-                } else {
-                    stringResource(
-                        R.string.you_ll_be_charged_now_the_subscription_renews_automatically_every_months_unless_canceled,
-                        price,
-                        state.selectedPlan
-                    )
-                },
+                    if (state.trialSelected) {
+                        stringResource(
+                            R.string.free_trial_for_3_days_then_per_months_cancel_before_the_trial_ends_to_avoid_being_charged,
+                            price,
+                            state.selectedPlan
+                        )
+                    } else {
+                        stringResource(
+                            R.string.you_ll_be_charged_now_the_subscription_renews_automatically_every_months_unless_canceled,
+                            price,
+                            state.selectedPlan
+                        )
+                    },
                 style =
-                TextStyle(
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(500),
-                    color = colorResource(R.color.ThemeRelatedSecondary),
-                    textAlign = TextAlign.Center,
-                ),
+                    TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(500),
+                        color = colorResource(R.color.ThemeRelatedSecondary),
+                        textAlign = TextAlign.Center,
+                    ),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -554,9 +566,9 @@ private fun TopColumn(
 
         Spacer(
             modifier =
-            Modifier
-                .navigationBarsPadding()
-                .height(32.dp),
+                Modifier
+                    .navigationBarsPadding()
+                    .height(32.dp),
         )
     }
 
@@ -585,16 +597,16 @@ fun DiscountDialog(
     ) {
         Box(
             modifier =
-            Modifier
-                .padding(horizontal = 16.dp)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(colorResource(R.color.ThemeRelatedMain))
-                .border(
-                    color = colorResource(R.color.PrimaryColorPrimaryBG),
-                    width = 3.dp,
-                    shape = RoundedCornerShape(24.dp),
-                ),
+                Modifier
+                    .padding(horizontal = 16.dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(colorResource(R.color.ThemeRelatedMain))
+                    .border(
+                        color = colorResource(R.color.PrimaryColorPrimaryBG),
+                        width = 3.dp,
+                        shape = RoundedCornerShape(24.dp),
+                    ),
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -708,13 +720,13 @@ fun DiscountDialog(
 
             Box(
                 modifier =
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(16.dp)
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(colorResource(R.color.ThemeRelatedGrayOnWhite))
-                    .clickable(onClick = onDismiss),
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(16.dp)
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(colorResource(R.color.ThemeRelatedGrayOnWhite))
+                        .clickable(onClick = onDismiss),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -778,35 +790,35 @@ private fun CarouselItem(imageId: Int) {
         painter = painterResource(imageId),
         contentDescription = null,
         modifier =
-        Modifier
-            .fillMaxWidth()
-            .aspectRatio(361 / 171f)
-            .clip(RoundedCornerShape(16.dp)),
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(361 / 171f)
+                .clip(RoundedCornerShape(16.dp)),
     )
 }
 
 @Composable
 fun PlanItem(
-    saveAdditionalText: String,
+    modifier: Modifier = Modifier,
     planDurationText: String,
     priceText: String,
     selectedPlan: String?,
     onClick: (String) -> Unit,
 ) {
     val isSelected = (selectedPlan == planDurationText)
+
     Row(
-        modifier =
-        Modifier
+        modifier = modifier
             .fillMaxWidth()
             .border(
                 shape = RoundedCornerShape(12.dp),
                 width = if (isSelected) 2.dp else 1.dp,
                 color =
-                if (isSelected) {
-                    colorResource(R.color.ThemeRelatedContent)
-                } else {
-                    colorResource(R.color.ThemeRelatedLines)
-                },
+                    if (isSelected) {
+                        colorResource(R.color.ThemeRelatedContent)
+                    } else {
+                        colorResource(R.color.ThemeRelatedLines)
+                    },
             )
             .clip(RoundedCornerShape(12.dp))
             .background(colorResource(R.color.ThemeRelatedMain))
@@ -822,20 +834,20 @@ fun PlanItem(
                 contentDescription = null,
                 tint = colorResource(R.color.ThemeRelatedContent),
                 modifier =
-                Modifier
-                    .size(24.dp),
+                    Modifier
+                        .size(24.dp),
             )
         } else {
             Box(
                 modifier =
-                Modifier
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .border(
-                        shape = CircleShape,
-                        color = colorResource(R.color.ThemeRelatedLines),
-                        width = 1.dp,
-                    ),
+                    Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .border(
+                            shape = CircleShape,
+                            color = colorResource(R.color.ThemeRelatedLines),
+                            width = 1.dp,
+                        ),
             )
         }
 
@@ -845,6 +857,35 @@ fun PlanItem(
             Text(
                 text = planDurationText,
                 style =
+                    TextStyle(
+                        fontSize = 20.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                        fontWeight = FontWeight(700),
+                        color = colorResource(R.color.ThemeRelatedContent),
+                        textAlign = TextAlign.Center,
+                    ),
+            )
+
+            Text(
+                text = stringResource(R.string.months_upper),
+                style =
+                    TextStyle(
+                        fontSize = 16.sp,
+                        fontFamily = FontFamily(Font(R.font.nunito)),
+                        fontWeight = FontWeight(600),
+                        color = colorResource(R.color.ThemeRelatedSecondary),
+                        textAlign = TextAlign.Center,
+                    ),
+            )
+        }
+
+        Spacer(Modifier.weight(1f))
+
+        Spacer(Modifier.width(8.dp))
+
+        Text(
+            text = priceText,
+            style =
                 TextStyle(
                     fontSize = 20.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -852,27 +893,126 @@ fun PlanItem(
                     color = colorResource(R.color.ThemeRelatedContent),
                     textAlign = TextAlign.Center,
                 ),
-            )
+        )
+    }
+}
 
-            Text(
-                text = stringResource(R.string.months_upper),
-                style =
-                TextStyle(
-                    fontSize = 16.sp,
-                    fontFamily = FontFamily(Font(R.font.nunito)),
-                    fontWeight = FontWeight(600),
+@Composable
+private fun PlanItemWithSave(
+    planDurationText: String,
+    priceText: String,
+    selectedPlan: String?,
+    onClick: (String) -> Unit,
+    saveAdditionalText: String,
+    crossedText: String,
+) {
+    Box(modifier = Modifier.fillMaxWidth()) {
+
+        val isSelected = (selectedPlan == planDurationText)
+
+        Row(
+            modifier = Modifier.padding(top = 10.dp)
+                .fillMaxWidth()
+                .border(
+                    shape = RoundedCornerShape(12.dp),
+                    width = if (isSelected) 2.dp else 1.dp,
+                    color =
+                        if (isSelected) {
+                            colorResource(R.color.ThemeRelatedContent)
+                        } else {
+                            colorResource(R.color.ThemeRelatedLines)
+                        },
+                )
+                .clip(RoundedCornerShape(12.dp))
+                .background(colorResource(R.color.ThemeRelatedMain))
+                .clickable {
+                    onClick(planDurationText)
+                }
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (isSelected) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_checkmark),
+                    contentDescription = null,
+                    tint = colorResource(R.color.ThemeRelatedContent),
+                    modifier =
+                        Modifier
+                            .size(24.dp),
+                )
+            } else {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(24.dp)
+                            .clip(CircleShape)
+                            .border(
+                                shape = CircleShape,
+                                color = colorResource(R.color.ThemeRelatedLines),
+                                width = 1.dp,
+                            ),
+                )
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Column {
+                Text(
+                    text = planDurationText,
+                    style =
+                        TextStyle(
+                            fontSize = 20.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                            fontWeight = FontWeight(700),
+                            color = colorResource(R.color.ThemeRelatedContent),
+                            textAlign = TextAlign.Center,
+                        ),
+                )
+
+                Text(
+                    text = stringResource(R.string.months_upper),
+                    style =
+                        TextStyle(
+                            fontSize = 16.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito)),
+                            fontWeight = FontWeight(600),
+                            color = colorResource(R.color.ThemeRelatedSecondary),
+                            textAlign = TextAlign.Center,
+                        ),
+                )
+            }
+
+            Spacer(Modifier.weight(1f))
+
+            Spacer(Modifier.width(8.dp))
+
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = priceText,
+                    style =
+                        TextStyle(
+                            fontSize = 20.sp,
+                            fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                            fontWeight = FontWeight(700),
+                            color = colorResource(R.color.ThemeRelatedContent),
+                            textAlign = TextAlign.Center,
+                        ),
+                )
+
+                Text(
+                    text = crossedText,
                     color = colorResource(R.color.ThemeRelatedSecondary),
-                    textAlign = TextAlign.Center,
-                ),
-            )
+                    fontFamily = FontFamily(Font(R.font.nunito)),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight(600),
+                    textDecoration = TextDecoration.LineThrough
+                )
+            }
         }
 
-        Spacer(Modifier.weight(1f))
-
-        if (saveAdditionalText.isNotEmpty()) {
-            Text(
-                text = saveAdditionalText,
-                style =
+        Text(
+            text = saveAdditionalText,
+            style =
                 TextStyle(
                     fontSize = 10.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -880,26 +1020,42 @@ fun PlanItem(
                     color = Color(0xFF025560),
                     textAlign = TextAlign.Center,
                 ),
-                modifier =
+            modifier =
                 Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(end = 16.dp)
                     .clip(RoundedCornerShape(6.dp))
                     .background(Color(0xFF87F1FF))
                     .padding(4.dp),
-            )
-        }
-
-        Spacer(Modifier.width(8.dp))
-
-        Text(
-            text = priceText,
-            style =
-            TextStyle(
-                fontSize = 20.sp,
-                fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                fontWeight = FontWeight(700),
-                color = colorResource(R.color.ThemeRelatedContent),
-                textAlign = TextAlign.Center,
-            ),
         )
     }
+
+}
+
+fun multiplyPriceString(priceText: String, multiplier: Int): String {
+    val parts = priceText.trim().replace(" ", " ").split(" ")
+
+    if (parts.size < 2) return priceText
+
+    val currency = parts[0]
+    val numberPart = parts[1]
+
+    val decimalPlaces = numberPart.substringAfterLast('.', "").length
+        .takeIf { it != numberPart.length } ?: 0
+    val cleanNumber = numberPart.replace(" ", "").toDoubleOrNull() ?: return priceText
+
+    val multiplied = cleanNumber * multiplier
+
+    val formatter = java.text.DecimalFormat().apply {
+        groupingSize = 3
+        isGroupingUsed = true
+        decimalFormatSymbols = decimalFormatSymbols.apply {
+            groupingSeparator = ' '
+            decimalSeparator = '.'
+        }
+        minimumFractionDigits = decimalPlaces
+        maximumFractionDigits = decimalPlaces
+    }
+
+    return "$currency ${formatter.format(multiplied)}"
 }

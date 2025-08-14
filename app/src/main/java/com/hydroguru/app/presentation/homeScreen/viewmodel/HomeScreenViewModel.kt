@@ -334,6 +334,10 @@ class HomeScreenViewModel @Inject constructor(
                 copy(showNotLoggedInNotification = false)
             }
         }
+
+        HomeScreenContract.Event.HideGuide -> {
+            sharedPreferencesRepository.saveUserViewedMainScreen()
+        }
     }
 
     private fun enableNotifications() {
@@ -1132,7 +1136,6 @@ class HomeScreenViewModel @Inject constructor(
             } catch (e: Exception) {
                 e.printStackTrace()
             }
-            sharedPreferencesRepository.saveUserViewedMainScreen()
         }
     }
 

@@ -145,6 +145,7 @@ interface HomeScreenContract {
         data class ChangeIntakeAddedToastVisibility(val visible: Boolean): Event
         data class SetCalendarText(val text: String?): Event
         data object HideNotLoggedInDialog: Event
+        data object HideGuide: Event
     }
 
     sealed interface Effect {

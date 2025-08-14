@@ -308,6 +308,7 @@ fun BottomNavigationItem(
     iconId: Int,
     isSelected: Boolean,
     showWarning: Boolean,
+    isClickable: Boolean = true,
     onClick: () -> Unit,
 ) {
     Row(
@@ -337,7 +338,7 @@ fun BottomNavigationItem(
                         )
                 else Modifier
             )
-            .clickable { onClick() },
+            .then(if(isClickable) Modifier.clickable { onClick() } else Modifier),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {

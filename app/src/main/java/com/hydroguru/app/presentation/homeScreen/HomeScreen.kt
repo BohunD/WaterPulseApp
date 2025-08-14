@@ -662,12 +662,20 @@ fun HomeScreen(
             overlayInfoMap[currentGuideStepIndex],
             overlayItemSizeMap[currentGuideStepIndex],
             currentGuideStepIndex,
-            onDismiss = { isOverlayVisible = false },
+            onReminderClick = {onReminderScreen(false)},
+            onAddWaterClick = {
+                mainViewModel.trackWaterIntake()
+                event(Event.AddWaterIntake)
+            },
+            onDismiss = {
+                isOverlayVisible = false
+                event(Event.HideGuide)
+                        },
             onNext = {
                 currentGuideStepIndex += 1
             }
         )
-    } else if(state.userViewedMainScreen) {
+    } else if (state.userViewedMainScreen) {
         ManageDialogs(
             state,
             event,

@@ -1,5 +1,6 @@
 package com.hydroguru.app.presentation.homeScreen.overlay
 
+import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -39,6 +40,7 @@ import com.hydroguru.app.presentation.homeScreen.ButtonsRow
 import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.hydroguru.app.presentation.homeScreen.views.IntakeCarousel
 import com.hydroguru.app.presentation.navigationBar.BottomNavigationItem
+import com.hydroguru.app.presentation.registration.enterWeight.viewmodel.EnterWeightContract
 import com.hydroguru.app.presentation.util.UnitConverter
 import com.hydroguru.app.presentation.util.gradientBackground
 
@@ -49,6 +51,8 @@ internal fun ManageOverlayItems(
     overlayInfo: OverlayPositionInfo?,
     overlayItemSize: DpSize?,
     currentStepIndex: Int,
+    onAddWaterClick: () -> Unit,
+    onReminderClick: () -> Unit,
     onNext: () -> Unit = {},
     onDismiss: () -> Unit = {},
 ) {
@@ -341,7 +345,7 @@ internal fun ManageOverlayItems(
                             content =
                                 {
                                     GuideThirdStep(
-                                        state, onNext
+                                        state, onAddWaterClick, onNext
                                     )
                                 })
                     }
@@ -352,7 +356,12 @@ internal fun ManageOverlayItems(
                                 positionInfo = info,
                                 onDismissRequest = onDismiss,
                                 topTextContent = {
-                                    Column(modifier = Modifier.padding(horizontal = 27.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Column(
+                                        modifier = Modifier
+                                            .padding(horizontal = 27.dp)
+                                            .fillMaxWidth(),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
                                         Text(
                                             text = stringResource(R.string.setup_your_reminders),
                                             color = Color.White,
@@ -399,6 +408,10 @@ internal fun ManageOverlayItems(
                                     {
                                         GuideFourthStep(
                                             size = overlayItemSize,
+                                            onReminderClick = {
+                                                onReminderClick()
+                                                onDismiss()
+                                            }
                                         )
                                     })
                         }
@@ -504,7 +517,11 @@ private fun GuideStepTextBottom(
 }
 
 @Composable
-private fun GuideThirdStep(state: HomeScreenContract.State, onNext: () -> Unit) {
+private fun GuideThirdStep(
+    state: HomeScreenContract.State,
+    onAddWaterClick: () -> Unit,
+    onNext: () -> Unit,
+) {
     Column {
         Column(
             Modifier
@@ -540,7 +557,7 @@ private fun GuideThirdStep(state: HomeScreenContract.State, onNext: () -> Unit) 
                 challengeTarget = state.challengeTargetDays,
                 showAnimation = false,
                 onBackBtnClicked = { },
-                onPlusBtnClicked = {},
+                onPlusBtnClicked = { onAddWaterClick() },
                 onChallengeButtonClicked = {},
             )
 
@@ -607,20 +624,28 @@ private fun GuideThirdStep(state: HomeScreenContract.State, onNext: () -> Unit) 
 }
 
 @Composable
-private fun GuideFourthStep(size: DpSize) {
+private fun GuideFourthStep(
+    size: DpSize, onReminderClick: () -> Unit,
+) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
             Modifier
                 .size(size)
                 .clip(RoundedCornerShape(24.dp))
-                .background(Color(0xFF2a2a2a)), horizontalAlignment = Alignment.CenterHorizontally
+                .background(Color(0xFF2a2a2a))
+                .clickable {
+                    Log.d("On reminder click", "")
+                    onReminderClick()
+                           }
+            , horizontalAlignment = Alignment.CenterHorizontally
         ) {
             BottomNavigationItem(
                 Modifier,
                 name = stringResource(R.string.reminder),
                 iconId = R.drawable.ic_nav_reminder_inactive,
                 showWarning = false,
-                isSelected = false
+                isSelected = false,
+                isClickable = false
             ) {}
         }
     }

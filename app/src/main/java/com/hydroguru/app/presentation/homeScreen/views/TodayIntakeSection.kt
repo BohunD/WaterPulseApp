@@ -40,6 +40,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -48,25 +51,38 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.WaterMeasure
 import com.hydroguru.app.presentation.common.WavesBoxHomeScreen
+import com.hydroguru.app.presentation.homeScreen.overlay.OverlayPositionInfo
 import com.hydroguru.app.presentation.util.UnitConverter
 import com.hydroguru.app.presentation.util.gradientBackground
 import kotlinx.coroutines.delay
 
 @Composable
 internal fun TodayIntakeSection(
-    currentIntake: String, dailyGoal: String, percentage: Float, waterMeasureName: String,
+    currentIntake: String,
+    dailyGoal: String,
+    percentage: Float,
+    waterMeasureName: String,
+    currentGuideStepIndex: Int,
+    onOverlayInfoReceived: (index: Int, info: OverlayPositionInfo) -> Unit,
+    onSizeReceived: (index: Int, DpSize) -> Unit,
     onEdit: () -> Unit,
 ) {
+
     val gradientColors =
-        listOf(Color(0xFF6BC4F5),  Color(0xFFABDFFA))
+        listOf(Color(0xFF6BC4F5), Color(0xFFABDFFA))
     var mlLeftStr = ""
-    if(dailyGoal.isNotEmpty() && currentIntake.isNotEmpty()) {
-        val mlLeft = if(waterMeasureName == WaterMeasure.LITERS.name) dailyGoal.toInt().minus(currentIntake.toInt()) else UnitConverter.millilitersToOunces(dailyGoal.toInt().minus(currentIntake.toInt()))
+    if (dailyGoal.isNotEmpty() && currentIntake.isNotEmpty()) {
+        val mlLeft = if (waterMeasureName == WaterMeasure.LITERS.name) dailyGoal.toInt()
+            .minus(currentIntake.toInt()) else UnitConverter.millilitersToOunces(
+            dailyGoal.toInt().minus(currentIntake.toInt())
+        )
         mlLeftStr = if (mlLeft > 0) mlLeft.toString() else "0"
     }
     Row(
@@ -75,17 +91,34 @@ internal fun TodayIntakeSection(
             .padding(horizontal = 16.dp)
             .fillMaxWidth()
     ) {
+        val density = LocalDensity.current
+
         Column(
             Modifier
                 .weight(2.5f)
                 .fillMaxHeight()
         ) {
-
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(24.dp))
+                    .onGloballyPositioned { coords ->
+                        if(currentGuideStepIndex == 1) {
+                            onOverlayInfoReceived(
+                                1,
+                                OverlayPositionInfo(
+                                    position = coords.positionInWindow(),
+                                    size = coords.size
+                                )
+                            )
+                            val sizeDp = with(density) {
+                                coords.size.toSize().toDpSize()
+                            }
+                            onSizeReceived(1, sizeDp)
+                        }
+                    }
+
                     .background(color = colorResource(R.color.ThemeRelatedMain))
                     .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp)
             ) {
@@ -160,6 +193,21 @@ internal fun TodayIntakeSection(
                         ),
                         angle = 270f
                     )
+                    .onGloballyPositioned { coords ->
+                        if(currentGuideStepIndex == 2) {
+                            onOverlayInfoReceived(
+                                2,
+                                OverlayPositionInfo(
+                                    position = coords.positionInWindow(),
+                                    size = coords.size
+                                )
+                            )
+                            val sizeDp = with(density) {
+                                coords.size.toSize().toDpSize()
+                            }
+                            onSizeReceived(2, sizeDp)
+                        }
+                    }
                     .padding(2.dp)
 
             ) {
@@ -234,7 +282,7 @@ internal fun TodayIntakeSection(
                     }
                     Text(
                         text = (percentage * 100).toInt()
-                            .toString() + stringResource(R.string.from_goal) + " • " + mlLeftStr + " "+stringResource(
+                            .toString() + stringResource(R.string.from_goal) + " • " + mlLeftStr + " " + stringResource(
                             if (waterMeasureName == WaterMeasure.OUNCES.name) R.string.oz else R.string.ml
                         ) + " left",
                         style = TextStyle(

@@ -483,4 +483,13 @@
     <string name="switch_to_ounces_oz">Switch to Ounces (Oz)</string>
     <string name="switch_to_liters_ml">Switch to Liters (mL)</string>
     <string name="this_amount_we_will_use_to_motivate_you_and_count_success">This amount we will use to motivate you and count success</string>
+    <string name="your_hydration_goal">Your Hydration Goal</string>
+    <string name="the_recommended_daily_water_intake_for_you_is_essential_for_maintaining_optimal_hydration">The recommended daily water intake for you is essential for maintaining optimal hydration.</string>
+    <string name="your_daily_progress">Your Daily Progress</string>
+    <string name="here_is_the_quantity_of_water_you_have_consumed_today">Here is the quantity of water you have consumed today.</string>
+    <string name="effortless_water_addition">Effortless water addition</string>
+    <string name="swipe_left_or_right_to_adjust_the_amount_of_water_you_ve_consumed">Swipe left or right to adjust the amount of water you\'ve consumed.</string>
+    <string name="setup_your_reminders">Setup your reminders</string>
+    <string name="remember_to_stay_well_hydrated">Remember to stay well-hydrated!</string>
+    <string name="done">Done</string>
 </resources>

@@ -7,4 +7,6 @@ interface RemoteConfigRepository {
     suspend fun fetchOnboardingQuestionsJson(): String
 
     suspend fun fetchDiscountCodeJson(): String
+
+    suspend fun fetchShowGuide(): Boolean
 }

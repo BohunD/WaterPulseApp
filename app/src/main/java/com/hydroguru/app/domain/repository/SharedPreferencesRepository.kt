@@ -92,4 +92,8 @@ interface SharedPreferencesRepository {
     fun save7DaysNotificationSent()
 
     fun get7DaysNotificationSent(): Boolean
+
+    fun saveUserViewedMainScreen()
+
+    fun getUserViewedMainScreen(): Boolean
 }

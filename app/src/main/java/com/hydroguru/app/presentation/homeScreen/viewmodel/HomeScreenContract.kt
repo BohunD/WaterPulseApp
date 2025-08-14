@@ -91,7 +91,8 @@ interface HomeScreenContract {
         val showIntakeAddedToast: Boolean = false,
         val unreadNotificationsNumber: Int = 0,
         val calendarAnimatedText: String?=null,
-        val challengeCompleted: Boolean = false
+        val challengeCompleted: Boolean = false,
+        val userViewedMainScreen: Boolean = true
     )
 
     sealed interface Event {

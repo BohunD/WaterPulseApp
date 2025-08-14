@@ -302,7 +302,7 @@ fun BottomNavigation(
 }
 
 @Composable
-private fun BottomNavigationItem(
+fun BottomNavigationItem(
     modifier: Modifier,
     name: String,
     iconId: Int,

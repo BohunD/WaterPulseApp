@@ -34,7 +34,6 @@ import com.hydroguru.app.domain.repository.RemoteConfigRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.presentation.common.formatNumberWithSpaces
 import com.hydroguru.app.presentation.joinPro.SubscriptionManager
-import com.hydroguru.app.presentation.tips.viewmodel.TipsContract
 import com.hydroguru.app.presentation.util.convertJsonToTipInfoList
 import com.hydroguru.app.presentation.widget.HorizontalWidget
 import com.hydroguru.app.presentation.widget.VerticalWidget
@@ -829,7 +828,21 @@ class HomeScreenViewModel @Inject constructor(
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
             val trialEndDateStr = sharedPreferencesRepository.getTrialEndDate()
-            Log.d("TRIAL_END:", trialEndDateStr)
+            var userViewedMainScreen = sharedPreferencesRepository.getUserViewedMainScreen()
+
+            try {
+                if(!userViewedMainScreen){
+                    val showGuide = remoteConfigRepository.fetchShowGuide()
+                    userViewedMainScreen = !showGuide
+                }
+            }catch (e:Exception){
+                e.printStackTrace()
+            }
+
+            Log.d("userViewedMainScreen", "$userViewedMainScreen")
+
+            updateUiState { copy(userViewedMainScreen = userViewedMainScreen) }
+
             val appSettings = databaseRepository.getAppSettings()
             val soundUri = appSettings?.selectedSoundJson ?: ""
             notificationScheduler.schedule3DaysStaticNotification(
@@ -1119,6 +1132,7 @@ class HomeScreenViewModel @Inject constructor(
             } catch (e: Exception) {
                 e.printStackTrace()
             }
+            sharedPreferencesRepository.saveUserViewedMainScreen()
         }
     }
 

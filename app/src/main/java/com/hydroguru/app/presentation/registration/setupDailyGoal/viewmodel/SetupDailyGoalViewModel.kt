@@ -91,7 +91,7 @@ class SetupDailyGoalViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
             val weight = user?.weight
-
+            Log.d("USER:", user.toString())
             withContext(Dispatchers.Main) {
                 if (user != null && user.dailyGoal != 0) {
 

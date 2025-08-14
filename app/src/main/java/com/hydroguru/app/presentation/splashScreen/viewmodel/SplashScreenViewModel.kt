@@ -96,13 +96,8 @@ class SplashScreenViewModel @Inject constructor(
                 } else {
                     if (databaseRepository.getAppSettings() == null) {
                         saveAppSettingsToDb()
-                        /*if(welcomePageShowed)
-                            emitSideEffect(SplashScreenContract.Effect.OpenOnboardingScreen)
-                        else{*/
                         emitSideEffect(SplashScreenContract.Effect.OpenWelcomePageScreen)
                         sharedPreferencesRepository.setWelcomePageShowed(true)
-                        //}
-
                     }
                 }
                 if (user != null || isLoggedIn) {
@@ -115,12 +110,8 @@ class SplashScreenViewModel @Inject constructor(
                     }
                 } else {
                     saveAppSettingsToDb()
-                    /*if(welcomePageShowed)
-                        emitSideEffect(SplashScreenContract.Effect.OpenOnboardingScreen)
-                    else{*/
                     emitSideEffect(SplashScreenContract.Effect.OpenWelcomePageScreen)
                     sharedPreferencesRepository.setWelcomePageShowed(true)
-                    //}
                     updateUiState { copy(permissionChecked = true) }
 
                 }
@@ -131,34 +122,23 @@ class SplashScreenViewModel @Inject constructor(
                         isProUser = isProUser
                     )
                 }
-                Log.e("LOADING111", "checkIfUserIsGuestOrLoggedIn is over")
 
             } catch (e: Exception) {
                 e.printStackTrace()
-                Log.e("LOADING111", "checkIfUserIsGuestOrLoggedIn error: ${e.message}")
             }
         }
     }
 
     private fun checkUserHasAllData() {
-        Log.e("SIDE_EFFECT_SPLASH", "checkUserHasAllData")
 
         updateUiState {
             copy(permissionChecked = true)
         }
         viewModelScope.launch {
-            if (databaseRepository.getUser()?.weightMeasure == null || databaseRepository.getUser()?.waterMeasure == null || databaseRepository.getUser()?.timeFormat == null) {
-                emitSideEffect(SplashScreenContract.Effect.OpenSelectMetricsScreen)
+            if (databaseRepository.getUser()?.dailyGoal == null || databaseRepository.getUser()?.dailyGoal == 0) {
+                emitSideEffect(SplashScreenContract.Effect.OpenOnboardingScreen)
             }
-            else if (databaseRepository.getUser()?.username.isNullOrEmpty()) {
-                emitSideEffect(effect = SplashScreenContract.Effect.OpenEnterNameScreen)
-            } else if (databaseRepository.getUser()?.age == null || databaseRepository.getUser()?.age == 0) {
-                emitSideEffect(effect = SplashScreenContract.Effect.OpenEnterAgeScreen)
-            } else if (databaseRepository.getUser()?.weight == null || databaseRepository.getUser()?.weight == 0) {
-                emitSideEffect(effect = SplashScreenContract.Effect.OpenEnterWeightScreen)
-            } else if (databaseRepository.getUser()?.dailyGoal == null || databaseRepository.getUser()?.dailyGoal == 0) {
-                emitSideEffect(effect = SplashScreenContract.Effect.OpenEnterDailyGoalScreen)
-            } else {
+            else {
                 emitSideEffect(effect = SplashScreenContract.Effect.OpenHomeScreen)
             }
         }

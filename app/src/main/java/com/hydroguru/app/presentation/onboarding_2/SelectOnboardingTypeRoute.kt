@@ -120,6 +120,7 @@ private fun SelectOnboardingTypeScreen(
             startIconId = R.drawable.ic_personalized_setup,
             headerText = stringResource(R.string.personalised_setup),
             bodyText = stringResource(R.string.enter_your_age_weight),
+            textColor= colorResource(R.color.ThemeRelatedMain),
             onClick = onPersonalizedSetupClick
         )
 

@@ -224,16 +224,6 @@ fun MainNavigation(
             onOnboarding = { navController.navigateToSelectOnboardingType() },
             onWelcomePageScreen = { navController.navigateToWelcomePage() },
             onNavigationBarScreen = { navController.navigateToNavigationBar() },
-            onEnterWeightScreen = { navController.navigateToEnterWeight() },
-            onEnterAgeScreen = { navController.navigateToEnterAge() },
-            onEnterNameScreen = { navController.navigateToEnterName() },
-            onSelectMetricsScreen = { navController.navigateToSelectMetricsScreen() },
-            onSetupDailyGoalScreen = {
-                navController.navigateToSetupDailyGoal(
-                    isCalculated = false,
-                    fromProfile = false,
-                )
-            },
         )
         tipsScreen(mainActivityViewModel, onHide = { navController.popBackStack() })
         welcomePage(

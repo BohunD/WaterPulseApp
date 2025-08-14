@@ -2,6 +2,7 @@ package com.hydroguru.app.presentation.registration.enterName.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hydroguru.app.domain.models.User
 import com.hydroguru.app.domain.repository.DatabaseRepository
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
 import com.hydroguru.app.ui.mvi.mvi
@@ -58,7 +59,9 @@ class EnterNameViewModel @Inject constructor(private val databaseRepository: Dat
             val user = databaseRepository.getUser()
             user?.let {
                 databaseRepository.addUser(user.copy(username = name?:state.value.currentName))
-            }
+            }?:
+                databaseRepository.addUser(User())
+
         }
     }
 

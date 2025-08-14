@@ -80,7 +80,10 @@ fun SetupDailyGoalScreen(goBack: () -> Unit, isCalculated: Boolean, onNext: () -
                 .fillMaxWidth()
                 .padding(horizontal = 22.dp)
         ) {
-            ButtonBack { goBack() }
+            ButtonBack {
+                keyboardController?.hide()
+                goBack()
+            }
             Text(
                 text = stringResource(R.string.step_3_of_4_goal),
                 style = TextStyle(
@@ -185,6 +188,9 @@ fun SetupDailyGoalScreen(goBack: () -> Unit, isCalculated: Boolean, onNext: () -
             Spacer(modifier = Modifier.weight(1f))
 
         }
+
+        Spacer(Modifier.height(24.dp))
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()

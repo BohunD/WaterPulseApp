@@ -34,6 +34,7 @@ internal fun OnboardingTypeButton(
     startIconId: Int,
     headerText: String,
     bodyText: String,
+    textColor: Color = Color.White,
     onClick: () -> Unit,
 ) {
     Row(
@@ -56,7 +57,7 @@ internal fun OnboardingTypeButton(
 
         Column {
             Text(
-                text = headerText, color = colorResource(R.color.white), fontFamily = FontFamily(
+                text = headerText, color = textColor, fontFamily = FontFamily(
                     Font(R.font.nunito_bold)
                 ),
                 fontWeight = FontWeight(700),
@@ -65,7 +66,7 @@ internal fun OnboardingTypeButton(
 
             Text(
                 text = bodyText,
-                color = colorResource(R.color.NeurtalsAlphaL50),
+                color = textColor.copy(alpha = 0.5f),
                 fontFamily = FontFamily(
                     Font(R.font.nunito)
                 ),
@@ -78,7 +79,7 @@ internal fun OnboardingTypeButton(
 
         Icon(
             painter = painterResource(R.drawable.ic_widget_arrow_blue), contentDescription = null,
-            tint = Color.White,
+            tint = textColor,
             modifier = Modifier.size(24.dp)
         )
     }

@@ -330,7 +330,9 @@ fun HomeScreen(
                             .fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column {
+                    Column(
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Text(
                             text = stringResource(R.string.welcome),
                             style =
@@ -351,7 +353,6 @@ fun HomeScreen(
                                     color = colorResource(R.color.ThemeRelatedContent),
                                     textAlign = TextAlign.Center,
                                 ),
-                            modifier = Modifier.weight(1f)
                         )
                     }
 

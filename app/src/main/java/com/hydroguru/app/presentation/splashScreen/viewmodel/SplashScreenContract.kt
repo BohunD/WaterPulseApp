@@ -26,13 +26,8 @@ interface SplashScreenContract {
 
     sealed interface Effect{
         data object OpenOnboardingScreen: Effect
-        data object OpenWelcomePageScreen: Effect
-        data object OpenSelectMetricsScreen: Effect
         data object OpenHomeScreen: Effect
-        data object OpenEnterNameScreen: Effect
-        data object OpenEnterAgeScreen: Effect
-        data object OpenEnterWeightScreen: Effect
-        data object OpenEnterDailyGoalScreen: Effect
+        data object OpenWelcomePageScreen: Effect
         data object RequestPermission: Effect
     }
 }

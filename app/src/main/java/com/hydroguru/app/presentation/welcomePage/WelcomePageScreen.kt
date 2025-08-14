@@ -162,17 +162,17 @@ fun WelcomePageScreen(
             )
         )
 
-        var isPlaying by remember { mutableStateOf(true) }
+        var isSmilingPlaying by remember { mutableStateOf(true) }
 
         val preloaderProgress by animateLottieCompositionAsState(
             preloaderLottieComposition,
             iterations = 1,
-            isPlaying = isPlaying
+            isPlaying = isSmilingPlaying
         )
 
         LaunchedEffect(preloaderProgress) {
             if (preloaderProgress >= 1f) {
-                isPlaying = false
+                isSmilingPlaying = false
             }
         }
 
@@ -224,9 +224,11 @@ fun WelcomePageScreen(
                             .padding(horizontal = 20.dp)
                             .scale(1.2f)
                             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null , onClick = {
-                                isPlaying = false
-                                isPlaying = true
-                                hapticHelper.low()
+                                isSmilingPlaying = false
+                                isFireworkPlaying = false
+                                isSmilingPlaying = true
+                                isFireworkPlaying = true
+                                hapticHelper.high()
                             }),
                         contentScale = ContentScale.FillWidth
                     )

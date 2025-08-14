@@ -57,11 +57,6 @@ fun SplashScreen(
     onOnboardingScreen: () -> Unit,
     onWelcomePageScreen: () -> Unit,
     onNavigationBarScreen: () -> Unit,
-    onSelectMetricsScreen: () -> Unit,
-    onEnterNameScreen: () -> Unit,
-    onEnterAgeScreen: () -> Unit,
-    onEnterWeightScreen: () -> Unit,
-    onSetupDailyGoalScreen: () -> Unit,
 ) {
     var isPro: Boolean? = null
     Box(
@@ -110,10 +105,6 @@ fun SplashScreen(
 
         effect.collectInLaunchedEffect {
             when (it) {
-                SplashScreenContract.Effect.OpenEnterAgeScreen -> onEnterAgeScreen()
-                SplashScreenContract.Effect.OpenEnterDailyGoalScreen -> onSetupDailyGoalScreen()
-                SplashScreenContract.Effect.OpenEnterNameScreen -> onEnterNameScreen()
-                SplashScreenContract.Effect.OpenEnterWeightScreen -> onEnterWeightScreen()
                 SplashScreenContract.Effect.OpenHomeScreen -> {
                     val isProUser = isProState.value
                     val shouldTrigger = SessionTracker(context).shouldTrigger()
@@ -158,7 +149,6 @@ fun SplashScreen(
 
                 SplashScreenContract.Effect.OpenOnboardingScreen -> onOnboardingScreen()
                 SplashScreenContract.Effect.OpenWelcomePageScreen -> onWelcomePageScreen()
-                SplashScreenContract.Effect.OpenSelectMetricsScreen -> onSelectMetricsScreen()
             }
         }
 

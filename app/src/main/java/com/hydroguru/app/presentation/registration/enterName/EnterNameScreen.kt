@@ -98,7 +98,7 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
         contentHeight = with(density) { totalPx.toDp() }
     }
 
-    LaunchedEffect(contentHeight) {
+    LaunchedEffect(contentHeight, isKeyboardOpen()) {
         val totalWithAll = contentHeight
         val totalWithoutDescription = contentHeight - descriptionHeight
         val totalWithoutTitleAndDescription = contentHeight - (titleHeight + descriptionHeight)

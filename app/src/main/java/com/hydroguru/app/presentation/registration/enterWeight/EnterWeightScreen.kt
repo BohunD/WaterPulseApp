@@ -155,7 +155,7 @@ fun EnterWeightScreen(
             ButtonBack { goBack() }
 
             Text(
-                text = stringResource(R.string.step_3_of_4_weight),
+                text = stringResource(R.string.setup_weight_steps),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -193,7 +193,7 @@ fun EnterWeightScreen(
 
         AnimatedVisibility(showTitle) {
             Text(
-                text = stringResource(R.string.enter_your_weight),
+                text = stringResource(R.string.setup_weight_title),
                 style = TextStyle(
                     fontSize = 32.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -212,7 +212,7 @@ fun EnterWeightScreen(
 
         AnimatedVisibility(showDescription) {
             Text(
-                text = stringResource(R.string.this_will_help_calculate_you_and_measure_your_goal),
+                text = stringResource(R.string.setup_weight_details),
                 modifier = Modifier.padding(horizontal = 16.dp).onGloballyPositioned { coords ->
                     updateHeight(6, coords.size.height)
                     descriptionHeight = with(density) { coords.size.height.toDp() }

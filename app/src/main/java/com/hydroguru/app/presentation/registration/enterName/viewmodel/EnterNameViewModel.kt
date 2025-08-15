@@ -69,7 +69,7 @@ class EnterNameViewModel @Inject constructor(private val databaseRepository: Dat
             user?.let {
                 databaseRepository.addUser(user.copy(username = name?:state.value.currentName))
             }?:
-                databaseRepository.addUser(User())
+                databaseRepository.addUser(User(username =  name?:state.value.currentName))
 
         }
     }

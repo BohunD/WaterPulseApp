@@ -150,7 +150,7 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
             ButtonBack { goBack() }
 
             Text(
-                text = stringResource(R.string.step_2_of_4_age),
+                text = stringResource(R.string.setup_age_steps),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -189,7 +189,7 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
         AnimatedVisibility(showTitle) {
 
             Text(
-                text = stringResource(R.string.enter_your_age),
+                text = stringResource(R.string.setup_age_title),
                 style = TextStyle(
                     fontSize = 32.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -208,7 +208,7 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
             Spacer(Modifier.height(10.dp))
 
             Text(
-                text = stringResource(R.string.this_will_help_calculate_you_and_measure_your_goal),
+                text = stringResource(R.string.setup_age_details),
                 modifier = Modifier.padding(horizontal = 46.dp).onGloballyPositioned { coords ->
                     updateHeight(6, coords.size.height)
                     descriptionHeight = with(density) { coords.size.height.toDp() }
@@ -289,7 +289,7 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
             Spacer(Modifier.size(24.dp))
 
             Text(
-                text = stringResource(R.string.i_don_t_want_to_answer),
+                text = stringResource(R.string.setup_age_skip),
                 fontSize = 14.sp,
                 color = colorResource(R.color.ThemeRelatedContent),
                 fontWeight = FontWeight(700),

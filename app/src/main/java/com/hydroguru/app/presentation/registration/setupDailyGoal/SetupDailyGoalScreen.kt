@@ -147,7 +147,7 @@ fun SetupDailyGoalScreen(goBack: () -> Unit, isCalculated: Boolean, onNext: () -
                 goBack()
             }
             Text(
-                text = stringResource(R.string.step_3_of_4_goal),
+                text = stringResource(R.string.setup_goal_steps),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -174,7 +174,7 @@ fun SetupDailyGoalScreen(goBack: () -> Unit, isCalculated: Boolean, onNext: () -
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth(3f / 4f)
+                    .fillMaxWidth(4f / 4f)
                     .height(8.dp)
                     .clip(RoundedCornerShape(43.dp))
                     .background(colorResource(R.color.PrimaryColorPrimary))
@@ -185,7 +185,7 @@ fun SetupDailyGoalScreen(goBack: () -> Unit, isCalculated: Boolean, onNext: () -
 
         AnimatedVisibility(showTitle) {
             Text(
-                text = stringResource(R.string.water_daily_goal),
+                text = stringResource(R.string.setup_goal_title),
                 style = TextStyle(
                     fontSize = 32.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -204,7 +204,7 @@ fun SetupDailyGoalScreen(goBack: () -> Unit, isCalculated: Boolean, onNext: () -
 
         AnimatedVisibility(showDescription) {
             Text(
-                text = stringResource(R.string.this_amount_we_will_use_to_motivate_you_and_count_success),
+                text = stringResource(R.string.setup_goal_details),
                 modifier = Modifier.padding(horizontal = 50.dp).onGloballyPositioned { coords ->
                     updateHeight(6, coords.size.height)
                     descriptionHeight = with(density) { coords.size.height.toDp() }

@@ -497,6 +497,20 @@
     <string name="setup_name_details">This helps us personalize\nyour experience</string>
     <string name="setup_name_skip">Skip for now</string>
 
+    <string name="setup_age_steps">Step 2 of 4: Age</string>
+    <string name="setup_age_title">Enter your age</string>
+    <string name="setup_age_details">Your age helps us calculate\nyour daily goal</string>
+    <string name="setup_age_skip">I don\'t want to answer</string>
+
+    <string name="setup_weight_steps">Step 3 of 4: Weight</string>
+    <string name="setup_weight_title">Enter your weight</string>
+    <string name="setup_weight_details">Your weight is used to\ncalculate your goal</string>
+    <string name="setup_weight_skip">Prefer not to say</string>
+
+    <string name="setup_goal_steps">Step 4 of 4: Daily Goal</string>
+    <string name="setup_goal_title">Your Daily Goal</string>
+    <string name="setup_goal_details">Your daily goal is the target\nyou aim to reach each day</string>
+    <string name="setup_goal_skip">Skip for now</string>
 
     <string name="welcome_title">Welcome aboard!</string>
     <string name="welcome_details">Hydro Guru isn’t just tracking - it makes hydration the easiest part of your healthy lifestyle.</string>

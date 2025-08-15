@@ -636,8 +636,7 @@ private fun GuideFourthStep(
                 .clickable {
                     Log.d("On reminder click", "")
                     onReminderClick()
-                           }
-            , horizontalAlignment = Alignment.CenterHorizontally
+                }, horizontalAlignment = Alignment.CenterHorizontally
         ) {
             BottomNavigationItem(
                 Modifier,

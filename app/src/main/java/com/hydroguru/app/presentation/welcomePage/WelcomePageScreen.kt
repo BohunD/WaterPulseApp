@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCancellationBehavior
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
@@ -147,7 +148,8 @@ fun WelcomePageScreen(
             composition = preloaderLottieFireworkComposition,
             iterations = 1,
             isPlaying = isFireworkPlaying,
-            speed = 1f
+            speed = 1f,
+            cancellationBehavior = LottieCancellationBehavior.OnIterationFinish
         )
 
         LaunchedEffect(preloaderFireworkProgress) {
@@ -190,7 +192,7 @@ fun WelcomePageScreen(
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 50.dp)
-                        .height((screenHeight * 0.4).dp),
+                        .height((screenHeight * 0.3).dp),
                     contentAlignment = Alignment.Center
                 ) {
                     LottieAnimation(
@@ -210,7 +212,7 @@ fun WelcomePageScreen(
                                 Brush.radialGradient(
                                     colors = listOf(
                                         Color(0xFF22A7EF).copy(alpha = 0.2f),
-                                        Color(0xFFAEE0FA).copy(alpha = 0.7f),
+                                        Color(0xFFAEE0FA).copy(alpha = 0.3f),
                                         Color.Transparent
                                     )
                                 )
@@ -238,7 +240,7 @@ fun WelcomePageScreen(
             Spacer(Modifier.weight(23f))
 
             Text(
-                text = stringResource(R.string.welcome_aboard),
+                text = stringResource(R.string.welcome_title),
                 style = TextStyle(
                     fontSize = 32.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -253,7 +255,7 @@ fun WelcomePageScreen(
             Spacer(Modifier.weight(12f))
 
             Text(
-                text = stringResource(R.string.with_hudroguru_tracking_your_water_intake_has_never_been_easier_let_s_hydrate_smart),
+                text = stringResource(R.string.welcome_details),
                 style = TextStyle(
                     fontSize = 16.sp,
                     lineHeight = 24.sp,
@@ -371,7 +373,7 @@ fun WelcomePageScreen(
 
             BottomText(12.sp)
 
-            Spacer(modifier = Modifier.height(bottomBarHeight + 20.dp))
+            Spacer(modifier = Modifier.height(bottomBarHeight + 16.dp))
 
         }
     }

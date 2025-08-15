@@ -282,7 +282,9 @@ private fun InputAgeTextField(
             keyboardActions = KeyboardActions(
                 onDone = { keyboardController?.hide() }
             ),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+            keyboardOptions = KeyboardOptions(
+                autoCorrect = false,
+                keyboardType = KeyboardType.Number)
         )
         Text(
             text = stringResource(R.string.years),

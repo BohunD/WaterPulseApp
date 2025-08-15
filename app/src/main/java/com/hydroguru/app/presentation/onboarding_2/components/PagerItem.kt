@@ -140,6 +140,21 @@ fun LazyRowPager() {
         ) {
             items(listSize) { index ->
                 val realIndex = index % 3
+
+                val (headerText, bodyText) = when (realIndex) {
+                    0 -> stringResource(R.string.onboarding_card_1_title) to
+                            stringResource(R.string.onboarding_card_1_details)
+
+                    1 -> stringResource(R.string.onboarding_card_2_title) to
+                            stringResource(R.string.onboarding_card_2_details)
+
+                    2 -> stringResource(R.string.onboarding_card_3_title) to
+                            stringResource(R.string.onboarding_card_3_details)
+
+                    else -> "" to ""
+                }
+
+
                 PagerItem(
                     modifier = Modifier,
                     iconId = when (realIndex) {
@@ -152,8 +167,8 @@ fun LazyRowPager() {
                         1 -> Color(0xFF60B42C).copy(alpha = 0.2f)
                         else -> Color(0xFFD73159).copy(alpha = 0.1f)
                     },
-                    headerText = stringResource(R.string.healthy_habits_real_results),
-                    bodyText = stringResource(R.string.onboarding_healthy_habits_body)
+                    headerText = headerText,
+                    bodyText = bodyText
                 )
             }
         }

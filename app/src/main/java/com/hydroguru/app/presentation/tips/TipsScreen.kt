@@ -326,7 +326,7 @@ fun TipsScreen(
                             Modifier
                                 .fillMaxSize()
                                 .clip(RoundedCornerShape(32.dp)),
-                            contentScale = ContentScale.FillBounds,
+                            contentScale = ContentScale.Crop,
                         )
                     }
                     val inflater = LayoutInflater.from(context)

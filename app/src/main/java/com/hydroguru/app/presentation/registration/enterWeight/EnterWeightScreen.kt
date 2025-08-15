@@ -142,7 +142,7 @@ fun EnterWeightScreen(
 
         Text(
             text = stringResource(R.string.this_will_help_calculate_you_and_measure_your_goal),
-            modifier = Modifier.padding(horizontal = 100.dp),
+            modifier = Modifier.padding(horizontal = 16.dp),
             style = TextStyle(
                 fontSize = 16.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_light)),
@@ -151,48 +151,48 @@ fun EnterWeightScreen(
                 textAlign = TextAlign.Center,
             )
         )
-            Spacer(Modifier.weight(1f))
+        Spacer(Modifier.weight(1f))
 
-            InputWeightRow(value = state.currentWeight,
-                weightUnit = state.weightUnit,
-                onValueChanged = {
-                    event(EnterWeightContract.Event.SetWeight(it))
-                },
-                onMinusClicked = { event(EnterWeightContract.Event.DecrementWeight) },
-                onPlusClicked = { event(EnterWeightContract.Event.IncrementWeight) })
+        InputWeightRow(value = state.currentWeight,
+            weightUnit = state.weightUnit,
+            onValueChanged = {
+                event(EnterWeightContract.Event.SetWeight(it))
+            },
+            onMinusClicked = { event(EnterWeightContract.Event.DecrementWeight) },
+            onPlusClicked = { event(EnterWeightContract.Event.IncrementWeight) })
 
-            Spacer(Modifier.weight(1f))
+        Spacer(Modifier.weight(1f))
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-            ) {
-                Spacer(modifier = Modifier.weight(1f))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+        ) {
+            Spacer(modifier = Modifier.weight(1f))
 
-                Box(Modifier.weight(4f)) {
-                    if (!state.showDialog) {
-                        RoundedButton(
-                            paddingValues = PaddingValues(
-                                start = 24.dp,
-                                top = 8.dp,
-                                end = 24.dp,
-                            ),
-                            containerColorId = if (state.buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
-                            textColorId = if (state.buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
-                            text = stringResource(R.string.next),
-                        ) {
-                            if (state.buttonEnabled) {
-                                event(EnterWeightContract.Event.ChangeDialogVisibility(true))
-                            }
+            Box(Modifier.weight(4f)) {
+                if (!state.showDialog) {
+                    RoundedButton(
+                        paddingValues = PaddingValues(
+                            start = 24.dp,
+                            top = 8.dp,
+                            end = 24.dp,
+                        ),
+                        containerColorId = if (state.buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
+                        textColorId = if (state.buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
+                        text = stringResource(R.string.next),
+                    ) {
+                        if (state.buttonEnabled) {
+                            event(EnterWeightContract.Event.ChangeDialogVisibility(true))
                         }
                     }
                 }
-
-                Spacer(modifier = Modifier.weight(1f))
-
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.weight(1f))
+
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
 
         Row(
             modifier = Modifier
@@ -210,7 +210,7 @@ fun EnterWeightScreen(
             Spacer(Modifier.size(24.dp))
 
             Text(
-                text = if(state.weightMeasureName == WeightMeasure.KILOGRAMS.name) {
+                text = if (state.weightMeasureName == WeightMeasure.KILOGRAMS.name) {
                     stringResource(R.string.switch_to_pounds_lb)
                 } else stringResource(R.string.switch_to_kilograms_kg),
                 fontSize = 14.sp,
@@ -226,9 +226,9 @@ fun EnterWeightScreen(
                 tint = colorResource(R.color.ThemeRelatedSecondary)
             )
         }
-            if (!isKeyboardOpen()) {
-                Spacer(modifier = Modifier.height(bottomBarHeight))
-            }
+        if (!isKeyboardOpen()) {
+            Spacer(modifier = Modifier.height(bottomBarHeight))
+        }
 
 
         val context = LocalContext.current
@@ -309,6 +309,7 @@ private fun InputWeightRow(
                 .focusRequester(focusRequester),
             maxLines = 1,
             value = textFieldValue,
+
             onValueChange = { newValue ->
                 onValueChanged(newValue.text)
             },
@@ -332,8 +333,12 @@ private fun InputWeightRow(
                 color = colorResource(R.color.ThemeRelatedContent),
                 textAlign = TextAlign.Center
             ),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            keyboardOptions = KeyboardOptions(
+                autoCorrect = false,
+                keyboardType = KeyboardType.Number
+            ),
             keyboardActions = KeyboardActions(
+
                 onDone = { keyboardController?.hide() }
             ),
         )

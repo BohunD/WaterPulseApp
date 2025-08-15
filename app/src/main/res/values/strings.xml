@@ -285,8 +285,7 @@
     <string name="my_hydration_challenge">My Hydration\nChallenge</string>
     <string name="help_us_personalize_your_experience">Help us personalize your experience</string>
     <string name="your_answers_remain_completely_anonymous_and_help_us_create_a_more_personalized_experience_just_for_you">Your answers remain completely anonymous and help us create a more personalized experience – just for you.</string>
-    <string name="take_control_of_your_hydration_today">Take Control of Your Hydration Today!</string>
-    <string name="boost_your_energy_focus_health_with_smart_hydration"><![CDATA[Boost Your Energy. Focus & Health with Smart Hydration!]]></string>
+
     <string name="never_forget_to_drink_water_again">Never forget to drink water again</string>
     <string name="smart_reminders">Smart Reminders</string>
     <string name="detailed_statistics">Detailed Statistics</string>
@@ -492,4 +491,27 @@
     <string name="setup_your_reminders">Setup your reminders</string>
     <string name="remember_to_stay_well_hydrated">Remember to stay well-hydrated!</string>
     <string name="done">Done</string>
+
+    <string name="setup_name_steps">Step 1 of 4: Name</string>
+    <string name="setup_name_title">Enter your name</string>
+    <string name="setup_name_details">This helps us personalize\nyour experience</string>
+    <string name="setup_name_skip">Skip for now</string>
+
+
+    <string name="welcome_title">Welcome aboard!</string>
+    <string name="welcome_details">Hydro Guru isn’t just tracking - it makes hydration the easiest part of your healthy lifestyle.</string>
+
+    <string name="onboarding_title">Dominate Your Day\nwith Hydro Guru</string>
+    <string name="onboarding_details">From wake-up to win, hydration keeps you sharp, strong, and ready.</string>
+
+    <string name="onboarding_card_1_title">Your New\nHydration Buddy</string>
+    <string name="onboarding_card_1_details">🎯Perfect goal — made for you\n💡Daily boost — tips &amp; challenges\n⏰Smart alerts — never miss a sip\n🏆Motivation — win streak rewards</string>
+
+    <string name="onboarding_card_2_title">Ultimate\nHydration Control</string>
+    <string name="onboarding_card_2_details">📅Calendar — track every win\n📊Deep stats — deep insights\n⭐PRO features — ultimate tools\n📲Widgets — quick log anytime</string>
+
+    <string name="onboarding_card_3_title">Built by us.\nPerfected by you.</string>
+    <string name="onboarding_card_3_details">🌟You\'re not just early — you\'re vital\n🚀Your support makes this app shine\n💖Join the buzz everyone will be talking about</string>
+
+
 </resources>

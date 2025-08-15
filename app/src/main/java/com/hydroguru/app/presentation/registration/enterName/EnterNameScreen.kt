@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -139,7 +140,7 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
         ) {
             ButtonBack { goBack() }
             Text(
-                text = "Step 1 of 4: Name",
+                text = stringResource(id = R.string.setup_name_steps),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -177,7 +178,7 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
 
         if (showTitle) {
             Text(
-                text = stringResource(R.string.enter_your_name),
+                text = stringResource(R.string.setup_name_title),
                 style = TextStyle(
                     fontSize = 32.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -197,9 +198,9 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
             Spacer(Modifier.height(10.dp))
 
             Text(
-                text = stringResource(R.string.so_we_will_know_more_about_you),
+                text = stringResource(R.string.setup_name_details),
                 modifier = Modifier
-                    .padding(horizontal = 100.dp)
+                    .padding(horizontal = 24.dp)
                     .onGloballyPositioned { coords ->
                         updateHeight(4, coords.size.height)
                         descriptionHeight = with(density) { (coords.size.height + 10).toDp() }
@@ -281,7 +282,7 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
             Spacer(Modifier.size(24.dp))
 
             Text(
-                text = stringResource(R.string.setup_later_on_settings),
+                text = stringResource(R.string.setup_name_skip),
                 fontSize = 14.sp,
                 color = colorResource(R.color.ThemeRelatedContent),
                 fontWeight = FontWeight(700),
@@ -358,6 +359,8 @@ private fun InputNameTextField(
             textAlign = TextAlign.Center
         ),
         keyboardOptions = KeyboardOptions(
+            autoCorrect = false,
+            keyboardType = KeyboardType.Ascii,
             capitalization = KeyboardCapitalization.Words
         ),
         keyboardActions = KeyboardActions(

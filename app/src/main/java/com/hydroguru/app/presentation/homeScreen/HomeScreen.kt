@@ -77,6 +77,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -345,13 +346,15 @@ fun HomeScreen(
                         )
                         Text(
                             text = state.username,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             style =
                                 TextStyle(
                                     fontSize = 32.sp,
                                     fontFamily = FontFamily(Font(R.font.nunito)),
                                     fontWeight = FontWeight(800),
                                     color = colorResource(R.color.ThemeRelatedContent),
-                                    textAlign = TextAlign.Center,
+                                    textAlign = TextAlign.Start,
                                 ),
                         )
                     }

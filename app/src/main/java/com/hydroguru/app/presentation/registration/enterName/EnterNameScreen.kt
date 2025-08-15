@@ -1,5 +1,8 @@
 package com.hydroguru.app.presentation.registration.enterName
 
+import android.util.Log
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -90,17 +93,33 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
 
     val elementHeights = remember { mutableMapOf<Int, Int>() }
 
-    val updateHeight: (key: Int, height: Int) -> Unit = {key, height ->
+    val updateHeight: (key: Int, height: Int) -> Unit = { key, height ->
+//        Log.d(
+//            "ENTER_NAME_HEIGHT111","key: $key, height: ${with(density) { height.toDp() }}")
         elementHeights[key] = height
         val totalPx = elementHeights.values.sum()
         contentHeight = with(density) { totalPx.toDp() }
     }
 
-    LaunchedEffect(availableHeight, titleHeight, descriptionHeight, contentHeight) {
+    LaunchedEffect(contentHeight) {
+        elementHeights.forEach {
+            Log.d(
+                "ENTER_NAME_HEIGHT111",
+                "key: ${it.key}, height: ${with(density) { it.value.toDp() }}"
+            )
+        }
+    }
+
+    LaunchedEffect(contentHeight) {
         val totalWithAll = contentHeight
         val totalWithoutDescription = contentHeight - descriptionHeight
         val totalWithoutTitleAndDescription = contentHeight - (titleHeight + descriptionHeight)
-
+        Log.d(
+            "ENTER_NAME_HEIGHT",
+            "contentHeight: $contentHeight, \ntitleHeight: $titleHeight, \ndescriptionHeight: $descriptionHeight, imeHeightPx: ${
+                with(density) { imeHeightPx.toDp() }
+            }, \n availableHeight: $availableHeight, \nscreenHeightPx: ${with(density) { screenHeightPx.toDp() }}"
+        )
 
         when {
             totalWithAll <= availableHeight -> {
@@ -129,6 +148,7 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .animateContentSize()
             .background(colorResource(R.color.ThemeRelatedBg2)),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -154,7 +174,9 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
             )
         }
 
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier
+            .height(18.dp)
+            .onGloballyPositioned { updateHeight(8, it.size.height) })
 
         Box(
             modifier = Modifier
@@ -174,9 +196,11 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
             )
         }
 
-        Spacer(Modifier.height(25.dp))
+        Spacer(Modifier
+            .height(25.dp)
+            .onGloballyPositioned { updateHeight(8, it.size.height) })
 
-        if (showTitle) {
+        AnimatedVisibility(showTitle) {
             Text(
                 text = stringResource(R.string.setup_name_title),
                 style = TextStyle(
@@ -193,7 +217,7 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
                     }
             )
         }
-        if (showDescription) {
+        AnimatedVisibility(showDescription) {
 
             Spacer(Modifier.height(10.dp))
 
@@ -215,9 +239,7 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
             )
         }
 
-        Spacer(Modifier
-            .weight(1f)
-            .onGloballyPositioned { updateHeight(5, it.size.height)})
+        Spacer(Modifier.weight(1f))
 
         InputNameTextField(
             modifier = Modifier.onGloballyPositioned { updateHeight(6, it.size.height) },
@@ -230,11 +252,13 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .onGloballyPositioned { updateHeight(7, it.size.height) }
         ) {
             Spacer(modifier = Modifier.weight(1f))
 
-            Box(Modifier.weight(4f)) {
+            Box(Modifier
+                .weight(4f)
+                .onGloballyPositioned { updateHeight(7, it.size.height) }
+            ) {
                 RoundedButton(
                     paddingValues = PaddingValues(
                         start = 24.dp,
@@ -257,7 +281,12 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
 
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(24.dp).onGloballyPositioned {
+            updateHeight(
+                12,
+                (it.size.height + with(density) { 24.dp.toPx() }.toInt())
+            )
+        })
 
         HorizontalDivider(
             thickness = 1.dp,
@@ -292,7 +321,14 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
             Icon(
                 painter = painterResource(R.drawable.ic_double_arrow_right),
                 contentDescription = null,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier
+                    .size(24.dp)
+                    .onGloballyPositioned {
+                        updateHeight(
+                            11,
+                            (it.size.height + with(density) { 24.dp.toPx() }.toInt())
+                        )
+                    },
                 tint = colorResource(R.color.ThemeRelatedSecondary)
             )
         }

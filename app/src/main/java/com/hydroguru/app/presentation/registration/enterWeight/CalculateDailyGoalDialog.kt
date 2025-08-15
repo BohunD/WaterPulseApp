@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -136,6 +138,11 @@ private fun DialogContent(
     onGetPro: () -> Unit,
     onEnterManually: () -> Unit,
 ) {
+    val density = LocalDensity.current
+
+    val screenHeightPx = with(density) {
+        LocalConfiguration.current.screenHeightDp.dp.toPx()
+    }
     val interactionSource = remember { MutableInteractionSource() }
     Column(
         modifier = Modifier
@@ -173,7 +180,7 @@ private fun DialogContent(
         Text(
             text = stringResource(R.string.calculate_your_water_daily_goal),
             style = TextStyle(
-                fontSize = 32.sp,
+                fontSize = scaledSp(32f).sp,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),
                 fontWeight = FontWeight(900),
                 color = colorResource(R.color.ThemeRelatedContent),
@@ -188,8 +195,8 @@ private fun DialogContent(
         Text(
             text = stringResource(R.string.we_will_calculate_your_daily_water_goal_on_our_servers),
             style = TextStyle(
-                fontSize = 16.sp,
-                lineHeight = 24.sp,
+                fontSize = scaledSp(16f).sp,
+                lineHeight = scaledSp(24f).sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
                 fontWeight = FontWeight(600),
                 color = colorResource(R.color.ThemeRelatedContent),
@@ -214,7 +221,7 @@ private fun DialogContent(
                 Text(
                     text = stringResource(R.string.free_trial),
                     style = TextStyle(
-                        fontSize = 10.sp,
+                        fontSize = scaledSp(10f).sp,
                         fontFamily = FontFamily(Font(R.font.nunito_bold)),
                         fontWeight = FontWeight(700),
                         color = Color(0xFF025560),
@@ -246,7 +253,7 @@ private fun DialogContent(
                     Text(
                         text = stringResource(R.string.unlock_full_access),
                         color = colorResource(R.color.ThemeRelatedMain),
-                        fontSize = 14.sp,
+                        fontSize = scaledSp(14f).sp,
                         fontFamily = FontFamily(Font(R.font.nunito_bold)),
                         fontWeight = FontWeight(700),
                     )
@@ -256,8 +263,8 @@ private fun DialogContent(
                     Text(
                         text = stringResource(R.string.enjoy_premium_features_with_instant_results_start_your_free_trial),
                         color = colorResource(R.color.ThemeRelatedTertiary),
-                        fontSize = 12.sp,
-                        lineHeight = 14.sp,
+                        fontSize = scaledSp(12f).sp,
+                        lineHeight = scaledSp(14f).sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
                         fontWeight = FontWeight(600)
                     )
@@ -302,8 +309,8 @@ private fun DialogContent(
                 Text(
                     text = stringResource(R.string.watch_add_calculate_with_smart_algorithm),
                     color = colorResource(R.color.ThemeRelatedMain),
-                    fontSize = 14.sp,
-                    lineHeight = 16.sp,
+                    fontSize = scaledSp(14f).sp,
+                    lineHeight = scaledSp(16f).sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
                     fontWeight = FontWeight(700)
                 )
@@ -313,8 +320,8 @@ private fun DialogContent(
                 Text(
                     text = stringResource(R.string.smart_algorithm_personalized_just_for_you),
                     color = colorResource(R.color.white),
-                    fontSize = 12.sp,
-                    lineHeight = 14.sp,
+                    fontSize = scaledSp(12f).sp,
+                    lineHeight = scaledSp(14f).sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
                     fontWeight = FontWeight(600)
                 )
@@ -359,7 +366,7 @@ private fun DialogContent(
             Text(
                 text = stringResource(R.string.enter_manually),
                 style = TextStyle(
-                    fontSize = 14.sp,
+                    fontSize = scaledSp(14f).sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
                     fontWeight = FontWeight(600),
                     color = colorResource(R.color.ThemeRelatedContent),
@@ -378,13 +385,6 @@ private fun DialogContent(
     }
 
 
-    /*DialogButton(
-    iconId = R.drawable.ic_edit_pen,
-    text = stringResource(R.string.enter_manually),
-    showLimitedOffer = false,
-    iconTint = colorResource(R.color.ThemeRelatedContent),
-    showDivider = false
-) { onEnterManually() }*/
 }
 
 
@@ -392,4 +392,11 @@ private fun DialogContent(
 @Composable
 private fun CalculateDailyGoalDialogPreview() {
     CalculateDailyGoalDialog(onDismiss = {}, onGetPro = {}, onWatchAd = {}) { }
+}
+
+@Composable
+fun scaledSp(baseSp: Float): Float {
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp
+    val scaleFactor = screenHeightDp / 800f
+    return baseSp * scaleFactor
 }

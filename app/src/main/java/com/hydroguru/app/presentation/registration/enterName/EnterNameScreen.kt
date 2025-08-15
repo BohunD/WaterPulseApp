@@ -1,6 +1,5 @@
 package com.hydroguru.app.presentation.registration.enterName
 
-import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -94,32 +93,15 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
     val elementHeights = remember { mutableMapOf<Int, Int>() }
 
     val updateHeight: (key: Int, height: Int) -> Unit = { key, height ->
-//        Log.d(
-//            "ENTER_NAME_HEIGHT111","key: $key, height: ${with(density) { height.toDp() }}")
         elementHeights[key] = height
         val totalPx = elementHeights.values.sum()
         contentHeight = with(density) { totalPx.toDp() }
     }
 
     LaunchedEffect(contentHeight) {
-        elementHeights.forEach {
-            Log.d(
-                "ENTER_NAME_HEIGHT111",
-                "key: ${it.key}, height: ${with(density) { it.value.toDp() }}"
-            )
-        }
-    }
-
-    LaunchedEffect(contentHeight) {
         val totalWithAll = contentHeight
         val totalWithoutDescription = contentHeight - descriptionHeight
         val totalWithoutTitleAndDescription = contentHeight - (titleHeight + descriptionHeight)
-        Log.d(
-            "ENTER_NAME_HEIGHT",
-            "contentHeight: $contentHeight, \ntitleHeight: $titleHeight, \ndescriptionHeight: $descriptionHeight, imeHeightPx: ${
-                with(density) { imeHeightPx.toDp() }
-            }, \n availableHeight: $availableHeight, \nscreenHeightPx: ${with(density) { screenHeightPx.toDp() }}"
-        )
 
         when {
             totalWithAll <= availableHeight -> {

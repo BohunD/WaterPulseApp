@@ -32,12 +32,21 @@ class EnterNameViewModel @Inject constructor(private val databaseRepository: Dat
         }
 
         EnterNameContract.Event.OnSetupLaterClick -> {
-            val randomName = "HydroGuru_${(100..999).random()}"
+            val randomName = generateTempUsername()
             updateUiState{
                 copy(currentName = randomName)
             }
             saveName(randomName)
         }
+    }
+
+    fun generateTempUsername(): String {
+        val adjectives = listOf("Brisk", "Fresh", "Sunny", "Swift", "Cool", "Mighty")
+        val nouns = listOf("Wave", "Stream", "River", "Splash", "Drop", "Fountain")
+        val adj = adjectives.random()
+        val noun = nouns.random()
+        val number = (100..999).random()
+        return "$adj$noun$number"
     }
     init {
         getNameFromDB()

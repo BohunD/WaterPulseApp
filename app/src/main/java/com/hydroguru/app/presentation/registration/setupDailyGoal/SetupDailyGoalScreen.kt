@@ -313,7 +313,9 @@ private fun InputGoalTextField(
             keyboardActions = KeyboardActions(
                 onDone = { keyboardController?.hide() }
             ),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+            keyboardOptions = KeyboardOptions(
+                autoCorrect = false,
+                keyboardType = KeyboardType.Number)
         )
         Text(
             text = if (waterMeasureName == WaterMeasure.LITERS.name) stringResource(R.string.ml) else stringResource(

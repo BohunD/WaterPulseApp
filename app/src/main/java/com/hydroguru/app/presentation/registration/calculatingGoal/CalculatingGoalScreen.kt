@@ -72,7 +72,7 @@ fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: St
     }
     val isProUser by viewModel.isProUser.collectAsState()
     LaunchedEffect(Unit) {
-        val durationMillis = 5000
+        val durationMillis = 3000
         val stepMillis = 100
         val steps = durationMillis / stepMillis
         repeat(steps) {

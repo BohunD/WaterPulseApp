@@ -64,10 +64,10 @@ private fun SelectOnboardingTypeScreen(
         Spacer(Modifier.weight(22f))
 
         Text(
-            text = stringResource(R.string.take_control_of_your_hydration_today),
+            text = stringResource(R.string.onboarding_title),
             color = colorResource(R.color.ThemeRelatedContent),
             fontSize = 32.sp,
-            lineHeight = 42.sp,
+            lineHeight = 32.sp,
             fontFamily = FontFamily(Font(R.font.nunito_bold)),
             fontWeight = FontWeight(800),
             modifier = Modifier.padding(horizontal = 16.dp)
@@ -76,7 +76,7 @@ private fun SelectOnboardingTypeScreen(
         Spacer(Modifier.weight(12f))
 
         Text(
-            text = stringResource(R.string.boost_your_energy_focus_health_with_smart_hydration),
+            text = stringResource(R.string.onboarding_details),
             color = colorResource(R.color.ThemeRelatedContent),
             fontSize = 16.sp,
             fontFamily = FontFamily(Font(R.font.nunito)),

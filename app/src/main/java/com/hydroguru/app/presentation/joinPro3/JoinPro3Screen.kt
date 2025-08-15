@@ -13,6 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -50,16 +51,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -371,8 +376,12 @@ private fun TopColumn(
 
                 Spacer(Modifier.width(8.dp))
 
-                Column {
-                    Text(
+                Column(
+                    modifier = Modifier
+                        .weight(1f)        // takes all remaining space in Row
+                        .fillMaxWidth()
+                ) {
+                    AutoResizeTextSingleLine(
                         text = stringResource(R.string.not_sure_enable_free_trial),
                         style =
                             TextStyle(
@@ -382,9 +391,12 @@ private fun TopColumn(
                                 fontWeight = FontWeight(800),
                                 color = colorResource(R.color.ThemeRelatedContent),
                             ),
+                        maxLines = 1,
+                        maxFontSize = 14.sp,
+                        minFontSize = 10.sp
                     )
 
-                    Text(
+                    AutoResizeTextSingleLine(
                         text = stringResource(R.string._3_days_totally_free_no_charging),
                         style =
                             TextStyle(
@@ -393,10 +405,13 @@ private fun TopColumn(
                                 fontWeight = FontWeight(500),
                                 color = colorResource(R.color.ThemeRelatedContent),
                             ),
+                        maxLines = 1,
+                        maxFontSize = 12.sp,
+                        minFontSize = 10.sp
                     )
                 }
 
-                Spacer(modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(4.dp))
 
                 CustomSwitchButton(
                     modifier =
@@ -1058,4 +1073,57 @@ fun multiplyPriceString(priceText: String, multiplier: Int): String {
     }
 
     return "$currency ${formatter.format(multiplied)}"
+}
+
+@Composable
+fun AutoResizeTextSingleLine(
+    text: String,
+    modifier: Modifier = Modifier,
+    maxFontSize: TextUnit = 16.sp,
+    minFontSize: TextUnit = 8.sp,
+    style: TextStyle,
+    maxLines: Int = 1
+) {
+    require(maxLines == 1) { "This helper targets a single line. For multi-line, adapt to height." }
+
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+
+    var chosenSize by remember(text) { mutableStateOf(maxFontSize) }
+
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val targetWidthPx = with(density) { maxWidth.toPx() }
+
+        // Compute the best size once per text/width change
+        LaunchedEffect(text, targetWidthPx, maxFontSize, minFontSize, style) {
+            var low = minFontSize.value
+            var high = maxFontSize.value
+            var best = low
+
+            while (low <= high) {
+                val mid = (low + high) / 2f
+                val result = textMeasurer.measure(
+                    text = AnnotatedString(text),
+                    style = style.copy(fontSize = mid.sp),
+                    maxLines = 1
+                )
+                val fits = result.size.width <= targetWidthPx
+                if (fits) {
+                    best = mid
+                    low = mid + 0.5f
+                } else {
+                    high = mid - 0.5f
+                }
+            }
+            chosenSize = best.sp
+        }
+
+        Text(
+            text = text,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            style = style.copy(fontSize = chosenSize)
+        )
+    }
 }

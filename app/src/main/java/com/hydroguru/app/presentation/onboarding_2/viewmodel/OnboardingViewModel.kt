@@ -20,7 +20,7 @@ import java.lang.reflect.Type
 
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
-    private val databaseRepository: DatabaseRepository
+    private val databaseRepository: DatabaseRepository,
 ) : ViewModel(),
     UnidirectionalViewModel<OnboardingContract.State, OnboardingContract.Event, OnboardingContract.Effect> by mvi(
         OnboardingContract.State()
@@ -32,7 +32,7 @@ class OnboardingViewModel @Inject constructor(
         OnboardingContract.Event.GoToSetupQuickly -> goToSetupQuickly()
     }
 
-    private fun goToPersonalizedSetup(){
+    private fun goToPersonalizedSetup() {
         viewModelScope.launch(Dispatchers.IO) {
             emitSideEffect(
                 effect = OnboardingContract.Effect.GoToPersonalizedSetup
@@ -40,15 +40,24 @@ class OnboardingViewModel @Inject constructor(
         }
     }
 
-    private fun goToSetupQuickly(){
+    private fun goToSetupQuickly() {
         viewModelScope.launch(Dispatchers.IO) {
             val randomNumber = (100..999).random()
             databaseRepository.addUser(
-                User(username = "HydroGuru_$randomNumber", age = 25)
+                User(username = generateTempUsername(), age = 25)
             )
             emitSideEffect(
                 effect = OnboardingContract.Effect.GoToSetupQuickly
             )
         }
+    }
+
+    fun generateTempUsername(): String {
+        val adjectives = listOf("Brisk", "Fresh", "Sunny", "Swift", "Cool", "Mighty")
+        val nouns = listOf("Wave", "Stream", "River", "Splash", "Drop", "Fountain")
+        val adj = adjectives.random()
+        val noun = nouns.random()
+        val number = (100..999).random()
+        return "$adj$noun$number"
     }
 }

@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -46,6 +47,7 @@ import com.hydroguru.app.presentation.common.RoundedButton
 import com.hydroguru.app.presentation.common.WavesBox
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.registration.calculatingGoal.viewmodel.CalculatingGoalViewModel
+import com.hydroguru.app.presentation.registration.enterWeight.scaledSp
 import com.hydroguru.app.presentation.util.gradientBackground
 
 
@@ -128,7 +130,7 @@ Box(modifier = Modifier.fillMaxSize()) {
             Text(
                 text = "${animatedPercentage.toInt()}%",
                 style = TextStyle(
-                    fontSize = 70.sp,
+                    fontSize = scaledSp(70f).sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
                     fontWeight = FontWeight(900),
                     color = colorResource(R.color.ThemeRelatedContent),
@@ -138,7 +140,7 @@ Box(modifier = Modifier.fillMaxSize()) {
             Text(
                 text = text,
                 style = TextStyle(
-                    fontSize = 20.sp,
+                    fontSize = scaledSp(20f).sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
                     fontWeight = FontWeight(400),
                     color = colorResource(R.color.ThemeRelatedContent),
@@ -159,7 +161,7 @@ Box(modifier = Modifier.fillMaxSize()) {
             }
             val bottomBarHeight = with(LocalDensity.current) {
                 WindowInsetsCompat.toWindowInsetsCompat(
-                    androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+                    LocalView.current.rootView.rootWindowInsets
                 ).systemWindowInsetBottom.toDp()
             }
             Spacer(modifier = Modifier.height(32.dp))

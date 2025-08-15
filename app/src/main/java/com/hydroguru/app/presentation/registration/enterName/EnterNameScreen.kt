@@ -76,7 +76,6 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
     var showDescription by remember { mutableStateOf(true) }
     var showTitle by remember { mutableStateOf(true) }
 
-    var totalHeightPx by remember { mutableStateOf(0) }
     var contentHeight by remember { mutableStateOf(0.dp) }
     var titleHeight by remember { mutableStateOf(0.dp) }
     var descriptionHeight by remember { mutableStateOf(0.dp) }

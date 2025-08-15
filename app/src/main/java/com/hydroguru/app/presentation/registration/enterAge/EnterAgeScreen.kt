@@ -1,5 +1,6 @@
 package com.hydroguru.app.presentation.registration.enterAge
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,9 +10,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,6 +32,10 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -36,6 +43,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.colorResource
@@ -74,6 +83,58 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
         ).systemWindowInsetBottom.toDp()
     }
 
+    var showDescription by remember { mutableStateOf(true) }
+    var showTitle by remember { mutableStateOf(true) }
+
+    var contentHeight by remember { mutableStateOf(0.dp) }
+    var titleHeight by remember { mutableStateOf(0.dp) }
+    var descriptionHeight by remember { mutableStateOf(0.dp) }
+
+    val density = LocalDensity.current
+
+    val screenHeightPx = with(density) {
+        LocalConfiguration.current.screenHeightDp.dp.toPx()
+    }
+    val imeHeightPx = WindowInsets.ime.getBottom(density)
+
+    val availableHeight = with(density) { (screenHeightPx - imeHeightPx - 30).toDp() }
+
+    val elementHeights = remember { mutableMapOf<Int, Int>() }
+
+    val updateHeight: (key: Int, height: Int) -> Unit = { key, height ->
+        elementHeights[key] = height
+        val totalPx = elementHeights.values.sum()
+        contentHeight = with(density) { totalPx.toDp() }
+    }
+
+    LaunchedEffect(contentHeight, isKeyboardOpen()) {
+        val totalWithAll = contentHeight
+        val totalWithoutDescription = contentHeight - descriptionHeight
+        val totalWithoutTitleAndDescription = contentHeight - (titleHeight + descriptionHeight)
+
+        when {
+            totalWithAll <= availableHeight -> {
+                showTitle = true
+                showDescription = true
+            }
+
+            totalWithoutDescription <= availableHeight -> {
+                showTitle = true
+                showDescription = false
+            }
+
+            totalWithoutTitleAndDescription <= availableHeight -> {
+                showTitle = false
+                showDescription = false
+            }
+
+            else -> {
+                showTitle = false
+                showDescription = false
+            }
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -84,8 +145,10 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 22.dp)
+                .onGloballyPositioned { updateHeight(1, it.size.height) }
         ) {
             ButtonBack { goBack() }
+
             Text(
                 text = stringResource(R.string.step_2_of_4_age),
                 style = TextStyle(
@@ -101,7 +164,7 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
             )
         }
 
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(18.dp).onGloballyPositioned { updateHeight(2, it.size.height) })
 
         Box(
             modifier = Modifier
@@ -110,6 +173,7 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
                 .height(8.dp)
                 .clip(RoundedCornerShape(43.dp))
                 .background(colorResource(R.color.ThemeRelatedGrayOnWhite))
+                .onGloballyPositioned { updateHeight(3, it.size.height) }
         ) {
             Box(
                 modifier = Modifier
@@ -120,48 +184,64 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
             )
         }
 
-        Spacer(Modifier.height(25.dp))
+        Spacer(Modifier.height(25.dp).onGloballyPositioned { updateHeight(4, it.size.height) })
 
-        Text(
-            text = stringResource(R.string.enter_your_age),
-            style = TextStyle(
-                fontSize = 32.sp,
-                fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                fontWeight = FontWeight(1000),
-                color = colorResource(R.color.ThemeRelatedContent),
-                textAlign = TextAlign.Center,
+        AnimatedVisibility(showTitle) {
+
+            Text(
+                text = stringResource(R.string.enter_your_age),
+                style = TextStyle(
+                    fontSize = 32.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                    fontWeight = FontWeight(1000),
+                    color = colorResource(R.color.ThemeRelatedContent),
+                    textAlign = TextAlign.Center
+                ),
+                modifier = Modifier.onGloballyPositioned { coords ->
+                    updateHeight(5, coords.size.height)
+                    titleHeight = with(density) { coords.size.height.toDp() }
+                }
             )
-        )
+        }
 
-        Spacer(Modifier.height(10.dp))
+        AnimatedVisibility(showDescription) {
+            Spacer(Modifier.height(10.dp))
 
-        Text(
-            text = stringResource(R.string.this_will_help_calculate_you_and_measure_your_goal),
-            modifier = Modifier.padding(horizontal = 46.dp),
-            style = TextStyle(
-                fontSize = 16.sp,
-                fontFamily = FontFamily(Font(R.font.nunito_light)),
-                fontWeight = FontWeight(700),
-                color = colorResource(R.color.ThemeRelatedContent),
-                textAlign = TextAlign.Center,
+            Text(
+                text = stringResource(R.string.this_will_help_calculate_you_and_measure_your_goal),
+                modifier = Modifier.padding(horizontal = 46.dp).onGloballyPositioned { coords ->
+                    updateHeight(6, coords.size.height)
+                    descriptionHeight = with(density) { coords.size.height.toDp() }
+                },
+                style = TextStyle(
+                    fontSize = 16.sp,
+                    fontFamily = FontFamily(Font(R.font.nunito_light)),
+                    fontWeight = FontWeight(700),
+                    color = colorResource(R.color.ThemeRelatedContent),
+                    textAlign = TextAlign.Center,
+                )
             )
-        )
-
+        }
 
         Spacer(Modifier.weight(0.7f))
+
         InputAgeTextField(
+            modifier = Modifier.onGloballyPositioned { updateHeight(7, it.size.height) },
             value = state.currentAge, onValueChanged = {
                 event(EnterAgeContract.Event.SetAge(it))
             },
             onMinusClicked = { event(EnterAgeContract.Event.DecrementAge) },
             onPlusClicked = { event(EnterAgeContract.Event.IncrementAge) })
+
         Spacer(Modifier.weight(1f))
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
         ) {
             Spacer(modifier = Modifier.weight(1f))
-            Box(Modifier.weight(4f)) {
+
+            Box(Modifier.weight(4f).onGloballyPositioned { updateHeight(8, it.size.height) }) {
                 RoundedButton(
                     paddingValues = PaddingValues(
                         start = 24.dp,
@@ -171,6 +251,7 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
                     containerColorId = if (state.buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
                     textColorId = if (state.buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
                     text = stringResource(R.string.next),
+                    height = if (contentHeight > (availableHeight)) with(density) { (screenHeightPx * 56 / 820f).toDp() } else 56.dp
                 ) {
                     if (state.buttonEnabled) {
                         onNext()
@@ -182,7 +263,8 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
             Spacer(modifier = Modifier.weight(1f))
 
         }
-        Spacer(modifier = Modifier.height(24.dp))
+
+        Spacer(modifier = Modifier.height(24.dp).onGloballyPositioned { updateHeight(9, it.size.height) })
 
         HorizontalDivider(
             thickness = 1.dp,
@@ -217,7 +299,12 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
             Icon(
                 painter = painterResource(R.drawable.ic_double_arrow_right),
                 contentDescription = null,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(24.dp).onGloballyPositioned {
+                    updateHeight(
+                        10,
+                        (it.size.height + with(density) { 24.dp.toPx() }.toInt())
+                    )
+                },
                 tint = colorResource(R.color.ThemeRelatedSecondary)
             )
         }
@@ -230,6 +317,7 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
 
 @Composable
 private fun InputAgeTextField(
+    modifier: Modifier = Modifier,
     value: String,
     onValueChanged: (String) -> Unit,
     onMinusClicked: () -> Unit,
@@ -244,6 +332,7 @@ private fun InputAgeTextField(
         keyboardController?.show()
     }
     Row(
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {

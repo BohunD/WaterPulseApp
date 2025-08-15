@@ -66,6 +66,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -263,6 +264,10 @@ fun HomeScreen(
         }
 
     var selectedPeriod by remember { mutableStateOf("") }
+    val scrollState = rememberScrollState()
+    val screenHeightDp = with(density) {
+        LocalConfiguration.current.screenHeightDp
+    }
 
     Box(
         modifier =
@@ -274,7 +279,7 @@ fun HomeScreen(
                 Modifier
                     .fillMaxSize()
                     .background(colorResource(R.color.ThemeRelatedBg2))
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .gradientBackground(
                         colors =
                             listOf(
@@ -675,7 +680,17 @@ fun HomeScreen(
                 event(Event.HideGuide)
                         },
             onNext = {
-                currentGuideStepIndex += 1
+                if(currentGuideStepIndex==2 && screenHeightDp < 700) {
+                    val offsetPx = with(density) { 200.dp.toPx() }
+                    coroutineScope.launch {
+                        scrollState.animateScrollTo(
+                            scrollState.value + offsetPx.toInt()
+                        )
+                        delay(50)
+                        currentGuideStepIndex += 1
+                    }
+                }else
+                    currentGuideStepIndex += 1
             }
         )
     } else if (state.userViewedMainScreen) {

@@ -1,12 +1,9 @@
 package com.hydroguru.app.presentation.historyReminders
 
-import android.graphics.Outline
 import android.graphics.PorterDuff
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.view.ViewOutlineProvider
 import android.widget.ImageView
 import android.widget.RatingBar
 import android.widget.TextView
@@ -14,21 +11,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
@@ -65,9 +57,8 @@ import com.hydroguru.app.presentation.homeScreen.views.TurnOnNotificationsMessag
 import com.hydroguru.app.presentation.homeScreen.views.formatTo12HourTime
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.util.UnitConverter
+import com.hydroguru.app.presentation.util.shimmerEffect
 import com.hydroguru.app.ui.mvi.use
-import com.hydroguru.app.presentation.joinPro.shimmerEffect
-import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
 import kotlinx.coroutines.flow.firstOrNull
 
 @Composable
@@ -101,7 +92,7 @@ fun HistoryRemindersScreen(
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = stringResource(R.string.history_n_reminders),
+            text = stringResource(R.string.home_history_reminders_title),
             style = TextStyle(
                 fontSize = 40.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -114,7 +105,7 @@ fun HistoryRemindersScreen(
         HistoryReminderRow(
             modifier = Modifier,
             iconId = R.drawable.ic_next_reminder,
-            text = stringResource(R.string.next_reminder),
+            text = stringResource(R.string.home_history_next_reminder),
             time = state.nextReminderTime,
         ) {
             event(HistoryRemindersContract.Event.ShowRemoveReminderBottomSheet(true))
@@ -133,9 +124,9 @@ fun HistoryRemindersScreen(
                     .height(14.dp)
             )
             val historyText = if (state.waterMeasureName == WaterMeasure.LITERS.name)
-                "+" + record.volume.toString() + " " + stringResource(R.string.ml)
+                "+" + record.volume.toString() + " " + stringResource(R.string.setup_goal_ml_placeholder)
             else "+" + UnitConverter.millilitersToOunces(record.volume)
-                .toString() + " " + stringResource(R.string.oz)
+                .toString() + " " + stringResource(R.string.setup_goal_oz_placeholder)
 
             HistoryReminderRow(
                 modifier = Modifier,
@@ -173,15 +164,15 @@ fun HistoryRemindersScreen(
     }
     if (state.showRemoveRecordBottomSheet) {
         ConfirmDeleteModalBottomSheet(
-            header = stringResource(R.string.record_options),
-            buttonText = stringResource(R.string.remove),
+            header = stringResource(R.string.home_history_record_options),
+            buttonText = stringResource(R.string.btn_remove),
             onRemove = { event(HistoryRemindersContract.Event.DeleteRecord) },
             onDismiss = { event(HistoryRemindersContract.Event.HideRecordOptions) })
     }
     if (state.showRemoveReminderBottomSheet) {
         ConfirmDeleteModalBottomSheet(
-            header = stringResource(R.string.reminder_options),
-            buttonText = stringResource(R.string.remove),
+            header = stringResource(R.string.reminder_reminder_options),
+            buttonText = stringResource(R.string.btn_remove),
             onRemove = { event(HistoryRemindersContract.Event.CancelNextReminder) },
             onDismiss = { event(HistoryRemindersContract.Event.ShowRemoveReminderBottomSheet(false)) })
     }

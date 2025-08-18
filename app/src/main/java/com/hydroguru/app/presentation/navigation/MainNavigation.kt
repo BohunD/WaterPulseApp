@@ -6,7 +6,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.GetProPlace
 import com.hydroguru.app.domain.models.PaywallStage
 import com.hydroguru.app.presentation.aboutApp.aboutAppScreen
@@ -19,7 +18,6 @@ import com.hydroguru.app.presentation.hydrationChallenge.challengeHistory.challe
 import com.hydroguru.app.presentation.hydrationChallenge.challengeHistory.navigateToChallengeHistory
 import com.hydroguru.app.presentation.hydrationChallenge.hydrationTrack.hydrationTrackScreen
 import com.hydroguru.app.presentation.hydrationChallenge.hydrationTrack.navigateToHydrationTrackScreen
-import com.hydroguru.app.presentation.joinPro.joinProScreen
 import com.hydroguru.app.presentation.joinPro2.joinPro2Screen
 import com.hydroguru.app.presentation.joinPro2.navigateToJoinPro2Screen
 import com.hydroguru.app.presentation.joinPro3.joinPro3Screen
@@ -35,8 +33,6 @@ import com.hydroguru.app.presentation.notificationsCenter.navigateToNotification
 import com.hydroguru.app.presentation.notificationsCenter.notificationsScreen
 import com.hydroguru.app.presentation.onboarding_2.navigateToSelectOnboardingType
 import com.hydroguru.app.presentation.onboarding_2.onboardingScreen
-import com.hydroguru.app.presentation.welcomePage.navigateToWelcomePage
-import com.hydroguru.app.presentation.welcomePage.welcomePage
 import com.hydroguru.app.presentation.profileScreen.PROFILE_SCREEN_ROUTE
 import com.hydroguru.app.presentation.profileSettings.navigateToProfileSettingsScreen
 import com.hydroguru.app.presentation.profileSettings.profileSettingsScreen
@@ -58,6 +54,8 @@ import com.hydroguru.app.presentation.selectMetrics.selectMetricsScreen
 import com.hydroguru.app.presentation.splashScreen.splashScreen
 import com.hydroguru.app.presentation.tips.navigateToTipsScreen
 import com.hydroguru.app.presentation.tips.tipsScreen
+import com.hydroguru.app.presentation.welcomePage.navigateToWelcomePage
+import com.hydroguru.app.presentation.welcomePage.welcomePage
 import com.hydroguru.app.presentation.widgetSettings.navigateToWidgetSettingsScreen
 import com.hydroguru.app.presentation.widgetSettings.widgetSettingsScreen
 
@@ -203,15 +201,7 @@ fun MainNavigation(
             onLogin = { navController.navigateToLogin() },
         )
         soundsScreen(onBackPressed = { navController.popBackStack() })
-        joinProScreen(
-            onClose = { navController.popBackStack() },
-            onStart = { navController.popBackStack() },
-            onSetupDailyGoal = { navController.navigateToCalculatingGoal(text = context.getString(R.string.calculating_your_daily_goal)) },
-            onLogin = { navController.navigateToLogin() },
-            onOnboarding = {
-                navController.navigateToSelectOnboardingType()
-            },
-        )
+
         historyRemindersScreen(
             mainActivityViewModel = mainActivityViewModel,
             onBack = { navController.popBackStack() },

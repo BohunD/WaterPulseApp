@@ -76,7 +76,7 @@ private fun SelectOnboardingTypeScreen(
         Spacer(Modifier.weight(12f))
 
         Text(
-            text = stringResource(R.string.onboarding_details),
+            text = stringResource(R.string.onboarding_description),
             color = colorResource(R.color.ThemeRelatedContent),
             fontSize = 16.sp,
             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -91,7 +91,7 @@ private fun SelectOnboardingTypeScreen(
         Spacer(Modifier.weight(55f))
 
         Text(
-            text = stringResource(R.string.choose_the_option_that_works_best_for_you),
+            text = stringResource(R.string.onboarding_choose_the_option),
             color = colorResource(R.color.ThemeRelatedSecondary),
             fontSize = 14.sp,
             fontWeight = FontWeight(600),
@@ -104,8 +104,8 @@ private fun SelectOnboardingTypeScreen(
         OnboardingTypeButton(
             backgroundColor = Color(0xFF058CFA),
             startIconId = R.drawable.ic_setup_quickly,
-            headerText = stringResource(R.string.set_up_quickly),
-            bodyText = stringResource(R.string.based_on_your_weight_only),
+            headerText = stringResource(R.string.onboarding_btn_setup_quickly),
+            bodyText = stringResource(R.string.onboarding_btn_personalised_setup_body),
             onClick = onSetupQuicklyClick
         )
 
@@ -118,8 +118,8 @@ private fun SelectOnboardingTypeScreen(
         OnboardingTypeButton(
             backgroundColor = colorResource(R.color.ThemeRelatedContent),
             startIconId = R.drawable.ic_personalized_setup,
-            headerText = stringResource(R.string.personalised_setup),
-            bodyText = stringResource(R.string.enter_your_age_weight),
+            headerText = stringResource(R.string.onboarding_btn_personalised_setup),
+            bodyText = stringResource(R.string.onboarding_btn_setup_quickly_body),
             textColor= colorResource(R.color.ThemeRelatedMain),
             onClick = onPersonalizedSetupClick
         )

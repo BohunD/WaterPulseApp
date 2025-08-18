@@ -106,7 +106,7 @@ fun EditMessageDialog(
             }
             Spacer(modifier = Modifier.height(22.dp))
             RoundedButton(
-                text = stringResource(R.string.save),
+                text = stringResource(R.string.reminder_btn_save),
                 containerColorId = if(buttonEnabled) R.color.PrimaryColorPrimary else {R.color.ThemeRelatedTertiary},
                 textColorId = if(buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
                 paddingValues = PaddingValues(horizontal = 80.dp),

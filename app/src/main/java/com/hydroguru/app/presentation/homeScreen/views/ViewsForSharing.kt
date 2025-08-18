@@ -53,11 +53,11 @@ fun TotalDrankView(
 
 
     val period = when (periodType) {
-        stringResource(R.string.daily) -> stringResource(R.string.daily)
-        stringResource(R.string.weekly) -> stringResource(R.string.weekly)
-        stringResource(R.string.quarterly) -> stringResource(R.string.quarterly)
-        stringResource(R.string.yearly) -> stringResource(R.string.annual)
-        stringResource(R.string.all) -> stringResource(R.string.all_time)
+        stringResource(R.string.home_statistics_option_daily) -> stringResource(R.string.home_statistics_option_daily)
+        stringResource(R.string.home_statistics_option_weekly) -> stringResource(R.string.home_statistics_option_weekly)
+        stringResource(R.string.home_statistics_option_quarterly) -> stringResource(R.string.home_statistics_option_quarterly)
+        stringResource(R.string.home_statistics_option_yearly) -> stringResource(R.string.share_view_annual)
+        stringResource(R.string.home_statistics_option_all) -> stringResource(R.string.share_view_all_time)
         else -> ""
     }
     Column(
@@ -96,7 +96,7 @@ fun TotalDrankView(
                 )
                 Spacer(Modifier.width(3.dp))
                 Text(
-                    text = stringResource(R.string.waterpulse),
+                    text = stringResource(R.string.app_name_lowercase),
                     style = TextStyle(
                         fontSize = 12.sp,
                         lineHeight = 18.sp,
@@ -131,7 +131,7 @@ fun TotalDrankView(
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(R.string.my),
+                    text = stringResource(R.string.share_view_my),
                     style = TextStyle(
                         fontSize = 20.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_light)),
@@ -163,7 +163,7 @@ fun TotalDrankView(
                 }
 
                 Text(
-                    text = stringResource(R.string.water_consumption),
+                    text = stringResource(R.string.share_view_water_consumption),
                     style = TextStyle(
                         fontSize = 20.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_light)),
@@ -187,7 +187,7 @@ fun TotalDrankView(
                     )
                 )
                 Text(
-                    text = if(waterMeasureName == WaterMeasure.LITERS.name) stringResource(R.string.ml) else stringResource(R.string.oz),
+                    text = if(waterMeasureName == WaterMeasure.LITERS.name) stringResource(R.string.setup_goal_ml_placeholder) else stringResource(R.string.setup_goal_oz_placeholder),
                     style = TextStyle(
                         fontSize = 40.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_light)),
@@ -255,7 +255,7 @@ fun DailyGoalAchievedDialogView(
                         )
                         Spacer(Modifier.width(3.dp))
                         Text(
-                            text = stringResource(R.string.waterpulse),
+                            text = stringResource(R.string.app_name_lowercase),
                             style = TextStyle(
                                 fontSize = 12.sp,
                                 lineHeight = 18.sp,
@@ -278,7 +278,7 @@ fun DailyGoalAchievedDialogView(
                         )
                     )
                     Text(
-                        text = stringResource(R.string.of_daily_goal_achieved),
+                        text = stringResource(R.string.share_view_of_daily_goal_achieved),
                         style = TextStyle(
                             fontSize = 16.sp,
                             fontFamily = FontFamily(Font(R.font.nunito_light)),
@@ -359,7 +359,7 @@ fun LetsHydrateImage() {
     ) {
         Column {
             Text(
-                text = stringResource(R.string.let_s_hydrate_smart),
+                text = stringResource(R.string.share_view_let_s_hydrate_smart),
                 style = TextStyle(
                     fontSize = 12.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -368,7 +368,7 @@ fun LetsHydrateImage() {
                 )
             )
             Text(
-                text = stringResource(R.string.tracking_your_water_intake_has_never_been_easier),
+                text = stringResource(R.string.share_view_tracking_your_water_intake_has_never_been_easier),
                 style = TextStyle(
                     fontSize = 9.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_light)),

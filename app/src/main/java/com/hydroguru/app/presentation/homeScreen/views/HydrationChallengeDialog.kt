@@ -130,7 +130,7 @@ private fun DialogContent(
             }
         }
         Text(
-            text = stringResource(R.string.hydration_challenge2),
+            text = stringResource(R.string.hydration_challenge_title),
             style = TextStyle(
                 fontSize = 28.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -143,7 +143,7 @@ private fun DialogContent(
         )
         Spacer(modifier = Modifier.height(12.dp))
         val annotatedText = buildAnnotatedString {
-            append(stringResource(R.string.hydration_is_key_to_better_health_stay_energized_improve_focus_and_support_your_well_being_choose_a_challenge_and_enjoy))
+            append(stringResource(R.string.hydration_challenge_body))
 
             withStyle(
                 style = SpanStyle(
@@ -152,10 +152,10 @@ private fun DialogContent(
                     color = colorResource(R.color.ThemeRelatedContent)
                 )
             ) {
-                append(stringResource(R.string.free_pro_access))
+                append(stringResource(R.string.hydration_challenge_free_pro_access))
             }
 
-            append(stringResource(R.string.as_a_bonus))
+            append(stringResource(R.string.hydration_challenge_as_a_bonus))
         }
         Text(
             text = annotatedText,
@@ -171,7 +171,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
-            text = stringResource(R.string.select_challenge_you_want_to_take_part_in),
+            text = stringResource(R.string.hydration_challenge_select_challenge),
             style = TextStyle(
                 fontSize = 14.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -204,7 +204,7 @@ private fun DialogContent(
             BonusRow(
                 3,
                 3,
-                stringResource(R.string.stay_on_track),
+                stringResource(R.string.hydration_challenge_stay_on_track),
                 R.drawable.ic_ellipse_challenge_3_days,
                 selectedChallengeDuration == 3
             ) {
@@ -220,7 +220,7 @@ private fun DialogContent(
             BonusRow(
                 7,
                 14,
-                stringResource(R.string.build_a_habit),
+                stringResource(R.string.hydration_challenge_build_a_habit),
                 R.drawable.ic_ellipse_challenge_7_days,
                 selectedChallengeDuration == 7
             ) {
@@ -237,7 +237,7 @@ private fun DialogContent(
             BonusRow(
                 30,
                 90,
-                stringResource(R.string.transform_your_health),
+                stringResource(R.string.hydration_challenge_transform_your_health),
                 R.drawable.ic_ellipse_challenge_30_days,
                 selectedChallengeDuration == 30
             ) {
@@ -319,7 +319,7 @@ private fun StartButton(onStart: () -> Unit) {
                 ) {
 
                     Text(
-                        text = stringResource(R.string.start_challenge),
+                        text = stringResource(R.string.hydration_challenge_start_challenge_btn),
                         style = TextStyle(
                             fontSize = 18.sp,
                             lineHeight = 24.sp,
@@ -379,7 +379,7 @@ private fun BonusRow(
                             color = colorResource(R.color.ThemeRelatedContent)
                         )
                     ) {
-                        append(stringResource(R.string.days, challengeDays))
+                        append(stringResource(R.string.hydration_challenge_days, challengeDays))
                     }
 
                     append(" - $text")
@@ -396,7 +396,7 @@ private fun BonusRow(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = stringResource(R.string.reward_days_free_pro, freeProDays),
+                    text = stringResource(R.string.hydration_challenge_reward_days_free_pro, freeProDays),
                     style = TextStyle(
                         fontSize = 12.sp,
                         lineHeight = 24.sp,

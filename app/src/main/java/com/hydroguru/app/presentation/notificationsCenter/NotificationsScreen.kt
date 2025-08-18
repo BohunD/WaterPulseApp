@@ -40,7 +40,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -68,7 +67,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -192,7 +190,7 @@ fun NotificationsScreen(
             }
             Spacer(Modifier.height(16.dp))
             Text(
-                text = stringResource(R.string.notifications),
+                text = stringResource(R.string.profile_notifications_btn),
                 style = TextStyle(
                     fontSize = 40.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -211,10 +209,10 @@ fun NotificationsScreen(
                     text =
                     if (unreadNumber > 0)
                         stringResource(
-                            R.string.value_unreads,
+                            R.string.notifications_unreads_num,
                             unreadNumber,
                         ) else {
-                        stringResource(R.string.all_read)
+                        stringResource(R.string.notifications_all_read)
                     },
                     style = TextStyle(
                         fontSize = 14.sp,
@@ -244,7 +242,7 @@ fun NotificationsScreen(
                         )
                         Spacer(Modifier.width(4.dp))
                         Text(
-                            text = stringResource(R.string.read_all),
+                            text = stringResource(R.string.notifications_read_all_btn),
                             style = TextStyle(
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp,
@@ -290,7 +288,7 @@ fun NotificationsScreen(
                 }
                 Spacer(Modifier.height(24.dp))
                 Text(
-                    text = stringResource(R.string.no_notifications_available),
+                    text = stringResource(R.string.notifications_no_notifications_available_placeholder),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 20.sp,
@@ -302,7 +300,7 @@ fun NotificationsScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = stringResource(R.string.here_you_will_be_able_to_view_all_notifications_from_the_app),
+                    text = stringResource(R.string.notifications_description),
                     style = TextStyle(
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
@@ -316,7 +314,7 @@ fun NotificationsScreen(
             }
         } else {
             Text(
-                text = stringResource(R.string.today),
+                text = stringResource(R.string.notifications_period_today),
                 style = TextStyle(
                     fontSize = 24.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -408,7 +406,7 @@ fun NotificationsScreen(
             }
             if (last30DaysNotifications.isNotEmpty()) {
                 Text(
-                    text = stringResource(R.string.last_30_days),
+                    text = stringResource(R.string.notifications_period_30_days),
                     style = TextStyle(
                         fontSize = 24.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),

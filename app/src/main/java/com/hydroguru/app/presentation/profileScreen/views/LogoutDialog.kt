@@ -97,7 +97,7 @@ private fun DialogContent(
         )
         Spacer(modifier = Modifier.height(21.dp))
         Text(
-            text = stringResource(R.string.logout),
+            text = stringResource(R.string.profile_logout_dialog_title),
             style = TextStyle(
                 fontSize = 32.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -108,7 +108,7 @@ private fun DialogContent(
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = stringResource(R.string.are_you_sure_you_want_to_logout_once_you_logout_you_need_to_login_again),
+            text = stringResource(R.string.profile_logout_dialog_body),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -122,7 +122,7 @@ private fun DialogContent(
         Row(modifier = Modifier.fillMaxWidth()) {
             Box(Modifier.weight(1f)) {
                 RoundedButton(
-                    text = stringResource(R.string.cancel),
+                    text = stringResource(R.string.btn_cancel),
                     containerColorId = R.color.ThemeRelatedGrayOnWhite,
                     textColorId = R.color.ThemeRelatedContent,
                     paddingValues = PaddingValues(end = 4.dp),
@@ -137,7 +137,7 @@ private fun DialogContent(
             }
             Box(Modifier.weight(1f)) {
                 RoundedButton(
-                    text = stringResource(R.string.yes_logout),
+                    text = stringResource(R.string.profile_logout_dialog_confirm_btn),
                     containerColorId = R.color.SuccessFail100,
                     textColorId = R.color.white,
                     paddingValues = PaddingValues(start = 4.dp),

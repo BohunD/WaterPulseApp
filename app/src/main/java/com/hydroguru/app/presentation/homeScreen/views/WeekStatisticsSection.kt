@@ -136,7 +136,7 @@ fun StatisticsChart(
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = stringResource(
-                        if (waterMeasureName == WaterMeasure.LITERS.name) R.string.in_average_l else R.string.on_average_oz,
+                        if (waterMeasureName == WaterMeasure.LITERS.name) R.string.home_on_average_liters else R.string.home_on_average_oz,
                         averageVolume
                     ),
                     style = TextStyle(
@@ -337,7 +337,7 @@ private fun DataStoredDeeply(btnEnabled: Boolean, onContinueClicked: () -> Unit)
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = stringResource(R.string.this_data_is_stored_deeply_on_our_servers),
+            text = stringResource(R.string.home_statistics_data_is_stored_on_our_servers),
             style = TextStyle(
                 fontSize = 18.sp,
                 lineHeight = 24.sp,
@@ -349,7 +349,7 @@ private fun DataStoredDeeply(btnEnabled: Boolean, onContinueClicked: () -> Unit)
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = stringResource(R.string.we_need_some_time_to_calculate_it),
+            text = stringResource(R.string.home_statistics_need_time_to_calculate),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -362,7 +362,7 @@ private fun DataStoredDeeply(btnEnabled: Boolean, onContinueClicked: () -> Unit)
         )
         Spacer(Modifier.height(24.dp))
         RoundedButton(
-            text = stringResource(R.string._continue),
+            text = stringResource(R.string.btn_continue),
             containerColorId = R.color.PrimaryColorPrimary,
             textColorId = if (btnEnabled) R.color.white else R.color.ThemeRelatedSecondary,
             paddingValues = PaddingValues(horizontal = 32.dp),

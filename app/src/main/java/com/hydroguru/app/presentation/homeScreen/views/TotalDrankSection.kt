@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -62,9 +61,9 @@ fun TotalDrankSection(
     onShareWithFriends: () -> Unit,
 ) {
     val periods = listOf(
-        stringResource(R.string.daily),
-        stringResource(R.string.weekly), stringResource(R.string.quarterly),
-        stringResource(R.string.yearly), stringResource(R.string.all)
+        stringResource(R.string.home_statistics_option_daily),
+        stringResource(R.string.home_statistics_option_weekly), stringResource(R.string.home_statistics_option_quarterly),
+        stringResource(R.string.home_statistics_option_yearly), stringResource(R.string.home_statistics_option_all)
     )
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         LazyRow(
@@ -108,7 +107,7 @@ fun TotalDrankSection(
                 )
                 Spacer(Modifier.width(3.dp))
                 Text(
-                    text = stringResource(if (waterMeasureName == WaterMeasure.LITERS.name) R.string.ml else R.string.oz),
+                    text = stringResource(if (waterMeasureName == WaterMeasure.LITERS.name) R.string.setup_goal_ml_placeholder else R.string.setup_goal_oz_placeholder),
                     style = TextStyle(
                         fontSize = 14.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
@@ -142,7 +141,7 @@ fun TotalDrankSection(
                     .size(20.dp)
             )
             Text(
-                text = stringResource(R.string.share_with_friends),
+                text = stringResource(R.string.home_btn_share_with_friends),
                 modifier = Modifier.padding(start = 8.dp, end = 12.dp, top = 14.dp, bottom = 12.dp),
                 style = TextStyle(
                     fontSize = 16.sp,

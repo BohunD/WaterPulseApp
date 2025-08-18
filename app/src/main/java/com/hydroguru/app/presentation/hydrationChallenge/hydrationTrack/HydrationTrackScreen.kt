@@ -88,7 +88,7 @@ fun HydrationTrackScreen(
                 }
                 Spacer(Modifier.height(56.dp))
                 Text(
-                    text = stringResource(R.string.hydration_track),
+                    text = stringResource(R.string.hydration_track_title),
                     style = TextStyle(
                         fontSize = 40.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -99,7 +99,7 @@ fun HydrationTrackScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = stringResource(R.string.keep_up_the_habit_and_your_body_will_thank_you),
+                    text = stringResource(R.string.hydration_track_body),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
@@ -112,7 +112,7 @@ fun HydrationTrackScreen(
                 ProgressView(state.daysOfChallenge, state.challengeTargetDays)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = stringResource(R.string.keep_going),
+                    text = stringResource(R.string.hydration_track_keep_going),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
@@ -124,7 +124,7 @@ fun HydrationTrackScreen(
                 )
                 Text(
                     text = stringResource(
-                        R.string.days_left_to_get_days_free_pro,
+                        R.string.hydration_track_days_left_to_get_days_free_pro,
                         state.challengeTargetDays - state.daysOfChallenge,
                         state.challengeTargetDays
                     ),
@@ -162,7 +162,7 @@ fun HydrationTrackScreen(
                             textColorId = R.color.ThemeRelatedContent,
                             leftIconId = R.drawable.ic_challenge_calendar_with_bg,
                             leftIconSize = 36.dp,
-                            text = stringResource(R.string.challenge_history),
+                            text = stringResource(R.string.challenge_history_title),
                             rightText = state.completedChallenges.toString(),
                             rightIconTintId = R.color.ThemeRelatedTertiary,
                             showRightIcon = true,
@@ -179,7 +179,7 @@ fun HydrationTrackScreen(
                             .fillMaxWidth()
                     )
                     Text(
-                        text = stringResource(R.string.stop_challenge),
+                        text = stringResource(R.string.hydration_track_stop_challenge),
                         style = TextStyle(
                             fontSize = 16.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -229,7 +229,7 @@ fun HydrationTrackScreen(
                 }
                 Spacer(Modifier.weight(56f))
                 Text(
-                    text = stringResource(R.string.hydration_track),
+                    text = stringResource(R.string.hydration_track_title),
                     style = TextStyle(
                         fontSize = 40.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -240,7 +240,7 @@ fun HydrationTrackScreen(
                 )
                 Spacer(Modifier.weight(8f))
                 Text(
-                    text = stringResource(R.string.keep_up_the_habit_and_your_body_will_thank_you),
+                    text = stringResource(R.string.hydration_track_body),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
@@ -253,7 +253,7 @@ fun HydrationTrackScreen(
                 ProgressView(state.daysOfChallenge, state.challengeTargetDays)
                 Spacer(Modifier.weight(6f))
                 Text(
-                    text = stringResource(R.string.keep_going),
+                    text = stringResource(R.string.hydration_track_keep_going),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
@@ -265,7 +265,7 @@ fun HydrationTrackScreen(
                 )
                 Text(
                     text = stringResource(
-                        R.string.days_left_to_get_days_free_pro,
+                        R.string.hydration_track_days_left_to_get_days_free_pro,
                         state.challengeTargetDays - state.daysOfChallenge,
                         state.challengeTargetDays
                     ),
@@ -303,7 +303,7 @@ fun HydrationTrackScreen(
                             textColorId = R.color.ThemeRelatedContent,
                             leftIconId = R.drawable.ic_challenge_calendar_with_bg,
                             leftIconSize = 36.dp,
-                            text = stringResource(R.string.challenge_history),
+                            text = stringResource(R.string.challenge_history_title),
                             rightText = state.completedChallenges.toString(),
                             rightIconTintId = R.color.ThemeRelatedTertiary,
                             showRightIcon = true,
@@ -320,7 +320,7 @@ fun HydrationTrackScreen(
                             .fillMaxWidth()
                     )
                     Text(
-                        text = stringResource(R.string.stop_challenge),
+                        text = stringResource(R.string.hydration_track_stop_challenge),
                         style = TextStyle(
                             fontSize = 16.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -425,7 +425,7 @@ private fun ProgressView(currentDuration: Int, challengeTarget: Int) {
                 )
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = stringResource(R.string.current_progress),
+                        text = stringResource(R.string.hydration_track_current_progress),
                         style = TextStyle(
                             fontSize = 16.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -446,7 +446,7 @@ private fun ProgressView(currentDuration: Int, challengeTarget: Int) {
 
                     )
                     Text(
-                        text = stringResource(R.string.days_),
+                        text = stringResource(R.string.hydration_track_days),
                         style = TextStyle(
                             fontSize = 16.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),

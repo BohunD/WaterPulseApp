@@ -171,53 +171,8 @@ fun SplashScreen(
                         .align(Alignment.Center),
                     contentScale = ContentScale.FillHeight
                 )
-                val infiniteTransition = rememberInfiniteTransition(label = "")
-                val rotation by infiniteTransition.animateFloat(
-                    initialValue = 0f,
-                    targetValue = 360f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(durationMillis = 700, easing = LinearEasing),
-                        repeatMode = RepeatMode.Restart
-                    ), label = ""
-                )
-                val bottomBarHeight = with(LocalDensity.current) {
-                    WindowInsetsCompat.toWindowInsetsCompat(
-                        androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
-                    ).systemWindowInsetBottom.toDp()
-                }
-                /*Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.BottomCenter)
-                        .padding(horizontal = 25.dp, vertical = 40.dp)
-                        .padding(bottom = bottomBarHeight)
-                        .border(
-                            width = 1.dp,
-                            color = colorResource(R.color.ThemeRelatedLines),
-                            RoundedCornerShape(46.dp)
-                        )
-                        .background(Color.Transparent)
-                        .padding(8.dp), verticalAlignment = Alignment.CenterVertically
 
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_loading), contentDescription = null,
-                        modifier = Modifier
-                            .size(48.dp).rotate(rotation), tint = Color.Unspecified
-                    )
-                    Spacer(Modifier.width(11.dp))
-                    Text(
-                        text = stringResource(R.string.updating_the_database),
-                        style = TextStyle(
-                            fontSize = 16.sp,
-                            fontFamily = FontFamily(Font(R.font.roboto)),
-                            fontWeight = FontWeight(500),
-                            color = Color(0xFFFFFFFF),
 
-                            )
-                    )
-
-                }*/
             }
         }
     }

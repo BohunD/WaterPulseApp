@@ -113,7 +113,7 @@ private fun DialogContent(
                 .padding(top = 24.dp, start = 8.dp, end = 8.dp), verticalAlignment = Alignment.Top
         ) {
             Text(
-                text = stringResource(R.string.mute_notifications),
+                text = stringResource(R.string.reminder_mute_title),
                 style = TextStyle(
                     fontSize = 24.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -128,7 +128,7 @@ private fun DialogContent(
         }
         Spacer(modifier = Modifier.height(21.dp))
         MuteButton(
-            text = stringResource(R.string.notify_me),
+            text = stringResource(R.string.reminder_mute_option_notify),
             textColorId = R.color.PrimaryColorPrimary,
             backgroundColorId = R.color.PrimaryColorPrimaryBG
         ) {
@@ -145,7 +145,7 @@ private fun DialogContent(
     )
     Spacer(modifier = Modifier.height(21.dp))
     MuteButton(
-        text = stringResource(R.string.for_hour),
+        text = stringResource(R.string.reminder_mute_option_fo_hour),
         textColorId = R.color.ThemeRelatedContent,
         backgroundColorId = R.color.ThemeRelatedGrayOnWhite
     ) {
@@ -154,7 +154,7 @@ private fun DialogContent(
     }
     Spacer(modifier = Modifier.height(8.dp))
     MuteButton(
-        text = stringResource(R.string.for_8_hours),
+        text = stringResource(R.string.reminder_mute_option_for_8_hours),
         textColorId = R.color.ThemeRelatedContent,
         backgroundColorId = R.color.ThemeRelatedGrayOnWhite
     ) {
@@ -163,7 +163,7 @@ private fun DialogContent(
     }
     Spacer(modifier = Modifier.height(8.dp))
     MuteButton(
-        text = stringResource(R.string.for_3_days),
+        text = stringResource(R.string.reminder_mute_option_for_3_days),
         textColorId = R.color.ThemeRelatedContent,
         backgroundColorId = R.color.ThemeRelatedGrayOnWhite
     ) {
@@ -178,8 +178,8 @@ private fun DialogContent(
     )
     Spacer(modifier = Modifier.height(21.dp))
     MuteButton(
-        text = stringResource(R.string.mute_forever),
-        bodyText = stringResource(R.string.you_can_miss_important_messages),
+        text = stringResource(R.string.reminder_mute_option_forever),
+        bodyText = stringResource(R.string.reminder_mute_option_forever_description),
         textColorId = R.color.SuccessFail100,
         backgroundColorId = R.color.SuccessFail20
     ) {

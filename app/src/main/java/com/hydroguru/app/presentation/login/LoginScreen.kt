@@ -1,6 +1,5 @@
 package com.hydroguru.app.presentation.login
 
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Canvas
@@ -122,7 +121,7 @@ fun LoginScreen(
         )*/
         Spacer(Modifier.height(32.dp))
         Text(
-            text = stringResource(R.string.let_s_get_started),
+            text = stringResource(R.string.login_title),
             style = TextStyle(
                 fontSize = 32.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -133,7 +132,7 @@ fun LoginScreen(
         )
         Spacer(Modifier.height(13.dp))
         Text(
-            text = stringResource(R.string.login_to_your_account_to_continue),
+            text = stringResource(R.string.login_body),
             style = TextStyle(
                 fontSize = 16.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -149,7 +148,7 @@ fun LoginScreen(
         DashedLine()
         Spacer(Modifier.weight(24f))
         RoundedButton(
-            text = stringResource(R.string.explore_as_guest),
+            text = stringResource(R.string.login_guest_btn),
             iconId = R.drawable.ic_guest,
             containerColorId = R.color.ThemeRelatedGrayOnWhite,
             textColorId = R.color.ThemeRelatedContent,
@@ -167,7 +166,7 @@ fun LoginScreen(
         Spacer(Modifier.weight(12f))
 
         Text(
-            text = stringResource(R.string.if_you_continue_as_a_guest_you_may_lose_your_progress),
+            text = stringResource(R.string.login_guest_description),
             modifier = Modifier
                 .fillMaxWidth(),
             style = TextStyle(
@@ -227,7 +226,7 @@ private fun GoogleSignInButton(
         )
 
         Text(
-            text = stringResource(R.string.continue_with_google),
+            text = stringResource(R.string.login_google_btn),
             style =  TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,

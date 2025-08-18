@@ -34,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -61,14 +60,12 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.hydroguru.app.R
 import com.hydroguru.app.data.analytics.AnalyticsEvent
-import com.hydroguru.app.domain.models.WaterMeasure
 import com.hydroguru.app.domain.models.WeightMeasure
 import com.hydroguru.app.presentation.common.ButtonBack
 import com.hydroguru.app.presentation.common.RoundedButton
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.registration.enterAge.PlusMinusButton
 import com.hydroguru.app.presentation.registration.enterName.isKeyboardOpen
-import com.hydroguru.app.presentation.registration.enterName.viewmodel.EnterNameContract
 import com.hydroguru.app.presentation.registration.enterWeight.viewmodel.EnterWeightContract
 import com.hydroguru.app.presentation.registration.enterWeight.viewmodel.EnterWeightViewModel
 import com.hydroguru.app.ui.mvi.use
@@ -155,7 +152,7 @@ fun EnterWeightScreen(
             ButtonBack { goBack() }
 
             Text(
-                text = stringResource(R.string.step_3_of_4_weight),
+                text = stringResource(R.string.setup_weight_steps),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -193,7 +190,7 @@ fun EnterWeightScreen(
 
         AnimatedVisibility(showTitle) {
             Text(
-                text = stringResource(R.string.enter_your_weight),
+                text = stringResource(R.string.setup_weight_title),
                 style = TextStyle(
                     fontSize = 32.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -212,7 +209,7 @@ fun EnterWeightScreen(
 
         AnimatedVisibility(showDescription) {
             Text(
-                text = stringResource(R.string.this_will_help_calculate_you_and_measure_your_goal),
+                text = stringResource(R.string.setup_weight_details),
                 modifier = Modifier.padding(horizontal = 16.dp).onGloballyPositioned { coords ->
                     updateHeight(6, coords.size.height)
                     descriptionHeight = with(density) { coords.size.height.toDp() }
@@ -257,7 +254,7 @@ fun EnterWeightScreen(
                         ),
                         containerColorId = if (state.buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
                         textColorId = if (state.buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
-                        text = stringResource(R.string.next),
+                        text = stringResource(R.string.btn_next),
                         height = if (contentHeight > (availableHeight)) with(density) { (screenHeightPx * 56 / 820f).toDp() } else 56.dp
                     ) {
                         if (state.buttonEnabled) {
@@ -290,8 +287,8 @@ fun EnterWeightScreen(
 
             Text(
                 text = if (state.weightMeasureName == WeightMeasure.KILOGRAMS.name) {
-                    stringResource(R.string.switch_to_pounds_lb)
-                } else stringResource(R.string.switch_to_kilograms_kg),
+                    stringResource(R.string.setup_weight_bottom_option_to_lb)
+                } else stringResource(R.string.setup_weight_bottom_option_to_kg),
                 fontSize = 14.sp,
                 color = colorResource(R.color.ThemeRelatedContent),
                 fontWeight = FontWeight(700),
@@ -334,27 +331,27 @@ fun EnterWeightScreen(
                             if (it) {
                                 event(EnterWeightContract.Event.ChangeDialogVisibility(false))
                                 event(EnterWeightContract.Event.SaveWeight)
-                                onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
+                                onCalculatingScreen(context.getString(R.string.calculating_goal_details))
                             }
                         }
                     } else {
                         event(EnterWeightContract.Event.ChangeDialogVisibility(false))
                         event(EnterWeightContract.Event.SaveWeight)
-                        onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
+                        onCalculatingScreen(context.getString(R.string.calculating_goal_details))
                     }
                 },
                 onGetPro = {
                     event(EnterWeightContract.Event.ChangeDialogVisibility(false))
                     event(EnterWeightContract.Event.SaveWeight)
                     if (mainActivityViewModel.isProUser.value)
-                        onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
+                        onCalculatingScreen(context.getString(R.string.calculating_goal_details))
                     else
                         onGetPro()
                 },
                 onEnterManually = {
                     event(EnterWeightContract.Event.ChangeDialogVisibility(false))
                     event(EnterWeightContract.Event.SaveWeight)
-                    onCalculatingScreen(context.getString(R.string.configuring_manual_goal_mode))
+                    onCalculatingScreen(context.getString(R.string.calculating_goal_configuring_manual_goal_mode))
                 }
             )
         }

@@ -21,7 +21,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/your_today_s_water_intake_progress"
+                android:text="@string/notification_your_progress"
                 android:textColor="@color/ThemeRelatedContent"
                 android:textSize="14sp" />
 
@@ -86,7 +86,7 @@
                 android:id="@+id/tv_ml_left"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/_1500_ml_left_5"
+                android:text=""
                 android:fontFamily="@font/lato"
                 android:layout_gravity="center"
                 android:textFontWeight="700"
@@ -134,7 +134,7 @@
                     android:layout_height="wrap_content"
                     android:paddingStart="5dp"
                     android:layout_gravity="center"
-                    android:text="@string/glass_of_water"
+                    android:text="@string/notification_glass_of_water"
                     android:fontFamily="@font/lato"
                     android:textFontWeight="700"
                     android:textColor="@color/ThemeRelatedContent"
@@ -152,7 +152,7 @@
         android:fontFamily="@font/lato"
         android:gravity="center"
         android:padding="14dp"
-        android:text="@string/plus_add_water_intake"
+        android:text="@string/notification_add_water_intake"
         android:textColor="@color/white"
         android:textFontWeight="700"
         android:textSize="12sp" />

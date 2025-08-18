@@ -43,8 +43,8 @@ fun CustomSwitchButton(
     thumbColor: Color = Color.White,
     backgroundColor: Color? = null,
     uncheckedBackgroundColor: Color? = null,
-    offText: String = stringResource(R.string.off),
-    onText: String = stringResource(R.string.on),
+    offText: String = stringResource(R.string.btn_off),
+    onText: String = stringResource(R.string.btn_on),
 ) {
     val thumbSize = 24.dp
     val width = 57.dp

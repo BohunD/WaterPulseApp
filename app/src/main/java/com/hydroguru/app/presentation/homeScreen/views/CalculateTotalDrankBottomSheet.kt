@@ -129,7 +129,7 @@ private fun DialogContent(
         }
         Spacer(Modifier.height(3.dp))
         Text(
-            text = stringResource(R.string.calculate_total_drunk),
+            text = stringResource(R.string.calculate_total_drunk_title),
             style = TextStyle(
                 fontSize = 32.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -140,7 +140,7 @@ private fun DialogContent(
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = stringResource(R.string.watch_a_quick_video_to_unlock_your_journey_and_see_how_far_you_ve_come),
+            text = stringResource(R.string.calculate_total_drunk_body),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -157,7 +157,7 @@ private fun DialogContent(
                 .background(colorResource(R.color.PrimaryColorPrimary))
                 .padding(horizontal = 16.dp)
                 .fillMaxWidth(),
-            text = stringResource(R.string.see_success),
+            text = stringResource(R.string.calculate_total_drunk_see_success),
             textColorId = R.color.white,
             paddingValues = PaddingValues(),
             iconId = R.drawable.ic_play,

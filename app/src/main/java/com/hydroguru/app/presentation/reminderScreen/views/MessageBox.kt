@@ -58,7 +58,7 @@ fun MessageBox(isPro: Boolean, currentText: String, isActive: Boolean, onClick: 
             horizontalArrangement = Arrangement.Absolute.SpaceBetween
         ) {
             Text(
-                text = stringResource(R.string.message),
+                text = stringResource(R.string.reminder_message_title),
                 style = TextStyle(
                     fontSize = 18.sp,
                     lineHeight = 24.sp,
@@ -94,8 +94,8 @@ fun MessageBox(isPro: Boolean, currentText: String, isActive: Boolean, onClick: 
                 )
             )
             Text(
-                text = if (isPro) stringResource(R.string.click_to_edit)
-                else stringResource(R.string.you_need_pro_account_to_create_custom_messages),
+                text = if (isPro) stringResource(R.string.reminder_message_edit_body)
+                else stringResource(R.string.reminder_need_pro_description),
                 style = TextStyle(
                     fontSize = 14.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),

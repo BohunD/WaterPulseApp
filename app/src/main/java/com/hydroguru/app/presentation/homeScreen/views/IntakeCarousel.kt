@@ -1,6 +1,5 @@
 package com.hydroguru.app.presentation.homeScreen.views
 
-import android.util.Log
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
@@ -75,7 +74,7 @@ fun IntakeCarousel(waterMeasureName: String, defaultIntake: Int, onSelectIntake:
 
         Text(
             text = stringResource(
-                if (waterMeasureName == WaterMeasure.LITERS.name) R.string.value_ml_lower else R.string.value_oz_lower,
+                if (waterMeasureName == WaterMeasure.LITERS.name) R.string.value_ml_lowercase else R.string.value_oz_lowercase,
                 if (waterMeasureName == WaterMeasure.LITERS.name) intakeValues[page].toString() else UnitConverter.millilitersToOunces(intakeValues[page])
             ),
             maxLines = 1,

@@ -147,7 +147,7 @@ fun SetupDailyGoalScreen(goBack: () -> Unit, isCalculated: Boolean, onNext: () -
                 goBack()
             }
             Text(
-                text = stringResource(R.string.step_3_of_4_goal),
+                text = stringResource(R.string.setup_goal_steps),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -185,7 +185,7 @@ fun SetupDailyGoalScreen(goBack: () -> Unit, isCalculated: Boolean, onNext: () -
 
         AnimatedVisibility(showTitle) {
             Text(
-                text = stringResource(R.string.water_daily_goal),
+                text = stringResource(R.string.setup_goal_title),
                 style = TextStyle(
                     fontSize = 32.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -204,7 +204,7 @@ fun SetupDailyGoalScreen(goBack: () -> Unit, isCalculated: Boolean, onNext: () -
 
         AnimatedVisibility(showDescription) {
             Text(
-                text = stringResource(R.string.this_amount_we_will_use_to_motivate_you_and_count_success),
+                text = stringResource(R.string.setup_goal_details),
                 modifier = Modifier.padding(horizontal = 50.dp).onGloballyPositioned { coords ->
                     updateHeight(6, coords.size.height)
                     descriptionHeight = with(density) { coords.size.height.toDp() }
@@ -250,7 +250,7 @@ fun SetupDailyGoalScreen(goBack: () -> Unit, isCalculated: Boolean, onNext: () -
                     ),
                     containerColorId = if (state.buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
                     textColorId = if (state.buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
-                    text = stringResource(R.string.next),
+                    text = stringResource(R.string.btn_next),
                     height = if (contentHeight > (availableHeight)) with(density) { (screenHeightPx * 56 / 820f).toDp() } else 56.dp
                 ) {
                     if (state.buttonEnabled) {
@@ -284,8 +284,8 @@ fun SetupDailyGoalScreen(goBack: () -> Unit, isCalculated: Boolean, onNext: () -
 
             Text(
                 text = if (state.waterMeasureName == WaterMeasure.LITERS.name) {
-                    stringResource(R.string.switch_to_ounces_oz)
-                } else stringResource(R.string.switch_to_liters_ml),
+                    stringResource(R.string.setup_goal_bottom_option_to_oz)
+                } else stringResource(R.string.setup_goal_bottom_option_to_ml),
                 fontSize = 14.sp,
                 color = colorResource(R.color.ThemeRelatedContent),
                 fontWeight = FontWeight(700),
@@ -401,8 +401,8 @@ private fun InputGoalTextField(
                 keyboardType = KeyboardType.Number)
         )
         Text(
-            text = if (waterMeasureName == WaterMeasure.LITERS.name) stringResource(R.string.ml) else stringResource(
-                R.string.oz
+            text = if (waterMeasureName == WaterMeasure.LITERS.name) stringResource(R.string.setup_goal_ml_placeholder) else stringResource(
+                R.string.setup_goal_oz_placeholder
             ),
             style = TextStyle(
                 fontSize = 32.sp,

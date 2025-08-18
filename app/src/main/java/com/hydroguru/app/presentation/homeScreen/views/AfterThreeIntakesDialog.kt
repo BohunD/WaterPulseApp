@@ -114,7 +114,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(32.dp))
         Text(
             modifier = Modifier.fillMaxWidth(),
-            text = stringResource(R.string.add_more_water),
+            text = stringResource(R.string.after_three_dialog_title),
             style = TextStyle(
                 fontSize = 32.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -124,7 +124,7 @@ private fun DialogContent(
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = stringResource(R.string.stay_on_track_with_your_hydration_goals_watch_a_short_ad_to_unlock_additional_entries_and_keep_going),
+            text = stringResource(R.string.after_three_dialog_body),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -138,7 +138,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(32.dp))
 
         RoundedButton(
-            text = stringResource(R.string.watch_ad_to_unlock),
+            text = stringResource(R.string.after_three_dialog_confirm_btn),
             containerColorId = R.color.PrimaryColorPrimary,
             textColorId = R.color.white,
             paddingValues = PaddingValues(),
@@ -156,7 +156,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         RoundedButton(
-            text = stringResource(R.string.cancel),
+            text = stringResource(R.string.btn_cancel),
             containerColorId = R.color.ThemeRelatedGrayOnWhite,
             textColorId = R.color.ThemeRelatedContent,
             paddingValues = PaddingValues(),

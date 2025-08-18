@@ -108,7 +108,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(21.dp))
         Text(
             modifier = Modifier.fillMaxWidth(),
-            text = stringResource(R.string.turn_on_notifications),
+            text = stringResource(R.string.home_notifications_off_turn_on_btn),
             style = TextStyle(
                 fontSize = 32.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -119,7 +119,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = stringResource(R.string.stay_informed_about_your_hydration_schedule_and_receive_essential_updates_tailored_to_your_needs),
+            text = stringResource(R.string.turn_on_notifications_dialog_body),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -134,7 +134,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(32.dp))
 
         RoundedButton(
-            text = stringResource(R.string.open_settings),
+            text = stringResource(R.string.turn_on_notifications_dialog_open_settings),
             containerColorId = R.color.PrimaryColorPrimary,
             textColorId = R.color.white,
             paddingValues = PaddingValues(),
@@ -152,7 +152,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         RoundedButton(
-            text = stringResource(R.string.cancel),
+            text = stringResource(R.string.btn_cancel),
             containerColorId = R.color.ThemeRelatedGrayOnWhite,
             textColorId = R.color.ThemeRelatedContent,
             paddingValues = PaddingValues(),

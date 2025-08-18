@@ -145,7 +145,7 @@ private fun SaveTimeWithProDialogContent(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = stringResource(R.string.save_time_with_pro),
+                    text = stringResource(R.string.sales_dialog_1_title),
                     style = TextStyle(
                         fontSize = 32.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -157,7 +157,7 @@ private fun SaveTimeWithProDialogContent(
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     modifier = Modifier.fillMaxWidth(),
-                    text = stringResource(R.string.add_water_directly_from_notifications_without_opening_the_app_saving_you_15_30_seconds_with_every_entry),
+                    text = stringResource(R.string.sales_dialog_1_body),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
@@ -275,7 +275,7 @@ private fun EnjoyAdFreeExperienceDialogContent(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = stringResource(R.string.enjoy_an_ad_free_experience),
+                    text = stringResource(R.string.sales_dialog_2_title),
                     style = TextStyle(
                         fontSize = 32.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -287,7 +287,7 @@ private fun EnjoyAdFreeExperienceDialogContent(
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     modifier = Modifier.fillMaxWidth(),
-                    text = stringResource(R.string.tired_of_ads_upgrade_to_pro_and_remove_all_ads_for_a_seamless_and_uninterrupted_experience),
+                    text = stringResource(R.string.sales_dialog_2_body),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
@@ -410,7 +410,7 @@ private fun PersonalizeNotificationsDialogContent(
             ) {
                 Text(
                     modifier = Modifier.padding(horizontal = 8.dp),
-                    text = stringResource(R.string.personalize_your_notifications),
+                    text = stringResource(R.string.sales_dialog_3_title),
                     style = TextStyle(
                         fontSize = 32.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -424,7 +424,7 @@ private fun PersonalizeNotificationsDialogContent(
                     modifier = Modifier
                         .padding(horizontal = 8.dp)
                         .fillMaxWidth(),
-                    text = stringResource(R.string.upgrade_to_pro_and_unlock_the_ability_to_set_custom_messages_and_choose_sounds_that_suit_your_vibe),
+                    text = stringResource(R.string.sales_dialog_3_body),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
@@ -459,7 +459,7 @@ private fun PersonalizeNotificationsDialogContent(
                 Spacer(Modifier.height(7.dp))
                 Text(
                     text = buildAnnotatedString {
-                        append(stringResource(R.string.enjoy_all_premium_features_for_3_days_at_no_cost_afterward_continue_for_just))
+                        append(stringResource(R.string.sales_dialog_bottom_text))
                         withStyle(
                             style = SpanStyle(
                                 fontWeight = FontWeight.Bold,

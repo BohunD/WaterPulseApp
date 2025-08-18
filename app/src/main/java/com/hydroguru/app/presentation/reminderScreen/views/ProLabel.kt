@@ -40,7 +40,7 @@ fun ProLabel(modifier: Modifier) {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = stringResource(R.string.pro),
+            text = stringResource(R.string.label_pro),
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
             style = TextStyle(
                 fontSize = 16.sp,

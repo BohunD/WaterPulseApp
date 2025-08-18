@@ -240,7 +240,7 @@ fun WelcomePageScreen(
             Spacer(Modifier.weight(23f))
 
             Text(
-                text = stringResource(R.string.welcome_title),
+                text = stringResource(R.string.welcome_page_title),
                 style = TextStyle(
                     fontSize = 32.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -255,7 +255,7 @@ fun WelcomePageScreen(
             Spacer(Modifier.weight(12f))
 
             Text(
-                text = stringResource(R.string.welcome_details),
+                text = stringResource(R.string.home_welcome),
                 style = TextStyle(
                     fontSize = 16.sp,
                     lineHeight = 24.sp,
@@ -285,7 +285,7 @@ fun WelcomePageScreen(
             ) {
 
                 Text(
-                    text = stringResource(R.string.i_am_new_here),
+                    text = stringResource(R.string.welcome_page_btn_i_am_new_here),
                     style = TextStyle(
                         fontSize = 18.sp,
                         lineHeight = 24.sp,
@@ -303,7 +303,7 @@ fun WelcomePageScreen(
                 DashedLine()
 
                 Text(
-                    text = stringResource(R.string.or),
+                    text = stringResource(R.string.welcome_page_or),
                     color = colorResource(R.color.ThemeRelatedSecondary),
                     fontFamily = FontFamily(Font(R.font.nunito)),
                     fontWeight = FontWeight(600),
@@ -358,7 +358,7 @@ fun WelcomePageScreen(
                 )
 
                 Text(
-                    text = stringResource(R.string.i_already_have_an_account),
+                    text = stringResource(R.string.welcome_page_btn_i_have_account),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
@@ -411,12 +411,12 @@ private fun BottomText(
             )
 
             withStyle(baseStyle) {
-                append(context.getString(R.string.by_continuing_you_agree_to_our))
+                append(context.getString(R.string.welcome_page_by_continuing_you_agree))
             }
 
             withLink(LinkAnnotation.Url(termsUrl)) {
                 withStyle(linkStyle) {
-                    append(context.getString(R.string.terms_conditions))
+                    append(context.getString(R.string.welcome_page_terms_conditions))
                 }
             }
 
@@ -426,12 +426,12 @@ private fun BottomText(
 
             withLink(LinkAnnotation.Url(privacyUrl)) {
                 withStyle(linkStyle) {
-                    append(context.getString(R.string.privacy_policy))
+                    append(context.getString(R.string.welcome_page_privacy_policy))
                 }
             }
 
             withStyle(baseStyle) {
-                append(context.getString(R.string.and_acknowledge_that_this_app_does_not_provide_medical_advice))
+                append(context.getString(R.string.welcome_page_and_acknowledge_that_this_app))
             }
         }
     }

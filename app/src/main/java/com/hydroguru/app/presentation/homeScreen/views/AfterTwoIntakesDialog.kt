@@ -127,7 +127,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(32.dp))
         Text(
             modifier = Modifier.fillMaxWidth(),
-            text = stringResource(R.string.stay_hydrated_stay_on_track),
+            text = stringResource(R.string.after_two_dialog_title),
             style = TextStyle(
                 fontSize = 32.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -137,7 +137,7 @@ private fun DialogContent(
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = stringResource(R.string.to_maintain_a_healthy_hydration_schedule_we_recommend_adding_water_only_once_per_session_keep_going_and_stay_on_track),
+            text = stringResource(R.string.after_two_dialog_body),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -180,7 +180,7 @@ private fun DialogContent(
                 }
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    text = stringResource(R.string.don_t_show_this_again),
+                    text = stringResource(R.string.after_two_dialog_don_t_show_this_again),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
@@ -194,7 +194,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(32.dp))
 
         RoundedButton(
-            text = stringResource(R.string.got_it),
+            text = stringResource(R.string.after_two_dialog_confirm_btn),
             containerColorId = R.color.PrimaryColorPrimary,
             textColorId = R.color.white,
             paddingValues = PaddingValues(),

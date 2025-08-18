@@ -1,7 +1,5 @@
 package com.hydroguru.app.presentation.homeScreen.views
 
-import android.content.Context
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,7 +39,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
@@ -65,7 +62,7 @@ fun TipsCollectionsSection(
         Spacer(Modifier.height(22.dp))
         Text(
             modifier = Modifier.padding(start = 16.dp),
-            text = stringResource(R.string.daily_tips),
+            text = stringResource(R.string.home_daily_tips_title),
             style = TextStyle(
                 fontSize = 24.sp,
                 lineHeight = 24.sp,
@@ -177,7 +174,7 @@ fun TipsLazyRowItem(item: TipInfo, onUpdateTips: () -> Unit, onClick: () -> Unit
                 )
                 Spacer(Modifier.weight(12f))
                 Text(
-                    text = stringResource(R.string.unlock_in),
+                    text = stringResource(R.string.tips_unlock_in),
                     style = TextStyle(
                         fontSize = 14.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_light)),
@@ -212,7 +209,7 @@ fun TipsLazyRowItem(item: TipInfo, onUpdateTips: () -> Unit, onClick: () -> Unit
                             .padding(1.dp)
                     )
                     Text(
-                        text = stringResource(R.string.i_can_t_wait),
+                        text = stringResource(R.string.tips_i_can_t_wait),
                         style = TextStyle(
                             fontSize = 12.sp,
                             lineHeight = 27.sp,

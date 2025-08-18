@@ -32,7 +32,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.hydroguru.app.R
@@ -122,7 +121,7 @@ private fun DialogContent(
 
         Spacer(modifier = Modifier.height(21.dp))
         Text(
-            text = stringResource(R.string.notifications_are_off),
+            text = stringResource(R.string.home_notifications_off_title),
             style = TextStyle(
                 fontSize = 32.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -134,7 +133,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = stringResource(R.string.enable_notifications_to_set_up_your_hydration_schedule_and_receive_timely_reminders_to_stay_on_track),
+            text = stringResource(R.string.home_notifications_off_body),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -149,7 +148,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(21.dp))
 
         RoundedButton(
-            text = stringResource(R.string.turn_on_notifications),
+            text = stringResource(R.string.home_notifications_off_turn_on_btn),
             containerColorId = R.color.PrimaryColorPrimary,
             textColorId = R.color.white,
             paddingValues = PaddingValues(),
@@ -167,7 +166,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(8.dp))
 
         RoundedButton(
-            text = stringResource(R.string.later),
+            text = stringResource(R.string.home_notifications_off_later_btn),
             containerColorId = R.color.ThemeRelatedGrayOnWhite,
             textColorId = R.color.ThemeRelatedContent,
             paddingValues = PaddingValues(),

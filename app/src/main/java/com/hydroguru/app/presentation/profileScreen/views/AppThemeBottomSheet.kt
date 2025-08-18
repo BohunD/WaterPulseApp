@@ -70,7 +70,7 @@ fun AppThemeBottomSheet(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = stringResource(R.string.app_theme),
+                    text = stringResource(R.string.profile_app_theme_btn),
                     style = TextStyle(
                         fontSize = 24.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -86,7 +86,7 @@ fun AppThemeBottomSheet(
                 textColorId = R.color.ThemeRelatedContent,
                 leftIconId = R.drawable.ic_app_theme_light,
                 leftIconSize = 24.dp,
-                text = stringResource(R.string.light),
+                text = stringResource(R.string.profile_theme_option_light),
                 showRightIcon = true,
                 rightIconTintId = R.color.ThemeRelatedSecondary,
             ) {
@@ -99,7 +99,7 @@ fun AppThemeBottomSheet(
                 textColorId = R.color.ThemeRelatedContent,
                 leftIconId = R.drawable.ic_app_theme_dark,
                 leftIconSize = 24.dp,
-                text = stringResource(R.string.dark),
+                text = stringResource(R.string.profile_theme_option_dark),
                 showRightIcon = true,
                 rightIconTintId = R.color.ThemeRelatedSecondary,
             ) {
@@ -141,7 +141,7 @@ private fun AppThemeAutoButton(
         Spacer(modifier = Modifier.width(12.dp))
         Column {
             Text(
-                text = stringResource(R.string.auto),
+                text = stringResource(R.string.profile_theme_option_auto),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -150,7 +150,7 @@ private fun AppThemeAutoButton(
                 )
             )
             Text(
-                text = stringResource(R.string.based_on_your_phone_settings),
+                text = stringResource(R.string.profile_theme_option_auto_description),
                 style = TextStyle(
                     fontSize = 14.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),

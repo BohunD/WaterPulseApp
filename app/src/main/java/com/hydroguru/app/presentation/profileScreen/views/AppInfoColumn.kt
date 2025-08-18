@@ -48,8 +48,8 @@ internal fun AppInfoColumn(
             textColorId = R.color.ThemeRelatedContent,
             leftIconId = R.drawable.ic_profile_about_app,
             leftIconSize = 24.dp,
-            text = stringResource(R.string.about_app),
-            rightText = stringResource(R.string.ver, appVersion?:"1.0.0"),
+            text = stringResource(R.string.profile_about_app_btn),
+            rightText = stringResource(R.string.profile_about_app_btn_version, appVersion?:"1.0.0"),
             showRightIcon = true,
             rightIconTintId = R.color.ThemeRelatedTertiary,
         ) {
@@ -68,7 +68,7 @@ internal fun AppInfoColumn(
             textColorId = R.color.ThemeRelatedContent,
             leftIconId = R.drawable.ic_profile_share,
             leftIconSize = 24.dp,
-            text = stringResource(R.string.share_with_friend),
+            text = stringResource(R.string.home_btn_share_with_friend),
             showRightIcon = true,
             rightIconTintId = R.color.ThemeRelatedTertiary,
         ) {
@@ -79,7 +79,7 @@ internal fun AppInfoColumn(
                 type = "text/plain"
             }
             event(ProfileScreenContract.Event.LogShareAnalytics)
-            val shareIntent = Intent.createChooser(sendIntent, context.getString(R.string.share_with_friend))
+            val shareIntent = Intent.createChooser(sendIntent, context.getString(R.string.home_btn_share_with_friend))
             context.startActivity(shareIntent)
         }
         HorizontalDivider(
@@ -95,7 +95,7 @@ internal fun AppInfoColumn(
             textColorId = R.color.ThemeRelatedContent,
             leftIconId = R.drawable.ic_profile_leave_review,
             leftIconSize = 24.dp,
-            text = stringResource(R.string.leave_review),
+            text = stringResource(R.string.profile_leave_review_btn),
             showRightIcon = true,
             rightIconTintId = R.color.ThemeRelatedTertiary,
         ) {

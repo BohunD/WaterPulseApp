@@ -127,7 +127,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(21.dp))
 
         Text(
-            text = stringResource(R.string.deleting_account),
+            text = stringResource(R.string.delete_account_title),
             modifier = Modifier.fillMaxWidth(),
             style = TextStyle(
                 fontSize = 32.sp,
@@ -139,7 +139,7 @@ private fun DialogContent(
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = stringResource(R.string.are_you_sure_you_want_to_permanently_delete_your_account_this_action_cannot_be_undone_and_will_result_in_the_following),
+            text = stringResource(R.string.delete_account_body),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -150,12 +150,12 @@ private fun DialogContent(
         )
 
         Spacer(modifier = Modifier.height(16.dp))
-        RowWithDot(stringResource(R.string.all_your_personal_data_including_water_intake_history_will_be_permanently_erased))
-        RowWithDot(stringResource(R.string.your_progress_and_tracking_statistics_will_be_reset_and_lost))
-        RowWithDot(stringResource(R.string.you_will_no_longer_have_access_to_your_account_or_any_associated_data))
+        RowWithDot(stringResource(R.string.delete_account_title_point1))
+        RowWithDot(stringResource(R.string.delete_account_title_point2))
+        RowWithDot(stringResource(R.string.delete_account_title_point3))
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = stringResource(R.string.please_confirm_if_you_wish_to_proceed),
+            text = stringResource(R.string.delete_data_dialog_confirm_text),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -168,7 +168,7 @@ private fun DialogContent(
         Row(modifier = Modifier.fillMaxWidth()) {
             Box(Modifier.weight(1f)) {
                 RoundedButton(
-                    text = stringResource(R.string.cancel),
+                    text = stringResource(R.string.btn_cancel),
                     containerColorId = R.color.ThemeRelatedGrayOnWhite,
                     textColorId = R.color.ThemeRelatedContent,
                     paddingValues = PaddingValues(end = 4.dp),
@@ -183,7 +183,7 @@ private fun DialogContent(
             }
             Box(Modifier.weight(1f)) {
                 RoundedButton(
-                    text = stringResource(R.string.yes_confirm),
+                    text = stringResource(R.string.btn_confirm),
                     containerColorId = R.color.SuccessFail100,
                     textColorId = R.color.white,
                     paddingValues = PaddingValues(start = 4.dp),

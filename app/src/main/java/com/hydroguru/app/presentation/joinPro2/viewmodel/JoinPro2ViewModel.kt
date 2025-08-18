@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hydroguru.app.R
 import com.hydroguru.app.data.analytics.AnalyticsManager
 import com.hydroguru.app.domain.models.SubscriptionType
 import com.hydroguru.app.domain.repository.DatabaseRepository
@@ -36,8 +37,7 @@ class JoinPro2ViewModel @Inject constructor(
     val sharedPreferencesRepository: SharedPreferencesRepository,
     val databaseRepository: DatabaseRepository,
     val firebaseDatabaseRepository: FirebaseDatabaseRepository,
-    private val analyticsManager: AnalyticsManager
-
+    private val analyticsManager: AnalyticsManager,
 ) : ViewModel(),
     UnidirectionalViewModel<JoinPro2Contract.State, JoinPro2Contract.Event, JoinPro2Contract.Effect> by mvi(
         JoinPro2Contract.State()
@@ -94,10 +94,10 @@ class JoinPro2ViewModel @Inject constructor(
 
     private fun selectPlan(planDuration: String){
         val text = when(planDuration){
-            ONE_MONTH_PLAN-> "Plan start today. Just \$1.99 per month. Cancel anytime"
-            SIX_MONTHS_PLAN-> "Plan start today. Just \$9.99 per 6 months. Cancel anytime"
-            TWELVE_MONTHS_PLAN-> "Plan start today. Just \$18.99 per 12 months. Cancel anytime"
-            LIFETIME_PLAN  -> "One time payment!"
+            ONE_MONTH_PLAN-> context.getString(R.string.paywall_1_plan_bottom_text_month)
+            SIX_MONTHS_PLAN-> context.getString(R.string.paywall_1_plan_bottom_text_6_months)
+            TWELVE_MONTHS_PLAN-> context.getString(R.string.paywall_1_plan_bottom_text_12_months)
+            LIFETIME_PLAN  -> context.getString(R.string.paywall_1_plan_bottom_text_one_time_payment)
             else->""
         }
         updateUiState {
@@ -123,16 +123,16 @@ class JoinPro2ViewModel @Inject constructor(
     private fun verifyDiscountCode(){
         viewModelScope.launch {
             if (state.value.correctDiscountCode == null) {
-                emitSideEffect(JoinPro2Contract.Effect.ShowToast("Promo codes are currently unavailable."))
+                emitSideEffect(JoinPro2Contract.Effect.ShowToast(context.getString(R.string.paywall_1_plan_promo_codes_unavailable_error)))
             } else {
                 if (state.value.correctDiscountCode?.discountCodes?.contains(state.value.currentDiscountText) == true) {
-                    emitSideEffect(JoinPro2Contract.Effect.ShowToast("Success! You've unlocked 3 days of PRO access."))
+                    emitSideEffect(JoinPro2Contract.Effect.ShowToast(context.getString(R.string.paywall_1_plan_you_unlocked_3_days_pro)))
                     updateUiState { copy(isProUser = true) }
                     tryTrial(onComplete = {}, daysTrial = DAYS_TRIAL)
                     getInfo()
                     emitSideEffect(JoinPro2Contract.Effect.RefreshUserInfo)
                 } else {
-                    emitSideEffect(JoinPro2Contract.Effect.ShowToast("Invalid code. Please check and try again."))
+                    emitSideEffect(JoinPro2Contract.Effect.ShowToast(context.getString(R.string.paywall_1_plan_invalid_code_error)))
                 }
             }
         }

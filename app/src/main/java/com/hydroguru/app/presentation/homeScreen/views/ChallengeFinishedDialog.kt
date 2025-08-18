@@ -93,7 +93,7 @@ fun ChallengeFinishedDialog(
                         ) {
 
                             Text(
-                                text = stringResource(R.string.congratulations_you_did_it),
+                                text = stringResource(R.string.challenge_finished_dialog_header),
                                 modifier = Modifier.padding(top = 56.dp),
                                 style = TextStyle(
                                     fontSize = 28.sp,
@@ -104,16 +104,16 @@ fun ChallengeFinishedDialog(
                                 )
                             )
                             val annotatedString = buildAnnotatedString {
-                                append(stringResource(R.string.you_ve_completed_your))
+                                append(stringResource(R.string.challenge_finished_dialog_you_ve_completed_your))
                                 withStyle(
                                     style = SpanStyle(
                                         fontFamily = FontFamily(Font(R.font.nunito_bold)),
                                         fontWeight = FontWeight(700)
                                     )
                                 ) {
-                                    append(stringResource(R.string._days, challengeDuration))
+                                    append(stringResource(R.string.challenge_finished_dialog_days, challengeDuration))
                                 }
-                                append(stringResource(R.string.hydration_streak_healthy_habits_starts_with_small_steps_and_you_ve_just_made_a_great_one))
+                                append(stringResource(R.string.challenge_finished_dialog_body))
                             }
 
                             Text(
@@ -136,7 +136,7 @@ fun ChallengeFinishedDialog(
                             Spacer(Modifier.height(24.dp))
                             Text(
                                 text = stringResource(
-                                    R.string.reward_unlocked_days_of_free_pro,
+                                    R.string.challenge_finished_dialog_reward_unlocked_days_of_free_pro,
                                     challengeReward
                                 ),
                                 style = TextStyle(
@@ -149,7 +149,7 @@ fun ChallengeFinishedDialog(
                             )
                             Spacer(Modifier.height(12.dp))
                             Text(
-                                text = stringResource(R.string.enjoy_enhanced_tracking_exclusive_insights_and_more_motivation_to_stay_hydrated_keep_going),
+                                text = stringResource(R.string.challenge_finished_dialog_body_bottom),
                                 style = TextStyle(
                                     fontSize = 16.sp,
                                     lineHeight = 24.sp,
@@ -174,7 +174,7 @@ fun ChallengeFinishedDialog(
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(
-                                    text = stringResource(R.string.claim_reward),
+                                    text = stringResource(R.string.challenge_finished_dialog_confirm_btn),
                                     style = TextStyle(
                                         fontSize = 18.sp,
                                         fontFamily = FontFamily(Font(R.font.nunito)),
@@ -183,7 +183,7 @@ fun ChallengeFinishedDialog(
                                     )
                                 )
                                 Text(
-                                    text = stringResource(R.string._days_free_pro, challengeReward),
+                                    text = stringResource(R.string.challenge_finished_dialog_days_free_pro, challengeReward),
                                     style = TextStyle(
                                         fontSize = 12.sp,
                                         fontFamily = FontFamily(Font(R.font.nunito)),

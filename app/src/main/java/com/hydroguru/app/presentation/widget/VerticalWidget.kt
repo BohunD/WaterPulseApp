@@ -167,14 +167,14 @@ object VerticalWidget : GlanceAppWidget() {
                     }
                 }
                 val fiftyPercentTexts = listOf(
-                    context.getString(R.string.halfway_there_keep_the_momentum_going),
-                    context.getString(R.string._50_complete_you_re_doing_amazing_let_s_finish_strong),
-                    context.getString(R.string.you_re_right_on_track_just_a_few_more_sips_to_go),
+                    context.getString(R.string.notification_50_percent_3),
+                    context.getString(R.string.notification_50_percent_2),
+                    context.getString(R.string.notification_50_percent_1),
                 )
                 val oneHundredPercentTexts = listOf(
-                    context.getString(R.string.goal_reached_that_s_how_you_do_it_see_you_tomorrow),
-                    context.getString(R.string.boom_you_nailed_your_hydration_goal_today_stay_proud),
-                    context.getString(R.string.every_drop_counts_and_you_hit_them_all_well_done),
+                    context.getString(R.string.notification_100_percent_1),
+                    context.getString(R.string.notification_100_percent_2),
+                    context.getString(R.string.notification_100_percent_3),
                 )
                 var todayRecordsSum = 0
                 todayRecords?.forEach { todayRecordsSum += it.volume }

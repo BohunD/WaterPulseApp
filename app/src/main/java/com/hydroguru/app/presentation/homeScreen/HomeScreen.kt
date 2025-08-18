@@ -340,7 +340,7 @@ fun HomeScreen(
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(
-                            text = stringResource(R.string.welcome),
+                            text = stringResource(R.string.home_welcome),
                             style =
                                 TextStyle(
                                     fontSize = 14.sp,
@@ -480,7 +480,7 @@ fun HomeScreen(
                         }) {
                     Spacer(modifier = Modifier.height(9.dp))
                     Text(
-                        text = stringResource(R.string.add_water_intake),
+                        text = stringResource(R.string.home_add_water_intake),
                         style =
                             TextStyle(
                                 fontSize = 14.sp,
@@ -792,7 +792,7 @@ private fun IntakeAddedToast(
 
                 Text(
                     text = stringResource(
-                        R.string.added,
+                        R.string.home_intake_added,
                         intakeVolume.first,
                         intakeVolume.second
                     ),
@@ -836,7 +836,7 @@ private fun IntakeAddedToast(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = stringResource(R.string.undo),
+                        text = stringResource(R.string.home_undo),
                         style =
                             TextStyle(
                                 fontSize = 14.sp,
@@ -976,15 +976,15 @@ private fun ManageDialogs(
         )
     } else if (state.showRemoveRecordBottomSheet) {
         ConfirmDeleteModalBottomSheet(
-            header = stringResource(R.string.record_options),
-            buttonText = stringResource(R.string.remove),
+            header = stringResource(R.string.home_history_record_options),
+            buttonText = stringResource(R.string.btn_remove),
             onRemove = { event(Event.DeleteRecord) },
             onDismiss = { event(Event.HideRecordOptions) },
         )
     } else if (state.showRemoveReminderBottomSheet) {
         ConfirmDeleteModalBottomSheet(
-            header = stringResource(R.string.reminder_options),
-            buttonText = stringResource(R.string.remove),
+            header = stringResource(R.string.reminder_reminder_options),
+            buttonText = stringResource(R.string.btn_remove),
             onRemove = { event(Event.CancelNextReminder) },
             onDismiss = { event(Event.ShowRemoveReminderBottomSheet(false)) },
         )
@@ -1324,7 +1324,7 @@ fun ChallengeButton(
                             )
                         } else {
                             Text(
-                                text = stringResource(R.string.hydration_challenge),
+                                text = stringResource(R.string.hydration_challenge_title),
                                 style =
                                     TextStyle(
                                         fontSize = 10.sp,
@@ -1367,7 +1367,7 @@ private fun GetMoreInsightsTooltip(onClose: () -> Unit) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = stringResource(R.string.get_more_insights),
+                        text = stringResource(R.string.home_tooltip_get_more_insights),
                         style =
                             TextStyle(
                                 fontSize = 14.sp,
@@ -1393,7 +1393,7 @@ private fun GetMoreInsightsTooltip(onClose: () -> Unit) {
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = stringResource(R.string.review_your_water_consumption_for_previous_period),
+                    text = stringResource(R.string.home_tooltip_body),
                     style =
                         TextStyle(
                             fontSize = 12.sp,

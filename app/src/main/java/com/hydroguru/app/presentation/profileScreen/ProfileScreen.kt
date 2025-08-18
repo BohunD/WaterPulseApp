@@ -2,7 +2,6 @@ package com.hydroguru.app.presentation.profileScreen
 
 import android.content.Intent
 import android.net.Uri
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Image
@@ -183,7 +182,7 @@ fun ProfileScreen(
                 textColorId = R.color.ThemeRelatedContent,
                 leftIconId = R.drawable.ic_settings,
                 leftIconSize = 24.dp,
-                text = stringResource(R.string.profile_settings),
+                text = stringResource(R.string.profile_settings_title),
                 rightIconTintId = R.color.ThemeRelatedTertiary,
                 showRightIcon = true
             ) {
@@ -209,7 +208,7 @@ fun ProfileScreen(
                 textColorId = R.color.ThemeRelatedContent,
                 leftIconId = R.drawable.ic_profile_logout,
                 leftIconSize = 24.dp,
-                text = stringResource(R.string.log_out),
+                text = stringResource(R.string.profile_log_out_btn),
                 rightIconTintId = R.color.ThemeRelatedTertiary,
                 showRightIcon = true
             ) {
@@ -300,7 +299,7 @@ private fun GetProButton(onClick: () -> Unit) {
         textColorId = R.color.white,
         leftIconId = R.drawable.ic_crown_in_frame,
         leftIconSize = 36.dp,
-        text = stringResource(R.string.get_pro),
+        text = stringResource(R.string.btn_get_pro),
         rightIconTintId = R.color.NeurtalsAlphaL30,
         showRightIcon = true
     ) { onClick() }
@@ -336,7 +335,7 @@ fun GuestHeader(onLogin: () -> Unit) {
 
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = stringResource(R.string.login_to_your_account),
+            text = stringResource(R.string.profile_login_to_your_account),
             style = TextStyle(
                 fontSize = 32.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -347,7 +346,7 @@ fun GuestHeader(onLogin: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = stringResource(R.string.this_will_allow_you_to_store_and_not_lose_secure_all_your_statistics_and_data),
+            text = stringResource(R.string.profile_guest_header_body),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -359,7 +358,7 @@ fun GuestHeader(onLogin: () -> Unit) {
         )
         Spacer(modifier = Modifier.height(24.dp))
         RoundedButton(
-            text = stringResource(R.string.login),
+            text = stringResource(R.string.profile_login_btn),
             textColorId = R.color.white, containerColorId = R.color.dark,
             paddingValues = PaddingValues()
         ) {

@@ -3,7 +3,6 @@ package com.hydroguru.app.presentation.joinPro3
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.tween
@@ -75,16 +74,13 @@ import com.hydroguru.app.data.analytics.AnalyticsEvent
 import com.hydroguru.app.domain.models.GetProPlace
 import com.hydroguru.app.presentation.common.CustomSwitchButton
 import com.hydroguru.app.presentation.common.RoundedButton
-import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.hydroguru.app.presentation.joinPro.PurchaseStatus
-import com.hydroguru.app.presentation.joinPro.StartButton
-import com.hydroguru.app.presentation.joinPro.SubscriptionManager
 import com.hydroguru.app.presentation.joinPro2.checkIfPlanIsEmpty
 import com.hydroguru.app.presentation.joinPro3.viewmodel.JoinPro3Contract
 import com.hydroguru.app.presentation.joinPro3.viewmodel.JoinPro3ViewModel
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
-import com.hydroguru.app.presentation.registration.enterName.viewmodel.EnterNameContract
 import com.hydroguru.app.presentation.util.GooglePlayUtils
+import com.hydroguru.app.presentation.util.StartButton
 import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
 import com.hydroguru.app.ui.mvi.use
 import kotlinx.coroutines.delay
@@ -123,7 +119,7 @@ fun JoinPro3Screen(
             JoinPro3Contract.Effect.RefreshUserInfo -> {
                 mainActivityViewModel.refreshUserInfo()
                 if (getProPlace == GetProPlace.CALCULATE_GOAL_DIALOG)
-                    onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
+                    onCalculatingScreen(context.getString(R.string.calculating_goal_details))
             }
         }
     }
@@ -148,7 +144,7 @@ fun JoinPro3Screen(
                 .fillMaxWidth()
                 .weight(5f),
             onCalculate = {
-                onCalculatingScreen(context.getString(R.string.calculating_your_daily_goal))
+                onCalculatingScreen(context.getString(R.string.calculating_goal_details))
             },
             onClose = {
                 if (getProPlace == GetProPlace.SETUP_DAILY_GOAL) {
@@ -226,7 +222,7 @@ private fun TopColumn(
                     Spacer(Modifier.width(8.dp))
 
                     Text(
-                        text = stringResource(R.string.have_discount_code),
+                        text = stringResource(R.string.paywall_have_discount),
                         style =
                             TextStyle(
                                 fontSize = 14.sp,
@@ -298,7 +294,7 @@ private fun TopColumn(
                     .padding(24.dp),
         ) {
             Text(
-                text = stringResource(R.string.select_your_plan),
+                text = stringResource(R.string.paywall_2_select_your_plan),
                 style =
                     TextStyle(
                         fontSize = 24.sp,
@@ -313,7 +309,7 @@ private fun TopColumn(
             PlanItem(
                 planDurationText = ONE_MONTH_PLAN,
                 priceText = if (planPrices.value.monthlyPrice.isNotEmpty()) planPrices.value.monthlyPrice else stringResource(
-                    R.string.loading
+                    R.string.loading_text
                 ),
                 selectedPlan = state.selectedPlan,
                 onClick = {
@@ -338,7 +334,7 @@ private fun TopColumn(
                 PlanItem(
                     planDurationText = SIX_MONTHS_PLAN,
                     priceText = if (planPrices.value.sixMonthPrice.isNotEmpty()) planPrices.value.sixMonthPrice else stringResource(
-                        R.string.loading
+                        R.string.loading_text
                     ),
                     selectedPlan = state.selectedPlan,
                     onClick = {
@@ -382,7 +378,7 @@ private fun TopColumn(
                         .fillMaxWidth()
                 ) {
                     AutoResizeTextSingleLine(
-                        text = stringResource(R.string.not_sure_enable_free_trial),
+                        text = stringResource(R.string.paywall_1_enable_trial),
                         style =
                             TextStyle(
                                 fontSize = 14.sp,
@@ -397,7 +393,7 @@ private fun TopColumn(
                     )
 
                     AutoResizeTextSingleLine(
-                        text = stringResource(R.string._3_days_totally_free_no_charging),
+                        text = stringResource(R.string.paywall_2_3_days_free),
                         style =
                             TextStyle(
                                 fontSize = 12.sp,
@@ -473,13 +469,13 @@ private fun TopColumn(
                 text =
                     if (state.trialSelected) {
                         stringResource(
-                            R.string.free_trial_for_3_days_then_per_months_cancel_before_the_trial_ends_to_avoid_being_charged,
+                            R.string.paywall_free_trial_3_days,
                             price,
                             state.selectedPlan
                         )
                     } else {
                         stringResource(
-                            R.string.you_ll_be_charged_now_the_subscription_renews_automatically_every_months_unless_canceled,
+                            R.string.paywall_subscription_renews,
                             price,
                             state.selectedPlan
                         )
@@ -533,7 +529,7 @@ private fun TopColumn(
                     modifier = Modifier.height(24.dp)
                 )
                 Text(
-                    text = stringResource(R.string.privacy_policy),
+                    text = stringResource(R.string.welcome_page_privacy_policy),
                     modifier = Modifier
                         .height(24.dp)
                         .clickable {
@@ -559,7 +555,7 @@ private fun TopColumn(
                     modifier = Modifier.height(24.dp)
                 )
                 Text(
-                    text = stringResource(R.string.manage_subscription),
+                    text = stringResource(R.string.paywall_2_manage_subscription),
                     modifier = Modifier
                         .height(24.dp)
                         .clickable { GooglePlayUtils.openGooglePlaySubscriptions(context) }
@@ -639,7 +635,7 @@ fun DiscountDialog(
                 Spacer(Modifier.height(20.dp))
 
                 Text(
-                    text = stringResource(R.string.have_discount_code),
+                    text = stringResource(R.string.paywall_have_discount),
                     style = TextStyle(
                         fontSize = 24.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
@@ -652,7 +648,7 @@ fun DiscountDialog(
                 Spacer(Modifier.height(7.dp))
 
                 Text(
-                    text = stringResource(R.string.complete_the_field_below_to_get_discount),
+                    text = stringResource(R.string.paywall_discount_title),
                     style = TextStyle(
                         fontSize = 16.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
@@ -703,7 +699,7 @@ fun DiscountDialog(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = stringResource(R.string.enter_code),
+                                    text = stringResource(R.string.paywall_discount_placeholder),
                                     style = TextStyle(
                                         fontSize = 16.sp,
                                         fontFamily = FontFamily(Font(R.font.nunito)),
@@ -724,7 +720,7 @@ fun DiscountDialog(
                     paddingValues = PaddingValues(),
                     containerColorId = if (currentCode.isNotEmpty()) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
                     textColorId = if (currentCode.isNotEmpty()) R.color.white else R.color.ThemeRelatedSecondary,
-                    text = stringResource(R.string.verify),
+                    text = stringResource(R.string.paywall_discount_verify_btn),
                 ) {
                     if (currentCode.isNotEmpty()) {
                         onVerify()
@@ -882,7 +878,7 @@ fun PlanItem(
             )
 
             Text(
-                text = stringResource(R.string.months_upper),
+                text = stringResource(R.string.paywall_2_months),
                 style =
                     TextStyle(
                         fontSize = 16.sp,
@@ -985,7 +981,7 @@ private fun PlanItemWithSave(
                 )
 
                 Text(
-                    text = stringResource(R.string.months_upper),
+                    text = stringResource(R.string.paywall_2_months),
                     style =
                         TextStyle(
                             fontSize = 16.sp,

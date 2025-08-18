@@ -178,7 +178,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(30.dp))
 
         Text(
-            text = stringResource(R.string.calculate_your_water_daily_goal),
+            text = stringResource(R.string.calculate_goal_dialog_title),
             style = TextStyle(
                 fontSize = scaledSp(32f).sp,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -193,7 +193,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(12.dp))
 
         Text(
-            text = stringResource(R.string.we_will_calculate_your_daily_water_goal_on_our_servers),
+            text = stringResource(R.string.calculate_goal_dialog_details),
             style = TextStyle(
                 fontSize = scaledSp(16f).sp,
                 lineHeight = scaledSp(24f).sp,
@@ -219,7 +219,7 @@ private fun DialogContent(
                     .padding(vertical = 4.dp, horizontal = 8.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.free_trial),
+                    text = stringResource(R.string.paywall_free_trial),
                     style = TextStyle(
                         fontSize = scaledSp(10f).sp,
                         fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -251,7 +251,7 @@ private fun DialogContent(
 
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.unlock_full_access),
+                        text = stringResource(R.string.calculate_goal_dialog_btn_unlock_full_title),
                         color = colorResource(R.color.ThemeRelatedMain),
                         fontSize = scaledSp(14f).sp,
                         fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -261,7 +261,7 @@ private fun DialogContent(
                     Spacer(Modifier.height(4.dp))
 
                     Text(
-                        text = stringResource(R.string.enjoy_premium_features_with_instant_results_start_your_free_trial),
+                        text = stringResource(R.string.calculate_goal_dialog_btn_unlock_full_body),
                         color = colorResource(R.color.ThemeRelatedTertiary),
                         fontSize = scaledSp(12f).sp,
                         lineHeight = scaledSp(14f).sp,
@@ -307,7 +307,7 @@ private fun DialogContent(
 
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.watch_add_calculate_with_smart_algorithm),
+                    text = stringResource(R.string.calculate_goal_dialog_btn_watch_add_title),
                     color = colorResource(R.color.ThemeRelatedMain),
                     fontSize = scaledSp(14f).sp,
                     lineHeight = scaledSp(16f).sp,
@@ -318,7 +318,7 @@ private fun DialogContent(
                 Spacer(Modifier.height(4.dp))
 
                 Text(
-                    text = stringResource(R.string.smart_algorithm_personalized_just_for_you),
+                    text = stringResource(R.string.calculate_goal_dialog_btn_watch_add_body),
                     color = colorResource(R.color.white),
                     fontSize = scaledSp(12f).sp,
                     lineHeight = scaledSp(14f).sp,
@@ -364,7 +364,7 @@ private fun DialogContent(
             Spacer(Modifier.width(8.dp))
 
             Text(
-                text = stringResource(R.string.enter_manually),
+                text = stringResource(R.string.calculate_goal_dialog_btn_enter_manually),
                 style = TextStyle(
                     fontSize = scaledSp(14f).sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),

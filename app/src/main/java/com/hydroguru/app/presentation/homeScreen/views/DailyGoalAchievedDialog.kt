@@ -97,8 +97,8 @@ fun DailyGoalAchievedDialog(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             val text =
-                                if (isFull) stringResource(R.string.daily_goal_achieved) else stringResource(
-                                    R.string._50_of_dail_goal_achieved
+                                if (isFull) stringResource(R.string.home_daily_goal_achieved_title) else stringResource(
+                                    R.string.home_half_daily_goal_achieved_title
                                 )
                             Text(
                                 text = text,
@@ -112,7 +112,7 @@ fun DailyGoalAchievedDialog(
                                 )
                             )
                             Text(
-                                text = stringResource(R.string.share_your_achievements_with_friends),
+                                text = stringResource(R.string.home_goal_achieved_share_with_fiends),
                                 modifier = Modifier.padding(top = 7.dp),
                                 style = TextStyle(
                                     fontSize = 16.sp,
@@ -124,7 +124,7 @@ fun DailyGoalAchievedDialog(
                             )
                             Spacer(Modifier.height(30.dp))
                             RoundedButton(
-                                text = stringResource(R.string.great),
+                                text = stringResource(R.string.home_goal_achieved_great_btn),
                                 paddingValues = PaddingValues(),
                                 textColorId = R.color.white,
                                 containerColorId = R.color.PrimaryColorPrimary
@@ -133,7 +133,7 @@ fun DailyGoalAchievedDialog(
                             Spacer(modifier = Modifier.height(12.dp))
                             RoundedButtonCenterContent(
                                 modifier = Modifier.background(color = colorResource(R.color.ThemeRelatedLines)),
-                                text = stringResource(R.string.share_with_friends),
+                                text = stringResource(R.string.home_btn_share_with_friends),
                                 paddingValues = PaddingValues(),
                                 textColorId = R.color.ThemeRelatedContent,
                                 iconId = R.drawable.ic_share,

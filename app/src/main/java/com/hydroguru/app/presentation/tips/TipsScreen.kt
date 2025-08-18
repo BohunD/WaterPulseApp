@@ -10,7 +10,6 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewGroup.OnHierarchyChangeListener
 import android.view.ViewOutlineProvider
 import android.widget.ImageView
 import android.widget.RatingBar
@@ -44,7 +43,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -102,12 +100,12 @@ import com.hydroguru.app.R
 import com.hydroguru.app.data.analytics.AnalyticsEvent
 import com.hydroguru.app.domain.models.SharePlace
 import com.hydroguru.app.domain.models.TipInfo
-import com.hydroguru.app.presentation.joinPro.shimmerEffect
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.tips.viewmodel.AD
 import com.hydroguru.app.presentation.tips.viewmodel.TipsContract
 import com.hydroguru.app.presentation.tips.viewmodel.TipsViewModel
 import com.hydroguru.app.presentation.util.gradientBackground
+import com.hydroguru.app.presentation.util.shimmerEffect
 import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
 import com.hydroguru.app.ui.mvi.use
 import com.valentinilk.shimmer.ShimmerBounds
@@ -298,7 +296,7 @@ fun TipsScreen(
                                 .background(Color(0xFF01203A))
                         ) {
                             Text(
-                                text = stringResource(R.string.sponsored_4s),
+                                text = stringResource(R.string.tips_sponsored),
                                 style =
                                 TextStyle(
                                     fontSize = 13.47.sp,
@@ -400,7 +398,7 @@ fun TipsScreen(
                             Spacer(Modifier.width(4.dp))
 
                             Text(
-                                text = stringResource(R.string.skip_ad),
+                                text = stringResource(R.string.tips_skip_ad_btn),
                                 style = TextStyle(
                                     fontSize = 12.sp,
                                     lineHeight = 24.sp,
@@ -463,7 +461,7 @@ fun TipsScreen(
                     Spacer(modifier = Modifier.width(11.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.tip),
+                            text = stringResource(R.string.tips_tip),
                             style =
                             TextStyle(
                                 fontSize = 14.sp,
@@ -901,7 +899,7 @@ fun LoadingBanner() {
         Spacer(Modifier.width(4.dp))
 
         Text(
-            text = stringResource(R.string.preparing_ads),
+            text = stringResource(R.string.tips_preparing_ads),
             style = TextStyle(
                 fontSize = 14.sp,
                 lineHeight = 24.sp,

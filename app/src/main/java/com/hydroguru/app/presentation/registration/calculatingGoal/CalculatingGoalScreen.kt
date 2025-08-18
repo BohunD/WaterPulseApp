@@ -24,9 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -82,14 +79,14 @@ fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: St
             kotlinx.coroutines.delay(stepMillis.toLong())
         }
         targetPercentage = 100f
-        if(text == context.getString(R.string.configuring_manual_goal_mode) || text==context.getString(R.string.calculating_statistics)){
+        if(text == context.getString(R.string.calculating_goal_configuring_manual_goal_mode) || text==context.getString(R.string.calculating_goal_calculating_statistics)){
             if(interstitialAdLoaded && !isProUser && showAd){
                 mainActivityViewModel.trackAdShown(
                     AnalyticsEvent.AdPlace.GOAL_CALCULATION,
                     AnalyticsEvent.AdType.INTERSTITIAL
                 )
                 mainActivityViewModel.showInterstitialAd(activity){
-                    if(text == context.getString(R.string.configuring_manual_goal_mode)) {
+                    if(text == context.getString(R.string.calculating_goal_configuring_manual_goal_mode)) {
                         onNext(false)
                     }else{
                         onCancel()
@@ -97,7 +94,7 @@ fun CalculatingGoalScreen(mainActivityViewModel: MainActivityViewModel, text: St
                 }
             }
             else{
-                if(text == context.getString(R.string.configuring_manual_goal_mode)) {
+                if(text == context.getString(R.string.calculating_goal_configuring_manual_goal_mode)) {
                     onNext(false)
                 }else{
                     onCancel()
@@ -148,9 +145,9 @@ Box(modifier = Modifier.fillMaxSize()) {
                 )
             )
             Spacer(modifier = Modifier.weight(177f))
-            if (text != stringResource(R.string.calculating_statistics)) {
+            if (text != stringResource(R.string.calculating_goal_calculating_statistics)) {
                 RoundedButton(
-                    text = stringResource(R.string.cancel),
+                    text = stringResource(R.string.btn_cancel),
                     containerColorId = R.color.ThemeRelatedBG,
                     textColorId = R.color.ThemeRelatedContent,
                     fontWeight = FontWeight(900),

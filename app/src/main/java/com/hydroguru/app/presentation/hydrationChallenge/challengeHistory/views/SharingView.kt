@@ -79,7 +79,7 @@ internal fun HistorySharingView(
                 )
                 Spacer(Modifier.width(3.dp))
                 Text(
-                    text = stringResource(R.string.waterpulse),
+                    text = stringResource(R.string.app_name_lowercase),
                     style = TextStyle(
                         fontSize = 8.sp,
                         lineHeight = 18.sp,
@@ -93,7 +93,7 @@ internal fun HistorySharingView(
 
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(R.string.my_hydration_challenge),
+                    text = stringResource(R.string.share_view_my_hydration_challenge),
                     style = TextStyle(
                         fontSize = 16.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -107,7 +107,7 @@ internal fun HistorySharingView(
                         modifier = Modifier.weight(1f),
                         imageId = R.drawable.reward_3_days,
                         challengesNumber = state.completed3DaysChallenges.size,
-                        text = stringResource(R.string._3_days_streak),
+                        text = stringResource(R.string.hydration_track_3_days_streak),
                         gradientColorId = R.color.ThemeRelatedLines,
 
                         )
@@ -115,7 +115,7 @@ internal fun HistorySharingView(
                         modifier = Modifier.weight(1f),
                         imageId = R.drawable.reward_7_days,
                         challengesNumber = state.completed7DaysChallenges.size,
-                        text = stringResource(R.string._7_days_streak),
+                        text = stringResource(R.string.hydration_track_7_days_streak),
                         gradientColorId = R.color.SharingHistoryItem7DaysBg,
 
                         )
@@ -123,7 +123,7 @@ internal fun HistorySharingView(
                         modifier = Modifier.weight(1f),
                         imageId = R.drawable.reward_30_days,
                         challengesNumber = state.completed30DaysChallenges.size,
-                        text = stringResource(R.string._90_days_streak),
+                        text = stringResource(R.string.hydration_track_90_days_streak),
                         gradientColorId = R.color.ChallengeYellowGradientEnd,
                     )
                 }
@@ -150,7 +150,7 @@ fun LetsHydrateImage() {
     ) {
         Column {
             Text(
-                text = stringResource(R.string.let_s_hydrate_smart),
+                text = stringResource(R.string.share_view_let_s_hydrate_smart),
                 style = TextStyle(
                     fontSize = 10.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -159,7 +159,7 @@ fun LetsHydrateImage() {
                 )
             )
             Text(
-                text = stringResource(R.string.tracking_your_water_intake_has_never_been_easier),
+                text = stringResource(R.string.share_view_tracking_your_water_intake_has_never_been_easier),
                 style = TextStyle(
                     fontSize = 7.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_light)),

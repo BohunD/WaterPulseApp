@@ -248,7 +248,7 @@ fun EnterNameScreen(goBack: () -> Unit, onNext: () -> Unit) {
                     ),
                     containerColorId = if (state.buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
                     textColorId = if (state.buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
-                    text = stringResource(R.string.next),
+                    text = stringResource(R.string.btn_next),
                     height = if (contentHeight > (availableHeight)) with(density) { (screenHeightPx * 56 / 820f).toDp() } else 56.dp
                 ) {
                     if (state.buttonEnabled) {
@@ -356,7 +356,7 @@ private fun InputNameTextField(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = stringResource(R.string.your_name),
+                    text = stringResource(R.string.setup_name_placeholder),
                     style = TextStyle(
                         fontSize = 32.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),

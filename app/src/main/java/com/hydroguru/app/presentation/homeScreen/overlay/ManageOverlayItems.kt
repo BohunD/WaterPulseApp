@@ -40,7 +40,6 @@ import com.hydroguru.app.presentation.homeScreen.ButtonsRow
 import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.hydroguru.app.presentation.homeScreen.views.IntakeCarousel
 import com.hydroguru.app.presentation.navigationBar.BottomNavigationItem
-import com.hydroguru.app.presentation.registration.enterWeight.viewmodel.EnterWeightContract
 import com.hydroguru.app.presentation.util.UnitConverter
 import com.hydroguru.app.presentation.util.gradientBackground
 
@@ -69,8 +68,8 @@ internal fun ManageOverlayItems(
                                 {
                                     GuideStepTextBottom(
                                         index = currentStepIndex,
-                                        headerText = stringResource(R.string.your_hydration_goal),
-                                        bodyText = stringResource(R.string.the_recommended_daily_water_intake_for_you_is_essential_for_maintaining_optimal_hydration),
+                                        headerText = stringResource(R.string.guide_1_title),
+                                        bodyText = stringResource(R.string.guide_1_body),
                                         onNext = onNext
                                     ) {
                                         overlayItemSize?.let { itemSize ->
@@ -94,7 +93,7 @@ internal fun ManageOverlayItems(
                                                     horizontalArrangement = Arrangement.SpaceBetween
                                                 ) {
                                                     Text(
-                                                        text = stringResource(R.string.hydration_goal),
+                                                        text = stringResource(R.string.home_hydration_goal_title),
                                                         style = TextStyle(
                                                             fontSize = 14.sp,
                                                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -106,7 +105,7 @@ internal fun ManageOverlayItems(
                                                     Spacer(Modifier.weight(1f))
 
                                                     Text(
-                                                        text = stringResource(R.string.edit),
+                                                        text = stringResource(R.string.home_hydration_goal_edit_btn),
                                                         style = TextStyle(
                                                             fontSize = 14.sp,
                                                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -143,7 +142,7 @@ internal fun ManageOverlayItems(
 
                                                     Spacer(Modifier.width(3.dp))
                                                     Text(
-                                                        text = stringResource(if (state.waterMeasureName == WaterMeasure.OUNCES.name) R.string.oz else R.string.ml),
+                                                        text = stringResource(if (state.waterMeasureName == WaterMeasure.OUNCES.name) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder),
                                                         style = TextStyle(
                                                             fontSize = 14.sp,
                                                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -168,8 +167,8 @@ internal fun ManageOverlayItems(
                                 {
                                     GuideStepTextBottom(
                                         index = currentStepIndex,
-                                        headerText = stringResource(R.string.your_daily_progress),
-                                        bodyText = stringResource(R.string.here_is_the_quantity_of_water_you_have_consumed_today),
+                                        headerText = stringResource(R.string.guide_2_title),
+                                        bodyText = stringResource(R.string.guide_2_body),
                                         onNext = onNext
                                     ) {
                                         overlayItemSize?.let { itemSize ->
@@ -215,7 +214,7 @@ internal fun ManageOverlayItems(
                                                         )
                                                 ) {
                                                     Text(
-                                                        text = stringResource(R.string.water_intake_today),
+                                                        text = stringResource(R.string.home_water_intake_today),
                                                         style = TextStyle(
                                                             fontSize = 14.sp,
                                                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -273,7 +272,7 @@ internal fun ManageOverlayItems(
                                                         }
                                                         Spacer(Modifier.width(3.dp))
                                                         Text(
-                                                            text = stringResource(if (state.waterMeasureName == WaterMeasure.OUNCES.name) R.string.oz else R.string.ml),
+                                                            text = stringResource(if (state.waterMeasureName == WaterMeasure.OUNCES.name) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder),
                                                             style = TextStyle(
                                                                 fontSize = 14.sp,
                                                                 fontFamily = FontFamily(
@@ -292,8 +291,8 @@ internal fun ManageOverlayItems(
                                                     }
                                                     Text(
                                                         text = (state.animationPercentage * 100).toInt()
-                                                            .toString() + stringResource(R.string.from_goal) + " • " + mlLeftStr + " " + stringResource(
-                                                            if (state.waterMeasureName == WaterMeasure.OUNCES.name) R.string.oz else R.string.ml
+                                                            .toString() + stringResource(R.string.home_percent_from_goal) + " • " + mlLeftStr + " " + stringResource(
+                                                            if (state.waterMeasureName == WaterMeasure.OUNCES.name) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder
                                                         ) + " left",
                                                         style = TextStyle(
                                                             fontSize = 12.sp,
@@ -316,7 +315,7 @@ internal fun ManageOverlayItems(
                             topTextContent = {
                                 Column(modifier = Modifier.padding(horizontal = 46.dp)) {
                                     Text(
-                                        text = stringResource(R.string.effortless_water_addition),
+                                        text = stringResource(R.string.guide_3_title),
                                         color = Color.White,
                                         fontWeight = FontWeight.ExtraBold,
                                         fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -329,7 +328,7 @@ internal fun ManageOverlayItems(
                                     Spacer(Modifier.height(6.dp))
 
                                     Text(
-                                        text = stringResource(R.string.swipe_left_or_right_to_adjust_the_amount_of_water_you_ve_consumed),
+                                        text = stringResource(R.string.guide_3_body),
                                         color = Color.White,
                                         fontWeight = FontWeight.Normal,
                                         fontFamily = FontFamily(Font(R.font.nunito)),
@@ -363,7 +362,7 @@ internal fun ManageOverlayItems(
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         Text(
-                                            text = stringResource(R.string.setup_your_reminders),
+                                            text = stringResource(R.string.guide_4_title),
                                             color = Color.White,
                                             fontWeight = FontWeight.ExtraBold,
                                             fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -375,7 +374,7 @@ internal fun ManageOverlayItems(
                                         Spacer(Modifier.height(6.dp))
 
                                         Text(
-                                            text = stringResource(R.string.remember_to_stay_well_hydrated),
+                                            text = stringResource(R.string.guide_4_body),
                                             color = Color.White,
                                             fontWeight = FontWeight.Normal,
                                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -387,7 +386,7 @@ internal fun ManageOverlayItems(
                                         Spacer(Modifier.height(25.dp))
 
                                         Text(
-                                            text = stringResource(R.string.done),
+                                            text = stringResource(R.string.guide_4_btn),
                                             color = Color.White,
                                             fontWeight = FontWeight.Normal,
                                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -466,7 +465,7 @@ private fun GuideStepTextBottom(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = stringResource(R.string.skip),
+                text = stringResource(R.string.btn_skip),
                 color = Color.White,
                 fontWeight = FontWeight.SemiBold,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -485,7 +484,7 @@ private fun GuideStepTextBottom(
                     .padding(vertical = 12.dp, horizontal = 24.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.next),
+                    text = stringResource(R.string.btn_next),
                     color = Color.White,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -532,7 +531,7 @@ private fun GuideThirdStep(
 
             Spacer(modifier = Modifier.height(9.dp))
             Text(
-                text = stringResource(R.string.add_water_intake),
+                text = stringResource(R.string.home_add_water_intake),
                 style =
                     TextStyle(
                         fontSize = 14.sp,
@@ -574,7 +573,7 @@ private fun GuideThirdStep(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = stringResource(R.string.skip),
+                text = stringResource(R.string.btn_skip),
                 color = Color.White,
                 fontWeight = FontWeight.SemiBold,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -593,7 +592,7 @@ private fun GuideThirdStep(
                     .padding(vertical = 12.dp, horizontal = 24.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.next),
+                    text = stringResource(R.string.btn_next),
                     color = Color.White,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -640,7 +639,7 @@ private fun GuideFourthStep(
         ) {
             BottomNavigationItem(
                 Modifier,
-                name = stringResource(R.string.reminder),
+                name = stringResource(R.string.reminder_title),
                 iconId = R.drawable.ic_nav_reminder_inactive,
                 showWarning = false,
                 isSelected = false,

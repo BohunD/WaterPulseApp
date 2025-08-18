@@ -19,9 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,7 +49,6 @@ import com.hydroguru.app.domain.models.Record
 import com.hydroguru.app.domain.models.TimeFormat
 import com.hydroguru.app.domain.models.WaterMeasure
 import com.hydroguru.app.presentation.historyReminders.SmallNativeAd
-import com.hydroguru.app.presentation.historyReminders.viewmodel.HistoryRemindersContract
 import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.util.UnitConverter
@@ -84,7 +81,7 @@ fun HistorySectionWithContent(
 
             HistoryReminderRow(
                 iconId = R.drawable.ic_next_reminder,
-                text = stringResource(R.string.next_reminder),
+                text = stringResource(R.string.home_history_next_reminder),
                 time = state.nextReminderTime,
             ) {
                 onReminderDotsClicked()
@@ -94,9 +91,9 @@ fun HistorySectionWithContent(
             }
             state.todayIntakesList.forEachIndexed { index, record ->
                 val historyText = if (state.waterMeasureName == WaterMeasure.LITERS.name)
-                    "+" + record.volume.toString() + " " + stringResource(R.string.ml)
+                    "+" + record.volume.toString() + " " + stringResource(R.string.setup_goal_ml_placeholder)
                 else "+" + UnitConverter.millilitersToOunces(record.volume)
-                    .toString() + " " + stringResource(R.string.oz)
+                    .toString() + " " + stringResource(R.string.setup_goal_oz_placeholder)
 
                 if (index <= 2) {
                     if (index == 1 && nativeAd != null && !mainViewModel.isProUser.value) {
@@ -205,7 +202,7 @@ fun TurnOnNotificationsMessage(paddingStart: Dp = 36.dp, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = stringResource(R.string.turn_on_notifications),
+                    text = stringResource(R.string.home_notifications_off_turn_on_btn),
                     style = TextStyle(
                         fontSize = 14.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),

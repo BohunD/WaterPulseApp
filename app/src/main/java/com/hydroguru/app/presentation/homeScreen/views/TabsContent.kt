@@ -79,12 +79,12 @@ internal fun HistoryTabContent(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(15.dp))
-            StatisticsFrameRounded(headerText = stringResource(R.string.history_reminders),
+            StatisticsFrameRounded(headerText = stringResource(R.string.home_history_reminders_title),
                 content = {
                     if (state.todayIntakesList.isEmpty() && !state.showNextReminder) {
                         FrameContentWithoutData(
                             R.drawable.no_history_of_water_intake,
-                            stringResource(R.string.you_have_no_history_of_water_intake_today)
+                            stringResource(R.string.home_history_no_history_today_placeholder)
                         )
                     } else {
                         HistorySectionWithContent(
@@ -113,7 +113,7 @@ internal fun HistoryTabContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = stringResource(R.string.all),
+                                text = stringResource(R.string.home_statistics_option_all),
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -144,7 +144,7 @@ internal fun HistoryTabContent(
             )
             Spacer(Modifier.height(11.dp))
             Text(
-                text = stringResource(R.string.more_useful_widgets_are_coming_soon),
+                text = stringResource(R.string.home_widgets_are_coming_soon),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.sf_pro)),
@@ -189,7 +189,7 @@ internal fun StatisticsTabContent(
         ) {
             Spacer(Modifier.height(15.dp))
 
-            StatisticsFrameRounded(headerText = stringResource(R.string.total_drank), content = {
+            StatisticsFrameRounded(headerText = stringResource(R.string.home_statistics_title), content = {
                 if (state.dbHasRecords) {
                     TotalDrankSection(
                         state.totalDrank,
@@ -197,8 +197,8 @@ internal fun StatisticsTabContent(
                         state.waterMeasureName,
                         onSelectPeriod = {
                             if (!state.availableDrankPeriods.contains(it) && state.isProUser == false) {
-                                if (it == context.getString(R.string.yearly) || it == context.getString(
-                                        R.string.all
+                                if (it == context.getString(R.string.home_statistics_option_yearly) || it == context.getString(
+                                        R.string.home_statistics_option_all
                                     )
                                 ) {
                                     event(Event.ChangeTotalDrankBottomSheetVisibility(true))
@@ -231,7 +231,7 @@ internal fun StatisticsTabContent(
                                     shareView.setDimensions(heightTotalDrank!!, widthTotalDrank!!)
 
                                     shareView.post {
-                                        shareView.run { captureAndShare(context.getString(R.string.sharing_text)) }
+                                        shareView.run { captureAndShare(context.getString(R.string.share_view_sharing_text)) }
                                         rootView?.removeView(shareView)
                                     }
                                 }
@@ -242,7 +242,7 @@ internal fun StatisticsTabContent(
                 } else {
                     FrameContentWithoutData(
                         R.drawable.no_statistics_of_total_drank,
-                        stringResource(R.string.you_have_no_statistics_of_water_intake_yet)
+                        stringResource(R.string.home_statistics_no_statistics_placeholder)
                     )
                 }
             })
@@ -259,7 +259,7 @@ internal fun StatisticsTabContent(
             )
             Spacer(Modifier.height(11.dp))
             Text(
-                text = stringResource(R.string.more_useful_widgets_are_coming_soon),
+                text = stringResource(R.string.home_widgets_are_coming_soon),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.sf_pro)),
@@ -288,7 +288,7 @@ internal fun TabView(modifier: Modifier, tab: HomeScreenTab, isSelected: Boolean
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = tab.text,
+                text = stringResource(tab.textId),
                 style = TextStyle(
                     fontSize = 16.sp,
                     lineHeight = 24.sp,

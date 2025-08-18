@@ -38,7 +38,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -68,7 +67,6 @@ import com.hydroguru.app.presentation.common.RoundedButton
 import com.hydroguru.app.presentation.registration.enterAge.viewmodel.EnterAgeContract
 import com.hydroguru.app.presentation.registration.enterAge.viewmodel.EnterAgeViewModel
 import com.hydroguru.app.presentation.registration.enterName.isKeyboardOpen
-import com.hydroguru.app.presentation.registration.enterName.viewmodel.EnterNameContract
 import com.hydroguru.app.presentation.registration.enterWeight.ZeroPlaceHolder
 import com.hydroguru.app.presentation.util.rememberHapticFeedbackHelper
 import com.hydroguru.app.ui.mvi.use
@@ -150,7 +148,7 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
             ButtonBack { goBack() }
 
             Text(
-                text = stringResource(R.string.step_2_of_4_age),
+                text = stringResource(R.string.setup_age_steps),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -189,7 +187,7 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
         AnimatedVisibility(showTitle) {
 
             Text(
-                text = stringResource(R.string.enter_your_age),
+                text = stringResource(R.string.setup_age_title),
                 style = TextStyle(
                     fontSize = 32.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -208,7 +206,7 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
             Spacer(Modifier.height(10.dp))
 
             Text(
-                text = stringResource(R.string.this_will_help_calculate_you_and_measure_your_goal),
+                text = stringResource(R.string.setup_age_details),
                 modifier = Modifier.padding(horizontal = 46.dp).onGloballyPositioned { coords ->
                     updateHeight(6, coords.size.height)
                     descriptionHeight = with(density) { coords.size.height.toDp() }
@@ -250,7 +248,7 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
                     ),
                     containerColorId = if (state.buttonEnabled) R.color.PrimaryColorPrimary else R.color.ThemeRelatedTertiary,
                     textColorId = if (state.buttonEnabled) R.color.white else R.color.ThemeRelatedSecondary,
-                    text = stringResource(R.string.next),
+                    text = stringResource(R.string.btn_next),
                     height = if (contentHeight > (availableHeight)) with(density) { (screenHeightPx * 56 / 820f).toDp() } else 56.dp
                 ) {
                     if (state.buttonEnabled) {
@@ -289,7 +287,7 @@ fun EnterAgeScreen(goBack: () -> Unit, onNext: () -> Unit) {
             Spacer(Modifier.size(24.dp))
 
             Text(
-                text = stringResource(R.string.i_don_t_want_to_answer),
+                text = stringResource(R.string.setup_age_bottom_option),
                 fontSize = 14.sp,
                 color = colorResource(R.color.ThemeRelatedContent),
                 fontWeight = FontWeight(700),
@@ -376,7 +374,7 @@ private fun InputAgeTextField(
                 keyboardType = KeyboardType.Number)
         )
         Text(
-            text = stringResource(R.string.years),
+            text = stringResource(R.string.setup_age_years_placeholder),
             style = TextStyle(
                 fontSize = 32.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_light)),

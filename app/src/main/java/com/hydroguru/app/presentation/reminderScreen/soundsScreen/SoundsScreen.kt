@@ -134,7 +134,7 @@ fun SoundsScreen(onBackPressed: () -> Unit) {
         ButtonBack { onBackPressed() }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = stringResource(R.string.sounds),
+            text = stringResource(R.string.reminder_sounds_title),
             style = TextStyle(
                 fontSize = 40.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -177,7 +177,7 @@ fun SoundsScreen(onBackPressed: () -> Unit) {
 
         Spacer(modifier = Modifier.height(22.dp))
         Text(
-            text = stringResource(R.string.custom_added),
+            text = stringResource(R.string.reminder_sounds_custom_added),
             style = TextStyle(
                 fontSize = 20.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -237,7 +237,7 @@ fun SoundsScreen(onBackPressed: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    text = stringResource(R.string.upload_new),
+                    text = stringResource(R.string.reminder_sounds_upload_new_btn),
                     style = TextStyle(
                         fontSize = 16.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
@@ -266,7 +266,7 @@ private fun onPlayCustomSound(
     mediaPlayer: MediaPlayer,
     index: Int,
 ) {
-    if (sound.name == context.getString(R.string._default)) {
+    if (sound.name == context.getString(R.string.reminder_sounds_sound_default)) {
         playSystemSound(context) {
             event(SoundsScreenContract.Event.SetPlayingSoundIndex(-1, ""))
         }
@@ -314,7 +314,7 @@ private fun onPlayDefaultSound(
     mediaPlayer: MediaPlayer,
     index: Int,
 ) {
-    if (sound.name == context.getString(R.string._default)) {
+    if (sound.name == context.getString(R.string.reminder_sounds_sound_default)) {
         playSystemSound(context) {
             event(SoundsScreenContract.Event.SetPlayingSoundIndex(-1, ""))
         }

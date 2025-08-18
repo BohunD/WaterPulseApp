@@ -115,7 +115,7 @@ private fun DialogContent(
         }
         Spacer(modifier = Modifier.height(32.dp))
         Text(
-            text = stringResource(R.string.it_is_extremely_important_for_us_to_know_your_opinion),
+            text = stringResource(R.string.rate_us_dialog_title),
             style = TextStyle(
                 fontSize = 32.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -125,7 +125,7 @@ private fun DialogContent(
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = stringResource(R.string.we_are_working_to_make_hydroguru_better_please_share_your_impressions_of_using_the_application),
+            text = stringResource(R.string.rate_us_dialog_body),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -171,7 +171,7 @@ private fun DialogContent(
         Spacer(modifier = Modifier.height(32.dp))
 
         RoundedButton(
-            text = stringResource(R.string.rate_us),
+            text = stringResource(R.string.btn_rate_us),
             containerColorId = R.color.PrimaryColorPrimary,
             textColorId = R.color.white,
             paddingValues = PaddingValues(),

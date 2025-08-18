@@ -134,7 +134,7 @@ private fun DialogContent(
         }
         Spacer(modifier = Modifier.height(24.dp))
         Text(
-            text = stringResource(R.string.daily_tips),
+            text = stringResource(R.string.home_daily_tips_title),
             style = TextStyle(
                 fontSize = 32.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -144,7 +144,7 @@ private fun DialogContent(
         )
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = stringResource(R.string.this_tip_will_be_available_tomorrow_please_check_back_later_to_access_it),
+            text = stringResource(R.string.tips_tip_will_be_available),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -256,7 +256,7 @@ private fun DialogContent(
         }
         Spacer(Modifier.height(24.dp))
         Text(
-            text = stringResource(R.string.if_you_don_t_want_to_wait_you_can_unlock_it_right_now),
+            text = stringResource(R.string.tips_unlock_tip_now),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -273,7 +273,7 @@ private fun DialogContent(
                 .background(
                     colorResource(R.color.PrimaryColorPrimary)
                 ),
-            text = stringResource(R.string.watch_ad_to_unlock_now),
+            text = stringResource(R.string.tips_watch_ad_to_unlock),
             textColorId = R.color.white,
             paddingValues = PaddingValues(),
             iconId = R.drawable.ic_play,

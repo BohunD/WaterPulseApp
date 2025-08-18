@@ -77,7 +77,7 @@ fun ChallengeHistoryScreen(onBack: () -> Unit) {
         }
         Spacer(Modifier.height(16.dp))
         Text(
-            text = stringResource(R.string.challenge_history),
+            text = stringResource(R.string.challenge_history_title),
             style = TextStyle(
                 fontSize = 40.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -96,21 +96,21 @@ fun ChallengeHistoryScreen(onBack: () -> Unit) {
                 modifier = Modifier.weight(1f),
                 imageId = R.drawable.reward_3_days,
                 challengesNumber = state.completed3DaysChallenges.size,
-                text = stringResource(R.string._3_days_streak),
+                text = stringResource(R.string.hydration_track_3_days_streak),
                 gradientColorId = R.color.ThemeRelatedSecondary
             )
             FinishedChallengesNumberSection(
                 modifier = Modifier.weight(1f),
                 imageId = R.drawable.reward_7_days,
                 challengesNumber = state.completed7DaysChallenges.size,
-                text = stringResource(R.string._7_days_streak),
+                text = stringResource(R.string.hydration_track_7_days_streak),
                 gradientColorId = R.color.PrimaryColorPrimary
             )
             FinishedChallengesNumberSection(
                 modifier = Modifier.weight(1f),
                 imageId = R.drawable.reward_30_days,
                 challengesNumber = state.completed30DaysChallenges.size,
-                text = stringResource(R.string._90_days_streak),
+                text = stringResource(R.string.hydration_track_90_days_streak),
                 gradientColorId = R.color.ChallengeYellowGradientEnd
             )
         }
@@ -150,7 +150,7 @@ fun ChallengeHistoryScreen(onBack: () -> Unit) {
                                 shareView.setDimensions(heightSharingView!!, widthSharingView!!)
 
                                 shareView.post {
-                                    shareView.run { captureAndShare(context.getString(R.string.sharing_text)) }
+                                    shareView.run { captureAndShare(context.getString(R.string.share_view_sharing_text)) }
                                     rootView?.removeView(shareView)
                                 }
                             }
@@ -168,7 +168,7 @@ fun ChallengeHistoryScreen(onBack: () -> Unit) {
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = stringResource(R.string.share_with_friends),
+                    text = stringResource(R.string.home_btn_share_with_friends),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
@@ -181,7 +181,7 @@ fun ChallengeHistoryScreen(onBack: () -> Unit) {
         }
         Spacer(Modifier.height(31.dp))
         Text(
-            text = stringResource(R.string.history),
+            text = stringResource(R.string.challenge_history_history),
             style = TextStyle(
                 fontSize = 18.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -262,7 +262,7 @@ private fun HistoryItem(
         Spacer(Modifier.width(5.dp))
         Column {
             Text(
-                text = stringResource(R.string.days_streak, streakDays),
+                text = stringResource(R.string.hydration_track_days_streak, streakDays),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -273,7 +273,7 @@ private fun HistoryItem(
             )
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                 Text(
-                    text = stringResource(R.string.received),
+                    text = stringResource(R.string.challenge_history_received),
                     style = TextStyle(
                         fontSize = 14.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_light)),
@@ -295,7 +295,7 @@ private fun HistoryItem(
             }
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                 Text(
-                    text = stringResource(R.string.reward),
+                    text = stringResource(R.string.challenge_history_reward),
                     style = TextStyle(
                         fontSize = 14.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_light)),
@@ -305,7 +305,7 @@ private fun HistoryItem(
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
-                    text = stringResource(R.string.days_free_pro, proDays),
+                    text = stringResource(R.string.hydration_challenge_reward_days_free_pro, proDays),
                     style = TextStyle(
                         fontSize = 14.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_bold)),

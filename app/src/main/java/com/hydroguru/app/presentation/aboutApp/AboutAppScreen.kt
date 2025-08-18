@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
@@ -53,8 +52,6 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.hydroguru.app.R
 import com.hydroguru.app.presentation.aboutApp.viewmodel.AboutAppContract
 import com.hydroguru.app.presentation.aboutApp.viewmodel.AboutAppViewModel
-import com.hydroguru.app.presentation.dataprivacy.viewmodel.DataPrivacyContract
-import com.hydroguru.app.presentation.dataprivacy.viewmodel.DataPrivacyViewModel
 import com.hydroguru.app.presentation.common.ButtonBack
 import com.hydroguru.app.ui.mvi.use
 
@@ -110,7 +107,7 @@ fun AboutAppScreen(
         )
         Spacer(Modifier.weight(15f))
         Text(
-            text = stringResource(R.string.about_app),
+            text = stringResource(R.string.profile_about_app_btn),
             style = TextStyle(
                 fontSize = 40.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -120,7 +117,7 @@ fun AboutAppScreen(
         )
         Spacer(Modifier.height(11.dp))
         Text(
-            text = stringResource(R.string.hydroguru_helps_you_stay_hydrated_and_healthy_by_tracking_your_daily_water_intake_with_personalized_reminders_and_easy_to_use_features_it_s_your_perfect_companion_for_maintaining_optimal_hydration_every_day),
+            text = stringResource(R.string.about_app_body),
             modifier = Modifier.padding(start = 3.dp),
             style = TextStyle(
                 fontSize = 14.sp,
@@ -152,7 +149,7 @@ fun AboutAppScreen(
             Spacer(Modifier.width(12.dp))
             Column {
                 Text(
-                    text = stringResource(R.string.any_questions_contact_us_via_email),
+                    text = stringResource(R.string.about_app_contact_us),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
@@ -163,7 +160,7 @@ fun AboutAppScreen(
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = stringResource(R.string.waterpulse_gmail_com),
+                    text = stringResource(R.string.app_email),
                     style = TextStyle(
                         fontSize = 14.sp,
                         lineHeight = 24.sp,
@@ -196,7 +193,7 @@ fun AboutAppScreen(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = stringResource(R.string.data_privacy_settings),
+                    text = stringResource(R.string.data_and_privacy_title),
                     style = TextStyle(
                         fontSize = 16.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
@@ -282,7 +279,7 @@ fun AboutAppScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.privacy_policy),
+                    text = stringResource(R.string.welcome_page_privacy_policy),
                     style = TextStyle(
                         fontSize = 16.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
@@ -303,7 +300,7 @@ fun AboutAppScreen(
         }
         Spacer(Modifier.height(12.dp))
         Text(
-            text = stringResource(R.string.this_app_is_not_a_medical_tool_all_information_including_tips_suggestions_and_reminders_is_for_general_informational_purposes_only_and_should_not_be_considered_medical_advice_please_consult_a_healthcare_professional_if_you_have_any_health_concerns),
+            text = stringResource(R.string.about_app_this_app_is_not_a_medical_tool),
             style = TextStyle(
                 fontSize = 12.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -314,7 +311,7 @@ fun AboutAppScreen(
         )
         Spacer(Modifier.weight(70f))
         Text(
-            text = stringResource(R.string.app_version, appVersion?:"1.0"),
+            text = stringResource(R.string.about_app_version, appVersion?:"1.0"),
             modifier = Modifier.fillMaxWidth(),
             style = TextStyle(
                 fontSize = 16.sp,
@@ -347,7 +344,7 @@ fun OpenEmailSender(ctx: Context) {
     ) {
         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
             data = Uri.parse("mailto:")
-            putExtra(Intent.EXTRA_EMAIL, arrayOf(stringResource(R.string.waterpulse_gmail_com)))
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(stringResource(R.string.app_email)))
         }
 
         ctx.startActivity(Intent.createChooser(emailIntent, "Choose an email client"))

@@ -130,7 +130,7 @@ fun SelectMetricsScreen(routeFrom: String, onNext: () -> Unit) {
 
             Spacer(Modifier.height(25.dp))
             Text(
-                text = stringResource(R.string.what_will_work_better_for_you),
+                text = stringResource(R.string.select_metrics_title),
                 style = TextStyle(
                     fontSize = 32.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -142,7 +142,7 @@ fun SelectMetricsScreen(routeFrom: String, onNext: () -> Unit) {
             )
             Spacer(Modifier.height(5.dp))
             Text(
-                text = stringResource(R.string.please_select_units_of_measurement),
+                text = stringResource(R.string.select_metrics_body),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -154,16 +154,16 @@ fun SelectMetricsScreen(routeFrom: String, onNext: () -> Unit) {
             Spacer(Modifier.height(52.dp))
 
             val annotatedStringWater = buildAnnotatedString {
-                append(stringResource(R.string.measure))
+                append(stringResource(R.string.select_metrics_measure))
                 withStyle(
                     style = SpanStyle(
                         fontWeight = FontWeight(800),
                         color = colorResource(R.color.ThemeRelatedContent)
                     )
                 ) {
-                    append(stringResource(R.string.water))
+                    append(stringResource(R.string.select_metrics_water))
                 }
-                append(stringResource(R.string.with))
+                append(stringResource(R.string.select_metrics_with))
             }
             Text(
                 text = annotatedStringWater,
@@ -195,16 +195,16 @@ fun SelectMetricsScreen(routeFrom: String, onNext: () -> Unit) {
 
 
             val annotatedStringWeight = buildAnnotatedString {
-                append(stringResource(R.string.measure))
+                append(stringResource(R.string.select_metrics_measure))
                 withStyle(
                     style = SpanStyle(
                         fontWeight = FontWeight(800),
                         color = colorResource(R.color.ThemeRelatedContent)
                     )
                 ) {
-                    append(stringResource(R.string.weight))
+                    append(stringResource(R.string.select_metrics_weight))
                 }
-                append(stringResource(R.string.with))
+                append(stringResource(R.string.select_metrics_with))
             }
             Spacer(Modifier.height(24.dp))
 
@@ -237,7 +237,7 @@ fun SelectMetricsScreen(routeFrom: String, onNext: () -> Unit) {
             Spacer(Modifier.height(24.dp))
 
             Text(
-                text = stringResource(R.string.time_format),
+                text = stringResource(R.string.select_metrics_time_format),
                 style = TextStyle(
                     fontSize = 14.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -266,7 +266,7 @@ fun SelectMetricsScreen(routeFrom: String, onNext: () -> Unit) {
 
             Spacer(Modifier.weight(1f))
             RoundedButton(
-                text = stringResource(R.string.next),
+                text = stringResource(R.string.btn_next),
                 containerColorId = R.color.PrimaryColorPrimary,
                 textColorId = R.color.white,
                 paddingValues = PaddingValues(top = 30.dp),

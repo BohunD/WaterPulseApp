@@ -31,7 +31,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hydroguru.app.R
-import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract.Event
 
 @Composable
 fun NotLoggedInNotification(onClose: () -> Unit, onLogin: ()->Unit) {
@@ -53,7 +52,7 @@ fun NotLoggedInNotification(onClose: () -> Unit, onLogin: ()->Unit) {
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.you_re_not_logged_in),
+                    text = stringResource(R.string.home_not_logged_in_title),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 20.sp,
@@ -64,7 +63,7 @@ fun NotLoggedInNotification(onClose: () -> Unit, onLogin: ()->Unit) {
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = stringResource(R.string.log_in_to_save_your_progress_and_access_personalized_hydration_tracking),
+                    text = stringResource(R.string.home_not_logged_in_body),
                     style = TextStyle(
                         fontSize = 14.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_light)),
@@ -86,7 +85,7 @@ fun NotLoggedInNotification(onClose: () -> Unit, onLogin: ()->Unit) {
                     .padding(horizontal = 12.dp, vertical = 8.dp)
             ){
                 Text(
-                    text = stringResource(R.string.login2),
+                    text = stringResource(R.string.home_login_btn),
                     style = TextStyle(
                         fontSize = 14.sp,
                         lineHeight = 20.sp,

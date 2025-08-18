@@ -123,9 +123,9 @@ private fun DialogContent(
         Spacer(Modifier.height(13.dp))
         Text(
             text = formatNumberAddSpace(recommendedGoal) + " " + if (waterMeasureName == WaterMeasure.LITERS.name) stringResource(
-                R.string.ml
+                R.string.setup_goal_ml_placeholder
             ) else stringResource(
-                R.string.oz
+                R.string.setup_goal_oz_placeholder
             ),
             style = TextStyle(
                 fontSize = 46.55.sp,
@@ -147,7 +147,7 @@ private fun DialogContent(
 
         Spacer(Modifier.height(16.dp))
         Text(
-            text = stringResource(R.string.recommended_daily_amount_of_water),
+            text = stringResource(R.string.calculated_goal_dialog_title),
             modifier = Modifier.padding(horizontal = 14.dp),
             style = TextStyle(
                 fontSize = 32.sp,
@@ -161,7 +161,7 @@ private fun DialogContent(
         Spacer(Modifier.height(14.dp))
 
         Text(
-            text = stringResource(R.string.based_on_your_data),
+            text = stringResource(R.string.calculated_goal_dialog_details),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -175,7 +175,7 @@ private fun DialogContent(
         Spacer(Modifier.height(32.dp))
 
         RoundedButton(
-            text = stringResource(R.string.continue_with_recommended),
+            text = stringResource(R.string.calculated_goal_dialog_details_btn_continue_with_recommended),
             textColorId = R.color.white, containerColorId = R.color.PrimaryColorPrimary,
             paddingValues = PaddingValues()
         ) {
@@ -186,7 +186,7 @@ private fun DialogContent(
 
         RoundedButtonCenterContent(
             modifier = Modifier.background(colorResource(R.color.ThemeRelatedGrayOnWhite)),
-            text = stringResource(R.string.setup_my_own),
+            text = stringResource(R.string.calculated_goal_dialog_details_btn_setup_my_own),
             textColorId = R.color.ThemeRelatedContent,
             paddingValues = PaddingValues(),
             iconId = R.drawable.ic_edit,

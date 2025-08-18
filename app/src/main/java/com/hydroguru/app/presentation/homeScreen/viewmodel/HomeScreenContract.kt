@@ -13,10 +13,10 @@ import com.hydroguru.app.domain.models.WaterMeasure
 import java.time.LocalDateTime
 import javax.annotation.concurrent.Immutable
 
-enum class HomeScreenTab(val iconId: Int, val text: String){
-    CALENDAR(R.drawable.ic_calendar, "Calendar"),
-    HISTORY(R.drawable.ic_tab_history, "History"),
-    STATISTICS(R.drawable.ic_tab_statistics, "Statistics"),
+enum class HomeScreenTab(val iconId: Int, val textId: Int){
+    CALENDAR(R.drawable.ic_calendar, R.string.home_tab_calendar),
+    HISTORY(R.drawable.ic_tab_history, R.string.home_tab_history),
+    STATISTICS(R.drawable.ic_tab_statistics, R.string.home_tab_statistics),
 }
 
 interface HomeScreenContract {

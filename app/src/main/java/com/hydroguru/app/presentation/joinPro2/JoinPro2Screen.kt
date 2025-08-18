@@ -3,7 +3,6 @@ package com.hydroguru.app.presentation.joinPro2
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
@@ -72,14 +71,13 @@ import com.hydroguru.app.data.analytics.AnalyticsEvent
 import com.hydroguru.app.domain.models.GetProPlace
 import com.hydroguru.app.presentation.common.CustomSwitchButton
 import com.hydroguru.app.presentation.joinPro.PurchaseStatus
-import com.hydroguru.app.presentation.joinPro.StartButton
 import com.hydroguru.app.presentation.joinPro.SubscriptionPlanPrices
 import com.hydroguru.app.presentation.joinPro2.viewmodel.JoinPro2Contract
 import com.hydroguru.app.presentation.joinPro2.viewmodel.JoinPro2ViewModel
 import com.hydroguru.app.presentation.joinPro3.DiscountDialog
-import com.hydroguru.app.presentation.joinPro3.viewmodel.JoinPro3Contract
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.util.GooglePlayUtils
+import com.hydroguru.app.presentation.util.StartButton
 import com.hydroguru.app.presentation.util.gradientBackground
 import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
 import com.hydroguru.app.ui.mvi.use
@@ -254,7 +252,7 @@ private fun TopColumn(
                     Spacer(Modifier.width(8.dp))
 
                     Text(
-                        text = stringResource(R.string.have_discount_code),
+                        text = stringResource(R.string.paywall_have_discount),
                         style =
                         TextStyle(
                             fontSize = 14.sp,
@@ -323,7 +321,7 @@ private fun TopColumn(
                 .padding(16.dp)
         ) {
             Text(
-                text = stringResource(R.string.periodicity_plans),
+                text = stringResource(R.string.paywall_1_title),
                 style = TextStyle(
                     fontSize = 18.sp,
                     fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -338,9 +336,9 @@ private fun TopColumn(
                     bottomAdditionalText = "",
                     topAdditionalText = "",
                     planDurationText = ONE_MONTH_PLAN,
-                    middleText = stringResource(R.string.month),
+                    middleText = stringResource(R.string.paywall_2_month),
                     priceText = if (planPrices.value.monthlyPrice.isNotEmpty()) planPrices.value.monthlyPrice else stringResource(
-                        R.string.loading
+                        R.string.loading_text
                     ),
                     selectedPlan = state.selectedPlan,
                     onClick = {
@@ -350,12 +348,12 @@ private fun TopColumn(
                 Spacer(Modifier.width(10.dp))
                 PlanItem(
                     modifier = Modifier.weight(1f),
-                    bottomAdditionalText = stringResource(R.string.best_offer),
+                    bottomAdditionalText = stringResource(R.string.paywall_1_best_offer),
                     topAdditionalText = if (planPrices.value.sixMonthDiscountText.isNotEmpty()) "Save ${planPrices.value.sixMonthDiscountText}" else "",
                     planDurationText = SIX_MONTHS_PLAN,
-                    middleText = stringResource(R.string.months),
+                    middleText = stringResource(R.string.paywall_1_months),
                     priceText = if (planPrices.value.sixMonthPrice.isNotEmpty()) planPrices.value.sixMonthPrice else stringResource(
-                        R.string.loading
+                        R.string.loading_text
                     ),
                     selectedPlan = state.selectedPlan,
                     onClick = {
@@ -369,9 +367,9 @@ private fun TopColumn(
                     bottomAdditionalText = "",
                     topAdditionalText = if (planPrices.value.yearlyDiscountText.isNotEmpty()) "Save ${planPrices.value.yearlyDiscountText}" else "",
                     planDurationText = TWELVE_MONTHS_PLAN,
-                    middleText = stringResource(R.string.months),
+                    middleText = stringResource(R.string.paywall_1_months),
                     priceText = if (planPrices.value.yearlyPrice.isNotEmpty()) planPrices.value.yearlyPrice else stringResource(
-                        R.string.loading
+                        R.string.loading_text
                     ),
                     selectedPlan = state.selectedPlan,
                     onClick = {
@@ -386,7 +384,7 @@ private fun TopColumn(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = stringResource(R.string.not_sure_enable_free_trial),
+                    text = stringResource(R.string.paywall_1_enable_trial),
                     style = TextStyle(
                         fontSize = 14.sp,
                         lineHeight = 24.sp,
@@ -444,13 +442,13 @@ private fun TopColumn(
             text =
             if (state.trialSelected) {
                 stringResource(
-                    R.string.free_trial_for_3_days_then_per_months_cancel_before_the_trial_ends_to_avoid_being_charged,
+                    R.string.paywall_free_trial_3_days,
                     price,
                     state.selectedPlan
                 )
             } else {
                 stringResource(
-                    R.string.you_ll_be_charged_now_the_subscription_renews_automatically_every_months_unless_canceled,
+                    R.string.paywall_subscription_renews,
                     price,
                     state.selectedPlan
                 )
@@ -503,7 +501,7 @@ private fun TopColumn(
                 modifier = Modifier.height(24.dp)
             )
             Text(
-                text = stringResource(R.string.privacy_policy),
+                text = stringResource(R.string.welcome_page_privacy_policy),
                 modifier = Modifier
                     // .weight(1f)
                     .height(24.dp)
@@ -530,7 +528,7 @@ private fun TopColumn(
                 modifier = Modifier.height(24.dp)
             )
             Text(
-                text = stringResource(R.string.manage_subscription),
+                text = stringResource(R.string.paywall_2_manage_subscription),
                 modifier = Modifier
                     //.weight(1f)
                     .height(24.dp)
@@ -603,7 +601,7 @@ private fun BottomColumn(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.lifetime_plan_),
+                    text = stringResource(R.string.paywall_1_lifetime_plan),
                     style = TextStyle(
                         fontSize = 18.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
@@ -614,7 +612,7 @@ private fun BottomColumn(
 
                 Spacer(Modifier.weight(1f))
                 Text(
-                    text = stringResource(R.string.limited_offer),
+                    text = stringResource(R.string.paywall_1_limited_offer),
                     style = TextStyle(
                         fontSize = 12.sp,
                         lineHeight = 20.sp,
@@ -648,7 +646,7 @@ private fun BottomColumn(
             ) {
                 Column {
                     Text(
-                        text = if (lifetimePrice.isNotEmpty()) lifetimePrice else stringResource(R.string.loading),
+                        text = if (lifetimePrice.isNotEmpty()) lifetimePrice else stringResource(R.string.loading_text),
                         style = TextStyle(
                             fontSize = 24.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -658,7 +656,7 @@ private fun BottomColumn(
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = stringResource(R.string.pay_once_pro_plan_forever),
+                        text = stringResource(R.string.paywall_1_pay_once_btn),
                         style = TextStyle(
                             fontSize = 12.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -668,7 +666,7 @@ private fun BottomColumn(
                     )
                 }
                 Text(
-                    text = stringResource(R.string.purchase_lifetime_plan),
+                    text = stringResource(R.string.paywall_1_purchase_lifetime_plan_btn),
                     style = TextStyle(
                         fontSize = 14.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_bold)),

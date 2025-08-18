@@ -60,7 +60,7 @@ fun NotificationSoundBox(
             horizontalArrangement = Arrangement.Absolute.SpaceBetween
         ) {
             Text(
-                text = stringResource(R.string.notification_sound),
+                text = stringResource(R.string.reminder_notification_sound_title),
                 style = TextStyle(
                     fontSize = 18.sp,
                     lineHeight = 24.sp,
@@ -105,7 +105,7 @@ fun NotificationSoundBox(
         Spacer(modifier = Modifier.height(14.dp))
         if(!isPro) {
             Text(
-                text = stringResource(R.string.custom_sounds_available_with_a_pro_account),
+                text = stringResource(R.string.reminder_sounds_custom_sounds_available_with_pro_account),
                 style = TextStyle(
                     fontSize = 14.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -120,7 +120,7 @@ fun NotificationSoundBox(
             )
             Spacer(modifier = Modifier.height(14.dp))
             Text(
-                text = stringResource(R.string.change_sound),
+                text = stringResource(R.string.reminder_change_sound_btn),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),

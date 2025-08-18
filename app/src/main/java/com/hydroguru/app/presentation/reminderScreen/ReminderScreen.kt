@@ -212,7 +212,7 @@ fun ReminderScreen(
             .padding(horizontal = 16.dp)
     ) {
         Text(
-            text = stringResource(R.string.reminder),
+            text = stringResource(R.string.reminder_title),
             style = TextStyle(
                 fontSize = 40.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -238,7 +238,7 @@ fun ReminderScreen(
                     thickness = 1.dp
                 )
                 Text(
-                    text = stringResource(R.string.change_snooze_notifications_settings),
+                    text = stringResource(R.string.reminder_change_snooze_btn),
                     style = TextStyle(
                         fontSize = 16.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
@@ -304,7 +304,7 @@ fun ReminderScreen(
 
     if (state.showEditMessageDialog) {
         EditMessageDialog(
-            header = stringResource(R.string.message),
+            header = stringResource(R.string.reminder_message_title),
             currentMessage = state.tempMessage,
             buttonEnabled = true,
             onDismiss = {
@@ -374,8 +374,8 @@ private fun NotificationToggleRow(
             AllowNotificationsBox(
                 modifier = Modifier.padding(top = 25.dp),
                 R.drawable.ic_notifications,
-                stringResource(R.string.allow_notification),
-                stringResource(R.string.we_will_help_you_not_forget_about_your_water_balance)
+                stringResource(R.string.reminder_allow_notification_title),
+                stringResource(R.string.reminder_allow_notification_body)
             )
         }
         Row(
@@ -408,7 +408,7 @@ private fun NotificationToggleRow(
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = stringResource(R.string.notifications),
+                    text = stringResource(R.string.profile_notifications_btn),
                     style = TextStyle(
                         fontSize = 18.sp,
                         lineHeight = 24.sp,
@@ -420,7 +420,7 @@ private fun NotificationToggleRow(
                     )
                 if (state.muteDuration.isNotEmpty()) {
                     Text(
-                        text = stringResource(R.string.muted_for, state.muteDuration),
+                        text = stringResource(R.string.reminder_muted_for, state.muteDuration),
                         style = TextStyle(
                             fontSize = 14.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -473,8 +473,8 @@ private fun EnergySavingToggleRow(
             AllowNotificationsBox(
                 modifier = Modifier.padding(top = 65.dp),
                 R.drawable.ic_alert_disable_energy_saving,
-                stringResource(R.string.disable_energy_saving),
-                stringResource(R.string.never_miss_a_push_ensure_instant_notifications),
+                stringResource(R.string.reminder_disable_energy_saving),
+                stringResource(R.string.reminder_disable_energy_saving_label_description),
                 showCloseIcon = true,
                 onClose = {
                     event(ReminderContract.Event.HideDisableEnergySavingMessage)
@@ -498,7 +498,7 @@ private fun EnergySavingToggleRow(
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.disable_energy_saving),
+                    text = stringResource(R.string.reminder_disable_energy_saving),
                     style = TextStyle(
                         fontSize = 16.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -507,7 +507,7 @@ private fun EnergySavingToggleRow(
                     )
                 )
                 Text(
-                    text = stringResource(R.string.keeps_push_notifications_timely_by_disabling_energy_saving),
+                    text = stringResource(R.string.reminder_disable_energy_saving_description),
                     style = TextStyle(
                         fontSize = 14.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),

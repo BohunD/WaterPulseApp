@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +39,6 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.hydroguru.app.R
-import com.hydroguru.app.auth.GoogleAuthHelper
 import com.hydroguru.app.presentation.common.EditMessageDialog
 import com.hydroguru.app.presentation.common.LoadingAnimation
 import com.hydroguru.app.presentation.profileSettings.viewmodel.ProfileSettingsContract
@@ -113,7 +111,7 @@ fun ProfileSettingsScreen(
         }
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = stringResource(R.string.profile_settings),
+            text = stringResource(R.string.profile_settings_title),
             style = TextStyle(
                 fontSize = 40.sp,
                 fontFamily = FontFamily(Font(R.font.nunito_bold)),
@@ -147,7 +145,7 @@ fun ProfileSettingsScreen(
         }
         Spacer(modifier = Modifier.weight(8f))
         Text(
-            text = stringResource(R.string.enter_your_full_name),
+            text = stringResource(R.string.profile_settings_enter_name_hint),
             style = TextStyle(
                 fontSize = 14.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -168,7 +166,7 @@ fun ProfileSettingsScreen(
     }
     if (state.showChangeUsernameDialog) {
         EditMessageDialog(
-            header = stringResource(R.string.full_name),
+            header = stringResource(R.string.profile_settings_full_name),
             currentMessage = state.tempName,
             onChangeMessage = { event(Event.SetName(it)) },
             buttonEnabled = state.changeUserNameSaveButtonEnabled,
@@ -242,7 +240,7 @@ private fun AuthorizationConnectionButton(
         ) {
             if (isConnected) {
                 Text(
-                    text = stringResource(R.string.connected),
+                    text = stringResource(R.string.profile_settings_auth_connected),
                     style = TextStyle(
                         fontSize = 14.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
@@ -253,7 +251,7 @@ private fun AuthorizationConnectionButton(
             } else {
 
                 Text(
-                    text = stringResource(R.string.connect),
+                    text = stringResource(R.string.profile_settings_auth_connect),
                     style = TextStyle(
                         fontSize = 14.sp,
                         lineHeight = 24.sp,
@@ -301,7 +299,7 @@ private fun DangerZone(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(R.string.start_from_beginning),
+                        text = stringResource(R.string.profile_settings_start_from_beginning_title),
                         style = TextStyle(
                             fontSize = 16.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -310,7 +308,7 @@ private fun DangerZone(
                         )
                     )
                     Text(
-                        text = stringResource(R.string.clear_all_records_and_info_about_your_water_intake),
+                        text = stringResource(R.string.profile_settings_start_from_beginning_body),
                         style = TextStyle(
                             fontSize = 14.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -342,7 +340,7 @@ private fun DangerZone(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.delete_my_account),
+                    text = stringResource(R.string.profile_settings_delete_account),
                     style = TextStyle(
                         fontSize = 16.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
@@ -356,7 +354,7 @@ private fun DangerZone(
         }
 
         Text(
-            text = stringResource(R.string.danger_zone),
+            text = stringResource(R.string.profile_settings_danger_zone_title),
             modifier = Modifier
                 .padding(start = 24.dp)
                 .background(colorResource(R.color.ThemeRelatedBG))

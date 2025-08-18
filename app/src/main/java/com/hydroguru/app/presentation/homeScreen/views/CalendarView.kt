@@ -1,8 +1,5 @@
 package com.hydroguru.app.presentation.homeScreen.views
 
-import android.content.Intent
-import android.net.Uri
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -333,7 +329,7 @@ fun AppTermsPolicyRow(
     Spacer(Modifier.height(16.dp))
     Row(modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(
-            text = stringResource(R.string.hydro_guru_2025),
+            text = stringResource(R.string.home_hydro_guru_2025),
             style = TextStyle(
                 fontSize = 12.sp,
                 fontFamily = FontFamily(Font(R.font.sf_pro)),
@@ -345,7 +341,7 @@ fun AppTermsPolicyRow(
         )
 
         Text(
-            text = stringResource(R.string.app_terms_policy),
+            text = stringResource(R.string.home_app_terms_policy),
             style = TextStyle(
                 fontSize = 12.sp,
                 fontFamily = FontFamily(Font(R.font.sf_pro)),

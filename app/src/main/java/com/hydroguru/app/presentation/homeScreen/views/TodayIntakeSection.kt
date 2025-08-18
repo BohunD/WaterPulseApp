@@ -128,7 +128,7 @@ internal fun TodayIntakeSection(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = stringResource(R.string.hydration_goal),
+                        text = stringResource(R.string.home_hydration_goal_title),
                         style = TextStyle(
                             fontSize = 14.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -137,7 +137,7 @@ internal fun TodayIntakeSection(
                         )
                     )
                     Text(
-                        text = stringResource(R.string.edit),
+                        text = stringResource(R.string.home_hydration_goal_edit_btn),
                         style = TextStyle(
                             fontSize = 14.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -168,7 +168,7 @@ internal fun TodayIntakeSection(
                     }
                     Spacer(Modifier.width(3.dp))
                     Text(
-                        text = stringResource(if (waterMeasureName == WaterMeasure.OUNCES.name) R.string.oz else R.string.ml),
+                        text = stringResource(if (waterMeasureName == WaterMeasure.OUNCES.name) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder),
                         style = TextStyle(
                             fontSize = 14.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -219,7 +219,7 @@ internal fun TodayIntakeSection(
                         .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 16.dp)
                 ) {
                     Text(
-                        text = stringResource(R.string.water_intake_today),
+                        text = stringResource(R.string.home_water_intake_today),
                         style = TextStyle(
                             fontSize = 14.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -269,7 +269,7 @@ internal fun TodayIntakeSection(
                         }
                         Spacer(Modifier.width(3.dp))
                         Text(
-                            text = stringResource(if (waterMeasureName == WaterMeasure.OUNCES.name) R.string.oz else R.string.ml),
+                            text = stringResource(if (waterMeasureName == WaterMeasure.OUNCES.name) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder),
                             style = TextStyle(
                                 fontSize = 14.sp,
                                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -282,8 +282,8 @@ internal fun TodayIntakeSection(
                     }
                     Text(
                         text = (percentage * 100).toInt()
-                            .toString() + stringResource(R.string.from_goal) + " • " + mlLeftStr + " " + stringResource(
-                            if (waterMeasureName == WaterMeasure.OUNCES.name) R.string.oz else R.string.ml
+                            .toString() + stringResource(R.string.home_percent_from_goal) + " • " + mlLeftStr + " " + stringResource(
+                            if (waterMeasureName == WaterMeasure.OUNCES.name) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder
                         ) + " left",
                         style = TextStyle(
                             fontSize = 12.sp,

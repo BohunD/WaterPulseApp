@@ -110,7 +110,7 @@ fun WidgetSettingsScreen(onBackClicked:()->Unit, onGetPro: ()->Unit) {
             contentScale = ContentScale.FillWidth)
         Spacer(Modifier.height(24.dp))
         Text(
-            text = stringResource(R.string.widget_settings),
+            text = stringResource(R.string.widget_settings_title),
             style = TextStyle(
                 fontSize = 24.sp,
                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -123,8 +123,8 @@ fun WidgetSettingsScreen(onBackClicked:()->Unit, onGetPro: ()->Unit) {
         Spacer(Modifier.height(5.dp))
         Text(
             text =
-            if(state.isProUser) stringResource(R.string.set_the_amount_of_water_you_typically_drink_and_this_will_be_used_in_the_shortcut_widget)
-            else stringResource(R.string.quickly_assess_your_daily_progress_directly_from_your_home_screen),
+            if(state.isProUser) stringResource(R.string.widget_settings_body_pro)
+            else stringResource(R.string.widget_settings_body),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
@@ -144,7 +144,7 @@ fun WidgetSettingsScreen(onBackClicked:()->Unit, onGetPro: ()->Unit) {
         )
         if (!state.isProUser){
             Text(
-                text = stringResource(R.string.adding_water_intake_directly_from_your_home_screen_widget_available_only_for_pro_users),
+                text = stringResource(R.string.widget_settings_description),
                 style = TextStyle(
                     fontSize = 14.sp,
                     lineHeight = 24.sp,
@@ -174,7 +174,7 @@ fun WidgetSettingsScreen(onBackClicked:()->Unit, onGetPro: ()->Unit) {
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = stringResource(R.string.get_pro),
+                    text = stringResource(R.string.btn_get_pro),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
@@ -186,7 +186,7 @@ fun WidgetSettingsScreen(onBackClicked:()->Unit, onGetPro: ()->Unit) {
                 Spacer(Modifier.weight(1f))
 
                 Text(
-                    text = stringResource(R.string.limited_offer),
+                    text = stringResource(R.string.paywall_1_limited_offer),
                     style = TextStyle(
                         fontSize = 12.sp,
                         lineHeight = 20.sp,
@@ -214,7 +214,7 @@ fun WidgetSettingsScreen(onBackClicked:()->Unit, onGetPro: ()->Unit) {
         }
         Spacer(Modifier.height(10.dp))
         Text(
-            text = stringResource(R.string.confirm_changes),
+            text = stringResource(R.string.btn_confirm_changes),
             style = TextStyle(
                 textAlign = TextAlign.Center,
                 fontSize = 18.sp,
@@ -287,8 +287,8 @@ private fun InputVolumeRow(
             )
 
         Text(
-            text = if (waterMeasureName == WaterMeasure.LITERS.name) stringResource(R.string.ml) else stringResource(
-                R.string.oz
+            text = if (waterMeasureName == WaterMeasure.LITERS.name) stringResource(R.string.setup_goal_ml_placeholder) else stringResource(
+                R.string.setup_goal_oz_placeholder
             ),
             style = TextStyle(
                 fontSize = 32.sp,

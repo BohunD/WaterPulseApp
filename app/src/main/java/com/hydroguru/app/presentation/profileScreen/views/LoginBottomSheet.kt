@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -96,7 +95,7 @@ fun LoginBottomSheet(
             Spacer(modifier = Modifier.height(38.dp))
 
             Text(
-                text = stringResource(R.string.let_s_get_started),
+                text = stringResource(R.string.login_title),
                 style = TextStyle(
                     fontSize = 32.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -107,7 +106,7 @@ fun LoginBottomSheet(
             )
             Spacer(modifier = Modifier.height(13.dp))
             Text(
-                text = stringResource(R.string.login_to_your_account_to_continue),
+                text = stringResource(R.string.login_body),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = FontFamily(Font(R.font.nunito)),
@@ -145,7 +144,7 @@ fun LoginBottomSheet(
                     )
 
                 Text(
-                    text = stringResource(R.string.continue_with_google),
+                    text = stringResource(R.string.login_google_btn),
                     style =  TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,

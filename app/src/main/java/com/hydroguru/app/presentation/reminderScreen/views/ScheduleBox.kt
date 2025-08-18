@@ -115,7 +115,7 @@ fun ScheduleColumn(
             colorResource(if (isActive) R.color.ThemeRelatedSecondary else R.color.ThemeRelatedTertiary)
 
         Text(
-            text = stringResource(R.string.schedule),
+            text = stringResource(R.string.reminder_schedule_title),
             style = TextStyle(
                 fontSize = 18.sp,
                 lineHeight = 24.sp,
@@ -132,8 +132,8 @@ fun ScheduleColumn(
         Spacer(modifier = Modifier.height(13.dp))
         RowWithDropdownMenu(
             isActive = isActive,
-            headerText = stringResource(R.string.start),
-            bodyText = stringResource(R.string.time_when_you_wake_up),
+            headerText = stringResource(R.string.reminder_start_option_title),
+            bodyText = stringResource(R.string.reminder_start_option_body),
             isExpanded = state.isStartTimeMenuExpanded,
             selectedItem = if (isActive) state.selectedStartTime else "--:--",
             items = if(state.timeFormat == TimeFormat.TWENTY_FOUR) timeList else timeList.map { UnitConverter.convertTimeFormat(it) },
@@ -147,8 +147,8 @@ fun ScheduleColumn(
         Spacer(modifier = Modifier.height(13.dp))
         RowWithDropdownMenu(
             isActive = isActive,
-            headerText = stringResource(R.string.end),
-            bodyText = stringResource(R.string.time_when_go_sleep),
+            headerText = stringResource(R.string.reminder_end_option_title),
+            bodyText = stringResource(R.string.reminder_end_option_body),
             isExpanded = state.isEndTimeMenuExpanded,
             selectedItem = if (isActive) state.selectedEndTime else "--:--",
             items = if(state.timeFormat == TimeFormat.TWENTY_FOUR) timeList else timeList.map { UnitConverter.convertTimeFormat(it) },
@@ -167,8 +167,8 @@ fun ScheduleColumn(
         Spacer(modifier = Modifier.height(13.dp))
         RowWithDropdownMenu(
             isActive = isActive,
-            headerText = stringResource(R.string.interval),
-            bodyText = stringResource(R.string.interval_between_messages),
+            headerText = stringResource(R.string.reminder_interval_option_title),
+            bodyText = stringResource(R.string.reminder_interval_option_description),
             isExpanded = state.isIntervalMenuExpanded,
             selectedItem = if (isActive) getIntervalText(state.selectedInterval) else "-",
             items = intervalsList.map { getIntervalText(it) },
@@ -189,7 +189,7 @@ fun ScheduleColumn(
         Spacer(modifier = Modifier.height(13.dp))
 
             RoundedButton(
-                text = stringResource(R.string.save_apply),
+                text = stringResource(R.string.reminder_save_apply),
                 containerColorId = R.color.PrimaryColorPrimary,
                 textColorId = R.color.white,
                 textSize = 16.sp,

@@ -73,7 +73,7 @@ fun LoadingAnimation() {
             Spacer(Modifier.weight(1f))
             Text(
                 modifier = Modifier.padding(bottom = 8.dp),
-                text = stringResource(R.string.loading),
+                text = stringResource(R.string.loading_text),
                 style = TextStyle(
                     fontSize = 14.sp,
                     lineHeight = 24.sp,

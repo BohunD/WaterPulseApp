@@ -887,7 +887,7 @@ class HomeScreenViewModel @Inject constructor(
                             updateUiState {
                                 copy(
                                     calendarAnimatedText =
-                                    context.getString(R.string.it_might_seem_a_little_empty_right_now_but_start_tracking_your_water_intake_in_just_a_few_days_you_ll_feel_proud_of_yourself_as_you_visualize_your_success)
+                                    context.getString(R.string.home_animated_text)
                                 )
                             }
                         }
@@ -1063,7 +1063,7 @@ class HomeScreenViewModel @Inject constructor(
                     databaseRepository.addNotification(
                         Notification(
                             0,
-                            text = context.getString(R.string.hey_there_it_s_been_a_while_keep_sipping_that_water_and_stay_healthy_and_full_of_energy),
+                            text = context.getString(R.string.notifications_drink_water),
                             dateTime = LocalDateTime.now().format(dateTimeFormatter),
                             isRead = false,
                             notificationTypeName = NotificationType.RedAlarm.name
@@ -1075,7 +1075,7 @@ class HomeScreenViewModel @Inject constructor(
                     databaseRepository.addNotification(
                         Notification(
                             0,
-                            text = context.getString(R.string.get_back_on_your_hydration_game_keep_adding_your_drinks_and_feel_healthier_and_more_energized),
+                            text = context.getString(R.string.notifications_get_back_on_hydration_game),
                             dateTime = LocalDateTime.now().format(dateTimeFormatter),
                             isRead = false,
                             notificationTypeName = NotificationType.OrangeAlarm.name
@@ -1090,7 +1090,7 @@ class HomeScreenViewModel @Inject constructor(
                     databaseRepository.addNotification(
                         Notification(
                             0,
-                            context.getString(R.string.don_t_forget_to_turn_off_battery_optimization_so_the_app_runs_smoothly),
+                            context.getString(R.string.notifications_turn_off_battery_optimization),
                             notificationTypeName = NotificationType.BatterySavingModeActive.name,
                             isRead = false,
                             dateTime = LocalDateTime.now().format(dateTimeFormatter)

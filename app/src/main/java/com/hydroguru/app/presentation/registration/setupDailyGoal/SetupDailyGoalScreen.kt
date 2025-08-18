@@ -174,7 +174,7 @@ fun SetupDailyGoalScreen(goBack: () -> Unit, isCalculated: Boolean, onNext: () -
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth(3f / 4f)
+                    .fillMaxWidth(4f / 4f)
                     .height(8.dp)
                     .clip(RoundedCornerShape(43.dp))
                     .background(colorResource(R.color.PrimaryColorPrimary))

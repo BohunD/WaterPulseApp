@@ -193,6 +193,7 @@
     <string name="home_undo">Undo</string>
     <string name="home_hydro_guru_2025">Hydro Guru 2025</string>
     <string name="home_app_terms_policy">App Terms &amp; Policy</string>
+    <string name="home_left">" left"</string>
 
     <string name="reminder_schedule_title">Schedule</string>
     <string name="reminder_start_option_title">Start</string>
@@ -460,5 +461,9 @@
     <string name="loading_text">Loading...</string>
 
     <string name="app_name_lowercase">hudroguru</string>
+    <string name="select_language_title">Language</string>
+    <string name="selete_language_search_placeholder">Search...</string>
+    <string name="profile_language_btn">Language</string>
+    <string name="notifications_text_turn_on_notifications">Turn on notifications. Stay informed about your hydration schedule and receive essential updates tailored to your needs.</string>
 
 </resources>

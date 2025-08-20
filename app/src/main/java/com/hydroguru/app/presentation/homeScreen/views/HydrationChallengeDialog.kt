@@ -440,7 +440,6 @@ private fun BonusRow(
                 }
             }
         }
-
     }
 }
 

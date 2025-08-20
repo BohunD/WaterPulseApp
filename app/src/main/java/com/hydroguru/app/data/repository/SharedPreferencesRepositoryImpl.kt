@@ -8,6 +8,7 @@ import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 import androidx.core.content.edit
+import com.hydroguru.app.presentation.welcomePage.LanguageModel
 
 @Singleton
 class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPreferences: SharedPreferences) :
@@ -37,6 +38,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val CHALLENGE_NOTIFICATION_SHOWED_DATE = "challenge_notification_showed_date"
         private const val STATIC_3_DAYS_SENT = "STATIC_3_DAYS_SENT"
         private const val USER_VIEWED_MAIN_SCREEN_KEY = "user_viewed_main_screen"
+        private const val LANGUAGE_KEY = "language"
 
         private const val APP_THEME_AUTO = -1
         private val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
@@ -344,6 +346,19 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
             sharedPreferences.getBoolean(USER_VIEWED_MAIN_SCREEN_KEY, false)
         } catch (e: IllegalArgumentException) {
             false
+        }
+    }
+
+    override fun saveLanguage(language: LanguageModel) {
+        sharedPreferences.edit { putString(LANGUAGE_KEY, language.name) }
+    }
+
+    override fun getLanguage(): LanguageModel {
+        return try {
+            val savedLanguage = sharedPreferences.getString(LANGUAGE_KEY, "ENGLISH")
+            LanguageModel.valueOf(savedLanguage?:"ENGLISH")
+        } catch (e: IllegalArgumentException) {
+            LanguageModel.ENGLISH
         }
     }
 

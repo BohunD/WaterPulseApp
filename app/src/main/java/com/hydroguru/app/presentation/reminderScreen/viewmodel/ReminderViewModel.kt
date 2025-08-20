@@ -1,9 +1,12 @@
 package com.hydroguru.app.presentation.reminderScreen.viewmodel
 
+import android.content.res.Resources
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
+import com.hydroguru.app.R
+import com.hydroguru.app.data.ApplicationResources
 import com.hydroguru.app.data.analytics.AnalyticsManager
 import com.hydroguru.app.data.notification.NotificationType
 import com.hydroguru.app.domain.models.AppSettings
@@ -32,7 +35,7 @@ class ReminderViewModel @Inject constructor(
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val reminderRepository: ReminderRepository,
     private val analyticsManager: AnalyticsManager,
-
+    @ApplicationResources private val resources: Resources
     ) : ViewModel(),
     UnidirectionalViewModel<ReminderContract.State, ReminderContract.Event, ReminderContract.Effect> by mvi(
         ReminderContract.State(),
@@ -306,7 +309,7 @@ class ReminderViewModel @Inject constructor(
                     databaseRepository.addNotification(
                         Notification(
                             0,
-                            "Turn on notifications. Stay informed about your hydration schedule and receive essential updates tailored to your needs.",
+                            resources.getString(R.string.notifications_text_turn_on_notifications),
                             NotificationType.NotificationsDisabled.name,
                             LocalDateTime.now().format(formatter),
                             false

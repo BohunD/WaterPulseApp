@@ -6,6 +6,8 @@ import com.hydroguru.app.domain.models.AppTheme
 import com.hydroguru.app.domain.models.LoginSource
 import com.hydroguru.app.domain.models.User
 import com.hydroguru.app.domain.models.WaterMeasure
+import com.hydroguru.app.presentation.welcomePage.LanguageModel
+import com.hydroguru.app.presentation.welcomePage.viewmodel.WelcomePageContract.Event
 import javax.annotation.concurrent.Immutable
 
 interface ProfileScreenContract {
@@ -29,7 +31,12 @@ interface ProfileScreenContract {
         val weightUnit: String = "Kg",
         val timeUnit: String = "24h",
         val widgetVolume: Int = 250,
-        val loginSource: LoginSource?=null
+        val loginSource: LoginSource?=null,
+        val initialLanguage: LanguageModel = LanguageModel.ENGLISH,
+        val selectedLanguage: LanguageModel = LanguageModel.ENGLISH,
+        val showSelectLanguageBottomSheet: Boolean = false,
+        val currentSelectLanguageSearchQuery: String = "",
+        val currentLanguagesList: List<LanguageModel> = LanguageModel.entries
     )
 
     sealed interface Event{
@@ -47,9 +54,9 @@ interface ProfileScreenContract {
         data class LogPermissionGranted(val granted: Boolean): Event
         data object LogShareAnalytics: Event
         data class SetLoginSource(val source: LoginSource):Event
-
-
-
+        data class ChangeLanguageBottomSheetVisibility(val visible: Boolean):Event
+        data class SelectLanguage(val language: LanguageModel):Event
+        data class ChangeSelectLanguageSearchQuery(val query: String):Event
     }
 
     sealed interface Effect{

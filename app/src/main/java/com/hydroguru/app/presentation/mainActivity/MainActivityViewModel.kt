@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.ads.AdView
@@ -177,6 +178,9 @@ class MainActivityViewModel @Inject constructor(
 
     private fun getUserInfo() {
         viewModelScope.launch(Dispatchers.Main) {
+            val language = sharedPreferencesRepository.getLanguage()
+            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language.languageCode))
+
             val user = databaseRepository.getUser()
             if (user != null) {
                 if (user.subscriptionType == SubscriptionType.PAID) {

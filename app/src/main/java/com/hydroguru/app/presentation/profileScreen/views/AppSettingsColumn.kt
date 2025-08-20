@@ -51,6 +51,7 @@ internal fun AppSettingsColumn(
     onSetupDailyGoal: () -> Unit,
     onUnits: () -> Unit,
     onWidgetSettings: () -> Unit,
+    onLanguage: () -> Unit,
 ) {
     val context = LocalContext.current
     var showPermissionDialog by remember { mutableStateOf(false) }
@@ -211,6 +212,28 @@ internal fun AppSettingsColumn(
             color = colorResource(R.color.ThemeRelatedLines),
             thickness = 1.5.dp
         )
+
+        ProfileButton(
+            containerColorId = R.color.ThemeRelatedMain,
+            textColorId = R.color.ThemeRelatedContent,
+            leftIconId = R.drawable.ic_units,
+            leftIconSize = 24.dp,
+            text = stringResource(R.string.profile_language_btn),
+            rightText = state.selectedLanguage.displayName,
+            showRightIcon = true,
+            rightIconTintId = R.color.ThemeRelatedTertiary,
+        ) {
+            onLanguage()
+        }
+
+        HorizontalDivider(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .fillMaxWidth(),
+            color = colorResource(R.color.ThemeRelatedLines),
+            thickness = 1.5.dp
+        )
+
         ProfileButton(
             containerColorId = R.color.ThemeRelatedMain,
             textColorId = R.color.ThemeRelatedContent,

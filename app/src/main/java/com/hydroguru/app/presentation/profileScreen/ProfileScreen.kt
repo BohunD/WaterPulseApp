@@ -1,5 +1,6 @@
 package com.hydroguru.app.presentation.profileScreen
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -24,9 +25,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,8 +76,12 @@ import com.hydroguru.app.presentation.profileScreen.views.LoginBottomSheet
 import com.hydroguru.app.presentation.profileScreen.views.LogoutDialog
 import com.hydroguru.app.presentation.profileScreen.views.RateUsDialog
 import com.hydroguru.app.presentation.util.gradientBackground
+import com.hydroguru.app.presentation.welcomePage.LanguageModel
+import com.hydroguru.app.presentation.welcomePage.SelectLanguageBottomSheet
+import com.hydroguru.app.presentation.welcomePage.viewmodel.WelcomePageContract
 import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
 import com.hydroguru.app.ui.mvi.use
+
 
 @Composable
 fun ProfileScreen(
@@ -135,6 +142,10 @@ fun ProfileScreen(
             androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
         ).systemWindowInsetTop.toDp()
     }
+
+    val selectedLanguage = state.selectedLanguage ?: LanguageModel.ENGLISH
+
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -142,6 +153,7 @@ fun ProfileScreen(
             .background(colorResource(R.color.ThemeRelatedBG))
     ) {
         Spacer(Modifier.height(56.dp + statusBarHeight))
+
         if (state.loggedIn == true && state.user != null) {
             AuthorizedUserHeader(
                 state.user.username,
@@ -191,13 +203,27 @@ fun ProfileScreen(
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        AppSettingsColumn(state, event, onUnits = { onUnits() }, onSetupDailyGoal = {
-            onSetupDailyGoal()
-        },
-            onWidgetSettings = { onWidgetSettings() })
+
+        AppSettingsColumn(
+            state, event, onUnits = { onUnits() }, onSetupDailyGoal = {
+                onSetupDailyGoal()
+            },
+            onWidgetSettings = { onWidgetSettings() },
+            onLanguage = {
+                event(
+                    ProfileScreenContract.Event.ChangeLanguageBottomSheetVisibility(
+                        true
+                    )
+                )
+            }
+        )
+
         Spacer(modifier = Modifier.height(10.dp))
+
         AppInfoColumn(state, event, onAboutApp)
+
         Spacer(modifier = Modifier.height(10.dp))
+
         if (state.loggedIn == true) {
             ProfileButton(
                 modifier = Modifier
@@ -278,7 +304,34 @@ fun ProfileScreen(
     if (state.isLoading) {
         LoadingAnimation()
     }
-
+    if (state.showSelectLanguageBottomSheet) {
+        SelectLanguageBottomSheet(
+            currentLanguagesList = state.currentLanguagesList,
+            currentQuery = state.currentSelectLanguageSearchQuery,
+            selectedLanguage = state.selectedLanguage,
+            onSelectLanguage = { event(ProfileScreenContract.Event.SelectLanguage(it)) },
+            onDismiss = {
+                event(
+                    ProfileScreenContract.Event.ChangeLanguageBottomSheetVisibility(
+                        false
+                    )
+                )
+                if (state.selectedLanguage != state.initialLanguage) {
+                    val rootActivity = context as? android.app.Activity
+                    rootActivity?.let {
+                        restartApp(it)
+                    }
+                }
+            },
+            onChangeQuery = {
+                event(
+                    ProfileScreenContract.Event.ChangeSelectLanguageSearchQuery(
+                        it
+                    )
+                )
+            }
+        )
+    }
 }
 
 
@@ -500,3 +553,6 @@ fun ProfileButton(
     }
 }
 
+fun restartApp(activity: Activity) {
+    activity?.startActivity(Intent.makeRestartActivityTask(activity.intent?.component))
+}

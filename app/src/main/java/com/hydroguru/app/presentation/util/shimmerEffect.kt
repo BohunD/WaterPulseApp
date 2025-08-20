@@ -30,6 +30,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -188,7 +189,7 @@ fun StartButton(selectedPlan: String?, trialSelected: Boolean, paddingValues: Pa
                 onClick()
             }
             .shimmerEffect()
-            .padding(vertical = 16.dp),
+            .padding (16.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -199,6 +200,7 @@ fun StartButton(selectedPlan: String?, trialSelected: Boolean, paddingValues: Pa
                 fontFamily = FontFamily(Font(R.font.nunito_light)),
                 fontWeight = FontWeight(300),
                 color = Color.White,
+                textAlign = TextAlign.Center
             )
         )
 

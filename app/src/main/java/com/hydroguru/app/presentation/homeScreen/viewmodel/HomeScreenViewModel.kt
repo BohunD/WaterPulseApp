@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Resources
 import android.os.Build
 import android.os.PowerManager
 import android.util.Log
@@ -14,6 +15,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.firebase.auth.AuthCredential
 import com.hydroguru.app.R
+import com.hydroguru.app.data.ApplicationResources
 import com.hydroguru.app.data.analytics.AnalyticsManager
 import com.hydroguru.app.data.analytics.RemoteConfigManager
 import com.hydroguru.app.data.notification.NotificationScheduler
@@ -88,7 +90,8 @@ class HomeScreenViewModel @Inject constructor(
     private val remoteConfigManager: RemoteConfigManager,
     private val subscriptionManager: SubscriptionManager,
     @ApplicationContext private val context: Context,
-) : ViewModel(),
+    @ApplicationResources private val resources: Resources,
+    ) : ViewModel(),
     UnidirectionalViewModel<HomeScreenContract.State, HomeScreenContract.Event, HomeScreenContract.Effect> by mvi(
         HomeScreenContract.State(),
     ) {
@@ -887,7 +890,7 @@ class HomeScreenViewModel @Inject constructor(
                             updateUiState {
                                 copy(
                                     calendarAnimatedText =
-                                    context.getString(R.string.home_animated_text)
+                                    resources.getString(R.string.home_animated_text)
                                 )
                             }
                         }

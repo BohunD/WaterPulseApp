@@ -1,5 +1,6 @@
 package com.hydroguru.app.domain.repository
 
+import com.hydroguru.app.presentation.welcomePage.LanguageModel
 import java.time.LocalDate
 
 
@@ -96,4 +97,8 @@ interface SharedPreferencesRepository {
     fun saveUserViewedMainScreen()
 
     fun getUserViewedMainScreen(): Boolean
+
+    fun saveLanguage(language: LanguageModel)
+
+    fun getLanguage(): LanguageModel
 }

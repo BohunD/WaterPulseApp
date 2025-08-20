@@ -293,7 +293,7 @@ internal fun ManageOverlayItems(
                                                         text = (state.animationPercentage * 100).toInt()
                                                             .toString() + stringResource(R.string.home_percent_from_goal) + " • " + mlLeftStr + " " + stringResource(
                                                             if (state.waterMeasureName == WaterMeasure.OUNCES.name) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder
-                                                        ) + " left",
+                                                        ) + stringResource(R.string.home_left),
                                                         style = TextStyle(
                                                             fontSize = 12.sp,
                                                             fontFamily = FontFamily(Font(R.font.nunito)),

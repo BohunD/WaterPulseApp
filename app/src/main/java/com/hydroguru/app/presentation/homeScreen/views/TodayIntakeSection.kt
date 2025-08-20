@@ -104,7 +104,7 @@ internal fun TodayIntakeSection(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(24.dp))
                     .onGloballyPositioned { coords ->
-                        if(currentGuideStepIndex == 1) {
+                        if (currentGuideStepIndex == 1) {
                             onOverlayInfoReceived(
                                 1,
                                 OverlayPositionInfo(
@@ -194,7 +194,7 @@ internal fun TodayIntakeSection(
                         angle = 270f
                     )
                     .onGloballyPositioned { coords ->
-                        if(currentGuideStepIndex == 2) {
+                        if (currentGuideStepIndex == 2) {
                             onOverlayInfoReceived(
                                 2,
                                 OverlayPositionInfo(
@@ -284,7 +284,7 @@ internal fun TodayIntakeSection(
                         text = (percentage * 100).toInt()
                             .toString() + stringResource(R.string.home_percent_from_goal) + " • " + mlLeftStr + " " + stringResource(
                             if (waterMeasureName == WaterMeasure.OUNCES.name) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder
-                        ) + " left",
+                        ) + stringResource(R.string.home_left),
                         style = TextStyle(
                             fontSize = 12.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),

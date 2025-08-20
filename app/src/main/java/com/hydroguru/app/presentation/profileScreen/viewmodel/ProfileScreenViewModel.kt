@@ -2,6 +2,7 @@ package com.hydroguru.app.presentation.profileScreen.viewmodel
 
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.AuthCredential
@@ -21,6 +22,8 @@ import com.hydroguru.app.domain.repository.DatabaseRepository
 import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.presentation.util.UnitConverter
+import com.hydroguru.app.presentation.welcomePage.LanguageModel
+import com.hydroguru.app.presentation.welcomePage.viewmodel.WelcomePageContract
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
 import com.hydroguru.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -103,6 +106,43 @@ class ProfileScreenViewModel @Inject constructor(
         is ProfileScreenContract.Event.LogPermissionGranted -> {
             analyticsManager.logPushPermission(event.granted)
         }
+        is ProfileScreenContract.Event.ChangeLanguageBottomSheetVisibility -> {
+            if (!event.visible) {
+                updateUiState {
+                    copy(currentSelectLanguageSearchQuery = "")
+                }
+                if(state.value.selectedLanguage == state.value.initialLanguage){
+                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(state.value.selectedLanguage.languageCode))
+                }
+            }
+            updateUiState {
+                copy(showSelectLanguageBottomSheet = event.visible)
+            }
+        }
+
+        is ProfileScreenContract.Event.SelectLanguage -> {
+            updateUiState {
+                copy(selectedLanguage = event.language)
+            }
+            sharedPreferencesRepository.saveLanguage(event.language)
+        }
+
+        is ProfileScreenContract.Event.ChangeSelectLanguageSearchQuery -> {
+
+            changeSelectLanguageSearchQuery(event.query)
+
+        }
+    }
+
+    private fun changeSelectLanguageSearchQuery(query: String){
+        updateUiState {
+            copy(
+                currentSelectLanguageSearchQuery = query,
+                currentLanguagesList = LanguageModel.entries.filter {
+                    it.displayName.contains(query, ignoreCase = true)
+                })
+        }
+
     }
 
     private fun signIn(credential: AuthCredential) {
@@ -233,7 +273,9 @@ class ProfileScreenViewModel @Inject constructor(
     }
 
     private fun getUserInfo() {
+        Log.d("LOCALE:", AppCompatDelegate.getApplicationLocales().toString())
         viewModelScope.launch(Dispatchers.IO) {
+            val language = sharedPreferencesRepository.getLanguage()
             val userInfo = databaseRepository.getUser()
             val appSettings = databaseRepository.getAppSettings()
             val currentThemeCode = sharedPreferencesRepository.getAppTheme()
@@ -255,7 +297,9 @@ class ProfileScreenViewModel @Inject constructor(
                         waterUnit = if(userInfo?.waterMeasure == WaterMeasure.OUNCES.name)"Oz" else "mL",
                         weightUnit = if(userInfo?.weightMeasure == WeightMeasure.POUNDS.name) "lbs" else "Kg",
                         timeUnit = if(userInfo?.timeFormat == TimeFormat.TWELVE.name) "12h" else "24h",
-                        widgetVolume = widgetVolume
+                        widgetVolume = widgetVolume,
+                        selectedLanguage = language,
+                        initialLanguage = language
                     )
             }
 

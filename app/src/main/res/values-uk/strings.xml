@@ -224,6 +224,9 @@
     <string name="reminder_mute_option_forever_description">Можете пропустити важливі повідомлення</string>
     <string name="reminder_muted_for">Вимкнено на %1$s</string>
     <string name="reminder_change_snooze_btn">Змінити параметри відкладених сповіщень</string>
+    <string name="reminder_every">Кожні</string>
+    <string name="reminder_minute_abbreviated">хв</string>
+    <string name="reminder_hour_abbreviated">год</string>
 
     <string name="reminder_sounds_title">Звуки</string>
     <string name="reminder_sounds_custom_added">Власні звуки</string>
@@ -460,5 +463,11 @@
     <string name="select_language_title">Мова</string>
     <string name="selete_language_search_placeholder">Пошук...</string>
     <string name="profile_language_btn">Мова</string>
+
+    <string name="notifications_text_turn_on_notifications">Увімкніть сповіщення. Будьте в курсі вашого графіка гідратації та отримуйте важливі оновлення, адаптовані до ваших потреб.</string>
+
+    <string name="navigation_item_home">Головна</string>
+    <string name="navigation_item_reminder">Нагадування</string>
+    <string name="navigation_item_profile">Профіль</string>
 
 </resources>

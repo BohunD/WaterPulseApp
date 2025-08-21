@@ -225,6 +225,9 @@
     <string name="reminder_mute_option_forever_description">You can miss important messages</string>
     <string name="reminder_muted_for">Muted for %1$s</string>
     <string name="reminder_change_snooze_btn">Change snooze notifications settings</string>
+    <string name="reminder_every">Every</string>
+    <string name="reminder_minute_abbreviated">m</string>
+    <string name="reminder_hour_abbreviated">h</string>
 
     <string name="reminder_sounds_title">Sounds</string>
     <string name="reminder_sounds_custom_added">Custom Sounds</string>
@@ -465,5 +468,10 @@
     <string name="selete_language_search_placeholder">Search...</string>
     <string name="profile_language_btn">Language</string>
     <string name="notifications_text_turn_on_notifications">Turn on notifications. Stay informed about your hydration schedule and receive essential updates tailored to your needs.</string>
+
+    <string name="navigation_item_home">Home</string>
+    <string name="navigation_item_reminder">Reminder</string>
+    <string name="navigation_item_profile">Profile</string>
+
 
 </resources>

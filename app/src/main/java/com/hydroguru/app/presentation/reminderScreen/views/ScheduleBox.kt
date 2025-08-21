@@ -1,6 +1,7 @@
 package com.hydroguru.app.presentation.reminderScreen.views
 
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -31,6 +32,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -78,13 +80,17 @@ private val timeList = listOf(
 
 val intervalsList = listOf(0.25f, 0.5f, 1.0f, 2.0f, 3.0f, 4.0f, 5.0f)
 
-private fun getIntervalText(interval: Float): String {
+private fun getIntervalText(context: Context, interval: Float): String {
     return if (interval == 0f) {
         "-"
     } else if (interval < 1) {
-        "Every ${(60 * interval).toInt()} m"
+        context.getString(R.string.reminder_every) +  " ${(60 * interval).toInt()} " + context.getString(
+            R.string.reminder_minute_abbreviated
+        )
     } else {
-        "Every ${String.format(Locale.ROOT, "%.0f", interval)} h"
+        context.getString(R.string.reminder_every) +  " ${String.format(Locale.ROOT, "%.0f", interval)} "+ context.getString(
+            R.string.reminder_hour_abbreviated
+        )
     }
 }
 
@@ -93,6 +99,7 @@ fun ScheduleColumn(
     state: ReminderContract.State,
     event: (ReminderContract.Event) -> Unit,
 ) {
+    val context = LocalContext.current
     val isActive = state.notificationsEnabled
     val hapticFeedbackHelper = rememberHapticFeedbackHelper()
     Column(
@@ -170,8 +177,8 @@ fun ScheduleColumn(
             headerText = stringResource(R.string.reminder_interval_option_title),
             bodyText = stringResource(R.string.reminder_interval_option_description),
             isExpanded = state.isIntervalMenuExpanded,
-            selectedItem = if (isActive) getIntervalText(state.selectedInterval) else "-",
-            items = intervalsList.map { getIntervalText(it) },
+            selectedItem = if (isActive) getIntervalText(context = context, state.selectedInterval) else "-",
+            items = intervalsList.map { getIntervalText(context, it) },
             headerTextColor = headerTextColor,
             bodyTextColor = bodyTextColor,
             onDismiss = { event(ReminderContract.Event.ChangeIntervalMenuExpanded) },

@@ -1,0 +1,470 @@
+<resources>
+    <string name="app_name">HydroGuru</string>
+
+    <string name="welcome_page_title">¡Bienvenido a bordo!</string>
+    <string name="welcome_page_description">Hydro Guru no es solo un seguimiento: hace que la hidratación sea la parte más fácil de tu estilo de vida saludable.</string>
+    <string name="welcome_page_btn_i_am_new_here">Soy nuevo aquí</string>
+    <string name="welcome_page_btn_i_have_account">Ya tengo una cuenta</string>
+    <string name="welcome_page_by_continuing_you_agree">"Al continuar, aceptas nuestros "</string>
+    <string name="welcome_page_terms_conditions">Términos y condiciones</string>
+    <string name="welcome_page_privacy_policy">Política de privacidad</string>
+    <string name="welcome_page_and_acknowledge_that_this_app">, y reconoces que esta aplicación no proporciona consejos médicos.</string>
+    <string name="welcome_page_or">O</string>
+
+    <string name="onboarding_title">¡Toma el control de tu hidratación hoy!</string>
+    <string name="onboarding_description">¡Aumenta tu energía, enfoque y salud con una hidratación inteligente!</string>
+
+    <string name="onboarding_card_1_title">Tu nuevo\ncompañero de hidratación</string>
+    <string name="onboarding_card_1_details">🎯Meta perfecta — hecha para ti\n💡Impulso diario — consejos y desafíos\n⏰Alertas inteligentes — nunca olvides un sorbo\n🏆Motivación — recompensas por rachas</string>
+
+    <string name="onboarding_card_2_title">Control total\nde hidratación</string>
+    <string name="onboarding_card_2_details">📅Calendario — registra cada victoria\n📊Estadísticas profundas — información detallada\n⭐Funciones PRO — herramientas definitivas\n📲Widgets — registro rápido en cualquier momento</string>
+
+    <string name="onboarding_card_3_title">Creado por nosotros.\nPerfeccionado por ti.</string>
+    <string name="onboarding_card_3_details">🌟No solo eres de los primeros — eres vital\n🚀Tu apoyo hace brillar esta app\n💖Únete al entusiasmo del que todos hablarán</string>
+
+    <string name="onboarding_choose_the_option">Elige la opción que mejor funcione para ti</string>
+    <string name="onboarding_btn_personalised_setup">Configuración personalizada</string>
+    <string name="onboarding_btn_setup_quickly">Configurar rápidamente</string>
+    <string name="onboarding_btn_personalised_setup_body">Basado solo en tu peso</string>
+    <string name="onboarding_btn_setup_quickly_body">"Ingresa tu edad, peso "</string>
+
+    <string name="setup_name_steps">Paso 1 de 4: Nombre</string>
+    <string name="setup_name_title">Ingresa tu nombre</string>
+    <string name="setup_name_details">Esto nos ayuda a personalizar\ntu experiencia</string>
+    <string name="setup_name_skip">Omitir por ahora</string>
+    <string name="setup_name_placeholder">Tu nombre</string>
+    <string name="setup_name_bottom_option">Configurar más tarde en ajustes</string>
+
+    <string name="setup_age_steps">Paso 2 de 4: Edad</string>
+    <string name="setup_age_details">Esto ayudará a calcular y medir tu meta.</string>
+    <string name="setup_age_bottom_option">No quiero responder</string>
+    <string name="setup_age_title">Ingresa tu edad</string>
+    <string name="setup_age_years_placeholder">años</string>
+
+    <string name="setup_weight_steps">Paso 3 de 4: Peso</string>
+    <string name="setup_weight_title">Ingresa tu peso</string>
+    <string name="setup_weight_details">Esto ayudará a calcular y medir tu meta.</string>
+    <string name="setup_weight_bottom_option_to_lb">Cambiar a libras (lb)</string>
+    <string name="setup_weight_bottom_option_to_kg">Cambiar a kilogramos (kg)</string>
+
+    <string name="calculate_goal_dialog_title">Calcula tu meta diaria de agua</string>
+    <string name="calculate_goal_dialog_details">Calcularemos tu meta diaria de agua en nuestros servidores</string>
+    <string name="calculate_goal_dialog_btn_unlock_full_title">Desbloquea acceso completo</string>
+    <string name="calculate_goal_dialog_btn_unlock_full_body">Disfruta de funciones premium con resultados instantáneos. ¡Comienza tu prueba gratis!</string>
+
+    <string name="calculate_goal_dialog_btn_watch_add_title">Ver anuncio y calcular con algoritmo inteligente</string>
+    <string name="calculate_goal_dialog_btn_watch_add_body">Algoritmo inteligente, personalizado solo para ti</string>
+
+    <string name="calculate_goal_dialog_btn_enter_manually">Ingresar manualmente</string>
+
+    <string name="calculating_goal_details">Calculando meta diaria...</string>
+    <string name="calculating_goal_configuring_manual_goal_mode">Configurando modo de meta manual...</string>
+    <string name="calculating_goal_calculating_statistics">Calculando estadísticas...</string>
+
+    <string name="calculated_goal_dialog_title">Cantidad diaria recomendada de agua</string>
+    <string name="calculated_goal_dialog_details">Basado en tus datos</string>
+    <string name="calculated_goal_dialog_details_btn_continue_with_recommended">Continuar con lo recomendado</string>
+    <string name="calculated_goal_dialog_details_btn_setup_my_own">Configurar mi propia meta</string>
+
+    <string name="setup_goal_steps">Paso 4 de 4: Meta</string>
+    <string name="setup_goal_title">Meta diaria de agua</string>
+    <string name="setup_goal_details">Esta cantidad usaremos para motivarte y contar tus éxmenos</string>
+    <string name="setup_goal_bottom_option_to_oz">Cambiar a onzas (Oz)</string>
+    <string name="setup_goal_bottom_option_to_ml">Cambiar a litros (mL)</string>
+    <string name="setup_goal_ml_placeholder">mL</string>
+    <string name="setup_goal_oz_placeholder">Oz</string>
+
+    <string name="select_metrics_title">¿Qué funcionará mejor para ti?</string>
+    <string name="select_metrics_body">Por favor, selecciona las unidades de medida</string>
+    <string name="select_metrics_measure">Medida</string>
+    <string name="select_metrics_water">agua</string>
+    <string name="select_metrics_with">" con:"</string>
+    <string name="select_metrics_time_format">Formato de hora:</string>
+    <string name="select_metrics_ml_example">1 000 mL</string>
+    <string name="select_metrics_liters">Litros</string>
+    <string name="select_metrics_oz_example">3.3 Oz</string>
+    <string name="select_metrics_ounces">Onzas</string>
+    <string name="select_metrics_kg_example">100 kg</string>
+    <string name="select_metrics_kilograms">Kilogramos</string>
+    <string name="select_metrics_pounds">Libras</string>
+    <string name="select_metrics_lb_example">220.4 lb</string>
+    <string name="select_metrics_time_format_24h">24h</string>
+    <string name="select_metrics__time_format_12h">12h</string>
+    <string name="select_metrics_12h_example">11:12 PM</string>
+    <string name="select_metrics_weight">peso</string>
+
+    <string name="paywall_1_title">Planes de periodicidad</string>
+    <string name="paywall_1_months">meses</string>
+    <string name="paywall_1_best_offer">Mejor oferta</string>
+    <string name="paywall_1_enable_trial">¿No estás seguro? Activa la prueba gratuita</string>
+    <string name="paywall_1_plan_bottom_text_month">El plan comienza hoy. Solo \$1.99 por mes. Cancela en cualquier momento</string>
+    <string name="paywall_1_plan_bottom_text_6_months">El plan comienza hoy. Solo \$9.99 por 6 meses. Cancela en cualquier momento</string>
+    <string name="paywall_1_plan_bottom_text_12_months">El plan comienza hoy. Solo \$18.99 por 12 meses. Cancela en cualquier momento</string>
+    <string name="paywall_1_plan_bottom_text_one_time_payment">¡Pago único!</string>
+    <string name="paywall_1_plan_promo_codes_unavailable_error">Los códigos promocionales no están disponibles actualmente.</string>
+    <string name="paywall_1_plan_you_unlocked_3_days_pro">¡Éxito! Has desbloqueado 3 días de acceso PRO.</string>
+    <string name="paywall_1_plan_invalid_code_error">Código inválido. Por favor, verifica e intenta de nuevo.</string>
+    <string name="paywall_1_limited_offer">OFERTA LIMITADA</string>
+    <string name="paywall_1_purchase_lifetime_plan_btn">Comprar plan de por vida</string>
+    <string name="paywall_1_lifetime_plan">Plan de por vida</string>
+    <string name="paywall_1_pay_once_btn">Paga una vez, plan Pro para siempre</string>
+    <string name="paywall_1_continue_with">"Continuar con "</string>
+    <string name="paywall_1_lifetime_plan_lowercase">plan de por vida</string>
+    <string name="paywall_1_1_month">1 mes</string>
+
+    <string name="paywall_2_3_days_free">3 días totalmente gratis, sin cobros</string>
+    <string name="paywall_2_select_your_plan">Selecciona tu plan</string>
+    <string name="paywall_2_6_months">6 meses</string>
+    <string name="paywall_2_month">mes</string>
+    <string name="paywall_2_12_months">12 meses</string>
+    <string name="paywall_2_manage_subscription">Gestionar suscripción</string>
+    <string name="paywall_2_months">Meses</string>
+
+    <string name="paywall_have_discount">¿Tienes un código de descuento?</string>
+    <string name="paywall_discount_title">Completa el campo a continuación para obtener un descuento</string>
+    <string name="paywall_discount_placeholder">Ingresa el código</string>
+    <string name="paywall_discount_verify_btn">Verificar</string>
+    <string name="paywall_free_trial_3_days">Prueba gratuita por 3 días. Luego %1$s por %2$s meses. Cancela antes de que termine la prueba para evitar cargos.</string>
+    <string name="paywall_subscription_renews">Se te cobrará %1$s ahora. La suscripción se renueva automáticamente cada %2$s meses a menos que se cancele.</string>
+    <string name="paywall_free_trial">Prueba gratuita</string>
+    <string name="paywall_start_3_days">"Inicia tu prueba de 3 días "</string>
+    <string name="paywall_trial">" de prueba"</string>
+    <string name="paywall_free">gratis</string>
+
+    <string name="guide_1_title">Tu meta de hidratación</string>
+    <string name="guide_1_body">La ingesta diaria recomendada de agua es esencial para mantener una hidratación óptima.</string>
+    <string name="guide_2_title">Tu progreso diario</string>
+    <string name="guide_2_body">Aquí está la cantidad de agua que has consumido hoy.</string>
+    <string name="guide_3_title">Añadir agua sin esfuerzo</string>
+    <string name="guide_3_body">Desliza a la izquierda o derecha para ajustar la cantidad de agua que has consumido.</string>
+    <string name="guide_4_title">Configura tus recordatorios</string>
+    <string name="guide_4_body">¡Recuerda mantenerte bien hidratado!</string>
+    <string name="guide_4_btn">Listo</string>
+
+    <string name="notification_add_water_intake">+ Añadir ingesta de agua</string>
+
+    <string name="home_welcome">"Bienvenido "</string>
+    <string name="home_water_intake_today">Ingesta de agua hoy</string>
+    <string name="home_login_btn">Iniciar sesión</string>
+    <string name="home_hydration_goal_title">Meta de hidratación</string>
+    <string name="home_hydration_goal_edit_btn">Editar</string>
+    <string name="home_percent_from_goal">"% de la meta"</string>
+    <string name="home_add_water_intake">Añadir ingesta de agua</string>
+    <string name="home_daily_tips_title">Consejos diarios</string>
+    <string name="home_goal_achieved_share_with_fiends">Comparte tus logros con amigos</string>
+    <string name="home_goal_achieved_great_btn">¡Genial!</string>
+    <string name="home_half_daily_goal_achieved_title">50% de tu meta\ndiaria alcanzada</string>
+    <string name="home_daily_goal_achieved_title">¡Meta diaria\nalcanzada!</string>
+    <string name="home_not_logged_in_title">No has iniciado sesión</string>
+    <string name="home_not_logged_in_body">Inicia sesión para guardar tu progreso y acceder al seguimiento de hidratación personalizado.</string>
+    <string name="home_tab_calendar">Calendario</string>
+    <string name="home_tab_history">Historial</string>
+    <string name="home_tab_statistics">Historial</string>
+    <string name="home_widgets_are_coming_soon">Más widgets útiles\nllegarán pronto...</string>
+    <string name="home_history_reminders_title">Historial y recordatorios</string>
+    <string name="home_history_no_history_today_placeholder">Sin historial de ingesta de agua para hoy</string>
+    <string name="home_history_next_reminder">Próximo recordatorio</string>
+    <string name="home_history_record_options">Opciones de registro</string>
+    <string name="home_on_average_liters">En promedio %1$sl</string>
+    <string name="home_on_average_oz">En promedio %1$s Oz</string>
+    <string name="home_statistics_no_statistics_placeholder">Aún no hay estadísticas disponibles</string>
+    <string name="home_statistics_title">Total bebido</string>
+    <string name="home_statistics_this_week">Esta semana</string>
+    <string name="home_statistics_data_is_stored_on_our_servers">Estos datos se almacenan de forma segura\nen nuestros servidores</string>
+    <string name="home_statistics_need_time_to_calculate">Por favor, espera mientras calculamos tu progreso</string>
+    <string name="home_statistics_option_daily">Diario</string>
+    <string name="home_statistics_option_weekly">Semanal</string>
+    <string name="home_statistics_option_quarterly">Trimestral</string>
+    <string name="home_statistics_option_yearly">Anual</string>
+    <string name="home_statistics_option_all">Todo</string>
+    <string name="home_btn_share_with_friends">Compartir con amigos</string>
+    <string name="home_btn_share_with_friend">Compartir con un amigo</string>
+    <string name="home_animated_text">Puede parecer un poco vacío ahora, pero ¡comienza a registrar tu ingesta de agua! En solo unos días, te sentirás orgulloso al visualizar tu éxito.</string>
+    <string name="home_notifications_off_title">Notificaciones\nDESACTIVADAS</string>
+    <string name="home_notifications_off_body">Activa las notificaciones para configurar tu horario de hidratación y recibir recordatorios oportunos para mantenerte en el camino.</string>
+    <string name="home_notifications_off_later_btn">Más tarde</string>
+    <string name="home_notifications_off_turn_on_btn">Activar notificaciones</string>
+    <string name="home_tooltip_get_more_insights">Obtén más información</string>
+    <string name="home_tooltip_body">Revisa tu consumo de agua\npara el período anterior.</string>
+    <string name="home_intake_added">%1$s %2$s añadidos</string>
+    <string name="home_undo">Deshacer</string>
+    <string name="home_hydro_guru_2025">Hydro Guru 2025</string>
+    <string name="home_app_terms_policy">Términos y política de la app</string>
+    <string name="home_left">" restante"</string>
+
+    <string name="reminder_schedule_title">Horario</string>
+    <string name="reminder_start_option_title">Inicio</string>
+    <string name="reminder_start_option_body">Hora de despertar</string>
+    <string name="reminder_end_option_title">Fin</string>
+    <string name="reminder_end_option_body">Hora de dormir</string>
+    <string name="reminder_interval_option_title">Intervalo</string>
+    <string name="reminder_interval_option_description">Intervalo entre mensajes</string>
+    <string name="reminder_message_title">Mensaje</string>
+    <string name="reminder_need_pro_description">Mensajes personalizados disponibles con una cuenta PRO</string>
+    <string name="reminder_message_edit_body">Haz clic para editar</string>
+    <string name="reminder_btn_save">Guardar</string>
+    <string name="reminder_title">Recordatorio</string>
+    <string name="reminder_change_sound_btn">Cambiar sonido</string>
+    <string name="reminder_notification_sound_title">Sonido de notificación</string>
+    <string name="reminder_allow_notification_title">Permitir notificaciones</string>
+    <string name="reminder_allow_notification_body">Activa las notificaciones para ayudarte a mantener el equilibrio de agua</string>
+    <string name="reminder_reminder_options">Opciones de recordatorio</string>
+    <string name="reminder_save_apply">Guardar y aplicar</string>
+    <string name="reminder_disable_energy_saving">Desactivar ahorro de energía</string>
+    <string name="reminder_disable_energy_saving_description">Mantiene las notificaciones push puntuales al desactivar el ahorro de energía</string>
+    <string name="reminder_disable_energy_saving_label_description">No te pierdas ninguna notificación. ¡Asegura notificaciones instantáneas!</string>
+    <string name="reminder_mute_title">Silenciar notificaciones</string>
+    <string name="reminder_mute_option_notify">Notificarme</string>
+    <string name="reminder_mute_option_fo_hour">Por una hora</string>
+    <string name="reminder_mute_option_for_8_hours">Por 8 horas</string>
+    <string name="reminder_mute_option_for_3_days">Por 3 días</string>
+    <string name="reminder_mute_option_forever">Silenciar para siempre</string>
+    <string name="reminder_mute_option_forever_description">Puedes perderte mensajes importantes</string>
+    <string name="reminder_muted_for">Silenciado por %1$s</string>
+    <string name="reminder_change_snooze_btn">Cambiar configuración de notificaciones de repetición</string>
+    <string name="reminder_every">Cada</string>
+    <string name="reminder_minute_abbreviated">min</string>
+    <string name="reminder_hour_abbreviated">h</string>
+
+    <string name="reminder_sounds_title">Sonidos</string>
+    <string name="reminder_sounds_custom_added">Sonidos personalizados</string>
+    <string name="reminder_sounds_upload_new_btn">Subir nuevo</string>
+    <string name="reminder_sounds_sound_default">Predeterminado</string>
+    <string name="reminder_sounds_custom_sounds_available_with_pro_account">Sonidos personalizados disponibles con una cuenta PRO</string>
+
+    <string name="profile_leave_review_btn">Dejar reseña</string>
+    <string name="profile_daily_goal_btn">Meta diaria</string>
+    <string name="profile_app_theme_btn">Tema de la app</string>
+    <string name="profile_notifications_btn">Notificaciones</string>
+    <string name="profile_about_app_btn">Acerca de la app</string>
+    <string name="profile_about_app_btn_version">ver. %1$s</string>
+    <string name="profile_log_out_btn">Cerrar sesión</string>
+    <string name="profile_theme_option_light">Claro</string>
+    <string name="profile_theme_option_dark">Oscuro</string>
+    <string name="profile_theme_option_auto">Automático</string>
+    <string name="profile_theme_option_auto_description">Basado en la configuración de tu teléfono</string>
+    <string name="profile_guest_header_body">Inicia sesión para guardar y acceder a tus estadísticas y datos de forma segura</string>
+    <string name="profile_login_btn">Iniciar sesión</string>
+    <string name="profile_login_to_your_account">Inicia sesión en tu cuenta</string>
+    <string name="profile_logout_dialog_title">Cerrar sesión</string>
+    <string name="profile_logout_dialog_body">¿Estás seguro de que quieres cerrar sesión? Una vez que lo hagas, necesitarás iniciar sesión nuevamente.</string>
+    <string name="profile_logout_dialog_confirm_btn">Sí, cerrar sesión</string>
+    <string name="profile_units_btn">Unidades</string>
+
+    <string name="about_app_body">HydroGuru te ayuda a mantenerte hidratado y saludable al seguir tu ingesta diaria de agua. ¡Con recordatorios personalizados y funciones fáciles de usar, es tu compañero perfecto para mantener una hidratación óptima todos los días!</string>
+    <string name="about_app_contact_us">¿Alguna pregunta? Contáctanos por correo electrónico</string>
+    <string name="about_app_version">ver. %1$s</string>
+    <string name="about_app_this_app_is_not_a_medical_tool">Esta aplicación no es una herramienta médica. Toda la información, incluidos consejos, sugerencias y recordatorios, es solo para fines informativos generales y no debe considerarse un consejo médico. Consulta a un profesional de la salud si tienes alguna preocupación de salud.</string>
+
+    <string name="profile_settings_full_name">Nombre completo</string>
+    <string name="profile_settings_title">Configuración de perfil</string>
+    <string name="profile_settings_enter_name_hint">Ingresa tu nombre completo</string>
+    <string name="profile_settings_authorization_title">Autorización</string>
+    <string name="profile_settings_auth_connected">Conectado</string>
+    <string name="profile_settings_auth_connect">Conectar</string>
+    <string name="profile_settings_auth_google">Google</string>
+    <string name="profile_settings_auth_facebook">Facebook</string>
+    <string name="profile_settings_start_from_beginning_title">Empezar desde cero</string>
+    <string name="profile_settings_start_from_beginning_body">Borrar todos los registros e información de ingesta de agua</string>
+    <string name="profile_settings_danger_zone_title">Zona de peligro</string>
+    <string name="profile_settings_delete_account">Eliminar mi cuenta</string>
+
+    <string name="widget_settings_title">Configuración de widgets</string>
+    <string name="widget_settings_body">Evalúa rápidamente tu progreso diario directamente desde tu pantalla de inicio.</string>
+    <string name="widget_settings_body_pro">Establece la cantidad de agua que sueles beber, y esto se usará en el widget de acceso directo.</string>
+    <string name="widget_settings_description">Añadir ingesta de agua directamente desde el widget de la pantalla de inicio está disponible solo para usuarios pro</string>
+
+    <string name="login_body">Inicia sesión en tu cuenta para continuar</string>
+    <string name="login_title">¡Empecemos!</string>
+    <string name="login_facebook_btn">Continuar con Facebook</string>
+    <string name="login_guest_btn">Explorar como invitado</string>
+    <string name="login_google_btn">Continuar con Google</string>
+    <string name="login_guest_description">Tu progreso y datos no se guardarán</string>
+
+    <string name="delete_data_dialog_body">¿Estás seguro de que quieres eliminar permanentemente todos tus registros de ingesta de agua? Esta acción no se puede deshacer y resultará en lo siguiente:</string>
+    <string name="delete_data_dialog_body_point1">Todo tu historial de ingesta de agua diaria, semanal y mensual será eliminado.</string>
+    <string name="delete_data_dialog_body_point2">Tu progreso y estadísticas de seguimiento se restablecerán.</string>
+    <string name="delete_data_dialog_body_point3">Ya no tendrás acceso a los datos de hidratación pasados.</string>
+    <string name="delete_data_dialog_confirm_text">Por favor, confirma si deseas continuar</string>
+
+    <string name="delete_account_title">Eliminando cuenta</string>
+    <string name="delete_account_body">¿Estás seguro de que quieres eliminar permanentemente tu cuenta? Esta acción no se puede deshacer y resultará en lo siguiente</string>
+    <string name="delete_account_title_point1">Todos tus datos personales, incluido el historial de ingesta de agua, serán eliminados permanentemente.</string>
+    <string name="delete_account_title_point2">Tu progreso y estadísticas de seguimiento se restablecerán y se perderán.</string>
+    <string name="delete_account_title_point3">Ya no tendrás acceso a tu cuenta ni a ningún dato asociado.</string>
+
+    <string name="notification_your_progress">Tu progreso de\ningesta de agua hoy:</string>
+    <string name="notification_glass_of_water">"vaso de agua"</string>
+    <string name="notification_title_time_to_hydrate">¡Hora de hidratarse!</string>
+
+    <string name="rate_us_dialog_title">Es extremadamente importante para nosotros conocer tu opinión</string>
+    <string name="rate_us_dialog_body">Estamos trabajando para mejorar HydroGuru. Por favor, comparte tus impresiones sobre el uso de la aplicación.</string>
+
+    <string name="calculate_total_drunk_title">Calcular\nTotal Bebido</string>
+    <string name="calculate_total_drunk_body">Mira un video rápido para desbloquear tu viaje y ver hasta dónde has llegado.</string>
+    <string name="calculate_total_drunk_see_success">Ver éxito</string>
+
+    <string name="after_two_dialog_title">¡Mantente hidratado,\nsigue en el camino!</string>
+    <string name="after_two_dialog_body">Para mantener un horario de hidratación saludable, recomendamos añadir agua solo una vez por sesión. ¡Sigue adelante y mantente en el camino!</string>
+    <string name="after_two_dialog_don_t_show_this_again">No mostrar esto de nuevo</string>
+    <string name="after_two_dialog_confirm_btn">¡Entendido!</string>
+
+    <string name="after_three_dialog_title">¿Añadir más agua?</string>
+    <string name="after_three_dialog_body">Nos preocupamos por ayudarte a construir un hábito de hidratación saludable. Por eso limitamos las entradas por sesión — para guiarte suavemente, no abrumarte.\n\n¿Quieres seguir? ¡Solo mira un anuncio rápido para desbloquear más entradas!</string>
+    <string name="after_three_dialog_confirm_btn">Ver anuncio para desbloquear</string>
+
+    <string name="share_view_my">"Mi "</string>
+    <string name="share_view_water_consumption">" Consumo de Agua"</string>
+    <string name="share_view_annual">Anual</string>
+    <string name="share_view_all_time">Todo el tiempo</string>
+    <string name="share_view_of_daily_goal_achieved">de la meta diaria alcanzada</string>
+    <string name="share_view_let_s_hydrate_smart">¡Hidratémonos de forma inteligente! 💧</string>
+    <string name="share_view_tracking_your_water_intake_has_never_been_easier">Rastrear tu ingesta de agua nunca ha sido tan fácil.</string>
+    <string name="share_view_sharing_text">💧 ¡Estoy rastreando mi ingesta de agua con HydroGuru!\nMantente hidratado y alcanza tu meta diaria fácilmente.\n📲 Pruébalo ahora: https://play.google.com/store/apps/details?id=com.alinqapps.hydroguru</string>
+    <string name="share_view_my_hydration_challenge">Mi desafío\nde hidratación</string>
+
+    <string name="sales_dialog_1_title">¡Ahorra tiempo con Pro!</string>
+    <string name="sales_dialog_1_body">Añade agua directamente desde las notificaciones sin abrir la app, ahorrándote 15-30 segundos con cada entrada.</string>
+    <string name="sales_dialog_2_title">¡Disfruta de una experiencia sin anuncios!</string>
+    <string name="sales_dialog_2_body">¿Cansado de los anuncios? Actualiza a Pro y elimina todos los anuncios para una experiencia fluida e ininterrumpida.</string>
+    <string name="sales_dialog_3_title">¡Personaliza tus notificaciones!</string>
+    <string name="sales_dialog_3_body">Actualiza a Pro y desbloquea la capacidad de establecer mensajes personalizados y elegir sonidos que se adapten a tu estilo.</string>
+    <string name="sales_dialog_bottom_text">"Disfruta de todas las funciones premium durante 3 días sin costo.\nDespués, continúa por solo "</string>
+
+    <string name="turn_on_notifications_dialog_body">Mantente informado sobre tu horario de hidratación y recibe actualizaciones esenciales adaptadas a tus necesidades.</string>
+    <string name="turn_on_notifications_dialog_open_settings">Abrir configuración</string>
+
+    <string name="hydration_challenge_title">Desafío de hidratación</string>
+    <string name="hydration_challenge_body">"¡La hidratación es clave para una mejor salud! Mantente energizado, mejora el enfoque y apoya tu bienestar. Elige un desafío y disfruta "</string>
+    <string name="hydration_challenge_free_pro_access">acceso Pro gratuito</string>
+    <string name="hydration_challenge_as_a_bonus">" como bonificación!"</string>
+    <string name="hydration_challenge_start_challenge_btn">Iniciar desafío</string>
+    <string name="hydration_challenge_select_challenge">Selecciona el desafío en el que quieres participar:</string>
+    <string name="hydration_challenge_reward_days_free_pro">Recompensa - %1$s días de Pro gratis</string>
+    <string name="hydration_challenge_stay_on_track">Mantente en el camino</string>
+    <string name="hydration_challenge_build_a_habit">Construye un hábito</string>
+    <string name="hydration_challenge_transform_your_health">Transforma tu salud</string>
+    <string name="hydration_challenge_days">%1$s días</string>
+
+    <string name="challenge_history_title">Historial de desafíos</string>
+    <string name="challenge_history_history">Historial</string>
+
+    <string name="hydration_track_title">Seguimiento de hidratación</string>
+    <string name="hydration_track_body">Mantén el hábito y tu cuerpo te lo agradecerá.</string>
+    <string name="hydration_track_keep_going">¡Sigue adelante!</string>
+    <string name="hydration_track_3_days_streak">Racha de 3 días</string>
+    <string name="hydration_track_7_days_streak">Racha de 7 días</string>
+    <string name="hydration_track_90_days_streak">Racha de 90 días</string>
+    <string name="hydration_track_days_streak">Racha de %1$s días</string>
+    <string name="hydration_track_stop_challenge">Detener desafío</string>
+    <string name="hydration_track_current_progress">Progreso actual</string>
+    <string name="hydration_track_days">Días</string>
+    <string name="hydration_track_days_left_to_get_days_free_pro">%1$s días restantes para obtener %2$s días de Pro gratis</string>
+
+    <string name="challenge_history_received">Recibido</string>
+    <string name="challenge_history_reward">Recompensa</string>
+
+    <string name="challenge_finished_dialog_header">🎉 ¡Felicidades! ¡Lo lograste!</string>
+    <string name="challenge_finished_dialog_body">"¡Racha de hidratación! Los hábitos saludables comienzan con pequeños pasos, y tú acabas de dar uno grande."</string>
+    <string name="challenge_finished_dialog_you_ve_completed_your">"Has completado tu "</string>
+    <string name="challenge_finished_dialog_days">"%1$s días "</string>
+    <string name="challenge_finished_dialog_reward_unlocked_days_of_free_pro">🎁 Recompensa desbloqueada: %1$s días de Pro gratis!</string>
+    <string name="challenge_finished_dialog_body_bottom">Disfruta de un seguimiento mejorado, información exclusiva y más motivación para mantenerte hidratado. ¡Sigue adelante!</string>
+    <string name="challenge_finished_dialog_confirm_btn">Reclamar recompensa</string>
+    <string name="challenge_finished_dialog_days_free_pro">%1$s días de Pro gratis</string>
+
+    <string name="notification_it_s_time_to_drink_water">Es hora de beber agua</string>
+    <string name="notification_100_percent_1">¡Meta alcanzada! Así se hace 👏 ¿Nos vemos mañana?</string>
+    <string name="notification_100_percent_2">¡Boom! Lograste tu meta de hidratación hoy. ¡Mantente orgulloso!</string>
+    <string name="notification_100_percent_3">Cada gota cuenta — y las alcanzaste todas. ¡Bien hecho!</string>
+    <string name="notification_50_percent_1">Estás en el camino correcto — ¡solo unos sorbos más!</string>
+    <string name="notification_50_percent_2">50% completado — ¡lo estás haciendo increíble! ¡Termina fuerte!</string>
+    <string name="notification_50_percent_3">¡A mitad de camino! Mantén el impulso 💧</string>
+
+    <string name="tips_unlock_in">Desbloquear en</string>
+    <string name="tips_i_can_t_wait">No puedo esperar</string>
+    <string name="tips_tip_will_be_available">Este consejo estará disponible mañana. Por favor, vuelve a revisar más tarde para acceder a él.</string>
+    <string name="tips_unlock_tip_now">Si no quieres esperar, puedes desbloquearlo ahora mismo.</string>
+    <string name="tips_watch_ad_to_unlock">Ver anuncio para desbloquear ahora</string>
+    <string name="tips_tip">Consejo</string>
+    <string name="tips_sponsored">PATROCINADO</string>
+    <string name="tips_ad">ANUNCIO</string>
+    <string name="tips_skip_ad_btn">Omitir anuncio</string>
+    <string name="tips_preparing_ads">Estamos preparando tu anuncio... 1 segundo restante</string>
+
+    <string name="notifications_read_all_btn">Leer todo</string>
+    <string name="notifications_turn_off_battery_optimization">¡No olvides desactivar la optimización de batería para que la app funcione sin problemas!</string>
+    <string name="notifications_drink_water">¡Hola! ¡Ha pasado un tiempo! Sigue bebiendo agua y mantente saludable y lleno de energía.</string>
+    <string name="notifications_get_back_on_hydration_game">¡Vuelve a tu juego de hidratación! Sigue añadiendo tus bebidas y siéntete más saludable y energizado.</string>
+    <string name="notifications_period_30_days">Últimos 30 días</string>
+    <string name="notifications_period_today">Hoy</string>
+    <string name="notifications_no_notifications_available_placeholder">No hay notificaciones disponibles.</string>
+    <string name="notifications_description">Aquí podrás ver todas las notificaciones de la app.</string>
+    <string name="notifications_unreads_num">%1$s no leídas</string>
+    <string name="notifications_all_read">Todas leídas</string>
+
+    <string name="data_and_privacy_title">Configuración de datos y privacidad</string>
+    <string name="data_and_privacy_enable_firebase_analytics_title">Habilitar Firebase Analytics</string>
+    <string name="data_and_privacy_enable_firebase_analytics_description">Ayuda a mejorar la app compartiendo estadísticas de uso anónimas y datos de interacción con Firebase.</string>
+    <string name="data_and_privacy_allow_ad_personalization_title">Permitir personalización de anuncios</string>
+    <string name="data_and_privacy_allow_ad_personalization_description">Muestra anuncios adaptados a tus intereses según cómo uses la app.</string>
+    <string name="data_and_privacy_allow_ad_user_data_title">Permitir datos de usuario para anuncios</string>
+    <string name="data_and_privacy_allow_ad_user_data_description">Usa datos de comportamiento y demográficos para mostrar anuncios más relevantes y rastrear el rendimiento de los anuncios.</string>
+    <string name="data_and_privacy_allow_ad_storage_title">Permitir almacenamiento de anuncios</string>
+    <string name="data_and_privacy_allow_ad_storage_description">Permite que la app almacene datos de anuncios como impresiones y clics para gestionar cómo se muestran los anuncios.</string>
+    <string name="data_and_privacy_allow_analytics_storage_title">Permitir almacenamiento de análisis</string>
+    <string name="data_and_privacy_allow_analytics_storage_description">Permite que la app guarde información como vistas de pantalla y actividad para entender cómo se usa.</string>
+
+    <string name="firebase_database_url" translatable="false">https://waterpulse-800b0-default-rtdb.firebaseio.com</string>
+    <string name="gcm_defaultSenderId" translatable="false">318225433276</string>
+    <string name="google_api_key" translatable="false">AIzaSyA5zjcCgObz1cMrLNFvOvxmrEaheYAyb9I</string>
+    <string name="google_app_id" translatable="false">1:318225433276:android:2bd20334be7ae9fa0286b9</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyA5zjcCgObz1cMrLNFvOvxmrEaheYAyb9I</string>
+    <string name="google_storage_bucket" translatable="false">waterpulse-800b0.firebasestorage.app</string>
+    <string name="project_id" translatable="false">waterpulse-800b0</string>
+    <string name="privacy_policy_url">https://docs.google.com/document/d/e/2PACX-1vQm4xbYwvAGeE-T5tePQzxCuqFGQiWRDDR3R_8WzoF1JU3uN8OTUYEKPKU66mYjMCMGG06XhFZUdNsA/pub</string>
+    <string name="terms_of_use_url">https://docs.google.com/document/d/e/2PACX-1vQ_ptjSbwgGLNZsbhIij3V0sxCgaOQh8bD2RRyRsZdsOSl7_T4Qf9BDonBaQZBF9rzteP8pabsvRFXk/pub</string>
+    <string name="app_email">alinqapps@gmail.com</string>
+    <string name="web_client_id">285950480306-aog8h35v4453vh9javv8vhrm65g7noh9.apps.googleusercontent.com</string>
+
+    <string name="btn_continue">"Continuar"</string>
+    <string name="label_pro">" PRO "</string>
+    <string name="btn_next">Siguiente</string>
+    <string name="btn_remove">Eliminar</string>
+    <string name="btn_get_pro">Obtener Pro</string>
+    <string name="btn_skip">Omitir</string>
+    <string name="btn_on">Encendido</string>
+    <string name="btn_off">Apagado</string>
+    <string name="btn_confirm">Sí, confirmar</string>
+    <string name="btn_rate_us">Califícanos</string>
+    <string name="btn_cancel">Cancelar</string>
+    <string name="btn_confirm_changes">Confirmar cambios</string>
+
+    <string name="minus">-</string>
+    <string name="plus">+</string>
+    <string name="kg">kg</string>
+    <string name="_0">0</string>
+    <string name="tilda">~</string>
+    <string name="slash">"/ "</string>
+
+    <string name="value_ml">%1$s mL</string>
+    <string name="value_oz">%1$s Oz</string>
+    <string name="value_ml_lowercase">%1$s ml</string>
+    <string name="value_oz_lowercase">%1$s oz</string>
+    <string name="watersnake">WaterSnake</string>
+
+    <string name="terms_of_use">Términos de uso</string>
+
+    <string name="loading_text">Cargando...</string>
+
+    <string name="app_name_lowercase">hydroguru</string>
+    <string name="select_language_title">Idioma</string>
+    <string name="selete_language_search_placeholder">Buscar...</string>
+    <string name="profile_language_btn">Idioma</string>
+    <string name="notifications_text_turn_on_notifications">Activa las notificaciones. Mantente informado sobre tu horario de hidratación y recibe actualizaciones esenciales adaptadas a tus necesidades.</string>
+
+    <string name="navigation_item_home">Inicio</string>
+    <string name="navigation_item_reminder">Recordatorio</string>
+    <string name="navigation_item_profile">Perfil</string>
+</resources>

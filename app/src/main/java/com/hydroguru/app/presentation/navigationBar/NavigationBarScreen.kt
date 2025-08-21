@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -62,24 +63,24 @@ import com.hydroguru.app.presentation.util.rememberHapticFeedbackHelper
 import java.time.LocalDate
 
 sealed class BottomNavItem(
-    val name: String,
+    val nameResId: Int,
     val activeImageId: Int,
     val inactiveImageId: Int,
 ) {
     data object HomeScreen : BottomNavItem(
-        name = "Home",
+        nameResId = R.string.navigation_item_home,
         activeImageId = R.drawable.ic_nav_home_active,
         inactiveImageId = R.drawable.ic_nav_home_inactive,
     )
 
     data object ReminderScreen : BottomNavItem(
-        name = "Reminder",
+        nameResId = R.string.navigation_item_reminder,
         activeImageId = R.drawable.ic_nav_reminder_active,
         inactiveImageId = R.drawable.ic_nav_reminder_inactive,
     )
 
     data object ProfileScreen : BottomNavItem(
-        name = "Profile",
+        nameResId = R.string.navigation_item_profile,
         activeImageId = R.drawable.ic_nav_profile_active,
         inactiveImageId = R.drawable.ic_nav_profile_inactive,
     )
@@ -277,7 +278,7 @@ fun BottomNavigation(
                 } else {
                     bottomNavItem.inactiveImageId
                 }
-                val name = bottomNavItem.name
+                val name = stringResource( bottomNavItem.nameResId)
                 BottomNavigationItem(
                     Modifier.weight(1f),
                     name = name,

@@ -466,4 +466,9 @@
     <string name="profile_language_btn">Language</string>
     <string name="notifications_text_turn_on_notifications">Turn on notifications. Stay informed about your hydration schedule and receive essential updates tailored to your needs.</string>
 
+
+    <string name="navigation_item_home">Home</string>
+    <string name="navigation_item_reminder">Reminder</string>
+    <string name="navigation_item_profile">Profile</string>
+
 </resources>

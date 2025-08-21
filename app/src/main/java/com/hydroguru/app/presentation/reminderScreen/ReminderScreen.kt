@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -468,10 +469,12 @@ private fun EnergySavingToggleRow(
     state: ReminderContract.State,
     event: (ReminderContract.Event) -> Unit,
 ) {
+    var textHeight by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         if (state.showDisableEnergySavingMessage) {
             AllowNotificationsBox(
-                modifier = Modifier.padding(top = 65.dp),
+                modifier = Modifier.padding(top = 65.dp + textHeight),
                 R.drawable.ic_alert_disable_energy_saving,
                 stringResource(R.string.reminder_disable_energy_saving),
                 stringResource(R.string.reminder_disable_energy_saving_label_description),
@@ -513,7 +516,10 @@ private fun EnergySavingToggleRow(
                         fontFamily = FontFamily(Font(R.font.nunito)),
                         fontWeight = FontWeight(500),
                         color = colorResource(R.color.ThemeRelatedSecondary),
-                    )
+                    ),
+                    modifier = Modifier.onGloballyPositioned {
+                        textHeight = with(density){ (it.size.height/4).toDp() }
+                    }
                 )
             }
             Spacer(

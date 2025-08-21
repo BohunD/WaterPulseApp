@@ -174,7 +174,7 @@ private fun DialogContent(
             ) {
                 Column(modifier = Modifier.weight(2.2f)) {
                     Text(
-                        text = "Tip",
+                        text = stringResource(R.string.tips_tip),
                         style = TextStyle(
                             fontSize = 14.sp,
                             lineHeight = 24.sp,
@@ -225,7 +225,7 @@ private fun DialogContent(
             ) {
                 Column {
                     Text(
-                        text = "Unlock In:",
+                        text = stringResource(R.string.tips_unlock_in) + ":",
                         style = TextStyle(
                             fontSize = 14.sp,
                             lineHeight = 24.sp,

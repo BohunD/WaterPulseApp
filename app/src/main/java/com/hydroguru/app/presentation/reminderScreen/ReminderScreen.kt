@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +62,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
@@ -469,12 +471,19 @@ private fun EnergySavingToggleRow(
     state: ReminderContract.State,
     event: (ReminderContract.Event) -> Unit,
 ) {
-    var textHeight by remember { mutableStateOf(0.dp) }
+    var textHeightMap by remember { mutableStateOf<MutableMap<Int, Int>>(mutableMapOf()) }
+
+    val totalTextHeightDp = textHeightMap.values.sumOf { it }
+
+    Log.d("textHeightMap", textHeightMap.values.sumOf { it }.toString())
+    Log.d("totalTextHeightDp", totalTextHeightDp.toString())
+
+
     val density = LocalDensity.current
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         if (state.showDisableEnergySavingMessage) {
             AllowNotificationsBox(
-                modifier = Modifier.padding(top = 65.dp + textHeight),
+                modifier = Modifier.padding(top = 45.dp + with(density){ totalTextHeightDp.toDp() / 2f}),
                 R.drawable.ic_alert_disable_energy_saving,
                 stringResource(R.string.reminder_disable_energy_saving),
                 stringResource(R.string.reminder_disable_energy_saving_label_description),
@@ -507,7 +516,10 @@ private fun EnergySavingToggleRow(
                         fontFamily = FontFamily(Font(R.font.nunito_bold)),
                         fontWeight = FontWeight(700),
                         color = colorResource(R.color.ThemeRelatedContent),
-                    )
+                    ),
+                    modifier = Modifier.onGloballyPositioned {
+                        textHeightMap[1] = it.size.height
+                    }
                 )
                 Text(
                     text = stringResource(R.string.reminder_disable_energy_saving_description),
@@ -518,7 +530,7 @@ private fun EnergySavingToggleRow(
                         color = colorResource(R.color.ThemeRelatedSecondary),
                     ),
                     modifier = Modifier.onGloballyPositioned {
-                        textHeight = with(density){ (it.size.height/4).toDp() }
+                        textHeightMap[2] = it.size.height
                     }
                 )
             }

@@ -1,0 +1,475 @@
+<resources>
+    <string name="app_name">HydroGuru</string>
+
+    <string name="welcome_page_title">Selamat datang!</string>
+    <string name="welcome_page_description">Hydro Guru bukan hanya pelacakan - ini membuat hidrasi menjadi bagian termudah dari gaya hidup sehatmu.</string>
+    <string name="welcome_page_btn_i_am_new_here">Saya baru di sini</string>
+    <string name="welcome_page_btn_i_have_account">Saya sudah punya akun</string>
+    <string name="welcome_page_by_continuing_you_agree">"Dengan melanjutkan, Anda setuju dengan "</string>
+    <string name="welcome_page_terms_conditions">Syarat &amp; Ketentuan</string>
+    <string name="welcome_page_privacy_policy">Kebijakan Privasi</string>
+    <string name="welcome_page_and_acknowledge_that_this_app">, dan mengakui bahwa aplikasi ini tidak memberikan nasihat medis.</string>
+    <string name="welcome_page_or">ATAU</string>
+
+    <string name="onboarding_title">Kendalikan Hidrasi Anda Hari Ini!</string>
+    <string name="onboarding_description">Tingkatkan Energi, Fokus &amp; Kesehatan dengan Hidrasi Cerdas!</string>
+
+    <string name="onboarding_card_1_title">Teman Baru\nHidrasimu</string>
+    <string name="onboarding_card_1_details">🎯Tujuan sempurna — dibuat khusus untukmu\n💡Dorongan harian — tips &amp; tantangan\n⏰Pengingat pintar — tidak pernah lupa minum\n🏆Motivasi — hadiah streak kemenangan</string>
+
+    <string name="onboarding_card_2_title">Kontrol Hidrasi\nTertinggi</string>
+    <string name="onboarding_card_2_details">📅Kalender — lacak setiap pencapaian\n📊Statistik mendalam — wawasan lebih detail\n⭐Fitur PRO — alat paling canggih\n📲Widget — catatan cepat kapan saja</string>
+
+    <string name="onboarding_card_3_title">Dibuat oleh kami.\nDisempurnakan olehmu.</string>
+    <string name="onboarding_card_3_details">🌟Kamu bukan hanya lebih awal — kamu penting\n🚀Dukunganmu membuat aplikasi ini bersinar\n💖Bergabunglah dengan tren yang akan dibicarakan semua orang</string>
+
+    <string name="onboarding_choose_the_option">Pilih opsi yang paling sesuai untukmu</string>
+    <string name="onboarding_btn_personalised_setup">Pengaturan personal</string>
+    <string name="onboarding_btn_setup_quickly">Atur dengan cepat</string>
+    <string name="onboarding_btn_personalised_setup_body">Berdasarkan berat badanmu saja</string>
+    <string name="onboarding_btn_setup_quickly_body">"Masukkan usia, berat badan "</string>
+
+    <string name="setup_name_steps">Langkah 1 dari 4: Nama</string>
+    <string name="setup_name_title">Masukkan namamu</string>
+    <string name="setup_name_details">Ini membantu kami mempersonalisasi\npengalamanmu</string>
+    <string name="setup_name_skip">Lewati untuk sekarang</string>
+    <string name="setup_name_placeholder">Nama Depanmu</string>
+    <string name="setup_name_bottom_option">Atur nanti di pengaturan</string>
+
+    <string name="setup_age_steps">Langkah 2 dari 4: Usia</string>
+    <string name="setup_age_details">Ini akan membantu menghitung dan mengukur tujuanmu.</string>
+    <string name="setup_age_bottom_option">Saya tidak ingin menjawab</string>
+    <string name="setup_age_title">Masukkan usiamu</string>
+    <string name="setup_age_years_placeholder">tahun</string>
+
+    <string name="setup_weight_steps">Langkah 3 dari 4: Berat Badan</string>
+    <string name="setup_weight_title">Masukkan berat badanmu</string>
+    <string name="setup_weight_details">Ini akan membantu menghitung dan mengukur tujuanmu.</string>
+    <string name="setup_weight_bottom_option_to_lb">Ubah ke Pounds (lb)</string>
+    <string name="setup_weight_bottom_option_to_kg">Ubah ke Kilogram (kg)</string>
+
+    <string name="calculate_goal_dialog_title">Hitung target air harianmu</string>
+    <string name="calculate_goal_dialog_details">Kami akan menghitung target air harianmu di server kami</string>
+    <string name="calculate_goal_dialog_btn_unlock_full_title">Buka Akses Penuh</string>
+    <string name="calculate_goal_dialog_btn_unlock_full_body">Nikmati fitur premium dengan hasil instan. Mulai uji coba gratismu!</string>
+
+    <string name="calculate_goal_dialog_btn_watch_add_title">Tonton Iklan &amp; Hitung dengan Algoritma Cerdas</string>
+    <string name="calculate_goal_dialog_btn_watch_add_body">Algoritma pintar, dipersonalisasi khusus untukmu</string>
+
+    <string name="calculate_goal_dialog_btn_enter_manually">Masukkan Secara Manual</string>
+
+    <string name="calculating_goal_details">Menghitung target harian...</string>
+    <string name="calculating_goal_configuring_manual_goal_mode">Mengonfigurasi mode target manual...</string>
+    <string name="calculating_goal_calculating_statistics">Menghitung statistik...</string>
+
+    <string name="calculated_goal_dialog_title">Jumlah air harian yang direkomendasikan</string>
+    <string name="calculated_goal_dialog_details">Berdasarkan datamu</string>
+    <string name="calculated_goal_dialog_details_btn_continue_with_recommended">Lanjutkan dengan yang direkomendasikan</string>
+    <string name="calculated_goal_dialog_details_btn_setup_my_own">Atur sendiri</string>
+
+    <string name="setup_goal_steps">Langkah 4 dari 4: Tujuan</string>
+    <string name="setup_goal_title">Target Harian Air</string>
+    <string name="setup_goal_details">Jumlah ini akan kami gunakan untuk memotivasimu dan menghitung keberhasilan</string>
+    <string name="setup_goal_bottom_option_to_oz">Ubah ke Ounce (Oz)</string>
+    <string name="setup_goal_bottom_option_to_ml">Ubah ke Liter (mL)</string>
+    <string name="setup_goal_ml_placeholder">mL</string>
+    <string name="setup_goal_oz_placeholder">Oz</string>
+
+    <string name="select_metrics_title">Apa yang lebih cocok untukmu?</string>
+    <string name="select_metrics_body">Silakan pilih satuan pengukuran</string>
+    <string name="select_metrics_measure">Ukur</string>
+    <string name="select_metrics_water">air</string>
+    <string name="select_metrics_with">" dengan:"</string>
+    <string name="select_metrics_time_format">Format waktu:</string>
+    <string name="select_metrics_ml_example">1 000 mL</string>
+    <string name="select_metrics_liters">Liter</string>
+    <string name="select_metrics_oz_example">3.3 Oz</string>
+    <string name="select_metrics_ounces">Ounce</string>
+    <string name="select_metrics_kg_example">100 kg</string>
+    <string name="select_metrics_kilograms">Kilogram</string>
+    <string name="select_metrics_pounds">Pounds</string>
+    <string name="select_metrics_lb_example">220.4 lb</string>
+    <string name="select_metrics_time_format_24h">24 jam</string>
+    <string name="select_metrics__time_format_12h">12 jam</string>
+    <string name="select_metrics_12h_example">11:12 PM</string>
+    <string name="select_metrics_weight">berat</string>
+
+    <string name="paywall_1_title">Paket Berkala</string>
+    <string name="paywall_1_months">bulan</string>
+    <string name="paywall_1_best_offer">Penawaran Terbaik</string>
+    <string name="paywall_1_enable_trial">Tidak yakin? Aktifkan Uji Coba Gratis</string>
+    <string name="paywall_1_plan_bottom_text_month">Paket mulai hari ini. Hanya Rp1.99 per bulan. Bisa dibatalkan kapan saja</string>
+    <string name="paywall_1_plan_bottom_text_6_months">Paket mulai hari ini. Hanya Rp9.99 untuk 6 bulan. Bisa dibatalkan kapan saja</string>
+    <string name="paywall_1_plan_bottom_text_12_months">Paket mulai hari ini. Hanya Rp18.99 untuk 12 bulan. Bisa dibatalkan kapan saja</string>
+    <string name="paywall_1_plan_bottom_text_one_time_payment">Pembayaran sekali saja!</string>
+    <string name="paywall_1_plan_promo_codes_unavailable_error">Kode promo saat ini tidak tersedia.</string>
+    <string name="paywall_1_plan_you_unlocked_3_days_pro">Berhasil! Kamu telah membuka akses PRO selama 3 hari.</string>
+    <string name="paywall_1_plan_invalid_code_error">Kode tidak valid. Silakan periksa dan coba lagi.</string>
+    <string name="paywall_1_limited_offer">PENAWARAN TERBATAS</string>
+    <string name="paywall_1_purchase_lifetime_plan_btn">Beli Paket Seumur Hidup</string>
+    <string name="paywall_1_lifetime_plan">Paket Seumur Hidup</string>
+    <string name="paywall_1_pay_once_btn">Bayar Sekali, Pro Selamanya</string>
+    <string name="paywall_1_continue_with">"Lanjutkan dengan "</string>
+    <string name="paywall_1_lifetime_plan_lowercase">paket seumur hidup</string>
+    <string name="paywall_1_1_month">1 bulan</string>
+
+    <string name="paywall_2_3_days_free">3 hari gratis penuh, tanpa biaya</string>
+    <string name="paywall_2_select_your_plan">Pilih Paketmu</string>
+    <string name="paywall_2_6_months">6 bulan</string>
+    <string name="paywall_2_month">bulan</string>
+    <string name="paywall_2_12_months">12 bulan</string>
+    <string name="paywall_2_manage_subscription">Kelola Langganan</string>
+    <string name="paywall_2_months">Bulan</string>
+
+    <string name="paywall_have_discount">Punya Kode Diskon?</string>
+    <string name="paywall_discount_title">Lengkapi kolom di bawah ini untuk mendapatkan diskon</string>
+    <string name="paywall_discount_placeholder">Masukkan kode</string>
+    <string name="paywall_discount_verify_btn">Verifikasi</string>
+    <string name="paywall_free_trial_3_days">Uji coba gratis 3 hari. Setelah itu %1$s per %2$s bulan. Batalkan sebelum berakhir untuk menghindari biaya.</string>
+    <string name="paywall_subscription_renews">Kamu akan dikenakan biaya %1$s sekarang. Langganan akan diperpanjang otomatis setiap %2$s bulan kecuali dibatalkan.</string>
+    <string name="paywall_free_trial">Uji Coba Gratis</string>
+    <string name="paywall_start_3_days">"Mulai uji coba 3 hari "</string>
+    <string name="paywall_trial">" gratis"</string>
+    <string name="paywall_free">gratis</string>
+
+    <string name="guide_1_title">Target Hidrasimu</string>
+    <string name="guide_1_body">Asupan air harian yang direkomendasikan sangat penting untuk menjaga hidrasi optimal.</string>
+    <string name="guide_2_title">Progres Harianmu</string>
+    <string name="guide_2_body">Berikut jumlah air yang telah kamu minum hari ini.</string>
+    <string name="guide_3_title">Tambah air dengan mudah</string>
+    <string name="guide_3_body">Geser ke kiri atau kanan untuk menyesuaikan jumlah air yang telah kamu minum.</string>
+    <string name="guide_4_title">Atur pengingatmu</string>
+    <string name="guide_4_body">Ingat untuk tetap terhidrasi dengan baik!</string>
+    <string name="guide_4_btn">Selesai</string>
+
+    <string name="notification_add_water_intake">+ Tambahkan asupan air</string>
+
+    <string name="home_welcome">"Selamat datang "</string>
+    <string name="home_water_intake_today">Asupan Air Hari Ini</string>
+    <string name="home_login_btn">Masuk</string>
+    <string name="home_hydration_goal_title">Tujuan Hidrasi</string>
+    <string name="home_hydration_goal_edit_btn">Edit</string>
+    <string name="home_percent_from_goal">"% dari tujuan"</string>
+    <string name="home_add_water_intake">Tambahkan asupan air</string>
+    <string name="home_daily_tips_title">Tips harian</string>
+    <string name="home_goal_achieved_share_with_fiends">Bagikan pencapaian Anda dengan teman</string>
+    <string name="home_goal_achieved_great_btn">Hebat!</string>
+    <string name="home_half_daily_goal_achieved_title">50% dari Tujuan Harian\nTercapai</string>
+    <string name="home_daily_goal_achieved_title">Tujuan Harian\nTercapai!</string>
+    <string name="home_not_logged_in_title">Anda Belum Masuk</string>
+    <string name="home_not_logged_in_body">Masuk untuk menyimpan progres Anda dan mengakses pelacakan hidrasi yang dipersonalisasi.</string>
+    <string name="home_tab_calendar">Kalender</string>
+    <string name="home_tab_history">Riwayat</string>
+    <string name="home_tab_statistics">Riwayat</string>
+    <string name="home_widgets_are_coming_soon">Widget berguna lainnya\nsegera hadir...</string>
+    <string name="home_history_reminders_title">Riwayat &amp; Pengingat</string>
+    <string name="home_history_no_history_today_placeholder">Belum ada riwayat asupan air hari ini</string>
+    <string name="home_history_next_reminder">Pengingat Berikutnya</string>
+    <string name="home_history_record_options">Opsi Catatan</string>
+    <string name="home_on_average_liters">Rata-rata %1$sl</string>
+    <string name="home_on_average_oz">Rata-rata %1$s Oz</string>
+    <string name="home_statistics_no_statistics_placeholder">Belum ada statistik tersedia</string>
+    <string name="home_statistics_title">Total Diminum</string>
+    <string name="home_statistics_this_week">Minggu ini</string>
+    <string name="home_statistics_data_is_stored_on_our_servers">Data ini disimpan dengan aman\ndi server kami</string>
+    <string name="home_statistics_need_time_to_calculate">Mohon tunggu, kami sedang menghitung progres Anda</string>
+    <string name="home_statistics_option_daily">Harian</string>
+    <string name="home_statistics_option_weekly">Mingguan</string>
+    <string name="home_statistics_option_quarterly">Triwulan</string>
+    <string name="home_statistics_option_yearly">Tahunan</string>
+    <string name="home_statistics_option_all">Semua</string>
+    <string name="home_btn_share_with_friends">Bagikan dengan teman</string>
+    <string name="home_btn_share_with_friend">Bagikan dengan Teman</string>
+    <string name="home_animated_text">Sekarang mungkin terlihat agak kosong, tapi mulailah melacak asupan air Anda! Dalam beberapa hari saja, Anda akan bangga pada diri sendiri saat melihat keberhasilan Anda.</string>
+    <string name="home_notifications_off_title">Notifikasi\nNonaktif</string>
+    <string name="home_notifications_off_body">Aktifkan notifikasi untuk mengatur jadwal hidrasi Anda dan menerima pengingat tepat waktu agar tetap konsisten.</string>
+    <string name="home_notifications_off_later_btn">Nanti</string>
+    <string name="home_notifications_off_turn_on_btn">Aktifkan notifikasi</string>
+    <string name="home_tooltip_get_more_insights">Dapatkan lebih banyak wawasan</string>
+    <string name="home_tooltip_body">Tinjau Konsumsi Air Anda\nuntuk periode sebelumnya.</string>
+    <string name="home_intake_added">%1$s %2$s ditambahkan</string>
+    <string name="home_undo">Urungkan</string>
+    <string name="home_hydro_guru_2025">Hydro Guru 2025</string>
+    <string name="home_app_terms_policy">Ketentuan &amp; Kebijakan Aplikasi</string>
+    <string name="home_left">" tersisa"</string>
+
+    <string name="reminder_schedule_title">Jadwal</string>
+    <string name="reminder_start_option_title">Mulai</string>
+    <string name="reminder_start_option_body">Waktu bangun</string>
+    <string name="reminder_end_option_title">Akhir</string>
+    <string name="reminder_end_option_body">Waktu tidur</string>
+    <string name="reminder_interval_option_title">Interval</string>
+    <string name="reminder_interval_option_description">Jarak antar pesan</string>
+    <string name="reminder_message_title">Pesan</string>
+    <string name="reminder_need_pro_description">Pesan khusus tersedia dengan akun PRO</string>
+    <string name="reminder_message_edit_body">Klik untuk mengedit</string>
+    <string name="reminder_btn_save">Simpan</string>
+    <string name="reminder_title">Pengingat</string>
+    <string name="reminder_change_sound_btn">Ubah suara</string>
+    <string name="reminder_notification_sound_title">Suara Notifikasi</string>
+    <string name="reminder_allow_notification_title">Izinkan notifikasi</string>
+    <string name="reminder_allow_notification_body">Aktifkan notifikasi untuk membantu Anda tetap konsisten dengan keseimbangan air</string>
+    <string name="reminder_reminder_options">Opsi Pengingat</string>
+    <string name="reminder_save_apply">Simpan &amp; Terapkan</string>
+    <string name="reminder_disable_energy_saving">Nonaktifkan penghemat energi</string>
+    <string name="reminder_disable_energy_saving_description">Memastikan notifikasi push tepat waktu dengan menonaktifkan penghemat energi</string>
+    <string name="reminder_disable_energy_saving_label_description">Jangan sampai ketinggalan push. Pastikan notifikasi instan!</string>
+    <string name="reminder_mute_title">Bisukan notifikasi</string>
+    <string name="reminder_mute_option_notify">Beritahu Saya</string>
+    <string name="reminder_mute_option_fo_hour">Selama 1 jam</string>
+    <string name="reminder_mute_option_for_8_hours">Selama 8 jam</string>
+    <string name="reminder_mute_option_for_3_days">Selama 3 hari</string>
+    <string name="reminder_mute_option_forever">Bisukan selamanya</string>
+    <string name="reminder_mute_option_forever_description">Anda bisa melewatkan pesan penting</string>
+    <string name="reminder_muted_for">Dibisukan selama %1$s</string>
+    <string name="reminder_change_snooze_btn">Ubah pengaturan notifikasi tunda</string>
+    <string name="reminder_every">Setiap</string>
+    <string name="reminder_minute_abbreviated">mnt</string>
+    <string name="reminder_hour_abbreviated">j</string>
+
+    <string name="reminder_sounds_title">Suara</string>
+    <string name="reminder_sounds_custom_added">Suara Khusus</string>
+    <string name="reminder_sounds_upload_new_btn">Unggah Baru</string>
+    <string name="reminder_sounds_sound_default">Default</string>
+    <string name="reminder_sounds_custom_sounds_available_with_pro_account">Suara khusus tersedia dengan akun PRO</string>
+
+    <string name="profile_leave_review_btn">Tinggalkan Ulasan</string>
+    <string name="profile_daily_goal_btn">Tujuan Harian</string>
+    <string name="profile_app_theme_btn">Tema Aplikasi</string>
+    <string name="profile_notifications_btn">Notifikasi</string>
+    <string name="profile_about_app_btn">Tentang Aplikasi</string>
+    <string name="profile_about_app_btn_version">ver. %1$s</string>
+    <string name="profile_log_out_btn">Keluar</string>
+    <string name="profile_theme_option_light">Terang</string>
+    <string name="profile_theme_option_dark">Gelap</string>
+    <string name="profile_theme_option_auto">Otomatis</string>
+    <string name="profile_theme_option_auto_description">Berdasarkan pengaturan ponsel Anda</string>
+    <string name="profile_guest_header_body">Masuk untuk menyimpan dan mengakses statistik serta data Anda dengan aman</string>
+    <string name="profile_login_btn">Masuk</string>
+    <string name="profile_login_to_your_account">Masuk ke akun Anda</string>
+    <string name="profile_logout_dialog_title">Keluar</string>
+    <string name="profile_logout_dialog_body">Apakah Anda yakin ingin keluar? Setelah keluar Anda harus masuk kembali.</string>
+    <string name="profile_logout_dialog_confirm_btn">Ya, Keluar</string>
+    <string name="profile_units_btn">Satuan</string>
+    <string name="profile_lbs">lbs</string>
+    <string name="profile_kg">Kg</string>
+
+    <string name="about_app_body">HydroGuru membantu Anda tetap terhidrasi dan sehat dengan melacak asupan air harian Anda. Dengan pengingat yang dipersonalisasi dan fitur yang mudah digunakan, ini adalah pendamping sempurna untuk menjaga hidrasi optimal setiap hari!</string>
+    <string name="about_app_contact_us">Ada pertanyaan? Hubungi kami melalui email</string>
+    <string name="about_app_version">ver. %1$s</string>
+    <string name="about_app_this_app_is_not_a_medical_tool">Aplikasi ini bukan alat medis. Semua informasi, termasuk tips, saran, dan pengingat, hanya untuk tujuan informasi umum dan tidak boleh dianggap sebagai nasihat medis. Silakan konsultasikan dengan tenaga kesehatan jika Anda memiliki masalah kesehatan.</string>
+
+    <string name="profile_settings_full_name">Nama lengkap</string>
+    <string name="profile_settings_title">Pengaturan Profil</string>
+    <string name="profile_settings_enter_name_hint">Masukkan nama lengkap Anda</string>
+    <string name="profile_settings_authorization_title">Otorisasi</string>
+    <string name="profile_settings_auth_connected">Terhubung</string>
+    <string name="profile_settings_auth_connect">Hubungkan</string>
+    <string name="profile_settings_auth_google">Google</string>
+    <string name="profile_settings_auth_facebook">Facebook</string>
+    <string name="profile_settings_start_from_beginning_title">Mulai dari awal</string>
+    <string name="profile_settings_start_from_beginning_body">Hapus semua catatan dan info asupan air</string>
+    <string name="profile_settings_danger_zone_title">Zona Bahaya</string>
+    <string name="profile_settings_delete_account">Hapus akun saya</string>
+
+    <string name="widget_settings_title">Pengaturan Widget</string>
+    <string name="widget_settings_body">Lihat progres harian Anda langsung dari layar utama.</string>
+    <string name="widget_settings_body_pro">Atur jumlah air yang biasanya Anda minum, dan ini akan digunakan di widget pintasan.</string>
+    <string name="widget_settings_description">Menambahkan asupan air langsung dari\nWidget Layar Utama hanya tersedia untuk pengguna pro</string>
+
+    <string name="login_body">Masuk ke akun Anda untuk melanjutkan</string>
+    <string name="login_title">Ayo mulai</string>
+    <string name="login_facebook_btn">Lanjutkan dengan Facebook</string>
+    <string name="login_guest_btn">Jelajahi sebagai Tamu</string>
+    <string name="login_google_btn">Lanjutkan dengan Google</string>
+    <string name="login_guest_description">Progres dan data Anda tidak akan disimpan</string>
+
+    <string name="delete_data_dialog_body">Apakah Anda yakin ingin menghapus semua catatan asupan air Anda secara permanen? Tindakan ini tidak bisa dibatalkan dan akan menghasilkan hal berikut:</string>
+    <string name="delete_data_dialog_body_point1">Semua riwayat asupan air harian, mingguan, dan bulanan Anda akan dihapus.</string>
+    <string name="delete_data_dialog_body_point2">Progres dan statistik pelacakan Anda akan direset.</string>
+    <string name="delete_data_dialog_body_point3">Anda tidak akan lagi memiliki akses ke data hidrasi sebelumnya.</string>
+    <string name="delete_data_dialog_confirm_text">Harap konfirmasi jika Anda ingin melanjutkan</string>
+
+    <string name="delete_account_title">Menghapus akun</string>
+    <string name="delete_account_body">Apakah Anda yakin ingin menghapus akun Anda secara permanen? Tindakan ini tidak bisa dibatalkan dan akan menghasilkan hal berikut</string>
+    <string name="delete_account_title_point1">Semua data pribadi Anda, termasuk riwayat asupan air, akan dihapus permanen.</string>
+    <string name="delete_account_title_point2">Progres dan statistik pelacakan Anda akan direset dan hilang.</string>
+    <string name="delete_account_title_point3">Anda tidak akan lagi memiliki akses ke akun Anda atau data terkait.</string>
+
+    <string name="notification_your_progress">Progres asupan air Anda\nhari ini:</string>
+    <string name="notification_glass_of_water">"gelas air"</string>
+    <string name="notification_title_time_to_hydrate">Saatnya minum air!</string>
+
+    <string name="rate_us_dialog_title">Sangat penting bagi kami untuk mengetahui pendapat Anda</string>
+    <string name="rate_us_dialog_body">Kami terus bekerja untuk membuat HydroGuru lebih baik. Silakan bagikan kesan Anda menggunakan aplikasi ini.</string>
+
+    <string name="calculate_total_drunk_title">Hitung\nTotal Diminum</string>
+    <string name="calculate_total_drunk_body">Tonton video singkat untuk membuka perjalanan Anda dan melihat sejauh mana Anda telah berkembang.</string>
+    <string name="calculate_total_drunk_see_success">Lihat Keberhasilan</string>
+
+    <string name="after_two_dialog_title">Tetap Terhidrasi,\nTetap di Jalur!</string>
+    <string name="after_two_dialog_body">Untuk menjaga jadwal hidrasi yang sehat, kami menyarankan menambahkan air hanya sekali per sesi. Teruskan dan tetap konsisten!</string>
+    <string name="after_two_dialog_don_t_show_this_again">Jangan tampilkan lagi</string>
+    <string name="after_two_dialog_confirm_btn">Mengerti!</string>
+
+    <string name="after_three_dialog_title">Tambahkan Lebih Banyak Air?</string>
+    <string name="after_three_dialog_body">Kami peduli membantu Anda membangun kebiasaan hidrasi yang sehat. Itulah mengapa kami membatasi entri per sesi — untuk membimbing Anda secara perlahan, bukan membebani.\n\nIngin lanjut? Tonton iklan singkat untuk membuka lebih banyak entri!</string>
+    <string name="after_three_dialog_confirm_btn">Tonton Iklan untuk Membuka</string>
+
+    <string name="share_view_my">"Saya "</string>
+    <string name="share_view_water_consumption">" Konsumsi Air"</string>
+    <string name="share_view_annual">Tahunan</string>
+    <string name="share_view_all_time">Sepanjang Waktu</string>
+    <string name="share_view_of_daily_goal_achieved">dari Tujuan Harian Tercapai</string>
+    <string name="share_view_let_s_hydrate_smart">Ayo hidrasi dengan cerdas! 💧</string>
+    <string name="share_view_tracking_your_water_intake_has_never_been_easier">Melacak asupan air Anda tidak pernah semudah ini.</string>
+    <string name="share_view_sharing_text">💧 Saya melacak asupan air saya dengan HydroGuru!\nTetap terhidrasi dan capai tujuan harian Anda dengan mudah.\n📲 Coba sekarang: https://play.google.com/store/apps/details?id=com.alinqapps.hydroguru</string>
+    <string name="share_view_my_hydration_challenge">Tantangan\nHidrasi Saya</string>
+
+    <string name="sales_dialog_1_title">Hemat waktu dengan Pro!</string>
+    <string name="sales_dialog_1_body">Tambahkan air langsung dari notifikasi tanpa membuka aplikasi, menghemat 15-30 detik setiap kali mencatat.</string>
+    <string name="sales_dialog_2_title">Nikmati Pengalaman Tanpa Iklan!</string>
+    <string name="sales_dialog_2_body">Capek dengan iklan? Tingkatkan ke Pro dan hapus semua iklan untuk pengalaman yang mulus dan tanpa gangguan.</string>
+    <string name="sales_dialog_3_title">Personalisasi Notifikasi Anda!</string>
+    <string name="sales_dialog_3_body">Tingkatkan ke Pro dan buka kemampuan untuk mengatur pesan kustom serta memilih suara sesuai selera Anda.</string>
+    <string name="sales_dialog_bottom_text">"Nikmati semua fitur premium selama 3 hari tanpa biaya.\nSetelah itu, lanjutkan hanya dengan "</string>
+
+    <string name="turn_on_notifications_dialog_body">Tetap mendapat info tentang jadwal hidrasi Anda dan terima pembaruan penting sesuai kebutuhan Anda.</string>
+    <string name="turn_on_notifications_dialog_open_settings">Buka Pengaturan</string>
+
+    <string name="hydration_challenge_title">Tantangan Hidrasi</string>
+    <string name="hydration_challenge_body">"Hidrasi adalah kunci kesehatan yang lebih baik! Tetap bertenaga, tingkatkan fokus, dan dukung kesejahteraan Anda. Pilih tantangan dan nikmati "</string>
+    <string name="hydration_challenge_free_pro_access">akses Pro gratis</string>
+    <string name="hydration_challenge_as_a_bonus">" sebagai bonus!"</string>
+    <string name="hydration_challenge_start_challenge_btn">Mulai Tantangan</string>
+    <string name="hydration_challenge_select_challenge">Pilih tantangan yang ingin Anda ikuti:</string>
+    <string name="hydration_challenge_reward_days_free_pro">Hadiah - %1$s hari Pro gratis</string>
+    <string name="hydration_challenge_stay_on_track">Tetap konsisten</string>
+    <string name="hydration_challenge_build_a_habit">Bangun kebiasaan</string>
+    <string name="hydration_challenge_transform_your_health">Transformasi kesehatan Anda</string>
+    <string name="hydration_challenge_days">%1$s Hari</string>
+
+    <string name="challenge_history_title">Riwayat Tantangan</string>
+    <string name="challenge_history_history">Riwayat</string>
+
+    <string name="hydration_track_title">Lacak Hidrasi</string>
+    <string name="hydration_track_body">Pertahankan kebiasaan ini dan tubuh Anda akan berterima kasih.</string>
+    <string name="hydration_track_keep_going">Teruskan!</string>
+    <string name="hydration_track_3_days_streak">3 hari berturut-turut</string>
+    <string name="hydration_track_7_days_streak">7 hari berturut-turut</string>
+    <string name="hydration_track_90_days_streak">90 hari berturut-turut</string>
+    <string name="hydration_track_days_streak">%1$s hari berturut-turut</string>
+    <string name="hydration_track_stop_challenge">Hentikan Tantangan</string>
+    <string name="hydration_track_current_progress">Progres saat ini</string>
+    <string name="hydration_track_days">Hari</string>
+    <string name="hydration_track_days_left_to_get_days_free_pro">%1$s Hari tersisa untuk mendapatkan %2$s Hari Pro Gratis</string>
+
+    <string name="challenge_history_received">Diterima</string>
+    <string name="challenge_history_reward">Hadiah</string>
+
+    <string name="challenge_finished_dialog_header">🎉 Selamat! Anda Berhasil!</string>
+    <string name="challenge_finished_dialog_body">"rantai hidrasi! Kebiasaan sehat dimulai dari langkah kecil, dan Anda baru saja membuat langkah hebat!"</string>
+    <string name="challenge_finished_dialog_you_ve_completed_your">"Anda telah menyelesaikan "</string>
+    <string name="challenge_finished_dialog_days">"%1$s hari "</string>
+    <string name="challenge_finished_dialog_reward_unlocked_days_of_free_pro">🎁 Hadiah Dibuka: %1$s Hari Pro Gratis!</string>
+    <string name="challenge_finished_dialog_body_bottom">Nikmati pelacakan lebih baik, wawasan eksklusif, dan motivasi tambahan untuk tetap terhidrasi. Teruskan!</string>
+    <string name="challenge_finished_dialog_confirm_btn">Klaim Hadiah</string>
+    <string name="challenge_finished_dialog_days_free_pro">%1$s Hari Pro Gratis</string>
+
+    <string name="notification_it_s_time_to_drink_water">Saatnya minum air</string>
+    <string name="notification_100_percent_1">Tujuan tercapai! Begitulah caranya 👏 Sampai besok?</string>
+    <string name="notification_100_percent_2">Boom! Anda berhasil mencapai tujuan hidrasi hari ini. Tetap bangga!</string>
+    <string name="notification_100_percent_3">Setiap tetes berarti — dan Anda mencapainya semua. Bagus sekali!</string>
+    <string name="notification_50_percent_1">Anda berada di jalur yang tepat — tinggal beberapa tegukan lagi!</string>
+    <string name="notification_50_percent_2">50% selesai — Anda luar biasa. Mari selesaikan dengan kuat!</string>
+    <string name="notification_50_percent_3">Setengah jalan! Pertahankan momentum 💧</string>
+
+    <string name="tips_unlock_in">Buka dalam</string>
+    <string name="tips_i_can_t_wait">Tidak sabar</string>
+    <string name="tips_tip_will_be_available">Tips ini akan tersedia besok. Silakan cek lagi nanti untuk mengaksesnya.</string>
+    <string name="tips_unlock_tip_now">Jika tidak ingin menunggu, Anda bisa membukanya sekarang.</string>
+    <string name="tips_watch_ad_to_unlock">Tonton Iklan untuk Membuka sekarang</string>
+    <string name="tips_tip">Tips</string>
+    <string name="tips_sponsored">DISPONSORED</string>
+    <string name="tips_ad">IKLAN</string>
+    <string name="tips_skip_ad_btn">Lewati Iklan</string>
+    <string name="tips_preparing_ads">Kami sedang menyiapkan iklan Anda... 1 detik lagi</string>
+
+    <string name="notifications_read_all_btn">Baca Semua</string>
+    <string name="notifications_turn_off_battery_optimization">Jangan lupa matikan pengoptimalan baterai agar aplikasi berjalan lancar!</string>
+    <string name="notifications_drink_water">Hai! Sudah lama! Terus minum air dan tetap sehat serta penuh energi!</string>
+    <string name="notifications_get_back_on_hydration_game">Kembali ke permainan hidrasi Anda! Terus catat minuman Anda dan rasakan tubuh lebih sehat dan bertenaga!</string>
+    <string name="notifications_period_30_days">30 hari terakhir</string>
+    <string name="notifications_period_today">Hari ini</string>
+    <string name="notifications_no_notifications_available_placeholder">Tidak ada notifikasi tersedia.</string>
+    <string name="notifications_description">Di sini, Anda dapat melihat semua notifikasi dari aplikasi.</string>
+    <string name="notifications_unreads_num">%1$s Belum dibaca</string>
+    <string name="notifications_all_read">Semua terbaca</string>
+
+    <string name="data_and_privacy_title">Pengaturan Data &amp; Privasi</string>
+    <string name="data_and_privacy_enable_firebase_analytics_title">Aktifkan Firebase Analytics</string>
+    <string name="data_and_privacy_enable_firebase_analytics_description">Bantu meningkatkan aplikasi dengan membagikan statistik penggunaan anonim dan data interaksi dengan Firebase.</string>
+    <string name="data_and_privacy_allow_ad_personalization_title">Izinkan Personalisasi Iklan</string>
+    <string name="data_and_privacy_allow_ad_personalization_description">Tampilkan iklan yang sesuai minat berdasarkan cara Anda menggunakan aplikasi.</string>
+    <string name="data_and_privacy_allow_ad_user_data_title">Izinkan Data Pengguna Iklan</string>
+    <string name="data_and_privacy_allow_ad_user_data_description">Gunakan data perilaku dan demografis untuk menampilkan iklan lebih relevan dan melacak performa iklan.</string>
+    <string name="data_and_privacy_allow_ad_storage_title">Izinkan Penyimpanan Iklan</string>
+    <string name="data_and_privacy_allow_ad_storage_description">Biarkan aplikasi menyimpan data iklan seperti tayangan dan klik untuk mengelola cara iklan ditampilkan.</string>
+    <string name="data_and_privacy_allow_analytics_storage_title">Izinkan Penyimpanan Analytics</string>
+    <string name="data_and_privacy_allow_analytics_storage_description">Biarkan aplikasi menyimpan info seperti tampilan layar dan aktivitas untuk memahami penggunaannya.</string>
+
+    <string name="btn_continue">"Lanjut"</string>
+    <string name="label_pro">" PRO "</string>
+    <string name="btn_next">Berikutnya</string>
+    <string name="btn_remove">Hapus</string>
+    <string name="btn_get_pro">Dapatkan Pro</string>
+    <string name="btn_skip">Lewati</string>
+    <string name="btn_on">Aktif</string>
+    <string name="btn_off">Mati</string>
+    <string name="btn_confirm">Ya, Konfirmasi</string>
+    <string name="btn_rate_us">Nilai Kami</string>
+    <string name="btn_cancel">Batal</string>
+    <string name="btn_confirm_changes">Konfirmasi perubahan</string>
+
+    <string name="minus">-</string>
+    <string name="plus">+</string>
+    <string name="kg">kg</string>
+    <string name="_0">0</string>
+    <string name="tilda">~</string>
+    <string name="slash">"/ "</string>
+
+    <string name="value_ml">%1$s mL</string>
+    <string name="value_oz">%1$s Oz</string>
+    <string name="value_ml_lowercase">%1$s ml</string>
+    <string name="value_oz_lowercase">%1$s oz</string>
+    <string name="watersnake">WaterSnake</string>
+
+    <string name="terms_of_use">Syarat penggunaan</string>
+    <string name="loading_text">Memuat...</string>
+
+    <string name="app_name_lowercase">hudroguru</string>
+    <string name="select_language_title">Bahasa</string>
+    <string name="selete_language_search_placeholder">Cari...</string>
+    <string name="profile_language_btn">Bahasa</string>
+    <string name="notifications_text_turn_on_notifications">Aktifkan notifikasi. Tetap mendapat info tentang jadwal hidrasi Anda dan terima pembaruan penting sesuai kebutuhan Anda.</string>
+
+    <string name="navigation_item_home">Beranda</string>
+    <string name="navigation_item_reminder">Pengingat</string>
+    <string name="navigation_item_profile">Profil</string>
+
+    <string name="firebase_database_url" translatable="false">https://waterpulse-800b0-default-rtdb.firebaseio.com</string>
+    <string name="gcm_defaultSenderId" translatable="false">318225433276</string>
+    <string name="google_api_key" translatable="false">AIzaSyA5zjcCgObz1cMrLNFvOvxmrEaheYAyb9I</string>
+    <string name="google_app_id" translatable="false">1:318225433276:android:2bd20334be7ae9fa0286b9</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyA5zjcCgObz1cMrLNFvOvxmrEaheYAyb9I</string>
+    <string name="google_storage_bucket" translatable="false">waterpulse-800b0.firebasestorage.app</string>
+    <string name="project_id" translatable="false">waterpulse-800b0</string>
+    <string name="privacy_policy_url">https://docs.google.com/document/d/e/2PACX-1vQm4xbYwvAGeE-T5tePQzxCuqFGQiWRDDR3R_8WzoF1JU3uN8OTUYEKPKU66mYjMCMGG06XhFZUdNsA/pub</string>
+    <string name="terms_of_use_url">https://docs.google.com/document/d/e/2PACX-1vQ_ptjSbwgGLNZsbhIij3V0sxCgaOQh8bD2RRyRsZdsOSl7_T4Qf9BDonBaQZBF9rzteP8pabsvRFXk/pub</string>
+    <string name="app_email">alinqapps@gmail.com</string>
+    <string name="web_client_id">285950480306-aog8h35v4453vh9javv8vhrm65g7noh9.apps.googleusercontent.com</string>
+
+
+
+
+</resources>

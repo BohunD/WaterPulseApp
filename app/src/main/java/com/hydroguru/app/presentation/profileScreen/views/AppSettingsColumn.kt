@@ -220,7 +220,7 @@ internal fun AppSettingsColumn(
         ProfileButton(
             containerColorId = R.color.ThemeRelatedMain,
             textColorId = R.color.ThemeRelatedContent,
-            leftIconId = R.drawable.ic_units,
+            leftIconId = R.drawable.ic_translate,
             leftIconSize = 24.dp,
             text = stringResource(R.string.profile_language_btn),
             rightText = state.selectedLanguage.displayName,

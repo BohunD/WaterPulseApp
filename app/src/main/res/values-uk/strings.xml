@@ -252,6 +252,8 @@
     <string name="profile_logout_dialog_body">Ви впевнені, що хочете вийти? Після виходу потрібно буде знову увійти.</string>
     <string name="profile_logout_dialog_confirm_btn">Так, вийти</string>
     <string name="profile_units_btn">Одиниці виміру</string>
+    <string name="profile_lbs">фунти</string>
+    <string name="profile_kg">кг</string>
 
     <string name="about_app_body">HydroGuru допомагає залишатися зволоженим і здоровим, відстежуючи щоденне споживання води. Завдяки персоналізованим нагадуванням і зручному інтерфейсу — це ваш ідеальний помічник для підтримки оптимального рівня гідратації щодня!</string>
     <string name="about_app_contact_us">Є запитання? Зв’яжіться з нами електронною поштою</string>

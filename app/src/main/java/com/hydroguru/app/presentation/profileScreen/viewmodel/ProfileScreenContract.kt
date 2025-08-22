@@ -1,13 +1,13 @@
 package com.hydroguru.app.presentation.profileScreen.viewmodel
 
 import com.google.firebase.auth.AuthCredential
+import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.AppSettings
 import com.hydroguru.app.domain.models.AppTheme
 import com.hydroguru.app.domain.models.LoginSource
 import com.hydroguru.app.domain.models.User
 import com.hydroguru.app.domain.models.WaterMeasure
 import com.hydroguru.app.presentation.welcomePage.LanguageModel
-import com.hydroguru.app.presentation.welcomePage.viewmodel.WelcomePageContract.Event
 import javax.annotation.concurrent.Immutable
 
 interface ProfileScreenContract {
@@ -27,8 +27,8 @@ interface ProfileScreenContract {
         val showRateUsDialog: Boolean = false,
         val showEmailSender: Boolean = false,
         val waterMeasureName: String = WaterMeasure.LITERS.name,
-        val waterUnit: String = "mL",
-        val weightUnit: String = "Kg",
+        val waterUnitId: Int = R.string.setup_goal_ml_placeholder,
+        val weightUnit: Int = R.string.profile_kg,
         val timeUnit: String = "24h",
         val widgetVolume: Int = 250,
         val loginSource: LoginSource?=null,

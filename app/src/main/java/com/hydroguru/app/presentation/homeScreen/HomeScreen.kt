@@ -722,6 +722,8 @@ private fun IntakeAddedToast(
     event: (Event) -> Unit,
 ) {
     var visible by remember { mutableStateOf(true) }
+    val ozText = stringResource(R.string.setup_goal_oz_placeholder)
+    val mlText = stringResource(R.string.setup_goal_ml_placeholder)
     val intakeVolume =
         remember {
             val volume =
@@ -730,7 +732,7 @@ private fun IntakeAddedToast(
                 } else {
                     state.defaultIntakeVolume
                 }
-            volume to if (state.waterMeasureName == WaterMeasure.OUNCES.name) "oz" else "ml"
+            volume to if (state.waterMeasureName == WaterMeasure.OUNCES.name) ozText else mlText
         }
 
     AnimatedVisibility(

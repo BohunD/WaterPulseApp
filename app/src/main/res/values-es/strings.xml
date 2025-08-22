@@ -251,6 +251,8 @@
     <string name="profile_logout_dialog_body">¿Estás seguro de que quieres cerrar sesión? Una vez que lo hagas, necesitarás iniciar sesión nuevamente.</string>
     <string name="profile_logout_dialog_confirm_btn">Sí, cerrar sesión</string>
     <string name="profile_units_btn">Unidades</string>
+    <string name="profile_lbs">libras</string>
+    <string name="profile_kg">kg</string>
 
     <string name="about_app_body">HydroGuru te ayuda a mantenerte hidratado y saludable al seguir tu ingesta diaria de agua. ¡Con recordatorios personalizados y funciones fáciles de usar, es tu compañero perfecto para mantener una hidratación óptima todos los días!</string>
     <string name="about_app_contact_us">¿Alguna pregunta? Contáctanos por correo electrónico</string>

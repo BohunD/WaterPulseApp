@@ -1,11 +1,14 @@
 package com.hydroguru.app.presentation.profileScreen.viewmodel
 
+import android.content.res.Resources
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.AuthCredential
+import com.hydroguru.app.R
+import com.hydroguru.app.data.ApplicationResources
 import com.hydroguru.app.data.analytics.AnalyticsManager
 import com.hydroguru.app.domain.models.AppSettings
 import com.hydroguru.app.domain.models.AppTheme
@@ -23,7 +26,6 @@ import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.presentation.util.UnitConverter
 import com.hydroguru.app.presentation.welcomePage.LanguageModel
-import com.hydroguru.app.presentation.welcomePage.viewmodel.WelcomePageContract
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
 import com.hydroguru.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -39,7 +41,8 @@ class ProfileScreenViewModel @Inject constructor(
     private val authenticationRepository: AuthenticationRepository,
     private val firebaseDatabaseRepository: FirebaseDatabaseRepository,
     private val sharedPreferencesRepository: SharedPreferencesRepository,
-    private val analyticsManager: AnalyticsManager
+    private val analyticsManager: AnalyticsManager,
+    @ApplicationResources private val resources: Resources,
 ) : ViewModel(),
     UnidirectionalViewModel<ProfileScreenContract.State, ProfileScreenContract.Event, ProfileScreenContract.Effect> by mvi(
         ProfileScreenContract.State(),
@@ -62,7 +65,10 @@ class ProfileScreenViewModel @Inject constructor(
             updateUiState { copy(showAppThemeDialog = event.visible) }
         }
 
-        ProfileScreenContract.Event.ClearLocalData ->{ clearLocalDb() }
+        ProfileScreenContract.Event.ClearLocalData -> {
+            clearLocalDb()
+        }
+
         is ProfileScreenContract.Event.ChangeLoginDialogVisibility -> {
             updateUiState {
                 copy(showLoginDialog = event.visible)
@@ -106,12 +112,13 @@ class ProfileScreenViewModel @Inject constructor(
         is ProfileScreenContract.Event.LogPermissionGranted -> {
             analyticsManager.logPushPermission(event.granted)
         }
+
         is ProfileScreenContract.Event.ChangeLanguageBottomSheetVisibility -> {
             if (!event.visible) {
                 updateUiState {
                     copy(currentSelectLanguageSearchQuery = "")
                 }
-                if(state.value.selectedLanguage == state.value.initialLanguage){
+                if (state.value.selectedLanguage == state.value.initialLanguage) {
                     AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(state.value.selectedLanguage.languageCode))
                 }
             }
@@ -134,7 +141,7 @@ class ProfileScreenViewModel @Inject constructor(
         }
     }
 
-    private fun changeSelectLanguageSearchQuery(query: String){
+    private fun changeSelectLanguageSearchQuery(query: String) {
         updateUiState {
             copy(
                 currentSelectLanguageSearchQuery = query,
@@ -147,7 +154,7 @@ class ProfileScreenViewModel @Inject constructor(
 
     private fun signIn(credential: AuthCredential) {
         viewModelScope.launch(Dispatchers.IO) {
-            withContext(Dispatchers.Main){
+            withContext(Dispatchers.Main) {
                 updateUiState { copy(isLoading = true) }
             }
             try {
@@ -172,9 +179,9 @@ class ProfileScreenViewModel @Inject constructor(
                 getUserInfo()
                 Log.e("SIGN_IN", "SUCCESS")
 
-            }catch (e:Exception){
+            } catch (e: Exception) {
                 Log.e("SIGN_IN_ERROR", e.message.toString())
-            }finally {
+            } finally {
                 updateUiState { copy(showLoginDialog = false, isLoading = false) }
             }
         }
@@ -192,6 +199,7 @@ class ProfileScreenViewModel @Inject constructor(
             e.printStackTrace()
         }
     }
+
     private fun saveUserToDB(
         userType: UserType,
         accountCreatedDateTime: String? = null,
@@ -199,7 +207,7 @@ class ProfileScreenViewModel @Inject constructor(
     ) {
         viewModelScope.launch(Dispatchers.IO) {
             var user = databaseRepository.getUser()
-            if(user == null) {
+            if (user == null) {
                 user = User(
                     id = "1",
                     username = "",
@@ -216,13 +224,13 @@ class ProfileScreenViewModel @Inject constructor(
                     completedChallenges = listOf()
                 )
                 databaseRepository.addUser(user)
-            }else{
+            } else {
                 databaseRepository.updateUser(user.copy(userType = UserType.AUTHORIZED))
             }
         }
     }
 
-    private suspend fun clearAppSettings(){
+    private suspend fun clearAppSettings() {
         val appSettings = AppSettings(
             id = 1,
             notificationsEnabled = false,
@@ -237,7 +245,7 @@ class ProfileScreenViewModel @Inject constructor(
         databaseRepository.addAppSettings(appSettings)
     }
 
-    private fun clearLocalDb(){
+    private fun clearLocalDb() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 databaseRepository.clearLocalDB()
@@ -245,14 +253,14 @@ class ProfileScreenViewModel @Inject constructor(
                 clearAppSettings()
                 authenticationRepository.logOut()
                 emitSideEffect(ProfileScreenContract.Effect.GoToLogin)
-            }catch (e: Exception){
+            } catch (e: Exception) {
                 Log.e("CLEAR DB", "ERROR: ${e.message}")
             }
 
         }
     }
 
-    private fun enableNotifications(enabled: Boolean){
+    private fun enableNotifications(enabled: Boolean) {
         updateUiState { copy(notificationsEnabled = enabled) }
         viewModelScope.launch {
             state.value.currentAppSettings?.let {
@@ -280,27 +288,42 @@ class ProfileScreenViewModel @Inject constructor(
             val appSettings = databaseRepository.getAppSettings()
             val currentThemeCode = sharedPreferencesRepository.getAppTheme()
             val themeMode = when (currentThemeCode) {
-                 AppCompatDelegate.MODE_NIGHT_NO ->AppTheme.LIGHT
-                 AppCompatDelegate.MODE_NIGHT_YES -> AppTheme.DARK
-                 AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM -> AppTheme.AUTO
-                else -> {AppTheme.AUTO}
+                AppCompatDelegate.MODE_NIGHT_NO -> AppTheme.LIGHT
+                AppCompatDelegate.MODE_NIGHT_YES -> AppTheme.DARK
+                AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM -> AppTheme.AUTO
+                else -> {
+                    AppTheme.AUTO
+                }
             }
-            val widgetVolume = if(userInfo?.waterMeasure == WaterMeasure.OUNCES.name) UnitConverter.millilitersToOunces(sharedPreferencesRepository.getWidgetVolume()) else sharedPreferencesRepository.getWidgetVolume()
-                updateUiState {
-                    copy(
-                        loggedIn = userInfo?.userType == UserType.AUTHORIZED,
-                        user = userInfo,
-                        currentTheme = themeMode,
-                        currentAppSettings = appSettings ,
-                        notificationsEnabled = appSettings?.notificationsEnabled ?: true,
-                        waterMeasureName = userInfo?.waterMeasure?: WaterMeasure.LITERS.name,
-                        waterUnit = if(userInfo?.waterMeasure == WaterMeasure.OUNCES.name)"Oz" else "mL",
-                        weightUnit = if(userInfo?.weightMeasure == WeightMeasure.POUNDS.name) "lbs" else "Kg",
-                        timeUnit = if(userInfo?.timeFormat == TimeFormat.TWELVE.name) "12h" else "24h",
-                        widgetVolume = widgetVolume,
-                        selectedLanguage = language,
-                        initialLanguage = language
-                    )
+            val widgetVolume =
+                if (userInfo?.waterMeasure == WaterMeasure.OUNCES.name) UnitConverter.millilitersToOunces(
+                    sharedPreferencesRepository.getWidgetVolume()
+                ) else sharedPreferencesRepository.getWidgetVolume()
+            updateUiState {
+                copy(
+                    loggedIn = userInfo?.userType == UserType.AUTHORIZED,
+                    user = userInfo,
+                    currentTheme = themeMode,
+                    currentAppSettings = appSettings,
+                    notificationsEnabled = appSettings?.notificationsEnabled ?: true,
+                    waterMeasureName = userInfo?.waterMeasure ?: WaterMeasure.LITERS.name,
+                    waterUnitId = if (userInfo?.waterMeasure == WaterMeasure.OUNCES.name)
+                        R.string.setup_goal_oz_placeholder
+                     else
+                        R.string.setup_goal_ml_placeholder
+                    ,
+                    weightUnit = if (userInfo?.weightMeasure == WeightMeasure.POUNDS.name)
+                        R.string.profile_lbs
+                     else R.string.profile_kg,
+                    timeUnit = if (userInfo?.timeFormat == TimeFormat.TWELVE.name) {
+                        "12"
+                    } else {
+                        "24"
+                    } + resources.getString(R.string.reminder_hour_abbreviated),
+                    widgetVolume = widgetVolume,
+                    selectedLanguage = language,
+                    initialLanguage = language
+                )
             }
 
         }

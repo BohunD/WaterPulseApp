@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.google.gson.Gson
+import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.Sound
 import com.hydroguru.app.domain.repository.DatabaseRepository
 import dagger.hilt.android.AndroidEntryPoint
@@ -34,7 +35,7 @@ class BootReceiver : BroadcastReceiver() {
                 val settings = databaseRepository.getAppSettings()
                 val gson = Gson()
                 val sound = gson.fromJson(settings?.selectedSoundJson, Sound::class.java)
-                    ?: Sound("Default")
+                    ?: Sound(context.getString(R.string.reminder_sounds_sound_default))
                 val soundUri = sound.resId?.toString() ?: sound.uri.orEmpty()
 
                 settings?.let {

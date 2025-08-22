@@ -35,6 +35,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.hydroguru.app.R
+import com.hydroguru.app.domain.models.AppTheme
 import com.hydroguru.app.domain.models.WaterMeasure
 import com.hydroguru.app.presentation.common.CustomSwitchButton
 import com.hydroguru.app.presentation.common.formatNumberWithSpaces
@@ -179,8 +180,11 @@ internal fun AppSettingsColumn(
             leftIconId = R.drawable.ic_profile_app_theme,
             leftIconSize = 24.dp,
             text = stringResource(R.string.profile_app_theme_btn),
-            rightText = state.currentTheme.name.lowercase(Locale.ROOT)
-                .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() },
+            rightText = when(state.currentTheme){
+                AppTheme.LIGHT -> stringResource(R.string.profile_theme_option_light)
+                AppTheme.DARK -> stringResource(R.string.profile_theme_option_dark)
+                AppTheme.AUTO -> stringResource(R.string.profile_theme_option_auto)
+            },
             showRightIcon = true,
             rightIconTintId = R.color.ThemeRelatedTertiary,
         ) {
@@ -199,7 +203,7 @@ internal fun AppSettingsColumn(
             leftIconId = R.drawable.ic_units,
             leftIconSize = 24.dp,
             text = stringResource(R.string.profile_units_btn),
-            rightText = "${state.waterUnit}, ${state.weightUnit}, ${state.timeUnit}",
+            rightText = "${stringResource(state.waterUnitId)}, ${stringResource(state.weightUnit)}, ${state.timeUnit}",
             showRightIcon = true,
             rightIconTintId = R.color.ThemeRelatedTertiary,
         ) {
@@ -240,7 +244,7 @@ internal fun AppSettingsColumn(
             leftIconId = R.drawable.ic_profile_widget_settings,
             leftIconSize = 24.dp,
             text = stringResource(R.string.widget_settings_title),
-            rightText = "${state.widgetVolume} ${state.waterUnit}",
+            rightText = "${state.widgetVolume} ${stringResource( state.waterUnitId)}",
             showRightIcon = true,
             rightIconTintId = R.color.ThemeRelatedTertiary,
         ) {

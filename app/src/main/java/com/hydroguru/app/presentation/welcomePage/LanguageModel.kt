@@ -6,10 +6,10 @@ enum class LanguageModel(val displayName: String, val languageCode: String) {
     SPANISH("🇪🇸 Español", "es"),
     ARABIC("🇸🇦 العربية", "ar"),
     INDONESIAN("🇮🇩 Bahasa Indonesia", "in"),
+    ITALIAN("🇮🇹 Italiano", "it"),
+    FRENCH("🇫🇷 Français", "fr"),
 
     /*GERMAN("🇩🇪 Deutsch", "de"),
-    FRENCH("🇫🇷 Français", "fr"),
-    ITALIAN("🇮🇹 Italiano", "it"),
     PORTUGUESE("🇵🇹 Português", "pt"),
     POLISH("🇵🇱 Polski", "pl"),
     TURKISH("🇹🇷 Türkçe", "tr"),

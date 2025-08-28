@@ -37,6 +37,7 @@ import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.presentation.common.formatNumberWithSpaces
 import com.hydroguru.app.presentation.joinPro.SubscriptionManager
 import com.hydroguru.app.presentation.util.convertJsonToTipInfoList
+import com.hydroguru.app.presentation.util.getWeekRange
 import com.hydroguru.app.presentation.widget.HorizontalWidget
 import com.hydroguru.app.presentation.widget.VerticalWidget
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
@@ -1570,18 +1571,6 @@ class HomeScreenViewModel @Inject constructor(
         }
     }
 
-
-    private fun getWeekRange(date: LocalDateTime): Pair<LocalDateTime, LocalDateTime> {
-        val startOfWeek = date.toLocalDate()
-            .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-            .atStartOfDay()
-
-        val endOfWeek = date.toLocalDate()
-            .with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))
-            .atTime(LocalTime.MAX)
-
-        return startOfWeek to endOfWeek
-    }
 
     private fun signIn(credential: AuthCredential) {
         viewModelScope.launch(Dispatchers.IO) {

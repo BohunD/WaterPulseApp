@@ -472,4 +472,53 @@
     <string name="web_client_id">285950480306-aog8h35v4453vh9javv8vhrm65g7noh9.apps.googleusercontent.com</string>
 
 
+    <string name="navigation_item_statistics">الإحصائيات</string>
+
+    <string name="statistic_period_all_time">كل الوقت</string>
+    <string name="statistic_period_this_month">هذا الشهر</string>
+    <string name="statistic_period_year">السنة</string>
+    <string name="statistic_period_week">الأسبوع</string>
+
+    <string name="statistic_weekday_monday">الاثنين</string>
+    <string name="statistic_weekday_monday_short">اثن</string>
+    <string name="statistic_weekday_tuesday">الثلاثاء</string>
+    <string name="statistic_weekday_tuesday_short">ثلث</string>
+    <string name="statistic_weekday_wednesday">الأربعاء</string>
+    <string name="statistic_weekday_wednesday_short">أرب</string>
+    <string name="statistic_weekday_thursday">الخميس</string>
+    <string name="statistic_weekday_thursday_short">خمي</string>
+    <string name="statistic_weekday_friday">الجمعة</string>
+    <string name="statistic_weekday_friday_short">جمع</string>
+    <string name="statistic_weekday_saturday">السبت</string>
+    <string name="statistic_weekday_saturday_short">سبت</string>
+    <string name="statistic_weekday_sunday">الأحد</string>
+    <string name="statistic_weekday_sunday_short">أحد</string>
+
+    <string name="statistics_title_my_results">نتائجي لـ</string>
+    <string name="statistics_days">أيام</string>
+    <string name="statistics_leaders_text_1">"أنت من بين القادة، تستهلك الماء "</string>
+    <string name="statistics_leaders_better_than">أفضل من %1$s</string>
+    <string name="statistics_leaders_text_2">" من المستخدمين"</string>
+    <string name="statistics_total_water_intake">إجمالي استهلاك الماء</string>
+    <string name="statistics_ml">مل</string>
+    <string name="statistics_oz">أوقية</string>
+    <string name="statistics_card_1_body">إنه مثل حوض سباحة أولمبي</string>
+    <string name="statistics_l_per_day">%1$s لتر في اليوم</string>
+    <string name="statistics_fully_hydrated_days">أيام ترطيب كامل</string>
+    <string name="statistics_goal_skipped_days">أيام لم يتحقق فيها الهدف</string>
+    <string name="statistics_most_hydrated_day_title">هو يومي للبقاء رطبًا</string>
+    <string name="statistics_most_hydrated_day_description">هذا يعني أنه في %1$s، من المرجح أن تحقق أهدافك أكثر من أي يوم آخر.</string>
+    <string name="statistics_hydration_theme_title">موضوع الترطيب</string>
+    <string name="statistics_lower_levels_text">عادةً ما تكون مستويات الترطيب لديك أقل بين %1$s و %2$s</string>
+    <string name="statistics_notification_reaction">رد الفعل على الإشعارات</string>
+    <string name="statistics_notification_reaction_description">يُظهر هذا الرسم البياني مدى التزامك بالجدول الزمني</string>
+    <string name="statistics_reacted">استجاب</string>
+    <string name="statistics_ignored">تجاهل</string>
+    <string name="statistics_times">مرات</string>
+    <string name="statistics_three_days_in_row_with_fully_hydration_level">ثلاثة أيام متتالية بترطيب كامل</string>
+    <string name="statistics_a_result_i_m_proud_of">نتيجة أفتخر بها</string>
+    <string name="statistics_perfection_knows_no_bounds">الكمال لا يعرف حدودًا</string>
+    <string name="three_days_in_row_goal_skipped">ثلاثة أيام متتالية لم يتحقق فيها الهدف</string>
+
+
 </resources>

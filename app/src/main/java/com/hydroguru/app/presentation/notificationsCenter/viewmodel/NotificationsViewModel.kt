@@ -65,6 +65,10 @@ class NotificationsViewModel @Inject constructor(
         }
     }
 
+    init {
+        getData()
+    }
+
     private fun checkNotificationsRequest(){
         viewModelScope.launch(Dispatchers.IO) {
             val allNotifications = databaseRepository.getAllNotifications()

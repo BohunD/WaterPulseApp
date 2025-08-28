@@ -101,4 +101,12 @@ interface SharedPreferencesRepository {
     fun saveLanguage(language: LanguageModel)
 
     fun getLanguage(): LanguageModel
+
+    fun saveNotificationReceivedTimes()
+
+    fun getNotificationReceivedTimes(): Int
+
+    fun saveNotificationReactedTimes()
+
+    fun getNotificationReactedTimes(): Int
 }

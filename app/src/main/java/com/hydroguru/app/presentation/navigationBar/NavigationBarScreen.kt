@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -58,6 +60,9 @@ import com.hydroguru.app.presentation.profileScreen.profileScreen
 import com.hydroguru.app.presentation.reminderScreen.REMINDER_SCREEN_ROUTE
 import com.hydroguru.app.presentation.reminderScreen.navigateToReminderScreen
 import com.hydroguru.app.presentation.reminderScreen.reminderScreen
+import com.hydroguru.app.presentation.statistics.STATISTICS_SCREEN_ROUTE
+import com.hydroguru.app.presentation.statistics.navigateToStatisticsScreen
+import com.hydroguru.app.presentation.statistics.statisticsScreen
 import com.hydroguru.app.presentation.util.gradientBackground
 import com.hydroguru.app.presentation.util.rememberHapticFeedbackHelper
 import java.time.LocalDate
@@ -79,14 +84,14 @@ sealed class BottomNavItem(
         inactiveImageId = R.drawable.ic_nav_reminder_inactive,
     )
 
-    data object ProfileScreen : BottomNavItem(
-        nameResId = R.string.navigation_item_profile,
-        activeImageId = R.drawable.ic_nav_profile_active,
-        inactiveImageId = R.drawable.ic_nav_profile_inactive,
+    data object StatisticsScreen : BottomNavItem(
+        nameResId = R.string.navigation_item_statistics,
+        activeImageId = R.drawable.ic_nav_statistics_inactive,
+        inactiveImageId = R.drawable.ic_nav_statistics_inactive,
     )
 
     companion object {
-        val items = listOf(HomeScreen, ReminderScreen, ProfileScreen)
+        val items = listOf(HomeScreen, ReminderScreen, StatisticsScreen)
     }
 }
 
@@ -97,7 +102,7 @@ fun NavigationBarScreen(
     previousRoute: String,
     openStatistics: Boolean = false,
     onSetupDailyGoal: () -> Unit,
-    onProfileScreen: () -> Unit,
+    onProfileSettingsScreen: () -> Unit,
     onLogOut: () -> Unit,
     onRegistration: () -> Unit,
     onSounds: () -> Unit,
@@ -120,7 +125,7 @@ fun NavigationBarScreen(
             value = when (startRoute) {
                 HOME_SCREEN_ROUTE -> 0
                 REMINDER_SCREEN_ROUTE -> 1
-                PROFILE_SCREEN_ROUTE -> 2
+                STATISTICS_SCREEN_ROUTE -> 2
                 else -> 0
             }
         )
@@ -152,8 +157,10 @@ fun NavigationBarScreen(
                     onHydrationTrack = { onHydrationTrack() },
                     onSetupDailyGoal = { onSetupDailyGoal() },
                     onNotifications = onNotifications,
+                    onProfile = {navController.navigateToProfileScreen()},
                     onAboutApp = onAboutApp
                 )
+
                 reminderScreen(
                     mainViewModel = mainActivityViewModel,
                     onSounds = onSounds, onHomeScreen = {
@@ -161,10 +168,19 @@ fun NavigationBarScreen(
                         selectedTabIndex = 0
                     },
                     onJoinProScreen = { onGetPro(GetProPlace.REMINDER.name) })
+
+
+                statisticsScreen(
+                    mainActivityViewModel = mainActivityViewModel,
+                    onHomeScreen = {
+                        navController.navigateToHomeScreen()
+                        selectedTabIndex = 0
+                    })
+
                 profileScreen(
                     mainActivityViewModel,
                     onSetupDailyGoal,
-                    onProfileScreen,
+                    onProfileSettingsScreen,
                     onLogOut,
                     onRegistration,
                     onGetPro = {
@@ -176,7 +192,8 @@ fun NavigationBarScreen(
                         selectedTabIndex = 0
                     },
                     onUnits = onUnits,
-                    onWidgetSettings = onWidgetSettings
+                    onWidgetSettings = onWidgetSettings,
+                    goBack = {navController.popBackStack()}
                 )
             }
 
@@ -196,8 +213,8 @@ fun NavigationBarScreen(
                     navController.navigateToReminderScreen()
 
                 },
-                onProfileScreen = {
-                    navController.navigateToProfileScreen()
+                onStatisticsScreen = {
+                    navController.navigateToStatisticsScreen()
                 },
                 onChangeTabIndex = { selectedTabIndex = it }
             )
@@ -228,46 +245,23 @@ fun BottomNavigation(
     selectedTabIndex: Int,
     onHomeScreen: () -> Unit,
     onReminderScreen: () -> Unit,
-    onProfileScreen: () -> Unit,
+    onStatisticsScreen: () -> Unit,
     onChangeTabIndex: (Int) -> Unit,
 ) {
-
     Box(
         modifier = modifier
             .padding(horizontal = 14.dp)
             .fillMaxWidth()
-            .height(68.dp)
+            .shadow(20.dp, CircleShape, spotColor = colorResource(R.color.ThemeRelatedContent))
             .clip(RoundedCornerShape(56.dp))
-            .gradientBackground(
-                colors = listOf(
-                    colorResource(R.color.ThemeRelatedSecondary),
-                    colorResource(R.color.NavBarGradient1),
-                    colorResource(R.color.NavBarGradient2),
-                ),
-                angle = 270f
-            )
-            .padding(0.7.dp)
+            .background(Color(0xFFEFEFF3))
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight()
-                .shadow(
-                    elevation = 14.dp,
-                    ambientColor = Color.Black,
-                    spotColor = Color.Black,
-                    shape = RoundedCornerShape(56.dp)
-                )
                 .clip(RoundedCornerShape(56.dp))
-                .gradientBackground(
-                    colors = listOf(
-                        colorResource(R.color.NavBarGradient1),
-                        colorResource(R.color.NavBarGradient2),
-                    ),
-                    angle = 270f
-                )
-
-                .padding(horizontal = 12.dp),
+                .background(Color(0xFFEFEFF3))
+                .padding(horizontal = 6.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -291,7 +285,7 @@ fun BottomNavigation(
                     when (bottomNavItem) {
                         is BottomNavItem.HomeScreen -> onHomeScreen()
                         is BottomNavItem.ReminderScreen -> onReminderScreen()
-                        is BottomNavItem.ProfileScreen -> onProfileScreen()
+                        is BottomNavItem.StatisticsScreen -> onStatisticsScreen()
                     }
                 }
             }
@@ -312,17 +306,15 @@ fun BottomNavigationItem(
     isClickable: Boolean = true,
     onClick: () -> Unit,
 ) {
-    Row(
+    Column(
         modifier = modifier
-            .padding(horizontal = 2.dp, vertical = 12.dp)
-            .fillMaxHeight()
+            .padding(horizontal = 2.dp, vertical = 8.dp)
             .then(
                 if (isSelected)
                     Modifier
                         .shadow(
-                            elevation = 4.dp,
-                            spotColor = Color(0x801675FF),
-                            ambientColor = Color(0x801675FF),
+                            elevation = 6.dp,
+                            spotColor = colorResource(R.color.PrimaryColorPrimary),
                             shape = RoundedCornerShape(size = 44.dp)
                         )
                 else Modifier
@@ -339,9 +331,9 @@ fun BottomNavigationItem(
                         )
                 else Modifier
             )
-            .then(if(isClickable) Modifier.clickable { onClick() } else Modifier),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
+            .then(if(isClickable) Modifier.clickable { onClick() } else Modifier)
+            .padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(modifier = Modifier.width(28.dp)) {
             Icon(
@@ -360,7 +352,9 @@ fun BottomNavigationItem(
                 )
             }
         }
-        Spacer(Modifier.width(2.dp))
+
+        Spacer(Modifier.height(2.dp))
+
         Text(
             text = name,
             style = TextStyle(

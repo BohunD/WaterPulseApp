@@ -472,4 +472,53 @@
     <string name="app_email">alinqapps@gmail.com</string>
     <string name="web_client_id">285950480306-aog8h35v4453vh9javv8vhrm65g7noh9.apps.googleusercontent.com</string>
 
+    <string name="navigation_item_statistics">Statistiche</string>
+
+    <string name="statistic_period_all_time">Tutto il tempo</string>
+    <string name="statistic_period_this_month">Questo mese</string>
+    <string name="statistic_period_year">Anno</string>
+    <string name="statistic_period_week">Settimana</string>
+
+    <string name="statistic_weekday_monday">Lunedì</string>
+    <string name="statistic_weekday_monday_short">Lun</string>
+    <string name="statistic_weekday_tuesday">Martedì</string>
+    <string name="statistic_weekday_tuesday_short">Mar</string>
+    <string name="statistic_weekday_wednesday">Mercoledì</string>
+    <string name="statistic_weekday_wednesday_short">Mer</string>
+    <string name="statistic_weekday_thursday">Giovedì</string>
+    <string name="statistic_weekday_thursday_short">Gio</string>
+    <string name="statistic_weekday_friday">Venerdì</string>
+    <string name="statistic_weekday_friday_short">Ven</string>
+    <string name="statistic_weekday_saturday">Sabato</string>
+    <string name="statistic_weekday_saturday_short">Sab</string>
+    <string name="statistic_weekday_sunday">Domenica</string>
+    <string name="statistic_weekday_sunday_short">Dom</string>
+
+    <string name="statistics_title_my_results">I miei risultati per</string>
+    <string name="statistics_days">giorni</string>
+    <string name="statistics_leaders_text_1">"Sei tra i leader, consumando acqua "</string>
+    <string name="statistics_leaders_better_than">meglio di %1$s</string>
+    <string name="statistics_leaders_text_2">" degli utenti"</string>
+    <string name="statistics_total_water_intake">Assunzione totale di acqua</string>
+    <string name="statistics_ml">ml</string>
+    <string name="statistics_oz">oz</string>
+    <string name="statistics_card_1_body">È come una piscina olimpionica</string>
+    <string name="statistics_l_per_day">%1$sL al giorno</string>
+    <string name="statistics_fully_hydrated_days">Giorni completamente idratati</string>
+    <string name="statistics_goal_skipped_days">Giorni senza obiettivo</string>
+    <string name="statistics_most_hydrated_day_title">è il mio giorno per restare idratato</string>
+    <string name="statistics_most_hydrated_day_description">Ciò significa che in %1$s è più probabile che tu raggiunga i tuoi obiettivi rispetto ad altri giorni.</string>
+    <string name="statistics_hydration_theme_title">Tema dell\'idratazione</string>
+    <string name="statistics_lower_levels_text">Di solito i tuoi livelli di idratazione sono più bassi tra %1$s e %2$s</string>
+    <string name="statistics_notification_reaction">Reazione alla notifica</string>
+    <string name="statistics_notification_reaction_description">Questo grafico mostra quanto bene mantieni la disciplina del programma</string>
+    <string name="statistics_reacted">Reagito</string>
+    <string name="statistics_ignored">Ignorato</string>
+    <string name="statistics_times">volte</string>
+    <string name="statistics_three_days_in_row_with_fully_hydration_level">Tre giorni consecutivi con piena idratazione</string>
+    <string name="statistics_a_result_i_m_proud_of">Un risultato di cui sono orgoglioso</string>
+    <string name="statistics_perfection_knows_no_bounds">La perfezione non ha limiti</string>
+    <string name="three_days_in_row_goal_skipped">Tre giorni consecutivi senza raggiungere l\'obiettivo</string>
+
+
 </resources>

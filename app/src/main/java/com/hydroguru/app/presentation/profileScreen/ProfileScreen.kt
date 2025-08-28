@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
@@ -65,6 +66,7 @@ import com.hydroguru.app.auth.GoogleAuthHelper
 import com.hydroguru.app.domain.models.LoginSource
 import com.hydroguru.app.domain.models.SubscriptionType
 import com.hydroguru.app.presentation.aboutApp.OpenEmailSender
+import com.hydroguru.app.presentation.common.ButtonBack
 import com.hydroguru.app.presentation.common.LoadingAnimation
 import com.hydroguru.app.presentation.common.RoundedButton
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
@@ -94,6 +96,7 @@ fun ProfileScreen(
     onAboutApp: () -> Unit,
     onUnits: () -> Unit,
     onWidgetSettings: () -> Unit,
+    goBack: () -> Unit,
 ) {
     val viewModel: ProfileScreenViewModel = hiltViewModel()
     val (state, event, effect) = use(viewModel)
@@ -142,195 +145,197 @@ fun ProfileScreen(
             androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
         ).systemWindowInsetTop.toDp()
     }
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .background(colorResource(R.color.ThemeRelatedBG))
+        ) {
+            Spacer(Modifier.height(56.dp + statusBarHeight))
 
-    val selectedLanguage = state.selectedLanguage ?: LanguageModel.ENGLISH
+            if (state.loggedIn == true && state.user != null) {
+                AuthorizedUserHeader(
+                    state.user.username,
+                    state.user.email,
+                    isPro = isProUser.value
+                ) { onProfileSettingsScreen() }
+                Spacer(modifier = Modifier.size(16.dp))
 
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .background(colorResource(R.color.ThemeRelatedBG))
-    ) {
-        Spacer(Modifier.height(56.dp + statusBarHeight))
-
-        if (state.loggedIn == true && state.user != null) {
-            AuthorizedUserHeader(
-                state.user.username,
-                state.user.email,
-                isPro = isProUser.value
-            ) { onProfileSettingsScreen() }
-            Spacer(modifier = Modifier.size(16.dp))
-
-        } else {
-            GuestHeader {
-                event(ProfileScreenContract.Event.ChangeLoginDialogVisibility(true))
+            } else {
+                GuestHeader {
+                    event(ProfileScreenContract.Event.ChangeLoginDialogVisibility(true))
+                }
             }
-        }
-        if (state.loggedIn == false) {
-            Spacer(modifier = Modifier.size(16.dp))
-        }
-        if (state.user?.subscriptionType != SubscriptionType.PAID) {
-            Image(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable { onGetPro() },
-                painter = painterResource(R.drawable.profile_pro_button),
-                contentDescription = null,
-                contentScale = ContentScale.FillWidth,
+            if (state.loggedIn == false) {
+                Spacer(modifier = Modifier.size(16.dp))
+            }
+            if (state.user?.subscriptionType != SubscriptionType.PAID) {
+                Image(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable { onGetPro() },
+                    painter = painterResource(R.drawable.profile_pro_button),
+                    contentDescription = null,
+                    contentScale = ContentScale.FillWidth,
+                )
+
+                Spacer(Modifier.height(10.dp))
+            }
+            if (state.loggedIn == true) {
+                ProfileButton(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(colorResource(R.color.ThemeRelatedMain)),
+                    containerColorId = R.color.Transparent,
+                    textColorId = R.color.ThemeRelatedContent,
+                    leftIconId = R.drawable.ic_settings,
+                    leftIconSize = 24.dp,
+                    text = stringResource(R.string.profile_settings_title),
+                    rightIconTintId = R.color.ThemeRelatedTertiary,
+                    showRightIcon = true
+                ) {
+                    onProfileSettingsScreen()
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            AppSettingsColumn(
+                state, event, onUnits = { onUnits() }, onSetupDailyGoal = {
+                    onSetupDailyGoal()
+                },
+                onWidgetSettings = { onWidgetSettings() },
+                onLanguage = {
+                    event(
+                        ProfileScreenContract.Event.ChangeLanguageBottomSheetVisibility(
+                            true
+                        )
+                    )
+                }
             )
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(10.dp))
+
+            AppInfoColumn(state, event, onAboutApp)
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            if (state.loggedIn == true) {
+                ProfileButton(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(colorResource(R.color.ThemeRelatedMain)),
+                    containerColorId = R.color.Transparent,
+                    textColorId = R.color.ThemeRelatedContent,
+                    leftIconId = R.drawable.ic_profile_logout,
+                    leftIconSize = 24.dp,
+                    text = stringResource(R.string.profile_log_out_btn),
+                    rightIconTintId = R.color.ThemeRelatedTertiary,
+                    showRightIcon = true
+                ) {
+                    event(ProfileScreenContract.Event.ChangeLogoutDialogVisibility(true))
+                }
+            }
+
+            val bottomBarHeight = with(LocalDensity.current) {
+                WindowInsetsCompat.toWindowInsetsCompat(
+                    androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
+                ).systemWindowInsetBottom.toDp()
+            }
+            Spacer(Modifier.height(bottomBarHeight + 151.dp))
+
         }
-        if (state.loggedIn == true) {
-            ProfileButton(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(colorResource(R.color.ThemeRelatedMain)),
-                containerColorId = R.color.Transparent,
-                textColorId = R.color.ThemeRelatedContent,
-                leftIconId = R.drawable.ic_settings,
-                leftIconSize = 24.dp,
-                text = stringResource(R.string.profile_settings_title),
-                rightIconTintId = R.color.ThemeRelatedTertiary,
-                showRightIcon = true
+
+        if (state.showLogoutDialog) {
+            LogoutDialog(
+                onDismiss = { event(ProfileScreenContract.Event.ChangeLogoutDialogVisibility(false)) },
+                onLogout = {
+                    onLogout()
+                    event(ProfileScreenContract.Event.ClearLocalData)
+                }
+            )
+        }
+
+        if (state.showRateUsDialog) {
+            RateUsDialog(
+                selectedRate = state.selectedRating,
+                onSelectRating = { event(ProfileScreenContract.Event.SelectRating(it)) },
+                onRate = {
+                    event(ProfileScreenContract.Event.ChangeRateUsDialogVisibility(false))
+                    if (state.selectedRating <= 3) {
+                        event(ProfileScreenContract.Event.SetEmailSenderVisibility(true))
+                    } else {
+                        val playStoreUrl =
+                            "https://play.google.com/store/apps/details?id=${context.packageName}"
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(playStoreUrl))
+                        context.startActivity(intent)
+                    }
+                }
             ) {
-                onProfileSettingsScreen()
-            }
-        }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        AppSettingsColumn(
-            state, event, onUnits = { onUnits() }, onSetupDailyGoal = {
-                onSetupDailyGoal()
-            },
-            onWidgetSettings = { onWidgetSettings() },
-            onLanguage = {
-                event(
-                    ProfileScreenContract.Event.ChangeLanguageBottomSheetVisibility(
-                        true
-                    )
-                )
-            }
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        AppInfoColumn(state, event, onAboutApp)
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        if (state.loggedIn == true) {
-            ProfileButton(
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(colorResource(R.color.ThemeRelatedMain)),
-                containerColorId = R.color.Transparent,
-                textColorId = R.color.ThemeRelatedContent,
-                leftIconId = R.drawable.ic_profile_logout,
-                leftIconSize = 24.dp,
-                text = stringResource(R.string.profile_log_out_btn),
-                rightIconTintId = R.color.ThemeRelatedTertiary,
-                showRightIcon = true
-            ) {
-                event(ProfileScreenContract.Event.ChangeLogoutDialogVisibility(true))
-            }
-        }
-
-        val bottomBarHeight = with(LocalDensity.current) {
-            WindowInsetsCompat.toWindowInsetsCompat(
-                androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
-            ).systemWindowInsetBottom.toDp()
-        }
-        Spacer(Modifier.height(bottomBarHeight + 151.dp))
-
-    }
-
-    if (state.showLogoutDialog) {
-        LogoutDialog(
-            onDismiss = { event(ProfileScreenContract.Event.ChangeLogoutDialogVisibility(false)) },
-            onLogout = {
-                onLogout()
-                event(ProfileScreenContract.Event.ClearLocalData)
-            }
-        )
-    }
-
-    if (state.showRateUsDialog) {
-        RateUsDialog(
-            selectedRate = state.selectedRating,
-            onSelectRating = { event(ProfileScreenContract.Event.SelectRating(it)) },
-            onRate = {
                 event(ProfileScreenContract.Event.ChangeRateUsDialogVisibility(false))
-                if (state.selectedRating <= 3) {
-                    event(ProfileScreenContract.Event.SetEmailSenderVisibility(true))
-                } else {
-                    val playStoreUrl =
-                        "https://play.google.com/store/apps/details?id=${context.packageName}"
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(playStoreUrl))
-                    context.startActivity(intent)
-                }
             }
-        ) {
-            event(ProfileScreenContract.Event.ChangeRateUsDialogVisibility(false))
         }
-    }
-    if (state.showEmailSender) {
-        OpenEmailSender(ctx = context)
-    }
+        if (state.showEmailSender) {
+            OpenEmailSender(ctx = context)
+        }
 
-    if (state.showLoginDialog) {
-        LoginBottomSheet(
-            onDismiss = { event(ProfileScreenContract.Event.ChangeLoginDialogVisibility(false)) },
-            onContinueWithGoogle = {
+        if (state.showLoginDialog) {
+            LoginBottomSheet(
+                onDismiss = { event(ProfileScreenContract.Event.ChangeLoginDialogVisibility(false)) },
+                onContinueWithGoogle = {
 
-                if (activity != null) {
-                    event(ProfileScreenContract.Event.SetLoginSource(LoginSource.GOOGLE))
-                    GoogleAuthHelper().signIn(activity) { credential, throwable ->
-                        if (credential != null) {
-                            event.invoke(ProfileScreenContract.Event.SignIn(credential))
+                    if (activity != null) {
+                        event(ProfileScreenContract.Event.SetLoginSource(LoginSource.GOOGLE))
+                        GoogleAuthHelper().signIn(activity) { credential, throwable ->
+                            if (credential != null) {
+                                event.invoke(ProfileScreenContract.Event.SignIn(credential))
+                            }
+                            throwable?.printStackTrace()
                         }
-                        throwable?.printStackTrace()
                     }
                 }
-            }
-        )
-    }
-    if (state.isLoading) {
-        LoadingAnimation()
-    }
-    if (state.showSelectLanguageBottomSheet) {
-        SelectLanguageBottomSheet(
-            currentLanguagesList = state.currentLanguagesList,
-            currentQuery = state.currentSelectLanguageSearchQuery,
-            selectedLanguage = state.selectedLanguage,
-            onSelectLanguage = { event(ProfileScreenContract.Event.SelectLanguage(it)) },
-            onDismiss = {
-                event(
-                    ProfileScreenContract.Event.ChangeLanguageBottomSheetVisibility(
-                        false
+            )
+        }
+        if (state.isLoading) {
+            LoadingAnimation()
+        }
+        if (state.showSelectLanguageBottomSheet) {
+            SelectLanguageBottomSheet(
+                currentLanguagesList = state.currentLanguagesList,
+                currentQuery = state.currentSelectLanguageSearchQuery,
+                selectedLanguage = state.selectedLanguage,
+                onSelectLanguage = { event(ProfileScreenContract.Event.SelectLanguage(it)) },
+                onDismiss = {
+                    event(
+                        ProfileScreenContract.Event.ChangeLanguageBottomSheetVisibility(
+                            false
+                        )
                     )
-                )
-                if (state.selectedLanguage != state.initialLanguage) {
-                    val rootActivity = context as? android.app.Activity
-                    rootActivity?.let {
-                        restartApp(it)
+                    if (state.selectedLanguage != state.initialLanguage) {
+                        val rootActivity = context as? android.app.Activity
+                        rootActivity?.let {
+                            restartApp(it)
+                        }
                     }
-                }
-            },
-            onChangeQuery = {
-                event(
-                    ProfileScreenContract.Event.ChangeSelectLanguageSearchQuery(
-                        it
+                },
+                onChangeQuery = {
+                    event(
+                        ProfileScreenContract.Event.ChangeSelectLanguageSearchQuery(
+                            it
+                        )
                     )
-                )
-            }
-        )
+                }
+            )
+        }
+
+        ButtonBack(modifier = Modifier.padding(start = 16.dp)) {
+            goBack()
+        }
     }
 }
 

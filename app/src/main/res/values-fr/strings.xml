@@ -470,4 +470,52 @@
     <string name="navigation_item_reminder">Rappel</string>
     <string name="navigation_item_profile">Profil</string>
 
+    <string name="navigation_item_statistics">Statistiques</string>
+
+    <string name="statistic_period_all_time">Tout le temps</string>
+    <string name="statistic_period_this_month">Ce mois-ci</string>
+    <string name="statistic_period_year">Année</string>
+    <string name="statistic_period_week">Semaine</string>
+
+    <string name="statistic_weekday_monday">Lundi</string>
+    <string name="statistic_weekday_monday_short">Lun</string>
+    <string name="statistic_weekday_tuesday">Mardi</string>
+    <string name="statistic_weekday_tuesday_short">Mar</string>
+    <string name="statistic_weekday_wednesday">Mercredi</string>
+    <string name="statistic_weekday_wednesday_short">Mer</string>
+    <string name="statistic_weekday_thursday">Jeudi</string>
+    <string name="statistic_weekday_thursday_short">Jeu</string>
+    <string name="statistic_weekday_friday">Vendredi</string>
+    <string name="statistic_weekday_friday_short">Ven</string>
+    <string name="statistic_weekday_saturday">Samedi</string>
+    <string name="statistic_weekday_saturday_short">Sam</string>
+    <string name="statistic_weekday_sunday">Dimanche</string>
+    <string name="statistic_weekday_sunday_short">Dim</string>
+
+    <string name="statistics_title_my_results">Mes résultats pour</string>
+    <string name="statistics_days">jours</string>
+    <string name="statistics_leaders_text_1">"Vous êtes parmi les leaders, consommant de l'eau "</string>
+    <string name="statistics_leaders_better_than">mieux que %1$s</string>
+    <string name="statistics_leaders_text_2">" des utilisateurs"</string>
+    <string name="statistics_total_water_intake">Consommation totale d\'eau</string>
+    <string name="statistics_ml">ml</string>
+    <string name="statistics_oz">oz</string>
+    <string name="statistics_card_1_body">C\'est comme une piscine olympique</string>
+    <string name="statistics_l_per_day">%1$sL par jour</string>
+    <string name="statistics_fully_hydrated_days">Jours pleinement hydratés</string>
+    <string name="statistics_goal_skipped_days">Jours sans atteindre l\'objectif</string>
+    <string name="statistics_most_hydrated_day_title">est mon jour le plus hydraté</string>
+    <string name="statistics_most_hydrated_day_description">Cela signifie que le %1$s, vous avez plus de chances d’atteindre vos objectifs que les autres jours.</string>
+    <string name="statistics_hydration_theme_title">Thème d’hydratation</string>
+    <string name="statistics_lower_levels_text">En général, vos niveaux d’hydratation sont plus bas entre %1$s et %2$s</string>
+    <string name="statistics_notification_reaction">Réaction aux notifications</string>
+    <string name="statistics_notification_reaction_description">Ce graphique montre à quel point vous respectez bien la discipline de votre emploi du temps</string>
+    <string name="statistics_reacted">Réagi</string>
+    <string name="statistics_ignored">Ignoré</string>
+    <string name="statistics_times">fois</string>
+    <string name="statistics_three_days_in_row_with_fully_hydration_level">Trois jours d\'affilée avec un niveau d\'hydratation complet</string>
+    <string name="statistics_a_result_i_m_proud_of">Un résultat dont je suis fier</string>
+    <string name="statistics_perfection_knows_no_bounds">La perfection n’a pas de limites</string>
+    <string name="three_days_in_row_goal_skipped">Trois jours d\'affilée sans atteindre l\'objectif</string>
+
 </resources>

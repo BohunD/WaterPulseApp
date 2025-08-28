@@ -472,4 +472,52 @@
     <string name="navigation_item_reminder">Нагадування</string>
     <string name="navigation_item_profile">Профіль</string>
 
+    <string name="navigation_item_statistics">Статистика</string>
+
+    <string name="statistic_period_all_time">За весь час</string>
+    <string name="statistic_period_this_month">Цього місяця</string>
+    <string name="statistic_period_year">Рік</string>
+    <string name="statistic_period_week">Тиждень</string>
+
+    <string name="statistic_weekday_monday">Понеділок</string>
+    <string name="statistic_weekday_monday_short">Пн</string>
+    <string name="statistic_weekday_tuesday">Вівторок</string>
+    <string name="statistic_weekday_tuesday_short">Вт</string>
+    <string name="statistic_weekday_wednesday">Середа</string>
+    <string name="statistic_weekday_wednesday_short">Ср</string>
+    <string name="statistic_weekday_thursday">Четвер</string>
+    <string name="statistic_weekday_thursday_short">Чт</string>
+    <string name="statistic_weekday_friday">Пʼятниця</string>
+    <string name="statistic_weekday_friday_short">Пт</string>
+    <string name="statistic_weekday_saturday">Субота</string>
+    <string name="statistic_weekday_saturday_short">Сб</string>
+    <string name="statistic_weekday_sunday">Неділя</string>
+    <string name="statistic_weekday_sunday_short">Нд</string>
+
+    <string name="statistics_title_my_results">Мої результати за</string>
+    <string name="statistics_days">днів</string>
+    <string name="statistics_leaders_text_1">"Ви серед лідерів, споживаючи води "</string>
+    <string name="statistics_leaders_better_than">краще ніж %1$s</string>
+    <string name="statistics_leaders_text_2">" користувачів"</string>
+    <string name="statistics_total_water_intake">Загальне споживання води</string>
+    <string name="statistics_ml">мл</string>
+    <string name="statistics_oz">унцій</string>
+    <string name="statistics_card_1_body">Це як олімпійський басейн</string>
+    <string name="statistics_l_per_day">%1$s л на день</string>
+    <string name="statistics_fully_hydrated_days">Дні з повною гідратацією</string>
+    <string name="statistics_goal_skipped_days">Дні без досягнення мети</string>
+    <string name="statistics_most_hydrated_day_title">— мій день для підтримання гідратації</string>
+    <string name="statistics_most_hydrated_day_description">Це означає, що в %1$s ви частіше досягаєте своїх цілей, ніж в інші дні.</string>
+    <string name="statistics_hydration_theme_title">Тема гідратації</string>
+    <string name="statistics_lower_levels_text">Зазвичай рівень вашої гідратації нижчий між %1$s та %2$s</string>
+    <string name="statistics_notification_reaction">Реакція на сповіщення</string>
+    <string name="statistics_notification_reaction_description">Ця діаграма показує, наскільки добре ви дотримуєтеся розкладу</string>
+    <string name="statistics_reacted">Відреагували</string>
+    <string name="statistics_ignored">Проігноровано</string>
+    <string name="statistics_times">разів</string>
+    <string name="statistics_three_days_in_row_with_fully_hydration_level">Три дні поспіль з повною гідратацією</string>
+    <string name="statistics_a_result_i_m_proud_of">Результат, яким я пишаюсь</string>
+    <string name="statistics_perfection_knows_no_bounds">Досконалості немає меж</string>
+    <string name="three_days_in_row_goal_skipped">Три дні поспіль без досягнення мети</string>
+
 </resources>

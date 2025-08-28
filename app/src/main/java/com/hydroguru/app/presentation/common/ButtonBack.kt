@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -22,14 +23,11 @@ import androidx.core.view.WindowInsetsCompat
 import com.hydroguru.app.R
 
 @Composable
-fun ButtonBack(onClick: ()->Unit){
-    val statusBarHeight = with (LocalDensity.current){
-        WindowInsetsCompat.toWindowInsetsCompat(
-        androidx.compose.ui.platform.LocalView.current.rootView.rootWindowInsets
-    ).systemWindowInsetTop.toDp()}
+fun ButtonBack(modifier: Modifier = Modifier, onClick: ()->Unit){
     Box(
-        modifier = Modifier
-            .padding(top = 22.dp.plus(statusBarHeight))
+        modifier = modifier
+            .statusBarsPadding()
+            .padding(top = 22.dp)
             .size(48.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(colorResource(R.color.MainBG))

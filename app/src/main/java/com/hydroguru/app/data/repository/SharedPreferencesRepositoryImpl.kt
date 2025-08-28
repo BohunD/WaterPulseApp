@@ -39,6 +39,8 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val STATIC_3_DAYS_SENT = "STATIC_3_DAYS_SENT"
         private const val USER_VIEWED_MAIN_SCREEN_KEY = "user_viewed_main_screen"
         private const val LANGUAGE_KEY = "language"
+        private const val NOTIFICATIONS_RECEIVED_KEY = "notifications_received"
+        private const val NOTIFICATIONS_REACTED_KEY = "notifications_reacted"
 
         private const val APP_THEME_AUTO = -1
         private val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
@@ -360,6 +362,23 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         } catch (e: IllegalArgumentException) {
             LanguageModel.ENGLISH
         }
+    }
+
+    override fun saveNotificationReceivedTimes() {
+        val times = sharedPreferences.getInt(NOTIFICATIONS_RECEIVED_KEY, 0)
+        sharedPreferences.edit { putInt(NOTIFICATIONS_RECEIVED_KEY, times+1) }
+    }
+
+    override fun getNotificationReceivedTimes(): Int {
+        return sharedPreferences.getInt(NOTIFICATIONS_RECEIVED_KEY, 0)
+    }
+
+    override fun saveNotificationReactedTimes() {
+        val times = sharedPreferences.getInt(NOTIFICATIONS_REACTED_KEY, 0)
+        sharedPreferences.edit { putInt(NOTIFICATIONS_REACTED_KEY, times+1) }    }
+
+    override fun getNotificationReactedTimes(): Int {
+        return sharedPreferences.getInt(NOTIFICATIONS_REACTED_KEY, 0)
     }
 
 }

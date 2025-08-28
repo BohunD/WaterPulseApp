@@ -45,17 +45,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setActivityContent() {
-
-        if (intent.getBooleanExtra("notification_click", false)) {
-            val pushTypeName = intent.getStringExtra("push_type") ?: PushType.DRINK.name
-            val pushType = PushType.valueOf(pushTypeName)
-
-            analyticsManager.logPushAction(PushAction.CLICK, pushType)
-            Log.d("ANALYTICS", "App opened from notification: $pushType")
-        }
-
         setContent {
             val viewModel: MainActivityViewModel = hiltViewModel()
+            if (intent.getBooleanExtra("notification_click", false)) {
+                val pushTypeName = intent.getStringExtra("push_type") ?: PushType.DRINK.name
+                val pushType = PushType.valueOf(pushTypeName)
+
+                analyticsManager.logPushAction(PushAction.CLICK, pushType)
+                viewModel.saveNotificationReacted()
+                Log.d("ANALYTICS", "App opened from notification: $pushType")
+            }
             val context = LocalContext.current
             val activity = context as Activity
             viewModel.initBilling(activity)

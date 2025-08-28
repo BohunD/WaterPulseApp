@@ -469,6 +469,53 @@
     <string name="app_email">alinqapps@gmail.com</string>
     <string name="web_client_id">285950480306-aog8h35v4453vh9javv8vhrm65g7noh9.apps.googleusercontent.com</string>
 
+    <string name="navigation_item_statistics">Statistik</string>
+
+    <string name="statistic_period_all_time">Sepanjang waktu</string>
+    <string name="statistic_period_this_month">Bulan ini</string>
+    <string name="statistic_period_year">Tahun</string>
+    <string name="statistic_period_week">Minggu</string>
+
+    <string name="statistic_weekday_monday">Senin</string>
+    <string name="statistic_weekday_monday_short">Sen</string>
+    <string name="statistic_weekday_tuesday">Selasa</string>
+    <string name="statistic_weekday_tuesday_short">Sel</string>
+    <string name="statistic_weekday_wednesday">Rabu</string>
+    <string name="statistic_weekday_wednesday_short">Rab</string>
+    <string name="statistic_weekday_thursday">Kamis</string>
+    <string name="statistic_weekday_thursday_short">Kam</string>
+    <string name="statistic_weekday_friday">Jumat</string>
+    <string name="statistic_weekday_friday_short">Jum</string>
+    <string name="statistic_weekday_saturday">Sabtu</string>
+    <string name="statistic_weekday_saturday_short">Sab</string>
+    <string name="statistic_weekday_sunday">Minggu</string>
+    <string name="statistic_weekday_sunday_short">Min</string>
+
+    <string name="statistics_title_my_results">Hasil saya untuk</string>
+    <string name="statistics_days">hari</string>
+    <string name="statistics_leaders_text_1">"Anda termasuk pemimpin, mengonsumsi air "</string>
+    <string name="statistics_leaders_better_than">lebih baik dari %1$s</string>
+    <string name="statistics_leaders_text_2">" pengguna"</string>
+    <string name="statistics_total_water_intake">Total konsumsi air</string>
+    <string name="statistics_ml">ml</string>
+    <string name="statistics_oz">oz</string>
+    <string name="statistics_card_1_body">Seperti kolam renang Olimpiade</string>
+    <string name="statistics_l_per_day">%1$sL per hari</string>
+    <string name="statistics_fully_hydrated_days">Hari dengan hidrasi penuh</string>
+    <string name="statistics_goal_skipped_days">Hari melewatkan target</string>
+    <string name="statistics_most_hydrated_day_title">adalah hari saya untuk tetap terhidrasi</string>
+    <string name="statistics_most_hydrated_day_description">Ini berarti pada %1$s, Anda lebih mungkin mencapai tujuan dibanding hari lainnya.</string>
+    <string name="statistics_hydration_theme_title">Tema hidrasi</string>
+    <string name="statistics_lower_levels_text">Biasanya, tingkat hidrasi Anda lebih rendah antara %1$s dan %2$s</string>
+    <string name="statistics_notification_reaction">Reaksi notifikasi</string>
+    <string name="statistics_notification_reaction_description">Grafik ini menunjukkan seberapa baik Anda menjaga disiplin jadwal</string>
+    <string name="statistics_reacted">Bereaksi</string>
+    <string name="statistics_ignored">Diabaikan</string>
+    <string name="statistics_times">kali</string>
+    <string name="statistics_three_days_in_row_with_fully_hydration_level">Tiga hari berturut-turut dengan hidrasi penuh</string>
+    <string name="statistics_a_result_i_m_proud_of">Hasil yang saya banggakan</string>
+    <string name="statistics_perfection_knows_no_bounds">Kesempurnaan tidak mengenal batas</string>
+    <string name="three_days_in_row_goal_skipped">Tiga hari berturut-turut melewatkan target</string>
 
 
 

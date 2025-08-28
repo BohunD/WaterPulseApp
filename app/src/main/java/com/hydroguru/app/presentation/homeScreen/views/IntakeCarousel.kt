@@ -66,7 +66,7 @@ fun IntakeCarousel(waterMeasureName: String, defaultIntake: Int, onSelectIntake:
          ) { page ->
         val isSelected = pagerState.currentPage == page
 
-        val fontSize = if (isSelected){ if(screenWidthDp> 410) 40.sp else 34.sp} else {if(screenWidthDp> 410) 20.sp else 16.sp}
+        val fontSize = if (isSelected){ if(screenWidthDp> 410) 38.sp else 32.sp} else {if(screenWidthDp> 410) 20.sp else 16.sp}
         val font = Font(if (isSelected) R.font.nunito_bold else R.font.nunito)
         val fontWeight = if (isSelected) FontWeight.Bold else FontWeight.W500
         val fontColor =

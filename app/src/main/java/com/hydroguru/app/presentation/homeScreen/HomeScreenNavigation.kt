@@ -27,13 +27,13 @@ fun NavGraphBuilder.homeScreen(
     onHydrationTrack: () -> Unit,
     onSetupDailyGoal: ()->Unit,
     onNotifications: ()->Unit,
+    onProfile: ()->Unit,
     onAboutApp: () -> Unit
     ) {
     composable(
         route = HOME_SCREEN_ROUTE,
     ) {
         val activity = LocalContext.current as? Activity
-       // val initialTab = it.arguments?.getString(INITIAL_TAB) ?: TAB_CALENDAR
         BackHandler {
             activity?.finish()
         }
@@ -46,6 +46,7 @@ fun NavGraphBuilder.homeScreen(
             onHydrationTrack,
             onSetupDailyGoal,
             onNotifications,
+            onProfile = onProfile,
             onAboutApp = onAboutApp
         )
     }

@@ -162,6 +162,7 @@ fun HomeScreen(
     onHydrationTrack: () -> Unit,
     onSetupDailyGoal: () -> Unit,
     onNotifications: () -> Unit,
+    onProfile: () -> Unit,
     onAboutApp: () -> Unit,
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -378,7 +379,7 @@ fun HomeScreen(
                                     .size(40.dp)
                                     .clip(CircleShape)
                                     .background(
-                                        color = Color(0x33FFFFFF),
+                                        color = Color.White,
                                         shape = RoundedCornerShape(size = 100.dp),
                                     )
                                     .clickable { onNotifications() },
@@ -386,7 +387,7 @@ fun HomeScreen(
                         ) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_alert_empty),
-                                tint = Color.Unspecified,
+                                tint = Color.Black,
                                 contentDescription = null,
                                 modifier = Modifier.size(24.dp),
                             )
@@ -416,36 +417,29 @@ fun HomeScreen(
 
                     Spacer(Modifier.width(13.dp))
 
-                    val preloaderLottieComposition by rememberLottieComposition(
-                        LottieCompositionSpec.RawRes(
-                            R.raw.side_looking,
-                        ),
-                    )
-
-                    val preloaderProgress by animateLottieCompositionAsState(
-                        preloaderLottieComposition,
-                        iterations = LottieConstants.IterateForever,
-                        isPlaying = true,
-                    )
-
-                    val interactionSource = remember { MutableInteractionSource() }
-                    LottieAnimation(
-                        composition = preloaderLottieComposition,
-                        progress = preloaderProgress,
+                    Box(
                         modifier =
                             Modifier
-                                .scale(1.8f)
-                                .size(44.dp)
-                                .clickable(
-                                    interactionSource = interactionSource,
-                                    indication = null
-                                ) {
-                                    val intent = Intent(context, MainActivity::class.java)
-                                    context.startActivity(intent)
-                                },
-                    )
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    color = Color.White,
+                                    shape = RoundedCornerShape(size = 100.dp),
+                                )
+                                .clickable { onProfile() },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_settings),
+                            tint = Color.Black,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                 }
+
                 Spacer(Modifier.height(18.dp))
+
                 TodayIntakeSection(
                     state.currentIntake,
                     state.goalIntake,

@@ -113,6 +113,7 @@ class NotificationReceiver : BroadcastReceiver {
         databaseRepository = entryPoint.getDatabaseRepository()
         sharedPreferencesRepository = entryPoint.sharedPreferencesRepository()
         analyticsManager = entryPoint.getAnalyticsManager()
+        sharedPreferencesRepository.saveNotificationReceivedTimes()
         val notificationType = intent.getStringExtra(NOTIFICATION_TYPE)
         when (notificationType) {
             NotificationType.TipsReminder.name -> {

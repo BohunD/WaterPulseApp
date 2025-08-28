@@ -469,4 +469,53 @@
     <string name="navigation_item_home">Inicio</string>
     <string name="navigation_item_reminder">Recordatorio</string>
     <string name="navigation_item_profile">Perfil</string>
+
+    <string name="navigation_item_statistics">Estadísticas</string>
+
+    <string name="statistic_period_all_time">Todo el tiempo</string>
+    <string name="statistic_period_this_month">Este mes</string>
+    <string name="statistic_period_year">Año</string>
+    <string name="statistic_period_week">Semana</string>
+
+    <string name="statistic_weekday_monday">Lunes</string>
+    <string name="statistic_weekday_monday_short">Lun</string>
+    <string name="statistic_weekday_tuesday">Martes</string>
+    <string name="statistic_weekday_tuesday_short">Mar</string>
+    <string name="statistic_weekday_wednesday">Miércoles</string>
+    <string name="statistic_weekday_wednesday_short">Mié</string>
+    <string name="statistic_weekday_thursday">Jueves</string>
+    <string name="statistic_weekday_thursday_short">Jue</string>
+    <string name="statistic_weekday_friday">Viernes</string>
+    <string name="statistic_weekday_friday_short">Vie</string>
+    <string name="statistic_weekday_saturday">Sábado</string>
+    <string name="statistic_weekday_saturday_short">Sáb</string>
+    <string name="statistic_weekday_sunday">Domingo</string>
+    <string name="statistic_weekday_sunday_short">Dom</string>
+
+    <string name="statistics_title_my_results">Mis resultados de</string>
+    <string name="statistics_days">días</string>
+    <string name="statistics_leaders_text_1">"Estás entre los líderes, consumiendo agua "</string>
+    <string name="statistics_leaders_better_than">mejor que %1$s</string>
+    <string name="statistics_leaders_text_2">" de los usuarios"</string>
+    <string name="statistics_total_water_intake">Consumo total de agua</string>
+    <string name="statistics_ml">ml</string>
+    <string name="statistics_oz">oz</string>
+    <string name="statistics_card_1_body">Es como una piscina olímpica</string>
+    <string name="statistics_l_per_day">%1$sL por día</string>
+    <string name="statistics_fully_hydrated_days">Días completamente hidratados</string>
+    <string name="statistics_goal_skipped_days">Días sin alcanzar la meta</string>
+    <string name="statistics_most_hydrated_day_title">es mi día de mayor hidratación</string>
+    <string name="statistics_most_hydrated_day_description">Esto significa que en %1$s, es más probable que alcances tus metas que en otros días.</string>
+    <string name="statistics_hydration_theme_title">Tema de hidratación</string>
+    <string name="statistics_lower_levels_text">Normalmente, tus niveles de hidratación son más bajos entre %1$s y %2$s</string>
+    <string name="statistics_notification_reaction">Reacción a las notificaciones</string>
+    <string name="statistics_notification_reaction_description">Este gráfico muestra qué tan bien mantienes la disciplina del horario</string>
+    <string name="statistics_reacted">Reaccionó</string>
+    <string name="statistics_ignored">Ignorado</string>
+    <string name="statistics_times">veces</string>
+    <string name="statistics_three_days_in_row_with_fully_hydration_level">Tres días seguidos con nivel de hidratación completo</string>
+    <string name="statistics_a_result_i_m_proud_of">Un resultado del que estoy orgulloso</string>
+    <string name="statistics_perfection_knows_no_bounds">La perfección no tiene límites</string>
+    <string name="three_days_in_row_goal_skipped">Tres días seguidos sin cumplir la meta</string>
+
 </resources>

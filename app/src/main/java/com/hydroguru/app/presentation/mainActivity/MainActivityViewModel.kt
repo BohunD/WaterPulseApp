@@ -112,6 +112,10 @@ class MainActivityViewModel @Inject constructor(
         determinePaywallStage()
     }
 
+    fun saveNotificationReacted(){
+        sharedPreferencesRepository.saveNotificationReactedTimes()
+    }
+
     fun initBilling(activity: Activity) {
         viewModelScope.launch {
             subscriptionManager.hasActiveSubscription.collect { isPro ->

@@ -33,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 import javax.inject.Inject
 
 @HiltViewModel
@@ -212,7 +213,6 @@ class ProfileScreenViewModel @Inject constructor(
                     id = "1",
                     username = "",
                     photoUrl = "",
-                    dailyGoal = 0,
                     email = userEmail ?: "",
                     age = 0,
                     weight = 0,
@@ -285,6 +285,7 @@ class ProfileScreenViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             val language = sharedPreferencesRepository.getLanguage()
             val userInfo = databaseRepository.getUser()
+            val dailyGoal = databaseRepository.getDailyGoalForDate(LocalDate.now())
             val appSettings = databaseRepository.getAppSettings()
             val currentThemeCode = sharedPreferencesRepository.getAppTheme()
             val themeMode = when (currentThemeCode) {
@@ -303,6 +304,7 @@ class ProfileScreenViewModel @Inject constructor(
                 copy(
                     loggedIn = userInfo?.userType == UserType.AUTHORIZED,
                     user = userInfo,
+                    dailyGoal = dailyGoal,
                     currentTheme = themeMode,
                     currentAppSettings = appSettings,
                     notificationsEnabled = appSettings?.notificationsEnabled ?: true,

@@ -83,7 +83,6 @@ class LoginViewModel @Inject constructor(
             id = "1",
             username = "",
             photoUrl = "",
-            dailyGoal = 0,
             email = userEmail ?: "",
             age = 0,
             weight = 0,

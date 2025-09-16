@@ -4,19 +4,21 @@ import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.firebase.auth.AuthCredential
 import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.Challenge
+import com.hydroguru.app.domain.models.DailyGoal
 import com.hydroguru.app.domain.models.LoginSource
 import com.hydroguru.app.domain.models.Record
 import com.hydroguru.app.domain.models.SharePlace
 import com.hydroguru.app.domain.models.TimeFormat
 import com.hydroguru.app.domain.models.TipInfo
+import com.hydroguru.app.domain.models.User
 import com.hydroguru.app.domain.models.WaterMeasure
+import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.annotation.concurrent.Immutable
 
 enum class HomeScreenTab(val iconId: Int, val textId: Int){
     CALENDAR(R.drawable.ic_calendar, R.string.home_tab_calendar),
     HISTORY(R.drawable.ic_tab_history, R.string.home_tab_history),
-    STATISTICS(R.drawable.ic_tab_statistics, R.string.home_tab_statistics),
 }
 
 interface HomeScreenContract {
@@ -29,6 +31,8 @@ interface HomeScreenContract {
         val currentIntake: String = "",
         val username: String = "",
         val goalIntake: String = "",
+        val currentUser: User?=null,
+        val dailyGoals: List<DailyGoal> = listOf(),
         val animationPercentage: Float = 0f,
         val defaultIntakeVolume: Int = 150,
         val backButtonLocked: Boolean = true,
@@ -144,6 +148,7 @@ interface HomeScreenContract {
         data class SelectTab(val tab: HomeScreenTab): Event
         data class ChangeIntakeAddedToastVisibility(val visible: Boolean): Event
         data class SetCalendarText(val text: String?): Event
+        data class InsertDailyGoalForDate(val goal: Int, val date: LocalDate): Event
         data object HideNotLoggedInDialog: Event
         data object HideGuide: Event
     }

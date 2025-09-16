@@ -17,6 +17,7 @@ import com.hydroguru.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
@@ -135,7 +136,7 @@ class SplashScreenViewModel @Inject constructor(
             copy(permissionChecked = true)
         }
         viewModelScope.launch {
-            if (databaseRepository.getUser()?.dailyGoal == null || databaseRepository.getUser()?.dailyGoal == 0) {
+            if (databaseRepository.getDailyGoals().isEmpty()) {
                 emitSideEffect(SplashScreenContract.Effect.OpenOnboardingScreen)
             }
             else {

@@ -1,12 +1,14 @@
 package com.hydroguru.app.domain.repository
 
 import com.hydroguru.app.domain.models.AppSettings
+import com.hydroguru.app.domain.models.DailyGoal
 import com.hydroguru.app.domain.models.Notification
 import com.hydroguru.app.domain.models.Record
 import com.hydroguru.app.domain.models.Sound
 import com.hydroguru.app.domain.models.TipInfo
 import com.hydroguru.app.domain.models.User
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 interface DatabaseRepository {
@@ -78,4 +80,12 @@ interface DatabaseRepository {
     suspend fun observeNotifications(): Flow<List<Notification>>
 
     suspend fun getAllNotifications():List<Notification>
+
+    suspend fun getDailyGoals(): List<DailyGoal>
+
+    suspend fun getDailyGoalForDate(date: LocalDate): DailyGoal?
+
+    suspend fun insertDailyGoal(dailyGoal: DailyGoal)
+
+    suspend fun insertAutoDailyGoal()
 }

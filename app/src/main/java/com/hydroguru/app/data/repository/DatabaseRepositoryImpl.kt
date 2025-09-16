@@ -5,6 +5,7 @@ import android.util.Log
 import com.google.gson.Gson
 import com.hydroguru.app.data.db.AppDatabase
 import com.hydroguru.app.domain.models.AppSettings
+import com.hydroguru.app.domain.models.DailyGoal
 import com.hydroguru.app.domain.models.Notification
 import com.hydroguru.app.domain.models.Record
 import com.hydroguru.app.domain.models.Sound
@@ -18,7 +19,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import pro.userx.UserX
 import pro.userx.userattributes.Attribute
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 class DatabaseRepositoryImpl(
     private val database: AppDatabase,
@@ -84,7 +87,7 @@ class DatabaseRepositoryImpl(
         database.userDao().insert(entity.toEntity())
         try{
             UserX.applyUserAttributes(
-                Attribute.numberAttribute("dailyGoal").set(entity.dailyGoal.toLong()),
+                //Attribute.numberAttribute("dailyGoal").set(entity.dailyGoal.toLong()),
                 Attribute.stringAttribute("subscriptionType").set(entity.subscriptionType.toString()),
                 Attribute.stringAttribute("userType").set(entity.userType.toString()),
                 Attribute.numberAttribute("age").set(entity.age.toLong()),
@@ -110,7 +113,7 @@ class DatabaseRepositoryImpl(
 
         try{
             UserX.applyUserAttributes(
-                Attribute.numberAttribute("dailyGoal").set(user.dailyGoal.toLong()),
+                //Attribute.numberAttribute("dailyGoal").set(user.dailyGoal.toLong()),
                 Attribute.stringAttribute("subscriptionType").set(user.subscriptionType.toString()),
                 Attribute.stringAttribute("userType").set(user.userType.toString()),
                 Attribute.numberAttribute("age").set(user.age.toLong()),
@@ -246,5 +249,41 @@ class DatabaseRepositoryImpl(
         return database.notificationsDao().getAllNotifications().map { it.toModel() }
     }
 
+    override suspend fun getDailyGoals(): List<DailyGoal> {
+        return database.dailyGoalDao().getDailyGoals().map { it.toModel() }
+    }
+
+    override suspend fun getDailyGoalForDate(date: LocalDate): DailyGoal? {
+        return database.dailyGoalDao().getDailyGoalForDate(date.format(DateTimeFormatter.ISO_LOCAL_DATE))?.toModel()
+    }
+
+    override suspend fun insertDailyGoal(dailyGoal: DailyGoal) {
+        Log.d("insertAutoDailyGoal", "INSERT GOAL $dailyGoal")
+
+        database.dailyGoalDao().insertDailyGoal(dailyGoal.toEntity())
+    }
+
+    override suspend fun insertAutoDailyGoal() {
+        val today = LocalDate.now().toString()
+        var todayGoal = database.dailyGoalDao().getDailyGoalForDate( today)
+        Log.d("insertAutoDailyGoal", "todayGoal: $todayGoal")
+
+        val user = database.userDao().getAllUsers()?.first()
+        if (todayGoal == null) {
+            val lastGoal = database.dailyGoalDao().getLastDailyGoal()
+
+            val goalValue = lastGoal?.goal ?: user?.dailyGoal?: 1000
+
+            Log.d("insertAutoDailyGoal", "lastGoal: $lastGoal")
+
+            todayGoal = DailyGoal(
+                date = today,
+                goal = goalValue,
+                updatedAt = LocalDateTime.now().format(DateTimeFormatter.ISO_DATE_TIME)
+            ).toEntity()
+
+            database.dailyGoalDao().insertDailyGoal(todayGoal)
+        }
+    }
 
 }

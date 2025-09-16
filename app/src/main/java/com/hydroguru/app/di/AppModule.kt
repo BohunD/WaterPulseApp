@@ -3,6 +3,8 @@ package com.hydroguru.app.di
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.room.Room
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
@@ -44,9 +46,104 @@ object AppModule {
             AppDatabase::class.java,
             "water_pulse_database"
         )
-            .fallbackToDestructiveMigration()
+            .addMigrations(MIGRATION_9_10)
             .build()
     }
+
+
+    val MIGRATION_9_10 = object : Migration(9, 10) {
+        override fun migrate(database: SupportSQLiteDatabase) {
+
+            try {
+                database.execSQL("ALTER TABLE daily_goals RENAME TO daily_goals_old")
+            } catch (e: Exception) {
+            }
+
+            database.execSQL(
+                """
+            CREATE TABLE IF NOT EXISTS daily_goals (
+                date TEXT PRIMARY KEY NOT NULL,
+                goal INTEGER NOT NULL,
+                updatedAt TEXT NOT NULL
+            )
+            """.trimIndent()
+            )
+
+            try {
+                database.execSQL(
+                    """
+                INSERT OR IGNORE INTO daily_goals (date, goal, updatedAt)
+                SELECT date, goal, updatedAt FROM daily_goals_old
+                """.trimIndent()
+                )
+                database.execSQL("DROP TABLE daily_goals_old")
+            } catch (e: Exception) {
+                try {
+                    database.execSQL(
+                        """
+                    INSERT INTO daily_goals (date, goal, updatedAt)
+                    SELECT date('now'), dailyGoal, datetime('now')
+                    FROM user
+                    """.trimIndent()
+                    )
+                } catch (ignored: Exception) {
+                }
+            }
+
+            database.execSQL(
+                """
+            INSERT OR IGNORE INTO daily_goals (date, goal, updatedAt)
+            SELECT date('now'), 1000, datetime('now')
+            WHERE NOT EXISTS (SELECT 1 FROM daily_goals)
+            """.trimIndent()
+            )
+
+            database.execSQL(
+                """
+            CREATE TABLE IF NOT EXISTS user_new (
+                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                username TEXT NOT NULL,
+                email TEXT NOT NULL,
+                photoUrl TEXT NOT NULL,
+                age INTEGER NOT NULL,
+                weight INTEGER NOT NULL,
+                userType TEXT NOT NULL,
+                subscriptionType TEXT NOT NULL,
+                accountCreatedDateTime TEXT NOT NULL,
+                accountUpdatedDateTime TEXT NOT NULL,
+                currentChallengeStr TEXT NOT NULL,
+                completedChallengesStr TEXT NOT NULL,
+                waterMeasure TEXT NOT NULL,
+                weightMeasure TEXT NOT NULL,
+                timeFormat TEXT NOT NULL
+            )
+            """.trimIndent()
+            )
+
+            try {
+                database.execSQL(
+                    """
+                INSERT INTO user_new (
+                    id, username, email, photoUrl, age, weight, userType, subscriptionType,
+                    accountCreatedDateTime, accountUpdatedDateTime, currentChallengeStr,
+                    completedChallengesStr, waterMeasure, weightMeasure, timeFormat
+                )
+                SELECT id, username, email, photoUrl, age, weight, userType, subscriptionType,
+                       accountCreatedDateTime, accountUpdatedDateTime, currentChallengeStr,
+                       completedChallengesStr, waterMeasure, weightMeasure, timeFormat
+                FROM user
+                """.trimIndent()
+                )
+                database.execSQL("DROP TABLE user")
+            } catch (ignored: Exception) {
+            }
+
+            database.execSQL("ALTER TABLE user_new RENAME TO user")
+        }
+    }
+
+
+
 
     @Provides
     fun provideDatabaseRepository(
@@ -153,4 +250,5 @@ object AppModule {
     ): WidgetUpdater {
         return WidgetUpdater(context, widgetRepository)
     }*/
+
 }

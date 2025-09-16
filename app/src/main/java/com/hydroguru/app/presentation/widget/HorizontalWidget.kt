@@ -50,6 +50,7 @@ import androidx.glance.text.TextStyle
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.hydroguru.app.R
 import com.hydroguru.app.data.notification.NotificationType
+import com.hydroguru.app.domain.models.DailyGoal
 import com.hydroguru.app.domain.models.Notification
 import com.hydroguru.app.domain.models.Record
 import com.hydroguru.app.domain.models.SubscriptionType
@@ -64,6 +65,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.cos
@@ -123,10 +125,12 @@ object HorizontalWidget : GlanceAppWidget() {
         )
 
         var userInfo by remember { mutableStateOf<User?>(null) }
+        var dailyGoal by remember { mutableStateOf<DailyGoal?>(null) }
         val databaseRepository = entryPoint.databaseRepository()
         val sharedPreferencesRepository = entryPoint.sharedPreferencesRepository()
         LaunchedEffect(Unit) {
             userInfo = databaseRepository.getUser()
+            dailyGoal = databaseRepository.getDailyGoalForDate(LocalDate.now())
             allRecordsFlow.value = databaseRepository.getAllRecords()
             defaultVolumeFLow.value = sharedPreferencesRepository.getWidgetVolume()
         }
@@ -136,7 +140,7 @@ object HorizontalWidget : GlanceAppWidget() {
         val allRecords = allRecordsFlow.collectAsState().value
         val today = LocalDateTime.now()
         val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-        var dailyGoal = userInfo?.dailyGoal
+        var goal = dailyGoal?.goal
 
         LaunchedEffect(waterAddedTrigger) {
             if (waterAddedTrigger > 0) {
@@ -189,7 +193,7 @@ object HorizontalWidget : GlanceAppWidget() {
                     )
                     var todayRecordsSum = 0
                     todayRecords?.forEach { todayRecordsSum += it.volume }
-                    dailyGoal?.let {
+                    goal?.let {
                         val dbContains50 = databaseRepository.getAllNotifications()
                             .filter { it.notificationTypeName == NotificationType.FiftyPercentGoal.name }
                             .any { it.dateTime.substring(0,10) == LocalDateTime.now().format(formatter).substring(0,10) }
@@ -240,18 +244,18 @@ object HorizontalWidget : GlanceAppWidget() {
         }
         var currentIntake = todayRecords?.sumOf { it.volume } ?: 0
         if (waterMetricsName == WaterMeasure.OUNCES.name) {
-            dailyGoal = dailyGoal?.let { UnitConverter.millilitersToOunces(it) }
+            goal = goal?.let { UnitConverter.millilitersToOunces(it) }
             currentIntake = UnitConverter.millilitersToOunces(currentIntake)
         }
-        val percentage = if (dailyGoal != null && dailyGoal > 0) {
-            (currentIntake.toFloat() / dailyGoal.toFloat()) * 100
+        val percentage = if (goal != null && goal > 0) {
+            (currentIntake.toFloat() / goal.toFloat()) * 100
         } else {
             0f
         }
         val waterMeasureText = if (waterMetricsName == WaterMeasure.OUNCES.name) OZ else ML
         WidgetContent(percentage,
             currentIntake,
-            dailyGoal ?: 0,
+            goal ?: 0,
             waterMeasureText,
             defaultVolume.value,
             todayRecords,

@@ -40,6 +40,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hydroguru.app.R
+import com.hydroguru.app.domain.models.DailyGoal
+import com.hydroguru.app.domain.models.User
 import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract.Event
 import com.hydroguru.app.presentation.util.gradientBackground
 import com.hydroguru.app.presentation.util.rememberHapticFeedbackHelper
@@ -55,15 +57,16 @@ import kotlin.math.ceil
 fun CalendarView(
     selectedDate: LocalDateTime,
     modifier: Modifier = Modifier,
+    user: User?,
     showDataStoredDeeply: Boolean,
     headerText: String,
     nextButtonEnabled: Boolean,
-    dailyGoal: String,
+    dailyGoals: List<DailyGoal>,
     statisticsList: List<Pair<String, Int>>,
     calendarAnimatedText: String?,
     event: (Event) -> Unit,
     onDayClicked: (LocalDate) -> Unit,
-    onAboutApp: () -> Unit
+    onAboutApp: () -> Unit,
 ) {
     val firstDayOfMonth = selectedDate.withDayOfMonth(1)
     val daysInMonth = when (firstDayOfMonth.month) {
@@ -85,6 +88,11 @@ fun CalendarView(
     }
 
     val statisticsMap = statisticsList.associate { it.first.toIntOrNull()?.toString()?.padStart(2, '0') to it.second }
+    val goalsMap = dailyGoals.associateBy { LocalDate.parse(it.date) }
+
+    fun resolveDailyGoalForDate(date: LocalDate): Int {
+        return goalsMap[date]?.goal ?: (user?.dailyGoal ?: 1000)
+    }
 
     val hapticHelper = rememberHapticFeedbackHelper()
     Column(
@@ -271,9 +279,13 @@ fun CalendarView(
                             if (dayIndex in 1..daysInMonth) {
                                 val dayKey = dayIndex.toString().padStart(2, '0')
                                 val intake = statisticsMap[dayKey] ?: 0
-                                val icon = getCalendarDropIcon(intake, dailyGoal.toIntOrNull() ?: 0)
+
                                 val selectedDay =
                                     firstDayOfMonth.toLocalDate().withDayOfMonth(dayIndex)
+                                val goalForDay = resolveDailyGoalForDate(selectedDay)
+
+                                val icon = getCalendarDropIcon(intake, goalForDay)
+
 
                                 Box(Modifier.weight(1f)) {
                                     Column(

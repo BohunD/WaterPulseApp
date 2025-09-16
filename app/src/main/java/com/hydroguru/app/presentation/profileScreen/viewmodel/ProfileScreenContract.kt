@@ -4,6 +4,7 @@ import com.google.firebase.auth.AuthCredential
 import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.AppSettings
 import com.hydroguru.app.domain.models.AppTheme
+import com.hydroguru.app.domain.models.DailyGoal
 import com.hydroguru.app.domain.models.LoginSource
 import com.hydroguru.app.domain.models.User
 import com.hydroguru.app.domain.models.WaterMeasure
@@ -17,6 +18,7 @@ interface ProfileScreenContract {
         val isLoading: Boolean = false,
         val showLoginDialog: Boolean = false,
         val user: User?=null,
+        val dailyGoal: DailyGoal?=null,
         val currentTheme: AppTheme = AppTheme.AUTO,
         val currentAppSettings: AppSettings?=null,
         val notificationsEnabled: Boolean = true,

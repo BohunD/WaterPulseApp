@@ -32,9 +32,9 @@ interface StatisticsContract {
     data class State(
         val intakeGoal: Int = 0,
         val selectedPeriod: StatisticsPeriod = StatisticsPeriod.ALL_TIME,
-        val daysOfIntake: Int = 300,
-        val totalIntake: Int = 84476,
-        val averageIntakePerDayLiters: Float = 2.6f,
+        val daysOfIntake: Int = 1,
+        val totalIntake: Int = 0,
+        val averageIntakePerDayLiters: Float = 0f,
         val topGoalsDay: WeekDay = WeekDay.MONDAY,
         val goalsAchievedToWeekDaysMap: MutableMap<WeekDay, WeekdayStatistics> = mutableMapOf(
             WeekDay.MONDAY to WeekdayStatistics(0,0),

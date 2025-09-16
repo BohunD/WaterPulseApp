@@ -108,9 +108,9 @@ internal fun AppSettingsColumn(
             text = stringResource(R.string.profile_daily_goal_btn),
             rightText = stringResource(
                 if (state.waterMeasureName == WaterMeasure.LITERS.name) R.string.value_ml else R.string.value_oz,
-                if (state.waterMeasureName == WaterMeasure.LITERS.name) formatNumberWithSpaces(state.user?.dailyGoal.toString())
+                if (state.waterMeasureName == WaterMeasure.LITERS.name) formatNumberWithSpaces(state.dailyGoal?.goal.toString())
                 else formatNumberWithSpaces(
-                    UnitConverter.millilitersToOunces(state.user?.dailyGoal ?: 0).toString()
+                    UnitConverter.millilitersToOunces(state.dailyGoal?.goal ?: 0).toString()
                 )
             ),
             rightIconTintId = R.color.ThemeRelatedTertiary,

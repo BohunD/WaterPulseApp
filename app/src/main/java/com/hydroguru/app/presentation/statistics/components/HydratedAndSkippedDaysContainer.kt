@@ -102,7 +102,7 @@ internal fun HydratedAndSkippedDaysItem(
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(
-                progress = { goalDays / totalDays.toFloat() },
+                progress = { if(totalDays!=0){goalDays / totalDays.toFloat()} else{0f} },
                 color = color,
                 trackColor = colorResource(R.color.ThemeRelatedLines),
                 strokeWidth = 2.dp,

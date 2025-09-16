@@ -328,14 +328,20 @@ class NotificationReceiver : BroadcastReceiver {
     private fun onWaterIntakeReceive(intent: Intent, context: Context) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
+                val today = LocalDate.now()
                 val userInfo = databaseRepository.getUser()
+                var dailyGoalModel = databaseRepository.getDailyGoalForDate(today)
+                if(dailyGoalModel == null){
+                    databaseRepository.insertAutoDailyGoal()
+                    dailyGoalModel = databaseRepository.getDailyGoalForDate(today)
+                }
                 val appSettings = databaseRepository.getAppSettings()
                 val notificationsEnabled = appSettings?.notificationsEnabled
                 if (notificationsEnabled == true) {
                     val isProUser =
                         userInfo?.subscriptionType == SubscriptionType.PAID
                     val waterMetricsName = userInfo?.waterMeasure
-                    var dailyGoal = userInfo?.dailyGoal
+                    var dailyGoal = dailyGoalModel?.goal?:1000
                     val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
                     val allRecords =
                         async(Dispatchers.IO) { databaseRepository.getAllRecords() }.await()
@@ -355,7 +361,7 @@ class NotificationReceiver : BroadcastReceiver {
                     }
                     var currentIntake = todayRecords?.sumOf { it.volume } ?: 0
                     if (waterMetricsName == WaterMeasure.OUNCES.name) {
-                        dailyGoal = dailyGoal?.let { UnitConverter.millilitersToOunces(it) }
+                        dailyGoal = UnitConverter.millilitersToOunces(dailyGoal)
                         currentIntake = UnitConverter.millilitersToOunces(currentIntake)
                     }
                     val percentage = if (dailyGoal != null && dailyGoal > 0) {

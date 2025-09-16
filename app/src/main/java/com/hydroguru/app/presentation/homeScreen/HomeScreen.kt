@@ -204,7 +204,6 @@ fun HomeScreen(
         when (initialTab) {
             TAB_CALENDAR -> event(Event.SelectTab(HomeScreenTab.CALENDAR))
             TAB_HISTORY -> event(Event.SelectTab(HomeScreenTab.HISTORY))
-            TAB_STATISTICS -> event(Event.SelectTab(HomeScreenTab.STATISTICS))
         }
     }
     LaunchedEffect(isRewardedAdLoaded) {
@@ -562,17 +561,6 @@ fun HomeScreen(
                         tab = HomeScreenTab.HISTORY,
                         isSelected = state.selectedTab == HomeScreenTab.HISTORY,
                     )
-                    TabView(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .clickable(
-                                    indication = null,
-                                    interactionSource = null,
-                                    onClick = { event(Event.SelectTab(HomeScreenTab.STATISTICS)) }),
-                        tab = HomeScreenTab.STATISTICS,
-                        isSelected = state.selectedTab == HomeScreenTab.STATISTICS,
-                    )
                 }
 
                 Column(
@@ -586,15 +574,16 @@ fun HomeScreen(
                                 CalendarView(
                                     selectedDate = it,
                                     modifier = Modifier.fillMaxWidth(),
+                                    user = state.currentUser,
                                     showDataStoredDeeply = false,
                                     headerText = state.currentCalendarMonth,
                                     nextButtonEnabled = state.nextMonthBtnEnabled,
-                                    state.goalIntake,
+                                    state.dailyGoals,
                                     state.monthStatisticsList,
                                     state.calendarAnimatedText,
                                     event,
                                     { onHistoryReminders(it) },
-                                    onAboutApp = onAboutApp
+                                    onAboutApp = onAboutApp,
                                 )
                             }
                         }
@@ -606,16 +595,6 @@ fun HomeScreen(
                                         LocalDate.now(),
                                     )
                                 },
-                                onAboutApp
-                            )
-                        }
-
-                        HomeScreenTab.STATISTICS -> {
-                            StatisticsTabContent(
-                                state,
-                                context,
-                                event,
-                                { selectedPeriod = it },
                                 onAboutApp
                             )
                         }

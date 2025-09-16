@@ -22,6 +22,7 @@ import com.hydroguru.app.data.notification.NotificationScheduler
 import com.hydroguru.app.data.notification.NotificationType
 import com.hydroguru.app.domain.models.AdScreenLocation
 import com.hydroguru.app.domain.models.Challenge
+import com.hydroguru.app.domain.models.DailyGoal
 import com.hydroguru.app.domain.models.Notification
 import com.hydroguru.app.domain.models.Record
 import com.hydroguru.app.domain.models.SubscriptionType
@@ -52,7 +53,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
-import java.time.DayOfWeek
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -61,7 +61,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.temporal.ChronoUnit
-import java.time.temporal.TemporalAdjusters
 import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
@@ -341,6 +340,22 @@ class HomeScreenViewModel @Inject constructor(
 
         HomeScreenContract.Event.HideGuide -> {
             sharedPreferencesRepository.saveUserViewedMainScreen()
+        }
+
+        is HomeScreenContract.Event.InsertDailyGoalForDate -> {
+            insertDailyGoalForDate(event.goal, event.date)
+        }
+    }
+
+    private fun insertDailyGoalForDate(goal: Int, date: LocalDate){
+        viewModelScope.launch {
+            databaseRepository.insertDailyGoal(
+                DailyGoal(
+                    date = date.format(DateTimeFormatter.ISO_LOCAL_DATE),
+                    goal = goal,
+                    updatedAt = LocalDateTime.of(date, LocalTime.now()).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+                )
+            )
         }
     }
 
@@ -834,6 +849,8 @@ class HomeScreenViewModel @Inject constructor(
         checkChallenge()
         viewModelScope.launch(Dispatchers.IO) {
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
+            val dailyGoalDeferred = async(Dispatchers.IO) { databaseRepository.getDailyGoalForDate(LocalDate.now()) }
+            val dailyGoalsDeferred = async(Dispatchers.IO) { databaseRepository.getDailyGoals() }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
             val trialEndDateStr = sharedPreferencesRepository.getTrialEndDate()
             var userViewedMainScreen = sharedPreferencesRepository.getUserViewedMainScreen()
@@ -875,6 +892,19 @@ class HomeScreenViewModel @Inject constructor(
                 sharedPreferencesRepository.getGetMoreInsightsShownDate()
             try {
                 val user = userDeferred.await()
+                var dailyGoalModel = dailyGoalDeferred.await()
+                var dailyGoals = dailyGoalsDeferred.await()
+                updateUiState {
+                    copy(dailyGoals = dailyGoals, currentUser = user)
+                }
+                if (dailyGoalModel == null && user != null) {
+                    databaseRepository.insertAutoDailyGoal()
+
+                    dailyGoalModel = databaseRepository.getDailyGoalForDate(LocalDate.now())
+                }
+                val dailyGoal = dailyGoalModel?.goal?: user?.dailyGoal?: 1000
+                Log.d("HOME_SCREEN_VM", "dailyGoal: $dailyGoal")
+                Log.d("HOME_SCREEN_VM", "user: $user")
                 Log.d("CHALLENGE: getInfoUser", user.toString())
                 val allRecords = recordsDeferred.await()
                 try {
@@ -945,7 +975,6 @@ class HomeScreenViewModel @Inject constructor(
                 }
 
                 val currentIntake = todayRecords?.sumOf { it.volume } ?: 0
-                val dailyGoal = user?.dailyGoal ?: 0
                 var currentPercentage = if (dailyGoal > 0) {
                     currentIntake.toFloat() / dailyGoal.toFloat()
                 } else {
@@ -1638,7 +1667,6 @@ class HomeScreenViewModel @Inject constructor(
                         id = "1",
                         username = "",
                         photoUrl = "",
-                        dailyGoal = 0,
                         email = userEmail ?: "",
                         age = 0,
                         weight = 0,

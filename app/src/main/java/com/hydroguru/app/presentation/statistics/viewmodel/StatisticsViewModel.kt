@@ -12,6 +12,7 @@ import com.hydroguru.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -44,8 +45,8 @@ class StatisticsViewModel @Inject constructor(
 
     private fun getUserInfo() {
         viewModelScope.launch(Dispatchers.IO) {
-            val user = databaseRepository.getUser()
-            val goal = user?.dailyGoal
+            val dailyGoal = databaseRepository.getDailyGoalForDate(LocalDate.now())
+            val goal = dailyGoal?.goal
             goal?.let {
                 updateUiState { copy(intakeGoal = goal) }
                 getInfoForPeriod()
@@ -161,7 +162,11 @@ class StatisticsViewModel @Inject constructor(
                 sharedPreferencesRepository.getNotificationReactedTimes()
             val notificationsIgnoredTimes = notificationsReceivedTimes - notificationsReactedTimes
             val notificationsReactedPercentage =
-                ((notificationsReactedTimes.toFloat() / notificationsReceivedTimes.toFloat()) * 100).roundToInt()
+                try {
+                    ((notificationsReactedTimes.toFloat() / notificationsReceivedTimes.toFloat()) * 100).roundToInt()
+                }catch (e:Exception){
+                    0
+                }
 
 
             val (threeDaysFullyHydratedTimes, threeDaysSkippedTimes) = calculateThreeDayStreaks(groupedByDay)

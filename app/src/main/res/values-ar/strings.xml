@@ -1,0 +1,524 @@
+<resources>
+    <string name="app_name">HydroGuru</string>
+
+    <string name="welcome_page_title">مرحبًا على متن الطائرة!</string>
+    <string name="welcome_page_description">Hydro Guru ليس مجرد تتبع - بل يجعل الترطيب أسهل جزء من نمط حياتك الصحي.</string>
+    <string name="welcome_page_btn_i_am_new_here">أنا جديد هنا</string>
+    <string name="welcome_page_btn_i_have_account">لدي حساب بالفعل</string>
+    <string name="welcome_page_by_continuing_you_agree">"بالمتابعة، فإنك توافق على "</string>
+    <string name="welcome_page_terms_conditions">الشروط والأحكام</string>
+    <string name="welcome_page_privacy_policy">سياسة الخصوصية</string>
+    <string name="welcome_page_and_acknowledge_that_this_app">، وتقر بأن هذا التطبيق لا يقدم نصائح طبية.</string>
+    <string name="welcome_page_or">أو</string>
+
+    <string name="onboarding_title">سيطر على ترطيبك اليوم!</string>
+    <string name="onboarding_description">عزز طاقتك. ركّز وصحتك مع الترطيب الذكي!</string>
+
+    <string name="onboarding_card_1_title">رفيق الترطيب\nالجديد لك</string>
+    <string name="onboarding_card_1_details">🎯هدف مثالي — مصمم لك\n💡تعزيز يومي — نصائح وتحديات\n⏰تنبيهات ذكية — لا تفوت رشفة\n🏆تحفيز — مكافآت الاستمرارية</string>
+
+    <string name="onboarding_card_2_title">التحكم الأمثل\nبالترطيب</string>
+    <string name="onboarding_card_2_details">📅التقويم — تتبع كل إنجاز\n📊إحصاءات معمقة — رؤى دقيقة\n⭐ميزات برو — أدوات متقدمة\n📲الويدجت — تسجيل سريع في أي وقت</string>
+
+    <string name="onboarding_card_3_title">بُني من قبلنا.\nأتقنته أنت.</string>
+    <string name="onboarding_card_3_details">🌟أنت لست مبكرًا فقط — بل أساسي\n🚀دعمك يجعل هذا التطبيق يتألق\n💖انضم إلى الضجة التي سيتحدث عنها الجميع</string>
+
+    <string name="onboarding_choose_the_option">اختر الخيار الأنسب لك</string>
+    <string name="onboarding_btn_personalised_setup">إعداد مخصص</string>
+    <string name="onboarding_btn_setup_quickly">إعداد سريع</string>
+    <string name="onboarding_btn_personalised_setup_body">بناءً على وزنك فقط</string>
+    <string name="onboarding_btn_setup_quickly_body">"أدخل عمرك ووزنك "</string>
+
+    <string name="setup_name_steps">الخطوة 1 من 4: الاسم</string>
+    <string name="setup_name_title">أدخل اسمك</string>
+    <string name="setup_name_details">يساعدنا هذا على تخصيص\nتجربتك</string>
+    <string name="setup_name_skip">تخطي الآن</string>
+    <string name="setup_name_placeholder">اسمك الأول</string>
+    <string name="setup_name_bottom_option">إعداد لاحقًا من الإعدادات</string>
+
+    <string name="setup_age_steps">الخطوة 2 من 4: العمر</string>
+    <string name="setup_age_details">سيساعد هذا في حساب هدفك وقياسه.</string>
+    <string name="setup_age_bottom_option">لا أريد الإجابة</string>
+    <string name="setup_age_title">أدخل عمرك</string>
+    <string name="setup_age_years_placeholder">سنوات</string>
+
+    <string name="setup_weight_steps">الخطوة 3 من 4: الوزن</string>
+    <string name="setup_weight_title">أدخل وزنك</string>
+    <string name="setup_weight_details">سيساعد هذا في حساب هدفك وقياسه.</string>
+    <string name="setup_weight_bottom_option_to_lb">التبديل إلى باوند (lb)</string>
+    <string name="setup_weight_bottom_option_to_kg">التبديل إلى كيلوجرام (kg)</string>
+
+    <string name="calculate_goal_dialog_title">احسب هدفك اليومي من الماء</string>
+    <string name="calculate_goal_dialog_details">سنقوم بحساب هدفك اليومي على خوادمنا</string>
+    <string name="calculate_goal_dialog_btn_unlock_full_title">افتح الوصول الكامل</string>
+    <string name="calculate_goal_dialog_btn_unlock_full_body">استمتع بالميزات المميزة مع نتائج فورية. ابدأ تجربتك المجانية!</string>
+
+    <string name="calculate_goal_dialog_btn_watch_add_title">شاهد إعلانًا واحسب بالخوارزمية الذكية</string>
+    <string name="calculate_goal_dialog_btn_watch_add_body">خوارزمية ذكية، مخصصة لك</string>
+
+    <string name="calculate_goal_dialog_btn_enter_manually">إدخال يدوي</string>
+
+    <string name="calculating_goal_details">جارٍ حساب الهدف اليومي...</string>
+    <string name="calculating_goal_configuring_manual_goal_mode">جارٍ تهيئة وضع الهدف اليدوي...</string>
+    <string name="calculating_goal_calculating_statistics">جارٍ حساب الإحصاءات...</string>
+
+    <string name="calculated_goal_dialog_title">الكمية اليومية الموصى بها من الماء</string>
+    <string name="calculated_goal_dialog_details">بناءً على بياناتك</string>
+    <string name="calculated_goal_dialog_details_btn_continue_with_recommended">استمر بالتوصية</string>
+    <string name="calculated_goal_dialog_details_btn_setup_my_own">إعداد خاص بي</string>
+
+    <string name="setup_goal_steps">الخطوة 4 من 4: الهدف</string>
+    <string name="setup_goal_title">الهدف اليومي من الماء</string>
+    <string name="setup_goal_details">سنستخدم هذه الكمية لتحفيزك واحتساب إنجازاتك</string>
+    <string name="setup_goal_bottom_option_to_oz">التبديل إلى أونصة (Oz)</string>
+    <string name="setup_goal_bottom_option_to_ml">التبديل إلى لتر (mL)</string>
+    <string name="setup_goal_ml_placeholder">مل</string>
+    <string name="setup_goal_oz_placeholder">أونصة</string>
+
+    <string name="select_metrics_title">ما الأنسب لك؟</string>
+    <string name="select_metrics_body">يرجى اختيار وحدات القياس</string>
+    <string name="select_metrics_measure">قياس</string>
+    <string name="select_metrics_water">الماء</string>
+    <string name="select_metrics_with">" بـ:"</string>
+    <string name="select_metrics_time_format">تنسيق الوقت:</string>
+    <string name="select_metrics_ml_example">1 000 مل</string>
+    <string name="select_metrics_liters">لترات</string>
+    <string name="select_metrics_oz_example">3.3 أونصة</string>
+    <string name="select_metrics_ounces">أونصات</string>
+    <string name="select_metrics_kg_example">100 كغ</string>
+    <string name="select_metrics_kilograms">كيلوجرامات</string>
+    <string name="select_metrics_pounds">باوند</string>
+    <string name="select_metrics_lb_example">220.4 باوند</string>
+    <string name="select_metrics_time_format_24h">24 ساعة</string>
+    <string name="select_metrics__time_format_12h">12 ساعة</string>
+    <string name="select_metrics_12h_example">11:12 م</string>
+    <string name="select_metrics_weight">الوزن</string>
+
+    <string name="paywall_1_title">خطط الاشتراك</string>
+    <string name="paywall_1_months">أشهر</string>
+    <string name="paywall_1_best_offer">أفضل عرض</string>
+    <string name="paywall_1_enable_trial">لست متأكدًا؟ فعّل التجربة المجانية</string>
+    <string name="paywall_1_plan_bottom_text_month">تبدأ الخطة اليوم. فقط ‎\$1.99 شهريًا. يمكنك الإلغاء في أي وقت</string>
+    <string name="paywall_1_plan_bottom_text_6_months">تبدأ الخطة اليوم. فقط 9.99$ لكل 6 أشهر. يمكنك الإلغاء في أي وقت</string>
+    <string name="paywall_1_plan_bottom_text_12_months">تبدأ الخطة اليوم. فقط 18.99$ لكل 12 شهرًا. يمكنك الإلغاء في أي وقت</string>
+    <string name="paywall_1_plan_bottom_text_one_time_payment">دفعة لمرة واحدة!</string>
+    <string name="paywall_1_plan_promo_codes_unavailable_error">رموز الخصم غير متوفرة حاليًا.</string>
+    <string name="paywall_1_plan_you_unlocked_3_days_pro">نجاح! لقد حصلت على 3 أيام من الوصول إلى PRO.</string>
+    <string name="paywall_1_plan_invalid_code_error">رمز غير صالح. يرجى التحقق والمحاولة مرة أخرى.</string>
+    <string name="paywall_1_limited_offer">عرض محدود</string>
+    <string name="paywall_1_purchase_lifetime_plan_btn">شراء الخطة مدى الحياة</string>
+    <string name="paywall_1_lifetime_plan">الخطة مدى الحياة</string>
+    <string name="paywall_1_pay_once_btn">ادفع مرة واحدة، خطة PRO إلى الأبد</string>
+    <string name="paywall_1_continue_with">"متابعة باستخدام "</string>
+    <string name="paywall_1_lifetime_plan_lowercase">الخطة مدى الحياة</string>
+    <string name="paywall_1_1_month">شهر واحد</string>
+
+    <string name="paywall_2_3_days_free">3 أيام مجانية تمامًا، بدون رسوم</string>
+    <string name="paywall_2_select_your_plan">اختر خطتك</string>
+    <string name="paywall_2_6_months">6 أشهر</string>
+    <string name="paywall_2_month">شهر</string>
+    <string name="paywall_2_12_months">12 شهرًا</string>
+    <string name="paywall_2_manage_subscription">إدارة الاشتراك</string>
+    <string name="paywall_2_months">أشهر</string>
+
+    <string name="paywall_have_discount">لديك رمز خصم؟</string>
+    <string name="paywall_discount_title">أدخل الرمز أدناه للحصول على الخصم</string>
+    <string name="paywall_discount_placeholder">أدخل الرمز</string>
+    <string name="paywall_discount_verify_btn">تحقق</string>
+    <string name="paywall_free_trial_3_days">تجربة مجانية لمدة 3 أيام. بعد ذلك %1$s لكل %2$s أشهر. قم بالإلغاء قبل انتهاء الفترة التجريبية لتجنب الخصم.</string>
+    <string name="paywall_subscription_renews">سيتم خصم %1$s الآن. يتم تجديد الاشتراك تلقائيًا كل %2$s أشهر ما لم يتم الإلغاء.</string>
+    <string name="paywall_free_trial">تجربة مجانية</string>
+    <string name="paywall_start_3_days">"ابدأ تجربتك لمدة 3 أيام "</string>
+    <string name="paywall_trial">" تجريبية"</string>
+    <string name="paywall_free">مجانًا</string>
+
+    <string name="guide_1_title">هدف الترطيب الخاص بك</string>
+    <string name="guide_1_body">الكمية اليومية الموصى بها من الماء ضرورية للحفاظ على الترطيب الأمثل.</string>
+    <string name="guide_2_title">تقدمك اليومي</string>
+    <string name="guide_2_body">إليك كمية الماء التي استهلكتها اليوم.</string>
+    <string name="guide_3_title">إضافة الماء بسهولة</string>
+    <string name="guide_3_body">اسحب لليسار أو لليمين لضبط كمية الماء التي شربتها.</string>
+    <string name="guide_4_title">إعداد التذكيرات الخاصة بك</string>
+    <string name="guide_4_body">تذكر أن تبقى رطبًا جيدًا!</string>
+    <string name="guide_4_btn">تم</string>
+
+    <string name="notification_add_water_intake">+ أضف استهلاك ماء</string>
+
+    <string name="home_welcome">"مرحبًا "</string>
+    <string name="home_water_intake_today">استهلاك الماء اليوم</string>
+    <string name="home_login_btn">تسجيل الدخول</string>
+    <string name="home_hydration_goal_title">هدف الترطيب</string>
+    <string name="home_hydration_goal_edit_btn">تعديل</string>
+    <string name="home_percent_from_goal">"% من الهدف"</string>
+    <string name="home_add_water_intake">أضف استهلاك ماء</string>
+    <string name="home_daily_tips_title">نصائح يومية</string>
+    <string name="home_goal_achieved_share_with_fiends">شارك إنجازاتك مع أصدقائك</string>
+    <string name="home_goal_achieved_great_btn">رائع!</string>
+    <string name="home_half_daily_goal_achieved_title">تم تحقيق 50% من هدفك\nاليومي</string>
+    <string name="home_daily_goal_achieved_title">تم تحقيق الهدف\nاليومي!</string>
+    <string name="home_not_logged_in_title">أنت لست مسجلًا</string>
+    <string name="home_not_logged_in_body">قم بتسجيل الدخول لحفظ تقدمك والوصول إلى تتبع الترطيب المخصص.</string>
+    <string name="home_tab_calendar">التقويم</string>
+    <string name="home_tab_history">السجل</string>
+    <string name="home_tab_statistics">السجل</string>
+    <string name="home_widgets_are_coming_soon">المزيد من الويدجت المفيدة\nقادمة قريبًا...</string>
+    <string name="home_history_reminders_title">السجل والتذكيرات</string>
+    <string name="home_history_no_history_today_placeholder">لا يوجد سجل لاستهلاك الماء لليوم</string>
+    <string name="home_history_next_reminder">التذكير التالي</string>
+    <string name="home_history_record_options">خيارات التسجيل</string>
+    <string name="home_on_average_liters">بالمعدل %1$sl</string>
+    <string name="home_on_average_oz">بالمعدل %1$s أونصة</string>
+    <string name="home_statistics_no_statistics_placeholder">لا توجد إحصاءات متاحة بعد</string>
+    <string name="home_statistics_title">إجمالي الشرب</string>
+    <string name="home_statistics_this_week">هذا الأسبوع</string>
+    <string name="home_statistics_data_is_stored_on_our_servers">يتم تخزين هذه البيانات بأمان\nعلى خوادمنا</string>
+    <string name="home_statistics_need_time_to_calculate">يرجى الانتظار أثناء حساب تقدمك</string>
+    <string name="home_statistics_option_daily">يومي</string>
+    <string name="home_statistics_option_weekly">أسبوعي</string>
+    <string name="home_statistics_option_quarterly">ربع سنوي</string>
+    <string name="home_statistics_option_yearly">سنوي</string>
+    <string name="home_statistics_option_all">الكل</string>
+    <string name="home_btn_share_with_friends">شارك مع الأصدقاء</string>
+    <string name="home_btn_share_with_friend">شارك مع صديق</string>
+    <string name="home_animated_text">قد يبدو الأمر فارغًا الآن، لكن ابدأ بتتبع استهلاك الماء! في غضون أيام قليلة، ستشعر بالفخر بنفسك عند رؤية نجاحك.</string>
+    <string name="home_notifications_off_title">الإشعارات\nمغلقة</string>
+    <string name="home_notifications_off_body">قم بتمكين الإشعارات لإعداد جدول الترطيب الخاص بك وتلقي التذكيرات في الوقت المناسب للبقاء على المسار الصحيح.</string>
+    <string name="home_notifications_off_later_btn">لاحقًا</string>
+    <string name="home_notifications_off_turn_on_btn">تشغيل الإشعارات</string>
+    <string name="home_tooltip_get_more_insights">احصل على مزيد من الرؤى</string>
+    <string name="home_tooltip_body">راجع استهلاكك للماء\nللفترة السابقة.</string>
+    <string name="home_intake_added">تمت إضافة %1$s %2$s</string>
+    <string name="home_undo">تراجع</string>
+    <string name="home_hydro_guru_2025">Hydro Guru 2025</string>
+    <string name="home_app_terms_policy">شروط وتطبيق السياسة</string>
+    <string name="home_left">" متبقٍ"</string>
+
+    <string name="reminder_schedule_title">الجدول</string>
+    <string name="reminder_start_option_title">البدء</string>
+    <string name="reminder_start_option_body">وقت الاستيقاظ</string>
+    <string name="reminder_end_option_title">النهاية</string>
+    <string name="reminder_end_option_body">وقت النوم</string>
+    <string name="reminder_interval_option_title">الفاصل الزمني</string>
+    <string name="reminder_interval_option_description">الفاصل بين الرسائل</string>
+    <string name="reminder_message_title">الرسالة</string>
+    <string name="reminder_need_pro_description">الرسائل المخصصة متاحة مع حساب PRO</string>
+    <string name="reminder_message_edit_body">اضغط للتعديل</string>
+    <string name="reminder_btn_save">حفظ</string>
+    <string name="reminder_title">تذكير</string>
+    <string name="reminder_change_sound_btn">تغيير الصوت</string>
+    <string name="reminder_notification_sound_title">صوت الإشعار</string>
+    <string name="reminder_allow_notification_title">السماح بالإشعارات</string>
+    <string name="reminder_allow_notification_body">قم بتمكين الإشعارات لمساعدتك على البقاء على المسار مع توازن الماء</string>
+    <string name="reminder_reminder_options">خيارات التذكير</string>
+    <string name="reminder_save_apply">حفظ وتطبيق</string>
+    <string name="reminder_disable_energy_saving">تعطيل توفير الطاقة</string>
+    <string name="reminder_disable_energy_saving_description">يحافظ على وصول الإشعارات في الوقت المناسب عن طريق تعطيل توفير الطاقة</string>
+    <string name="reminder_disable_energy_saving_label_description">لا تفوت أي إشعار. تأكد من الحصول على إشعارات فورية!</string>
+    <string name="reminder_mute_title">كتم الإشعارات</string>
+    <string name="reminder_mute_option_notify">أعلمني</string>
+    <string name="reminder_mute_option_fo_hour">لمدة ساعة</string>
+    <string name="reminder_mute_option_for_8_hours">لمدة 8 ساعات</string>
+    <string name="reminder_mute_option_for_3_days">لمدة 3 أيام</string>
+    <string name="reminder_mute_option_forever">كتم دائم</string>
+    <string name="reminder_mute_option_forever_description">قد تفوت رسائل مهمة</string>
+    <string name="reminder_muted_for">تم الكتم لمدة %1$s</string>
+    <string name="reminder_change_snooze_btn">تغيير إعدادات تأجيل الإشعارات</string>
+    <string name="reminder_every">كل</string>
+    <string name="reminder_minute_abbreviated">د</string>
+    <string name="reminder_hour_abbreviated">س</string>
+
+    <string name="reminder_sounds_title">الأصوات</string>
+    <string name="reminder_sounds_custom_added">أصوات مخصصة</string>
+    <string name="reminder_sounds_upload_new_btn">تحميل جديد</string>
+    <string name="reminder_sounds_sound_default">افتراضي</string>
+    <string name="reminder_sounds_custom_sounds_available_with_pro_account">الأصوات المخصصة متاحة مع حساب PRO</string>
+
+    <string name="profile_leave_review_btn">اترك مراجعة</string>
+    <string name="profile_daily_goal_btn">الهدف اليومي</string>
+    <string name="profile_app_theme_btn">سمة التطبيق</string>
+    <string name="profile_notifications_btn">الإشعارات</string>
+    <string name="profile_about_app_btn">حول التطبيق</string>
+    <string name="profile_about_app_btn_version">الإصدار %1$s</string>
+    <string name="profile_log_out_btn">تسجيل الخروج</string>
+    <string name="profile_theme_option_light">فاتح</string>
+    <string name="profile_theme_option_dark">داكن</string>
+    <string name="profile_theme_option_auto">تلقائي</string>
+    <string name="profile_theme_option_auto_description">استنادًا إلى إعدادات هاتفك</string>
+    <string name="profile_guest_header_body">سجّل الدخول لحفظ إحصاءاتك وبياناتك بأمان والوصول إليها</string>
+    <string name="profile_login_btn">تسجيل الدخول</string>
+    <string name="profile_login_to_your_account">تسجيل الدخول إلى حسابك</string>
+    <string name="profile_logout_dialog_title">تسجيل الخروج</string>
+    <string name="profile_logout_dialog_body">هل أنت متأكد أنك تريد تسجيل الخروج؟ بمجرد تسجيل الخروج، ستحتاج إلى تسجيل الدخول مرة أخرى.</string>
+    <string name="profile_logout_dialog_confirm_btn">نعم، تسجيل الخروج</string>
+    <string name="profile_units_btn">الوحدات</string>
+    <string name="profile_lbs">رطل</string>
+    <string name="profile_kg">كجم</string>
+    
+    <string name="about_app_body">يساعدك HydroGuru على البقاء رطبًا وصحيًا من خلال تتبع استهلاكك اليومي للماء. مع التذكيرات المخصصة والميزات السهلة الاستخدام، إنه رفيقك المثالي للحفاظ على ترطيب مثالي كل يوم!</string>
+    <string name="about_app_contact_us">هل لديك أسئلة؟ تواصل معنا عبر البريد الإلكتروني</string>
+    <string name="about_app_version">الإصدار %1$s</string>
+    <string name="about_app_this_app_is_not_a_medical_tool">هذا التطبيق ليس أداة طبية. جميع المعلومات، بما في ذلك النصائح والاقتراحات والتذكيرات، مخصصة لأغراض معلوماتية عامة فقط ولا يجب اعتبارها نصيحة طبية. يرجى استشارة متخصص صحي إذا كانت لديك أي مخاوف صحية.</string>
+
+    <string name="profile_settings_full_name">الاسم الكامل</string>
+    <string name="profile_settings_title">إعدادات الملف الشخصي</string>
+    <string name="profile_settings_enter_name_hint">أدخل اسمك الكامل</string>
+    <string name="profile_settings_authorization_title">التفويض</string>
+    <string name="profile_settings_auth_connected">متصل</string>
+    <string name="profile_settings_auth_connect">اتصال</string>
+    <string name="profile_settings_auth_google">جوجل</string>
+    <string name="profile_settings_auth_facebook">فيسبوك</string>
+    <string name="profile_settings_start_from_beginning_title">البدء من جديد</string>
+    <string name="profile_settings_start_from_beginning_body">مسح جميع السجلات ومعلومات استهلاك الماء</string>
+    <string name="profile_settings_danger_zone_title">منطقة الخطر</string>
+    <string name="profile_settings_delete_account">حذف حسابي</string>
+
+    <string name="widget_settings_title">إعدادات الأداة</string>
+    <string name="widget_settings_body">قيّم تقدمك اليومي مباشرة من شاشتك الرئيسية.</string>
+    <string name="widget_settings_body_pro">قم بتعيين كمية الماء التي تشربها عادة، وسيتم استخدامها في أداة الاختصار.</string>
+    <string name="widget_settings_description">إضافة استهلاك الماء مباشرة من\nأداة الشاشة الرئيسية متاح فقط للمستخدمين المحترفين</string>
+
+    <string name="login_body">قم بتسجيل الدخول إلى حسابك للمتابعة</string>
+    <string name="login_title">لنبدأ</string>
+    <string name="login_facebook_btn">المتابعة باستخدام فيسبوك</string>
+    <string name="login_guest_btn">استكشاف كضيف</string>
+    <string name="login_google_btn">المتابعة باستخدام جوجل</string>
+    <string name="login_guest_description">لن يتم حفظ تقدمك وبياناتك</string>
+
+    <string name="delete_data_dialog_body">هل أنت متأكد أنك تريد حذف جميع سجلات استهلاك الماء بشكل دائم؟ لا يمكن التراجع عن هذا الإجراء وسينتج عنه ما يلي:</string>
+    <string name="delete_data_dialog_body_point1">سيتم مسح جميع سجلات استهلاكك اليومي والأسبوعي والشهري للماء.</string>
+    <string name="delete_data_dialog_body_point2">سيتم إعادة ضبط تقدمك وإحصائيات التتبع.</string>
+    <string name="delete_data_dialog_body_point3">لن تتمكن بعد الآن من الوصول إلى بيانات الترطيب السابقة.</string>
+    <string name="delete_data_dialog_confirm_text">يرجى تأكيد ما إذا كنت ترغب في المتابعة</string>
+
+    <string name="delete_account_title">حذف الحساب</string>
+    <string name="delete_account_body">هل أنت متأكد أنك تريد حذف حسابك بشكل دائم؟ لا يمكن التراجع عن هذا الإجراء وسينتج عنه ما يلي:</string>
+    <string name="delete_account_title_point1">سيتم مسح جميع بياناتك الشخصية، بما في ذلك تاريخ استهلاك الماء، بشكل دائم.</string>
+    <string name="delete_account_title_point2">سيتم إعادة ضبط تقدمك وإحصائيات التتبع وفقدانها.</string>
+    <string name="delete_account_title_point3">لن تتمكن بعد الآن من الوصول إلى حسابك أو أي بيانات مرتبطة به.</string>
+
+    <string name="notification_your_progress">تقدمك في استهلاك الماء\nاليوم:</string>
+    <string name="notification_glass_of_water">"كوب ماء"</string>
+    <string name="notification_title_time_to_hydrate">حان وقت الترطيب!</string>
+
+    <string name="rate_us_dialog_title">من المهم جدًا بالنسبة لنا معرفة رأيك</string>
+    <string name="rate_us_dialog_body">نعمل على جعل HydroGuru أفضل. يرجى مشاركة انطباعاتك عن استخدام التطبيق.</string>
+
+    <string name="calculate_total_drunk_title">احسب\nإجمالي الشرب</string>
+    <string name="calculate_total_drunk_body">شاهد فيديو قصير لفتح رحلتك ورؤية مدى تقدمك.</string>
+    <string name="calculate_total_drunk_see_success">شاهد النجاح</string>
+
+    <string name="after_two_dialog_title">ابقَ رطبًا،\nابقَ على المسار!</string>
+    <string name="after_two_dialog_body">للحفاظ على جدول ترطيب صحي، نوصي بإضافة الماء مرة واحدة فقط لكل جلسة. استمر وابقَ على المسار!</string>
+    <string name="after_two_dialog_don_t_show_this_again">لا تعرض هذا مرة أخرى</string>
+    <string name="after_two_dialog_confirm_btn">فهمت!</string>
+
+    <string name="after_three_dialog_title">إضافة المزيد من الماء؟</string>
+    <string name="after_three_dialog_body">نهتم بمساعدتك على بناء عادة ترطيب صحية. لهذا السبب نحدد الإدخالات لكل جلسة — لإرشادك بلطف، وليس لإرهاقك.\n\nهل تريد الاستمرار؟ فقط شاهد إعلانًا قصيرًا لفتح المزيد من الإدخالات!</string>
+    <string name="after_three_dialog_confirm_btn">شاهد إعلان لفتح</string>
+
+    <string name="share_view_my">"بلدي "</string>
+    <string name="share_view_water_consumption">"استهلاك الماء"</string>
+    <string name="share_view_annual">سنوي</string>
+    <string name="share_view_all_time">كل الوقت</string>
+    <string name="share_view_of_daily_goal_achieved">من الهدف اليومي المحقق</string>
+    <string name="share_view_let_s_hydrate_smart">لنشرب بذكاء! 💧</string>
+    <string name="share_view_tracking_your_water_intake_has_never_been_easier">لم يكن تتبع استهلاك الماء أسهل من قبل.</string>
+    <string name="share_view_sharing_text">💧 أنا أتتبع استهلاك الماء باستخدام HydroGuru!\nابقَ رطبًا وحقق هدفك اليومي بسهولة.\n📲 جربه الآن: https://play.google.com/store/apps/details?id=com.alinqapps.hydroguru</string>
+    <string name="share_view_my_hydration_challenge">تحدي\nالترطيب الخاص بي</string>
+
+    <string name="sales_dialog_1_title">وفر الوقت مع Pro!</string>
+    <string name="sales_dialog_1_body">أضف الماء مباشرة من الإشعارات دون فتح التطبيق، مما يوفر لك 15-30 ثانية مع كل إدخال.</string>
+    <string name="sales_dialog_2_title">استمتع بتجربة خالية من الإعلانات!</string>
+    <string name="sales_dialog_2_body">هل سئمت من الإعلانات؟ قم بالترقية إلى Pro وأزل جميع الإعلانات للحصول على تجربة سلسة وغير منقطعة.</string>
+    <string name="sales_dialog_3_title">خصص إشعاراتك!</string>
+    <string name="sales_dialog_3_body">قم بالترقية إلى Pro وافتح إمكانية تعيين رسائل مخصصة واختيار الأصوات التي تناسبك.</string>
+    <string name="sales_dialog_bottom_text">"استمتع بجميع الميزات المميزة لمدة 3 أيام مجانًا.\nبعد ذلك، استمر فقط مقابل "</string>
+
+    <string name="turn_on_notifications_dialog_body">ابقَ على اطلاع بجدول الترطيب الخاص بك وتلقى تحديثات أساسية مخصصة لاحتياجاتك.</string>
+    <string name="turn_on_notifications_dialog_open_settings">فتح الإعدادات</string>
+
+    <string name="hydration_challenge_title">تحدي الترطيب</string>
+    <string name="hydration_challenge_body">"الترطيب هو مفتاح الصحة الأفضل! ابقَ نشيطًا، حسّن تركيزك، وادعم رفاهيتك. اختر تحديًا واستمتع ب"</string>
+    <string name="hydration_challenge_free_pro_access">وصول مجاني إلى Pro</string>
+    <string name="hydration_challenge_as_a_bonus">" كمكافأة!"</string>
+    <string name="hydration_challenge_start_challenge_btn">ابدأ التحدي</string>
+    <string name="hydration_challenge_select_challenge">اختر التحدي الذي تريد المشاركة فيه:</string>
+    <string name="hydration_challenge_reward_days_free_pro">المكافأة - %1$s أيام Pro مجانية</string>
+    <string name="hydration_challenge_stay_on_track">ابقَ على المسار</string>
+    <string name="hydration_challenge_build_a_habit">ابنِ عادة</string>
+    <string name="hydration_challenge_transform_your_health">حوّل صحتك</string>
+    <string name="hydration_challenge_days">%1$s أيام</string>
+
+    <string name="challenge_history_title">سجل التحديات</string>
+    <string name="challenge_history_history">السجل</string>
+
+
+    <string name="hydration_track_title">تتبع الترطيب</string>
+    <string name="hydration_track_body">استمر في العادة وسيشكرك جسدك.</string>
+    <string name="hydration_track_keep_going">واصل!</string>
+    <string name="hydration_track_3_days_streak">سلسلة 3 أيام</string>
+    <string name="hydration_track_7_days_streak">سلسلة 7 أيام</string>
+    <string name="hydration_track_90_days_streak">سلسلة 90 يومًا</string>
+    <string name="hydration_track_days_streak">سلسلة %1$s أيام</string>
+    <string name="hydration_track_stop_challenge">إيقاف التحدي</string>
+    <string name="hydration_track_current_progress">التقدم الحالي</string>
+    <string name="hydration_track_days">أيام</string>
+    <string name="hydration_track_days_left_to_get_days_free_pro">بقي %1$s يومًا للحصول على %2$s أيام برو مجانًا</string>
+
+    <string name="challenge_history_received">تم الاستلام</string>
+    <string name="challenge_history_reward">المكافأة</string>
+
+    <string name="challenge_finished_dialog_header">🎉 تهانينا! لقد فعلتها!</string>
+    <string name="challenge_finished_dialog_body">"سلسلة الترطيب! تبدأ العادات الصحية بخطوات صغيرة، وقد اتخذت خطوة رائعة!"</string>
+    <string name="challenge_finished_dialog_you_ve_completed_your">"لقد أكملت "</string>
+    <string name="challenge_finished_dialog_days">"%1$s أيام "</string>
+    <string name="challenge_finished_dialog_reward_unlocked_days_of_free_pro">🎁 تم فتح المكافأة: %1$s أيام برو مجانًا!</string>
+    <string name="challenge_finished_dialog_body_bottom">استمتع بتتبع محسن ورؤى حصرية والمزيد من التحفيز للبقاء رطبًا. واصل التقدم!</string>
+    <string name="challenge_finished_dialog_confirm_btn">احصل على المكافأة</string>
+    <string name="challenge_finished_dialog_days_free_pro">%1$s أيام برو مجانًا</string>
+
+    <string name="notification_it_s_time_to_drink_water">حان وقت شرب الماء</string>
+    <string name="notification_100_percent_1">تم الوصول إلى الهدف! هكذا تفعلها 👏 أراك غدًا؟</string>
+    <string name="notification_100_percent_2">رائع! لقد أنجزت هدف الترطيب اليوم. ابقَ فخورًا!</string>
+    <string name="notification_100_percent_3">كل قطرة تُحسب — وقد أنجزتها كلها. أحسنت!</string>
+    <string name="notification_50_percent_1">أنت على الطريق الصحيح — بضع رشفات فقط متبقية!</string>
+    <string name="notification_50_percent_2">50% مكتملة — أنت تقوم بعمل رائع. لننهها بقوة!</string>
+    <string name="notification_50_percent_3">وصلت إلى منتصف الطريق! حافظ على الزخم 💧</string>
+
+    <string name="tips_unlock_in">فتح خلال</string>
+    <string name="tips_i_can_t_wait">لا أستطيع الانتظار</string>
+    <string name="tips_tip_will_be_available">ستتوفر هذه النصيحة غدًا. يرجى التحقق لاحقًا للوصول إليها.</string>
+    <string name="tips_unlock_tip_now">إذا كنت لا تريد الانتظار، يمكنك فتحها الآن.</string>
+    <string name="tips_watch_ad_to_unlock">شاهد إعلانًا للفتح الآن</string>
+    <string name="tips_tip">نصيحة</string>
+    <string name="tips_sponsored">برعاية</string>
+    <string name="tips_ad">إعلان</string>
+    <string name="tips_skip_ad_btn">تخطي الإعلان</string>
+    <string name="tips_preparing_ads">نجهز إعلانك... ثانية واحدة متبقية</string>
+
+    <string name="notifications_read_all_btn">قراءة الكل</string>
+    <string name="notifications_turn_off_battery_optimization">لا تنسَ إيقاف تحسين البطارية حتى يعمل التطبيق بسلاسة!</string>
+    <string name="notifications_drink_water">مرحبًا! مر وقت طويل! استمر في شرب الماء وابْقَ صحيًا ومليئًا بالطاقة!</string>
+    <string name="notifications_get_back_on_hydration_game">عد إلى لعبة الترطيب الخاصة بك! استمر في إضافة مشروباتك وستشعر بصحة وطاقة أكبر!</string>
+    <string name="notifications_period_30_days">آخر 30 يومًا</string>
+    <string name="notifications_period_today">اليوم</string>
+    <string name="notifications_no_notifications_available_placeholder">لا توجد إشعارات متاحة.</string>
+    <string name="notifications_description">هنا، ستتمكن من عرض جميع الإشعارات من التطبيق.</string>
+    <string name="notifications_unreads_num">%1$s غير مقروء</string>
+    <string name="notifications_all_read">الكل مقروء</string>
+
+    <string name="data_and_privacy_title">إعدادات البيانات والخصوصية</string>
+    <string name="data_and_privacy_enable_firebase_analytics_title">تفعيل تحليلات Firebase</string>
+    <string name="data_and_privacy_enable_firebase_analytics_description">ساعد في تحسين التطبيق من خلال مشاركة إحصائيات الاستخدام المجهولة وبيانات التفاعل مع Firebase.</string>
+    <string name="data_and_privacy_allow_ad_personalization_title">السماح بتخصيص الإعلانات</string>
+    <string name="data_and_privacy_allow_ad_personalization_description">اعرض إعلانات مخصصة لاهتماماتك بناءً على كيفية استخدامك للتطبيق.</string>
+    <string name="data_and_privacy_allow_ad_user_data_title">السماح باستخدام بيانات المستخدم للإعلانات</string>
+    <string name="data_and_privacy_allow_ad_user_data_description">استخدم بيانات السلوك والديموغرافيا لعرض إعلانات أكثر صلة وتتبع أداء الإعلانات.</string>
+    <string name="data_and_privacy_allow_ad_storage_title">السماح بتخزين الإعلانات</string>
+    <string name="data_and_privacy_allow_ad_storage_description">اسمح للتطبيق بتخزين بيانات الإعلانات مثل مرات الظهور والنقرات لإدارة كيفية عرض الإعلانات.</string>
+    <string name="data_and_privacy_allow_analytics_storage_title">السماح بتخزين التحليلات</string>
+    <string name="data_and_privacy_allow_analytics_storage_description">اسمح للتطبيق بحفظ معلومات مثل عرض الشاشات والنشاط لفهم كيفية استخدامه.</string>
+
+    <string name="btn_continue">"متابعة"</string>
+    <string name="label_pro">" برو "</string>
+    <string name="btn_next">التالي</string>
+    <string name="btn_remove">إزالة</string>
+    <string name="btn_get_pro">احصل على برو</string>
+    <string name="btn_skip">تخطي</string>
+    <string name="btn_on">تشغيل</string>
+    <string name="btn_off">إيقاف</string>
+    <string name="btn_confirm">نعم، تأكيد</string>
+    <string name="btn_rate_us">قيّمنا</string>
+    <string name="btn_cancel">إلغاء</string>
+    <string name="btn_confirm_changes">تأكيد التغييرات</string>
+
+    <string name="minus">-</string>
+    <string name="plus">+</string>
+    <string name="kg">كغ</string>
+    <string name="_0">0</string>
+    <string name="tilda">~</string>
+    <string name="slash">"/ "</string>
+
+    <string name="value_ml">%1$s مل</string>
+    <string name="value_oz">%1$s أونصة</string>
+    <string name="value_ml_lowercase">%1$s مل</string>
+    <string name="value_oz_lowercase">%1$s أونصة</string>
+    <string name="watersnake">ثعبان الماء</string>
+
+    <string name="terms_of_use">شروط الاستخدام</string>
+
+    <string name="loading_text">جارٍ التحميل...</string>
+
+    <string name="app_name_lowercase">hudroguru</string>
+    <string name="select_language_title">اللغة</string>
+    <string name="selete_language_search_placeholder">بحث...</string>
+    <string name="profile_language_btn">اللغة</string>
+    <string name="notifications_text_turn_on_notifications">قم بتشغيل الإشعارات. ابقَ على اطلاع بجدول الترطيب الخاص بك وتلقَّ التحديثات الأساسية المخصصة لاحتياجاتك.</string>
+
+    <string name="navigation_item_home">الرئيسية</string>
+    <string name="navigation_item_reminder">تذكير</string>
+    <string name="navigation_item_profile">الملف الشخصي</string>
+
+    <string name="firebase_database_url" translatable="false">https://waterpulse-800b0-default-rtdb.firebaseio.com</string>
+    <string name="gcm_defaultSenderId" translatable="false">318225433276</string>
+    <string name="google_api_key" translatable="false">AIzaSyA5zjcCgObz1cMrLNFvOvxmrEaheYAyb9I</string>
+    <string name="google_app_id" translatable="false">1:318225433276:android:2bd20334be7ae9fa0286b9</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyA5zjcCgObz1cMrLNFvOvxmrEaheYAyb9I</string>
+    <string name="google_storage_bucket" translatable="false">waterpulse-800b0.firebasestorage.app</string>
+    <string name="project_id" translatable="false">waterpulse-800b0</string>
+    <string name="privacy_policy_url">https://docs.google.com/document/d/e/2PACX-1vQm4xbYwvAGeE-T5tePQzxCuqFGQiWRDDR3R_8WzoF1JU3uN8OTUYEKPKU66mYjMCMGG06XhFZUdNsA/pub</string>
+    <string name="terms_of_use_url">https://docs.google.com/document/d/e/2PACX-1vQ_ptjSbwgGLNZsbhIij3V0sxCgaOQh8bD2RRyRsZdsOSl7_T4Qf9BDonBaQZBF9rzteP8pabsvRFXk/pub</string>
+    <string name="app_email">alinqapps@gmail.com</string>
+    <string name="web_client_id">285950480306-aog8h35v4453vh9javv8vhrm65g7noh9.apps.googleusercontent.com</string>
+
+
+    <string name="navigation_item_statistics">الإحصائيات</string>
+
+    <string name="statistic_period_all_time">كل الوقت</string>
+    <string name="statistic_period_this_month">هذا الشهر</string>
+    <string name="statistic_period_year">السنة</string>
+    <string name="statistic_period_week">الأسبوع</string>
+
+    <string name="statistic_weekday_monday">الاثنين</string>
+    <string name="statistic_weekday_monday_short">اثن</string>
+    <string name="statistic_weekday_tuesday">الثلاثاء</string>
+    <string name="statistic_weekday_tuesday_short">ثلث</string>
+    <string name="statistic_weekday_wednesday">الأربعاء</string>
+    <string name="statistic_weekday_wednesday_short">أرب</string>
+    <string name="statistic_weekday_thursday">الخميس</string>
+    <string name="statistic_weekday_thursday_short">خمي</string>
+    <string name="statistic_weekday_friday">الجمعة</string>
+    <string name="statistic_weekday_friday_short">جمع</string>
+    <string name="statistic_weekday_saturday">السبت</string>
+    <string name="statistic_weekday_saturday_short">سبت</string>
+    <string name="statistic_weekday_sunday">الأحد</string>
+    <string name="statistic_weekday_sunday_short">أحد</string>
+
+    <string name="statistics_title_my_results">نتائجي لـ</string>
+    <string name="statistics_days">أيام</string>
+    <string name="statistics_leaders_text_1">"أنت من بين القادة، تستهلك الماء "</string>
+    <string name="statistics_leaders_better_than">أفضل من %1$s</string>
+    <string name="statistics_leaders_text_2">" من المستخدمين"</string>
+    <string name="statistics_total_water_intake">إجمالي استهلاك الماء</string>
+    <string name="statistics_ml">مل</string>
+    <string name="statistics_oz">أوقية</string>
+    <string name="statistics_card_1_body">إنه مثل حوض سباحة أولمبي</string>
+    <string name="statistics_l_per_day">%1$s لتر في اليوم</string>
+    <string name="statistics_fully_hydrated_days">أيام ترطيب كامل</string>
+    <string name="statistics_goal_skipped_days">أيام لم يتحقق فيها الهدف</string>
+    <string name="statistics_most_hydrated_day_title">هو يومي للبقاء رطبًا</string>
+    <string name="statistics_most_hydrated_day_description">هذا يعني أنه في %1$s، من المرجح أن تحقق أهدافك أكثر من أي يوم آخر.</string>
+    <string name="statistics_hydration_theme_title">موضوع الترطيب</string>
+    <string name="statistics_lower_levels_text">عادةً ما تكون مستويات الترطيب لديك أقل بين %1$s و %2$s</string>
+    <string name="statistics_notification_reaction">رد الفعل على الإشعارات</string>
+    <string name="statistics_notification_reaction_description">يُظهر هذا الرسم البياني مدى التزامك بالجدول الزمني</string>
+    <string name="statistics_reacted">استجاب</string>
+    <string name="statistics_ignored">تجاهل</string>
+    <string name="statistics_times">مرات</string>
+    <string name="statistics_three_days_in_row_with_fully_hydration_level">ثلاثة أيام متتالية بترطيب كامل</string>
+    <string name="statistics_a_result_i_m_proud_of">نتيجة أفتخر بها</string>
+    <string name="statistics_perfection_knows_no_bounds">الكمال لا يعرف حدودًا</string>
+    <string name="three_days_in_row_goal_skipped">ثلاثة أيام متتالية لم يتحقق فيها الهدف</string>
+
+
+</resources>

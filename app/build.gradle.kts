@@ -6,32 +6,41 @@ plugins {
     alias(libs.plugins.ksp)
     id("com.google.gms.google-services")
     id("com.google.firebase.crashlytics")
-
+    id("org.jetbrains.kotlin.plugin.serialization") version "1.9.10"
 
 }
 
 android {
-    namespace = "com.waterpulse.app"
+    namespace = "com.hydroguru.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.waterpulse.app"
+        applicationId = "com.alinqapps.hydroguru"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
-
+        versionCode = 3
+        versionName = "1.0.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
-        release {
+        debug {
             isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
         }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -67,6 +76,7 @@ dependencies {
     implementation(libs.firebase.config.ktx)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.preview)
+    implementation(libs.firebase.messaging.ktx)
     ksp (libs.dagger.hilt.compiler)
 
     implementation(libs.androidx.glance)
@@ -86,11 +96,6 @@ dependencies {
     implementation (libs.user.messaging.platform)
 
     implementation (libs.androidx.constraintlayout)
-
-
-
-
-
 
     implementation (libs.firebase.auth)
     implementation (libs.androidx.credentials)
@@ -120,6 +125,7 @@ dependencies {
     implementation(libs.skydoves.cloudy.v020)
     implementation (libs.glide)
 
+    implementation (libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
@@ -128,4 +134,11 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+
+    implementation ("com.valentinilk.shimmer:compose-shimmer:1.0.5")
+
+
+    implementation ("pro.userx:UserX:4.2.17.compose@aar")
+
+
 }

@@ -1,50 +1,42 @@
 {
   "project_info": {
-    "project_number": "318225433276",
-    "firebase_url": "https://waterpulse-800b0-default-rtdb.firebaseio.com",
-    "project_id": "waterpulse-800b0",
-    "storage_bucket": "waterpulse-800b0.firebasestorage.app"
+    "project_number": "285950480306",
+    "firebase_url": "https://hydroguru-d33d3-default-rtdb.firebaseio.com",
+    "project_id": "hydroguru-d33d3",
+    "storage_bucket": "hydroguru-d33d3.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:318225433276:android:2bd20334be7ae9fa0286b9",
+        "mobilesdk_app_id": "1:285950480306:android:9d1142646efd12abb81eab",
         "android_client_info": {
-          "package_name": "com.waterpulse.app"
+          "package_name": "com.alinqapps.hydroguru"
         }
       },
       "oauth_client": [
         {
-          "client_id": "318225433276-24q0qtsfoib8uhpgehgvrase1hbdkine.apps.googleusercontent.com",
+          "client_id": "285950480306-824fq6jv4m5j3gglp21tem2gq4dveiot.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.waterpulse.app",
-            "certificate_hash": "677f6370b83407b6c9dfea7e2536db1ddbdbaebd"
+            "package_name": "com.alinqapps.hydroguru",
+            "certificate_hash": "fdbce0cc32c34691f514edcb357cf5d243d338b4"
           }
         },
         {
-          "client_id": "318225433276-qh8b0c8ltkhphk03uj64heacl9v8j7oj.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.waterpulse.app",
-            "certificate_hash": "0189a347fd8e915c758ae495964695b53f633e4d"
-          }
-        },
-        {
-          "client_id": "318225433276-dokaallrl3ja4tp0daqnd3o2j1p9m6i6.apps.googleusercontent.com",
+          "client_id": "285950480306-aog8h35v4453vh9javv8vhrm65g7noh9.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyA5zjcCgObz1cMrLNFvOvxmrEaheYAyb9I"
+          "current_key": "AIzaSyCNzpO8ZNEMUyFCpcZTFNlf2vYWHh2TAEw"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "318225433276-dokaallrl3ja4tp0daqnd3o2j1p9m6i6.apps.googleusercontent.com",
+              "client_id": "285950480306-aog8h35v4453vh9javv8vhrm65g7noh9.apps.googleusercontent.com",
               "client_type": 3
             }
           ]

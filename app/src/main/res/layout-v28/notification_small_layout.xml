@@ -21,7 +21,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textFontWeight="400"
-                android:text="@string/time_to_hydrate"
+                android:text="@string/notification_title_time_to_hydrate"
                 android:textColor="@color/ThemeRelatedContent"
                 android:fontFamily="@font/nunito"
                 android:textSize="13sp"
@@ -45,18 +45,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/nunito"
-            android:text="@string/it_s_time_to_drink_water"
+            android:text="@string/notification_it_s_time_to_drink_water"
             android:textSize="11sp"
             android:textColor="@color/ThemeRelatedContent"
             />
-        <!--<TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:text="@string/keep_your_body_refreshed"
-            android:textColor="@color/ThemeRelatedContent"
-            android:textSize="12sp"
-            />-->
+
     </LinearLayout>
     <TextView
         android:layout_width="0dp"
@@ -67,7 +60,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Open"
-        android:background="@drawable/rounded_btn_blue_bg_12"
+        android:background="@drawable/rounded_btn_blue_bg_8"
         android:textColor="@color/white"
         android:textSize="10sp"
         android:paddingHorizontal="16dp"

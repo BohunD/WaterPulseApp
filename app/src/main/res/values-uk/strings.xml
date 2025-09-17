@@ -1,0 +1,523 @@
+<resources>
+    <string name="app_name">HydroGuru</string>
+
+    <string name="welcome_page_title">Ласкаво просимо!</string>
+    <string name="welcome_page_description">Hydro Guru — це не просто трекінг, а найпростіший спосіб зробити гідратацію частиною здорового способу життя.</string>
+    <string name="welcome_page_btn_i_am_new_here">Я новачок</string>
+    <string name="welcome_page_btn_i_have_account">У мене вже є акаунт</string>
+    <string name="welcome_page_by_continuing_you_agree">"Продовжуючи, ви погоджуєтесь з нашими "</string>
+    <string name="welcome_page_terms_conditions">Умовами користування</string>
+    <string name="welcome_page_privacy_policy">Політикою конфіденційності</string>
+    <string name="welcome_page_and_acknowledge_that_this_app">, та підтверджуєте, що цей застосунок не надає медичних порад.</string>
+    <string name="welcome_page_or">АБО</string>
+
+    <string name="onboarding_title">Керуй своєю гідратацією вже сьогодні!</string>
+    <string name="onboarding_description">Заряджай енергією, зосереджуйся та підтримуй здоров’я з розумною гідратацією!</string>
+
+    <string name="onboarding_card_1_title">Твій новий\nпомічник у гідратації</string>
+    <string name="onboarding_card_1_details">🎯Ідеальна ціль — створена для тебе\n💡Щоденний заряд — поради та виклики\n⏰Розумні нагадування — не пропусти жодного ковтка\n🏆Мотивація — нагороди за серії успіхів</string>
+
+    <string name="onboarding_card_2_title">Повний\nконтроль гідратації</string>
+    <string name="onboarding_card_2_details">📅Календар — відстежуй кожну перемогу\n📊Глибока статистика — корисні інсайти\n⭐PRO-можливості — потужні інструменти\n📲Віджети — швидкий запис у будь-який час</string>
+
+    <string name="onboarding_card_3_title">Створено нами.\nВдосконалено тобою.</string>
+    <string name="onboarding_card_3_details">🌟Ти не просто ранній користувач — ти важливий\n🚀Твоя підтримка робить застосунок кращим\n💖Приєднуйся до спільноти, про яку всі говоритимуть</string>
+
+    <string name="onboarding_choose_the_option">Обери варіант, який найкраще підходить тобі</string>
+    <string name="onboarding_btn_personalised_setup">Персоналізоване налаштування</string>
+    <string name="onboarding_btn_setup_quickly">Швидке налаштування</string>
+    <string name="onboarding_btn_personalised_setup_body">Базується лише на твоїй вазі</string>
+    <string name="onboarding_btn_setup_quickly_body">"Введи свій вік, вагу "</string>
+
+    <string name="setup_name_steps">Крок 1 з 4: Ім’я</string>
+    <string name="setup_name_title">Введи своє ім’я</string>
+    <string name="setup_name_details">Це допоможе нам персоналізувати\nтвій досвід</string>
+    <string name="setup_name_skip">Пропустити</string>
+    <string name="setup_name_placeholder">Твоє ім’я</string>
+    <string name="setup_name_bottom_option">Налаштувати пізніше в параметрах</string>
+
+    <string name="setup_age_steps">Крок 2 з 4: Вік</string>
+    <string name="setup_age_details">Це допоможе розрахувати твою ціль.</string>
+    <string name="setup_age_bottom_option">Я не хочу відповідати</string>
+    <string name="setup_age_title">Введи свій вік</string>
+    <string name="setup_age_years_placeholder">років</string>
+
+    <string name="setup_weight_steps">Крок 3 з 4: Вага</string>
+    <string name="setup_weight_title">Введи свою вагу</string>
+    <string name="setup_weight_details">Це допоможе розрахувати твою ціль.</string>
+    <string name="setup_weight_bottom_option_to_lb">Перейти на фунти (lb)</string>
+    <string name="setup_weight_bottom_option_to_kg">Перейти на кілограми (kg)</string>
+
+    <string name="calculate_goal_dialog_title">Розрахунок твоєї щоденної норми води</string>
+    <string name="calculate_goal_dialog_details">Ми розрахуємо твою норму на наших серверах</string>
+    <string name="calculate_goal_dialog_btn_unlock_full_title">Відкрити повний доступ</string>
+    <string name="calculate_goal_dialog_btn_unlock_full_body">Отримай преміум-можливості з миттєвими результатами. Почни безкоштовний пробний період!</string>
+
+    <string name="calculate_goal_dialog_btn_watch_add_title">Подивись рекламу та розрахуй за розумним алгоритмом</string>
+    <string name="calculate_goal_dialog_btn_watch_add_body">Розумний алгоритм, персоналізований саме для тебе</string>
+
+    <string name="calculate_goal_dialog_btn_enter_manually">Ввести вручну</string>
+
+    <string name="calculating_goal_details">Розрахунок щоденної норми...</string>
+    <string name="calculating_goal_configuring_manual_goal_mode">Налаштування ручного режиму...</string>
+    <string name="calculating_goal_calculating_statistics">Обчислення статистики...</string>
+
+
+    <string name="calculated_goal_dialog_title">Рекомендована щоденна кількість води</string>
+    <string name="calculated_goal_dialog_details">На основі твоїх даних</string>
+    <string name="calculated_goal_dialog_details_btn_continue_with_recommended">Продовжити з рекомендованим</string>
+    <string name="calculated_goal_dialog_details_btn_setup_my_own">Встановити власну</string>
+
+    <string name="setup_goal_steps">Крок 4 з 4: Ціль</string>
+    <string name="setup_goal_title">Щоденна ціль води</string>
+    <string name="setup_goal_details">Цю кількість ми будемо використовувати, щоб мотивувати тебе та рахувати успіхи</string>
+    <string name="setup_goal_bottom_option_to_oz">Перейти на унції (Oz)</string>
+    <string name="setup_goal_bottom_option_to_ml">Перейти на літри (mL)</string>
+    <string name="setup_goal_ml_placeholder">мл</string>
+    <string name="setup_goal_oz_placeholder">унц.</string>
+
+    <string name="select_metrics_title">Що тобі зручніше?</string>
+    <string name="select_metrics_body">Будь ласка, обери одиниці вимірювання</string>
+    <string name="select_metrics_measure">Міряти</string>
+    <string name="select_metrics_water">воду</string>
+    <string name="select_metrics_with">" у:"</string>
+    <string name="select_metrics_time_format">Формат часу:</string>
+    <string name="select_metrics_ml_example">1 000 мл</string>
+    <string name="select_metrics_liters">Літри</string>
+    <string name="select_metrics_oz_example">3,3 унц.</string>
+    <string name="select_metrics_ounces">Унції</string>
+    <string name="select_metrics_kg_example">100 кг</string>
+    <string name="select_metrics_kilograms">Кілограми</string>
+    <string name="select_metrics_pounds">Фунти</string>
+    <string name="select_metrics_lb_example">220,4 фунта</string>
+    <string name="select_metrics_time_format_24h">24 год</string>
+    <string name="select_metrics__time_format_12h">12 год</string>
+    <string name="select_metrics_12h_example">23:12</string>
+    <string name="select_metrics_weight">вагу</string>
+
+    <string name="paywall_1_title">Тарифні плани</string>
+    <string name="paywall_1_months">місяців</string>
+    <string name="paywall_1_best_offer">Найкраща пропозиція</string>
+    <string name="paywall_1_enable_trial">Не впевнений? Увімкни безкоштовний пробний період</string>
+    <string name="paywall_1_plan_bottom_text_month">План стартує сьогодні. Лише \$1,99 на місяць. Скасувати можна будь-коли</string>
+    <string name="paywall_1_plan_bottom_text_6_months">План стартує сьогодні. Лише $9,99 за 6 місяців. Скасувати можна будь-коли</string>
+    <string name="paywall_1_plan_bottom_text_12_months">План стартує сьогодні. Лише $18,99 за 12 місяців. Скасувати можна будь-коли</string>
+    <string name="paywall_1_plan_bottom_text_one_time_payment">Разовий платіж!</string>
+    <string name="paywall_1_plan_promo_codes_unavailable_error">Промокоди зараз недоступні.</string>
+    <string name="paywall_1_plan_you_unlocked_3_days_pro">Успіх! Ти отримав 3 дні PRO доступу.</string>
+    <string name="paywall_1_plan_invalid_code_error">Неправильний код. Перевір та спробуй ще раз.</string>
+    <string name="paywall_1_limited_offer">ОБМЕЖЕНА ПРОПОЗИЦІЯ</string>
+    <string name="paywall_1_purchase_lifetime_plan_btn">Придбати довічний план</string>
+    <string name="paywall_1_lifetime_plan">Довічний план</string>
+    <string name="paywall_1_pay_once_btn">Заплати один раз — PRO назавжди</string>
+    <string name="paywall_1_continue_with">"Продовжити з "</string>
+    <string name="paywall_1_lifetime_plan_lowercase">довічним планом</string>
+    <string name="paywall_1_1_month">1 місяць</string>
+
+    <string name="paywall_2_3_days_free">3 дні повністю безкоштовно, без списання коштів</string>
+    <string name="paywall_2_select_your_plan">Обери свій план</string>
+    <string name="paywall_2_6_months">6 місяців</string>
+    <string name="paywall_2_month">місяць</string>
+    <string name="paywall_2_12_months">12 місяців</string>
+    <string name="paywall_2_manage_subscription">Керувати підпискою</string>
+    <string name="paywall_2_months">Місяці</string>
+
+    <string name="paywall_have_discount">Маєш промокод?</string>
+    <string name="paywall_discount_title">Введи код нижче, щоб отримати знижку</string>
+    <string name="paywall_discount_placeholder">Введи код</string>
+    <string name="paywall_discount_verify_btn">Перевірити</string>
+    <string name="paywall_free_trial_3_days">Безкоштовний пробний період на 3 дні. Потім %1$s кожні %2$s місяців. Скасуй до закінчення пробного періоду, щоб уникнути списання.</string>
+    <string name="paywall_subscription_renews">Зараз з тебе буде списано %1$s. Підписка автоматично продовжується кожні %2$s місяців, якщо її не скасувати.</string>
+    <string name="paywall_free_trial">Безкоштовний пробний період</string>
+    <string name="paywall_start_3_days">"Почати свій 3-денний "</string>
+    <string name="paywall_trial">" пробний період"</string>
+    <string name="paywall_free">безкоштовно</string>
+
+    <string name="guide_1_title">Твоя ціль гідратації</string>
+    <string name="guide_1_body">Рекомендований щоденний прийом води є ключовим для підтримання оптимальної гідратації.</string>
+    <string name="guide_2_title">Твій щоденний прогрес</string>
+    <string name="guide_2_body">Ось кількість води, яку ти випив сьогодні.</string>
+    <string name="guide_3_title">Легке додавання води</string>
+    <string name="guide_3_body">Проведи ліворуч чи праворуч, щоб змінити кількість випитої води.</string>
+    <string name="guide_4_title">Налаштуй свої нагадування</string>
+    <string name="guide_4_body">Пам’ятай залишатися добре зволоженим!</string>
+    <string name="guide_4_btn">Готово</string>
+
+    <string name="notification_add_water_intake">+ Додати воду</string>
+
+    <string name="home_welcome">"Вітаємо, "</string>
+    <string name="home_water_intake_today">Спожито сьогодні</string>
+    <string name="home_login_btn">Увійти</string>
+    <string name="home_hydration_goal_title">Ціль </string>
+    <string name="home_hydration_goal_edit_btn">Редагувати</string>
+    <string name="home_percent_from_goal">"% від цілі"</string>
+    <string name="home_add_water_intake">Додати воду</string>
+    <string name="home_daily_tips_title">Щоденні поради</string>
+    <string name="home_goal_achieved_share_with_fiends">Поділися своїми досягненнями з друзями</string>
+    <string name="home_goal_achieved_great_btn">Чудово!</string>
+    <string name="home_half_daily_goal_achieved_title">Досягнуто 50% щоденної\nцілі</string>
+    <string name="home_daily_goal_achieved_title">Щоденна ціль\nдосягнута!</string>
+    <string name="home_not_logged_in_title">Ти не ввійшов</string>
+    <string name="home_not_logged_in_body">Увійди, щоб зберегти свій прогрес та отримати персоналізований трекінг гідратації.</string>
+    <string name="home_tab_calendar">Календар</string>
+    <string name="home_tab_history">Історія</string>
+    <string name="home_tab_statistics">Статистика</string>
+    <string name="home_widgets_are_coming_soon">Незабаром з’являться\nнові віджети...</string>
+    <string name="home_history_reminders_title">Історія та нагадування</string>
+    <string name="home_history_no_history_today_placeholder">Сьогодні немає записів про воду</string>
+    <string name="home_history_next_reminder">Наступне нагадування</string>
+    <string name="home_history_record_options">Опції запису</string>
+    <string name="home_on_average_liters">В середньому %1$s л</string>
+    <string name="home_on_average_oz">В середньому %1$s унц.</string>
+    <string name="home_statistics_no_statistics_placeholder">Статистика ще відсутня</string>
+    <string name="home_statistics_title">Всього випито</string>
+    <string name="home_statistics_this_week">Цього тижня</string>
+    <string name="home_statistics_data_is_stored_on_our_servers">Ці дані надійно зберігаються\nна наших серверах</string>
+    <string name="home_statistics_need_time_to_calculate">Будь ласка, зачекай, поки ми розрахуємо твій прогрес</string>
+    <string name="home_statistics_option_daily">Щодня</string>
+    <string name="home_statistics_option_weekly">Щотижня</string>
+    <string name="home_statistics_option_quarterly">Щоквартально</string>
+    <string name="home_statistics_option_yearly">Щороку</string>
+    <string name="home_statistics_option_all">За весь час</string>
+    <string name="home_btn_share_with_friends">Поділитися з друзями</string>
+    <string name="home_btn_share_with_friend">Поділитися з другом</string>
+    <string name="home_animated_text">Зараз може здатися трохи порожньо, але почни відстежувати споживання води! Всього за кілька днів ти пишатимешся собою, бачачи свій прогрес.</string>
+    <string name="home_notifications_off_title">Нагадування\nвимкнені</string>
+    <string name="home_notifications_off_body">Увімкни нагадування, щоб налаштувати графік гідратації та отримувати своєчасні повідомлення.</string>
+    <string name="home_notifications_off_later_btn">Пізніше</string>
+    <string name="home_notifications_off_turn_on_btn">Увімкнути нагадування</string>
+    <string name="home_tooltip_get_more_insights">Отримати більше інсайтів</string>
+    <string name="home_tooltip_body">Переглянь своє споживання води\nза попередній період.</string>
+    <string name="home_intake_added">Додано %1$s %2$s</string>
+    <string name="home_undo">Скасувати</string>
+    <string name="home_hydro_guru_2025">Hydro Guru 2025</string>
+    <string name="home_app_terms_policy">Умови та політика застосунку</string>
+    <string name="home_left">" залишилось"</string>
+
+    <string name="reminder_schedule_title">Розклад</string>
+    <string name="reminder_start_option_title">Початок</string>
+    <string name="reminder_start_option_body">Час пробудження</string>
+    <string name="reminder_end_option_title">Завершення</string>
+    <string name="reminder_end_option_body">Час сну</string>
+    <string name="reminder_interval_option_title">Інтервал</string>
+    <string name="reminder_interval_option_description">Інтервал між повідомленнями</string>
+    <string name="reminder_message_title">Повідомлення</string>
+    <string name="reminder_need_pro_description">Власні повідомлення доступні у PRO-акаунті</string>
+    <string name="reminder_message_edit_body">Натисніть, щоб редагувати</string>
+    <string name="reminder_btn_save">Зберегти</string>
+    <string name="reminder_title">Нагадування</string>
+    <string name="reminder_change_sound_btn">Змінити звук</string>
+    <string name="reminder_notification_sound_title">Звук сповіщення</string>
+    <string name="reminder_allow_notification_title">Дозволити сповіщення</string>
+    <string name="reminder_allow_notification_body">Увімкніть сповіщення, щоб стежити за балансом води</string>
+    <string name="reminder_reminder_options">Параметри нагадувань</string>
+    <string name="reminder_save_apply">Зберегти й застосувати</string>
+    <string name="reminder_disable_energy_saving">Вимкнути енергозбереження</string>
+    <string name="reminder_disable_energy_saving_description">Своєчасні push-сповіщення при вимкненому енергозбереженні</string>
+    <string name="reminder_disable_energy_saving_label_description">Не пропустіть push. Отримуйте миттєві сповіщення!</string>
+    <string name="reminder_mute_title">Вимкнути сповіщення</string>
+    <string name="reminder_mute_option_notify">Сповіщати мене</string>
+    <string name="reminder_mute_option_fo_hour">На годину</string>
+    <string name="reminder_mute_option_for_8_hours">На 8 годин</string>
+    <string name="reminder_mute_option_for_3_days">На 3 дні</string>
+    <string name="reminder_mute_option_forever">Назавжди</string>
+    <string name="reminder_mute_option_forever_description">Можете пропустити важливі повідомлення</string>
+    <string name="reminder_muted_for">Вимкнено на %1$s</string>
+    <string name="reminder_change_snooze_btn">Змінити параметри відкладених сповіщень</string>
+    <string name="reminder_every">Кожні</string>
+    <string name="reminder_minute_abbreviated">хв</string>
+    <string name="reminder_hour_abbreviated">год</string>
+
+    <string name="reminder_sounds_title">Звуки</string>
+    <string name="reminder_sounds_custom_added">Власні звуки</string>
+    <string name="reminder_sounds_upload_new_btn">Завантажити новий</string>
+    <string name="reminder_sounds_sound_default">За замовчуванням</string>
+    <string name="reminder_sounds_custom_sounds_available_with_pro_account">Власні звуки доступні у PRO-акаунті</string>
+
+    <string name="profile_leave_review_btn">Залишити відгук</string>
+    <string name="profile_daily_goal_btn">Щоденна ціль</string>
+    <string name="profile_app_theme_btn">Тема застосунку</string>
+    <string name="profile_notifications_btn">Сповіщення</string>
+    <string name="profile_about_app_btn">Про застосунок</string>
+    <string name="profile_about_app_btn_version">верс. %1$s</string>
+    <string name="profile_log_out_btn">Вийти</string>
+    <string name="profile_theme_option_light">Світла</string>
+    <string name="profile_theme_option_dark">Темна</string>
+    <string name="profile_theme_option_auto">Авто</string>
+    <string name="profile_theme_option_auto_description">Залежно від налаштувань телефону</string>
+    <string name="profile_guest_header_body">Увійдіть, щоб безпечно зберігати та переглядати статистику і дані</string>
+    <string name="profile_login_btn">Увійти</string>
+    <string name="profile_login_to_your_account">Увійти в акаунт</string>
+    <string name="profile_logout_dialog_title">Вихід</string>
+    <string name="profile_logout_dialog_body">Ви впевнені, що хочете вийти? Після виходу потрібно буде знову увійти.</string>
+    <string name="profile_logout_dialog_confirm_btn">Так, вийти</string>
+    <string name="profile_units_btn">Одиниці виміру</string>
+    <string name="profile_lbs">фунти</string>
+    <string name="profile_kg">кг</string>
+
+    <string name="about_app_body">HydroGuru допомагає залишатися зволоженим і здоровим, відстежуючи щоденне споживання води. Завдяки персоналізованим нагадуванням і зручному інтерфейсу — це ваш ідеальний помічник для підтримки оптимального рівня гідратації щодня!</string>
+    <string name="about_app_contact_us">Є запитання? Зв’яжіться з нами електронною поштою</string>
+    <string name="about_app_version">верс. %1$s</string>
+    <string name="about_app_this_app_is_not_a_medical_tool">Цей застосунок не є медичним інструментом. Уся інформація, включно з порадами, підказками та нагадуваннями, має лише загальноінформаційний характер і не повинна вважатися медичною порадою. Якщо у вас є проблеми зі здоров’ям — зверніться до лікаря.</string>
+
+    <string name="profile_settings_full_name">Повне ім’я</string>
+    <string name="profile_settings_title">Налаштування профілю</string>
+    <string name="profile_settings_enter_name_hint">Введіть повне ім’я</string>
+    <string name="profile_settings_authorization_title">Авторизація</string>
+    <string name="profile_settings_auth_connected">Підключено</string>
+    <string name="profile_settings_auth_connect">Підключити</string>
+    <string name="profile_settings_auth_google">Google</string>
+    <string name="profile_settings_auth_facebook">Facebook</string>
+    <string name="profile_settings_start_from_beginning_title">Почати з початку</string>
+    <string name="profile_settings_start_from_beginning_body">Очистити всі записи та дані про споживання води</string>
+    <string name="profile_settings_danger_zone_title">Небезпечна зона</string>
+    <string name="profile_settings_delete_account">Видалити мій акаунт</string>
+
+    <string name="widget_settings_title">Налаштування віджета</string>
+    <string name="widget_settings_body">Швидко переглядайте щоденний прогрес прямо з головного екрана.</string>
+    <string name="widget_settings_body_pro">Вкажіть обсяг води, який ви зазвичай п’єте, і він використовуватиметься у віджеті.</string>
+    <string name="widget_settings_description">Додавання води безпосередньо з віджета на головному екрані доступне лише для PRO-користувачів</string>
+
+    <string name="login_body">Увійдіть у свій акаунт, щоб продовжити</string>
+    <string name="login_title">Розпочнімо</string>
+    <string name="login_facebook_btn">Продовжити з Facebook</string>
+    <string name="login_guest_btn">Увійти як гість</string>
+    <string name="login_google_btn">Продовжити з Google</string>
+    <string name="login_guest_description">Ваш прогрес і дані не буде збережено</string>
+
+    <string name="delete_data_dialog_body">Ви впевнені, що хочете назавжди видалити всі записи про споживання води? Цю дію неможливо скасувати, і вона призведе до:</string>
+    <string name="delete_data_dialog_body_point1">Видалення всієї вашої щоденної, тижневої та місячної історії споживання води.</string>
+    <string name="delete_data_dialog_body_point2">Скидання вашого прогресу та статистики відстеження.</string>
+    <string name="delete_data_dialog_body_point3">Ви більше не матимете доступу до минулих даних про гідратацію.</string>
+    <string name="delete_data_dialog_confirm_text">Підтвердьте, якщо бажаєте продовжити</string>
+
+    <string name="delete_account_title">Видалення акаунта</string>
+    <string name="delete_account_body">Ви впевнені, що хочете назавжди видалити акаунт? Цю дію неможливо скасувати, і вона призведе до:</string>
+    <string name="delete_account_title_point1">Усі ваші персональні дані, включно з історією споживання води, буде видалено.</string>
+    <string name="delete_account_title_point2">Ваш прогрес і статистику відстеження буде скинуто й втрачено.</string>
+    <string name="delete_account_title_point3">Ви більше не матимете доступу до акаунта та пов’язаних даних.</string>
+
+    <string name="notification_your_progress">Ваш прогрес\nсьогодні:</string>
+    <string name="notification_glass_of_water">"склянка води"</string>
+    <string name="notification_title_time_to_hydrate">Час поповнити водний баланс!</string>
+
+    <string name="rate_us_dialog_title">Для нас надзвичайно важлива ваша думка</string>
+    <string name="rate_us_dialog_body">Ми працюємо, щоб зробити HydroGuru кращим. Поділіться враженнями від використання застосунку.</string>
+
+    <string name="calculate_total_drunk_title">Розрахувати\nзагальне споживання</string>
+    <string name="calculate_total_drunk_body">Перегляньте коротке відео, щоб відкрити свій шлях і побачити прогрес.</string>
+    <string name="calculate_total_drunk_see_success">Побачити результат</string>
+
+    <string name="after_two_dialog_title">Залишайтеся зволоженими,\nбудьте на шляху!</string>
+    <string name="after_two_dialog_body">Щоб підтримувати здоровий режим гідратації, ми радимо додавати воду лише раз за сеанс. Продовжуйте й будьте на шляху!</string>
+    <string name="after_two_dialog_don_t_show_this_again">Більше не показувати</string>
+    <string name="after_two_dialog_confirm_btn">Зрозуміло!</string>
+
+    <string name="after_three_dialog_title">Додати ще води?</string>
+    <string name="after_three_dialog_body">Ми дбаємо про те, щоб ви формували здорову звичку гідратації. Тому ми обмежуємо записи за сеанс — щоб м’яко спрямовувати, а не перевантажувати.\n\nХочете продовжити? Просто подивіться коротку рекламу, щоб розблокувати більше записів!</string>
+    <string name="after_three_dialog_confirm_btn">Переглянути рекламу</string>
+
+    <string name="share_view_my">"Моє "</string>
+    <string name="share_view_water_consumption">" споживання води"</string>
+    <string name="share_view_annual">Річне</string>
+    <string name="share_view_all_time">За весь час</string>
+    <string name="share_view_of_daily_goal_achieved">від щоденної цілі виконано</string>
+    <string name="share_view_let_s_hydrate_smart">Будьмо розумно зволоженими! 💧</string>
+    <string name="share_view_tracking_your_water_intake_has_never_been_easier">Відстежувати споживання води ще ніколи не було так просто.</string>
+    <string name="share_view_sharing_text">💧 Я відстежую своє споживання води з HydroGuru!\nЗалишайтеся зволоженими та легко досягайте щоденної цілі.\n📲 Спробуйте зараз: https://play.google.com/store/apps/details?id=com.alinqapps.hydroguru</string>
+    <string name="share_view_my_hydration_challenge">Мій виклик\nгідратації</string>
+
+    <string name="sales_dialog_1_title">Заощаджуйте час з Pro!</string>
+    <string name="sales_dialog_1_body">Додавайте воду прямо зі сповіщень без відкриття застосунку, економлячи 15–30 секунд на кожному записі.</string>
+    <string name="sales_dialog_2_title">Насолоджуйтесь без реклами!</string>
+    <string name="sales_dialog_2_body">Втомилися від реклами? Перейдіть на Pro і видаліть усю рекламу для безперервного використання.</string>
+    <string name="sales_dialog_3_title">Персоналізуйте сповіщення!</string>
+    <string name="sales_dialog_3_body">Перейдіть на Pro, щоб створювати власні повідомлення та вибирати звуки під свій стиль.</string>
+    <string name="sales_dialog_bottom_text">"Отримайте всі преміум-функції безкоштовно на 3 дні.\nПісля цього продовжуйте лише за "</string>
+
+    <string name="turn_on_notifications_dialog_body">Будьте в курсі вашого графіку гідратації та отримуйте важливі оновлення відповідно до ваших потреб.</string>
+    <string name="turn_on_notifications_dialog_open_settings">Відкрити налаштування</string>
+
+    <string name="hydration_challenge_title">Виклик гідратації</string>
+    <string name="hydration_challenge_body">"Гідратація — ключ до кращого здоров’я! Залишайтеся енергійними, покращуйте концентрацію та підтримуйте своє самопочуття. Оберіть виклик та насолоджуйтеся "</string>
+    <string name="hydration_challenge_free_pro_access">безкоштовним доступом до Pro</string>
+    <string name="hydration_challenge_as_a_bonus">" як бонус!"</string>
+    <string name="hydration_challenge_start_challenge_btn">Розпочати виклик</string>
+    <string name="hydration_challenge_select_challenge">Оберіть виклик, в якому хочете брати участь:</string>
+    <string name="hydration_challenge_reward_days_free_pro">Нагорода — %1$s днів безкоштовного Pro</string>
+    <string name="hydration_challenge_stay_on_track">Тримайте курс</string>
+    <string name="hydration_challenge_build_a_habit">Формуйте звичку</string>
+    <string name="hydration_challenge_transform_your_health">Покращуйте здоров’я</string>
+    <string name="hydration_challenge_days">%1$s днів</string>
+
+    <string name="challenge_history_title">Історія викликів</string>
+    <string name="challenge_history_history">Історія</string>
+
+    <string name="hydration_track_title">Трек гідратації</string>
+    <string name="hydration_track_body">Продовжуйте звичку, і ваше тіло скаже вам дякую.</string>
+    <string name="hydration_track_keep_going">Продовжуйте!</string>
+    <string name="hydration_track_3_days_streak">Серія 3 дні</string>
+    <string name="hydration_track_7_days_streak">Серія 7 днів</string>
+    <string name="hydration_track_90_days_streak">Серія 90 днів</string>
+    <string name="hydration_track_days_streak">Серія %1$s днів</string>
+    <string name="hydration_track_stop_challenge">Зупинити виклик</string>
+    <string name="hydration_track_current_progress">Поточний прогрес</string>
+    <string name="hydration_track_days">Дні</string>
+    <string name="hydration_track_days_left_to_get_days_free_pro">Залишилось %1$s днів до отримання %2$s днів безкоштовного Pro</string>
+
+    <string name="challenge_history_received">Отримано</string>
+    <string name="challenge_history_reward">Нагорода</string>
+
+    <string name="challenge_finished_dialog_header">🎉 Вітаємо! Ви зробили це!</string>
+    <string name="challenge_finished_dialog_body">"серія гідратації! Здорові звички починаються з маленьких кроків, і ви щойно зробили чудовий!"</string>
+    <string name="challenge_finished_dialog_you_ve_completed_your">"Ви завершили свою "</string>
+    <string name="challenge_finished_dialog_days">"%1$s днів "</string>
+    <string name="challenge_finished_dialog_reward_unlocked_days_of_free_pro">🎁 Нагорода розблокована: %1$s днів безкоштовного Pro!</string>
+    <string name="challenge_finished_dialog_body_bottom">Насолоджуйтесь покращеним відстеженням, ексклюзивними даними та додатковою мотивацією залишатися зволоженими. Продовжуйте!</string>
+    <string name="challenge_finished_dialog_confirm_btn">Отримати нагороду</string>
+    <string name="challenge_finished_dialog_days_free_pro">%1$s днів безкоштовного Pro</string>
+
+    <string name="notification_it_s_time_to_drink_water">Час випити воду</string>
+    <string name="notification_100_percent_1">Ціль досягнута! Так тримати 👏 Побачимось завтра?</string>
+    <string name="notification_100_percent_2">Бум! Сьогодні ви досягли цілі гідратації. Пишайтеся собою!</string>
+    <string name="notification_100_percent_3">Кожна крапля важлива — і ви випили всі. Молодець!</string>
+    <string name="notification_50_percent_1">Ви на правильному шляху — залишилося кілька ковтків!</string>
+    <string name="notification_50_percent_2">50% виконано — чудово йде. Давайте закінчимо сильно!</string>
+    <string name="notification_50_percent_3">На півдорозі! Продовжуйте у тому ж темпі 💧</string>
+
+    <string name="tips_unlock_in">Розблокування через</string>
+    <string name="tips_i_can_t_wait">Не можу чекати</string>
+    <string name="tips_tip_will_be_available">Ця порада буде доступна завтра. Будь ласка, поверніться пізніше.</string>
+    <string name="tips_unlock_tip_now">Якщо не хочете чекати, можна розблокувати її зараз.</string>
+    <string name="tips_watch_ad_to_unlock">Перегляньте рекламу, щоб розблокувати зараз</string>
+    <string name="tips_tip">Порада</string>
+    <string name="tips_sponsored">СПОНСОРУЄТЬСЯ</string>
+    <string name="tips_ad">РЕКЛАМА</string>
+    <string name="tips_skip_ad_btn">Пропустити рекламу</string>
+    <string name="tips_preparing_ads">Готуємо вашу рекламу… залишилася 1 секунда</string>
+
+    <string name="notifications_read_all_btn">Прочитати всі</string>
+    <string name="notifications_turn_off_battery_optimization">Не забудьте вимкнути оптимізацію батареї, щоб застосунок працював безперебійно!</string>
+    <string name="notifications_drink_water">Привіт! Давно не пили воду! Продовжуйте пити та залишайтеся здоровими та енергійними!</string>
+    <string name="notifications_get_back_on_hydration_game">Поверніться до своєї гри гідратації! Продовжуйте додавати напої та відчувайте себе здоровішими та енергійнішими!</string>
+    <string name="notifications_period_30_days">Останні 30 днів</string>
+    <string name="notifications_period_today">Сьогодні</string>
+    <string name="notifications_no_notifications_available_placeholder">Немає сповіщень.</string>
+    <string name="notifications_description">Тут ви зможете переглянути всі сповіщення застосунку.</string>
+    <string name="notifications_unreads_num">%1$s непрочитаних</string>
+    <string name="notifications_all_read">Усі прочитані</string>
+
+    <string name="data_and_privacy_title">Налаштування даних і конфіденційності</string>
+    <string name="data_and_privacy_enable_firebase_analytics_title">Увімкнути Firebase Analytics</string>
+    <string name="data_and_privacy_enable_firebase_analytics_description">Допоможіть покращити застосунок, передаючи анонімну статистику використання та дані взаємодії з Firebase.</string>
+    <string name="data_and_privacy_allow_ad_personalization_title">Дозволити персоналізацію реклами</string>
+    <string name="data_and_privacy_allow_ad_personalization_description">Показ реклами, що відповідає вашим інтересам, на основі використання застосунку.</string>
+    <string name="data_and_privacy_allow_ad_user_data_title">Дозволити використання даних для реклами</string>
+    <string name="data_and_privacy_allow_ad_user_data_description">Використання поведінкових та демографічних даних для показу більш релевантної реклами та оцінки її ефективності.</string>
+    <string name="data_and_privacy_allow_ad_storage_title">Дозволити збереження даних реклами</string>
+    <string name="data_and_privacy_allow_ad_storage_description">Дозвольте застосунку зберігати дані реклами, як-от покази та кліки, для керування відображенням реклами.</string>
+    <string name="data_and_privacy_allow_analytics_storage_title">Дозволити збереження аналітики</string>
+    <string name="data_and_privacy_allow_analytics_storage_description">Дозвольте застосунку зберігати інформацію, як-от перегляди екранів та активність, щоб розуміти, як ним користуються.</string>
+
+    <string name="firebase_database_url" translatable="false">https://waterpulse-800b0-default-rtdb.firebaseio.com</string>
+    <string name="gcm_defaultSenderId" translatable="false">318225433276</string>
+    <string name="google_api_key" translatable="false">AIzaSyA5zjcCgObz1cMrLNFvOvxmrEaheYAyb9I</string>
+    <string name="google_app_id" translatable="false">1:318225433276:android:2bd20334be7ae9fa0286b9</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyA5zjcCgObz1cMrLNFvOvxmrEaheYAyb9I</string>
+    <string name="google_storage_bucket" translatable="false">waterpulse-800b0.firebasestorage.app</string>
+    <string name="project_id" translatable="false">waterpulse-800b0</string>
+    <string name="privacy_policy_url">https://docs.google.com/document/d/e/2PACX-1vQm4xbYwvAGeE-T5tePQzxCuqFGQiWRDDR3R_8WzoF1JU3uN8OTUYEKPKU66mYjMCMGG06XhFZUdNsA/pub</string>
+    <string name="terms_of_use_url">https://docs.google.com/document/d/e/2PACX-1vQ_ptjSbwgGLNZsbhIij3V0sxCgaOQh8bD2RRyRsZdsOSl7_T4Qf9BDonBaQZBF9rzteP8pabsvRFXk/pub</string>
+    <string name="app_email">alinqapps@gmail.com</string>
+    <string name="web_client_id">285950480306-aog8h35v4453vh9javv8vhrm65g7noh9.apps.googleusercontent.com</string>
+
+    <string name="btn_continue">Продовжити</string>
+    <string name="label_pro"> PRO </string>
+    <string name="btn_next">Далі</string>
+    <string name="btn_remove">Видалити</string>
+    <string name="btn_get_pro">Отримати Pro</string>
+    <string name="btn_skip">Пропустити</string>
+    <string name="btn_on">Увімк.</string>
+    <string name="btn_off">Вимк.</string>
+    <string name="btn_confirm">Так, підтвердити</string>
+    <string name="btn_rate_us">Оцініть нас</string>
+    <string name="btn_cancel">Скасувати</string>
+    <string name="btn_confirm_changes">Підтвердити зміни</string>
+
+    <string name="minus">-</string>
+    <string name="plus">+</string>
+    <string name="kg">кг</string>
+    <string name="_0">0</string>
+    <string name="tilda">~</string>
+    <string name="slash">/</string>
+
+    <string name="value_ml">%1$s мл</string>
+    <string name="value_oz">%1$s унц.</string>
+    <string name="value_ml_lowercase">%1$s мл</string>
+    <string name="value_oz_lowercase">%1$s унц.</string>
+    <string name="watersnake">WaterSnake</string>
+
+    <string name="terms_of_use">Умови використання</string>
+
+    <string name="loading_text">Завантаження...</string>
+
+    <string name="app_name_lowercase">hydroguru</string>
+    <string name="select_language_title">Мова</string>
+    <string name="selete_language_search_placeholder">Пошук...</string>
+    <string name="profile_language_btn">Мова</string>
+
+    <string name="notifications_text_turn_on_notifications">Увімкніть сповіщення. Будьте в курсі вашого графіка гідратації та отримуйте важливі оновлення, адаптовані до ваших потреб.</string>
+
+    <string name="navigation_item_home">Головна</string>
+    <string name="navigation_item_reminder">Нагадування</string>
+    <string name="navigation_item_profile">Профіль</string>
+
+    <string name="navigation_item_statistics">Статистика</string>
+
+    <string name="statistic_period_all_time">За весь час</string>
+    <string name="statistic_period_this_month">Цього місяця</string>
+    <string name="statistic_period_year">Рік</string>
+    <string name="statistic_period_week">Тиждень</string>
+
+    <string name="statistic_weekday_monday">Понеділок</string>
+    <string name="statistic_weekday_monday_short">Пн</string>
+    <string name="statistic_weekday_tuesday">Вівторок</string>
+    <string name="statistic_weekday_tuesday_short">Вт</string>
+    <string name="statistic_weekday_wednesday">Середа</string>
+    <string name="statistic_weekday_wednesday_short">Ср</string>
+    <string name="statistic_weekday_thursday">Четвер</string>
+    <string name="statistic_weekday_thursday_short">Чт</string>
+    <string name="statistic_weekday_friday">Пʼятниця</string>
+    <string name="statistic_weekday_friday_short">Пт</string>
+    <string name="statistic_weekday_saturday">Субота</string>
+    <string name="statistic_weekday_saturday_short">Сб</string>
+    <string name="statistic_weekday_sunday">Неділя</string>
+    <string name="statistic_weekday_sunday_short">Нд</string>
+
+    <string name="statistics_title_my_results">Мої результати за</string>
+    <string name="statistics_days">днів</string>
+    <string name="statistics_leaders_text_1">"Ви серед лідерів, споживаючи води "</string>
+    <string name="statistics_leaders_better_than">краще ніж %1$s</string>
+    <string name="statistics_leaders_text_2">" користувачів"</string>
+    <string name="statistics_total_water_intake">Загальне споживання води</string>
+    <string name="statistics_ml">мл</string>
+    <string name="statistics_oz">унцій</string>
+    <string name="statistics_card_1_body">Це як олімпійський басейн</string>
+    <string name="statistics_l_per_day">%1$s л на день</string>
+    <string name="statistics_fully_hydrated_days">Дні з повною гідратацією</string>
+    <string name="statistics_goal_skipped_days">Дні без досягнення мети</string>
+    <string name="statistics_most_hydrated_day_title">— мій день для підтримання гідратації</string>
+    <string name="statistics_most_hydrated_day_description">Це означає, що в %1$s ви частіше досягаєте своїх цілей, ніж в інші дні.</string>
+    <string name="statistics_hydration_theme_title">Тема гідратації</string>
+    <string name="statistics_lower_levels_text">Зазвичай рівень вашої гідратації нижчий між %1$s та %2$s</string>
+    <string name="statistics_notification_reaction">Реакція на сповіщення</string>
+    <string name="statistics_notification_reaction_description">Ця діаграма показує, наскільки добре ви дотримуєтеся розкладу</string>
+    <string name="statistics_reacted">Відреагували</string>
+    <string name="statistics_ignored">Проігноровано</string>
+    <string name="statistics_times">разів</string>
+    <string name="statistics_three_days_in_row_with_fully_hydration_level">Три дні поспіль з повною гідратацією</string>
+    <string name="statistics_a_result_i_m_proud_of">Результат, яким я пишаюсь</string>
+    <string name="statistics_perfection_knows_no_bounds">Досконалості немає меж</string>
+    <string name="three_days_in_row_goal_skipped">Три дні поспіль без досягнення мети</string>
+
+</resources>

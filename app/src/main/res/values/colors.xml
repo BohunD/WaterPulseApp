@@ -12,7 +12,7 @@
     <color name="MainBG">#FFFFFFFF</color>
     <color name="splashBG">#0c1220</color>
     <color name="PrimaryColorPrimaryBG">#331675FF</color>
-    <color name="PrimaryColorPrimary">#1675FF</color>
+    <color name="PrimaryColorPrimary">#058CFA</color>
     <color name="PrimaryColorPrimary10">#1A1675FF</color>
     <color name="PrimaryColorPrimary50">#801675FF</color>
     <color name="ThemeRelatedBG">#EFEFF3</color>
@@ -28,6 +28,7 @@
     <color name="RedGoogleBtn">#EE3D2E</color>
     <color name="BlueFacebookBtn">#2547A8</color>
     <color name="ThemeRelatedLines">#E7E7E9</color>
+    <color name="CalendarTopGradient">#E7E7E9</color>
     <color name="ThemeRelatedWhiteOnWhite">#FFFFFF</color>
     <color name="CalculateDailyGoalBGTop">#74adff</color>
     <color name="CalculateDailyGoalBGBottom">#d0e3ff</color>
@@ -99,11 +100,17 @@
     <color name="HomeWave2">#2F00A1F7</color>
     <color name="HomeHydrationGoalContainer">#058CFA</color>
     <color name="AccentsC100">#0FB9B1</color>
+    <color name="AccentsC20">#340FB9B1</color>
 
     <color name="ThemeRelatedBg2">#FFFFFF</color>
     <color name="WidgetProgressBg">#F1F1F1</color>
     <color name="WidgetBg">#E9E9E9</color>
     <color name="ThemeRelatedContent20">#33141A1E</color>
+
+
+    <color name="TipsPlaceholderMain">#BDCCDD</color>
+    <color name="TipsPlaceholderLight">#FFFFFF</color>
+    <color name="TipsPlaceholderIcon">#CDD9E6</color>
 
 
 

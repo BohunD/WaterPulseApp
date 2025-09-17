@@ -11,7 +11,7 @@
     <color name="MainBG">#0b0d11</color>
     <color name="splashBG">#0c1220</color>
     <color name="PrimaryColorPrimaryBG">#331675FF</color>
-    <color name="PrimaryColorPrimary">#1675FF</color>
+    <color name="PrimaryColorPrimary">#058CFA</color>
     <color name="ThemeRelatedBG">#000000</color>
     <color name="ThemeRelatedMain">#1B1B1C</color>
     <color name="ThemeRelatedContent">#FFFFFF</color>
@@ -23,6 +23,7 @@
     <color name="RedGoogleBtn">#EE3D2E</color>
     <color name="BlueFacebookBtn">#2547A8</color>
     <color name="ThemeRelatedLines">#2A2C35</color>
+    <color name="CalendarTopGradient">#00FFFFFF</color>
     <color name="CalculateDailyGoalBGTop">#114A9E</color>
     <color name="CalculateDailyGoalBGBottom">#0d2141</color>
     <color name="RecommendedGoalBlueBG">#0D2141</color>
@@ -47,7 +48,9 @@
     <color name="WidgetProgressBg">#282828</color>
     <color name="ThemeRelatedContent20">#33FFFFFF</color>
 
-
+    <color name="TipsPlaceholderMain">#00132A</color>
+    <color name="TipsPlaceholderLight">#133762</color>
+    <color name="TipsPlaceholderIcon">#041933</color>
 
 
 </resources>

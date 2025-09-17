@@ -107,6 +107,7 @@ object AppModule {
                 photoUrl TEXT NOT NULL,
                 age INTEGER NOT NULL,
                 weight INTEGER NOT NULL,
+                dailyGoal INTEGER NOT NULL,
                 userType TEXT NOT NULL,
                 subscriptionType TEXT NOT NULL,
                 accountCreatedDateTime TEXT NOT NULL,
@@ -124,11 +125,11 @@ object AppModule {
                 database.execSQL(
                     """
                 INSERT INTO user_new (
-                    id, username, email, photoUrl, age, weight, userType, subscriptionType,
+                    id, username, email, photoUrl, age, weight, dailyGoal, userType, subscriptionType,
                     accountCreatedDateTime, accountUpdatedDateTime, currentChallengeStr,
                     completedChallengesStr, waterMeasure, weightMeasure, timeFormat
                 )
-                SELECT id, username, email, photoUrl, age, weight, userType, subscriptionType,
+                SELECT id, username, email, photoUrl, age, weight, dailyGoal, userType, subscriptionType,
                        accountCreatedDateTime, accountUpdatedDateTime, currentChallengeStr,
                        completedChallengesStr, waterMeasure, weightMeasure, timeFormat
                 FROM user

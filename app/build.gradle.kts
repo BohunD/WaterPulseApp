@@ -140,5 +140,6 @@ dependencies {
 
     implementation ("pro.userx:UserX:4.2.17.compose@aar")
 
+    implementation("androidx.health.connect:connect-client:1.1.0-alpha07")
 
 }

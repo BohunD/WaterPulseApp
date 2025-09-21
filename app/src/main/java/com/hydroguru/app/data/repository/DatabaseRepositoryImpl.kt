@@ -1,6 +1,7 @@
 package com.hydroguru.app.data.repository
 
 import android.content.Context
+import android.os.Build
 import android.util.Log
 import com.google.gson.Gson
 import com.hydroguru.app.data.db.AppDatabase
@@ -14,6 +15,7 @@ import com.hydroguru.app.domain.models.User
 import com.hydroguru.app.domain.models.toEntity
 import com.hydroguru.app.domain.models.toModel
 import com.hydroguru.app.domain.repository.DatabaseRepository
+import com.hydroguru.app.presentation.util.HealthConnectUtils
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -30,7 +32,13 @@ class DatabaseRepositoryImpl(
 
 
     override suspend fun addRecord(entity: Record) {
-        database.recordDao().insert(entity.toEntity())
+        val clientRecordId = "hydration_${System.currentTimeMillis()}"
+        try {
+            val hydrationRecordId = HealthConnectUtils.writeHydration(entity.volume / 1000.0, clientRecordId)
+            database.recordDao().insert(entity.copy(clientRecordId = clientRecordId, healthConnectRecordId = hydrationRecordId.orEmpty()).toEntity())
+        }catch (
+            e:Exception
+        ){e.printStackTrace()}
     }
 
     override suspend fun getAllRecords(): List<Record>? {
@@ -38,11 +46,24 @@ class DatabaseRepositoryImpl(
     }
 
     override suspend fun removeLastRecord() {
-        database.recordDao().deleteLast()
+        val record = database.recordDao().getLast()
+        database.recordDao().deleteRecord(record)
+        Log.d("removeLastRecord", record.toString())
+        try {
+            HealthConnectUtils.deleteHydrationById(recordId = record.healthConnectRecordId, clientRecordId = record.clientRecordId)
+        }catch (e:Exception){
+            e.printStackTrace()
+        }
     }
 
     override suspend fun removeRecord(record: Record) {
         database.recordDao().deleteRecord(record.toEntity())
+        Log.d("removeRecord", record.toString())
+        try {
+            HealthConnectUtils.deleteHydrationById(recordId = record.healthConnectRecordId, clientRecordId = record.clientRecordId)
+        }catch (e:Exception){
+            e.printStackTrace()
+        }
     }
 
     override suspend fun getLastRecord(): Record {

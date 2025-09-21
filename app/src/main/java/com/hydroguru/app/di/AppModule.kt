@@ -60,6 +60,13 @@ object AppModule {
             }
 
             database.execSQL(
+                "ALTER TABLE record ADD COLUMN clientRecordId TEXT NOT NULL DEFAULT ''"
+            )
+            database.execSQL(
+                "ALTER TABLE record ADD COLUMN healthConnectRecordId TEXT NOT NULL DEFAULT ''"
+            )
+
+            database.execSQL(
                 """
             CREATE TABLE IF NOT EXISTS daily_goals (
                 date TEXT PRIMARY KEY NOT NULL,

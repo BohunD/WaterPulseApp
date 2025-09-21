@@ -3,6 +3,7 @@ package com.hydroguru.app.presentation.homeScreen.overlay
 import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,9 +20,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -55,6 +58,12 @@ internal fun ManageOverlayItems(
     onNext: () -> Unit = {},
     onDismiss: () -> Unit = {},
 ) {
+    LaunchedEffect(currentStepIndex) {
+        Log.d(
+            "currentGuideStepIndex",
+            currentStepIndex.toString() + "/ $isOverlayVisible / $overlayItemSize"
+        )
+    }
     if (isOverlayVisible) {
         overlayInfo?.let { info ->
 
@@ -171,7 +180,6 @@ internal fun ManageOverlayItems(
                                         bodyText = stringResource(R.string.guide_2_body),
                                         onNext = onNext
                                     ) {
-                                        overlayItemSize?.let { itemSize ->
                                             var mlLeftStr = ""
                                             if (state.goalIntake.isNotEmpty() && state.currentIntake.isNotEmpty()) {
                                                 val mlLeft =
@@ -186,7 +194,11 @@ internal fun ManageOverlayItems(
                                             Box(
                                                 modifier = Modifier
                                                     .padding(start = 16.dp)
-                                                    .size(itemSize)
+                                                    .then(
+                                                        overlayItemSize?.let {
+                                                            Modifier.size(it)
+                                                        }?: Modifier
+                                                    )
                                                     .fillMaxWidth()
                                                     .clip(RoundedCornerShape(24.dp))
                                                     .gradientBackground(
@@ -304,7 +316,7 @@ internal fun ManageOverlayItems(
                                                 }
                                             }
                                         }
-                                    }
+
                                 })
                     }
 
@@ -350,70 +362,69 @@ internal fun ManageOverlayItems(
                     }
 
                     4 -> {
-                        overlayItemSize?.let {
-                            CustomOverlay(
-                                positionInfo = info,
-                                onDismissRequest = onDismiss,
-                                topTextContent = {
-                                    Column(
+                        CustomOverlay(
+                            positionInfo = info,
+                            onDismissRequest = onDismiss,
+                            topTextContent = {
+                                Column(
+                                    modifier = Modifier
+                                        .padding(horizontal = 27.dp)
+                                        .fillMaxWidth(),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.guide_4_title),
+                                        color = Color.White,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontFamily = FontFamily(Font(R.font.nunito_bold)),
+                                        fontSize = 32.sp,
+                                        lineHeight = 36.sp,
+                                        textAlign = TextAlign.Center
+                                    )
+
+                                    Spacer(Modifier.height(6.dp))
+
+                                    Text(
+                                        text = stringResource(R.string.guide_4_body),
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Normal,
+                                        fontFamily = FontFamily(Font(R.font.nunito)),
+                                        fontSize = 16.sp,
+                                        lineHeight = 18.sp,
+                                        textAlign = TextAlign.Center
+                                    )
+
+                                    Spacer(Modifier.height(25.dp))
+
+                                    Text(
+                                        text = stringResource(R.string.guide_4_btn),
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Normal,
+                                        fontFamily = FontFamily(Font(R.font.nunito)),
+                                        fontSize = 16.sp,
+                                        lineHeight = 18.sp,
                                         modifier = Modifier
-                                            .padding(horizontal = 27.dp)
-                                            .fillMaxWidth(),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.guide_4_title),
-                                            color = Color.White,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            fontFamily = FontFamily(Font(R.font.nunito_bold)),
-                                            fontSize = 32.sp,
-                                            lineHeight = 36.sp,
-                                            textAlign = TextAlign.Center
-                                        )
+                                            .clip(CircleShape)
+                                            .background(color = colorResource(R.color.PrimaryColorPrimary))
+                                            .clickable { onDismiss() }
+                                            .padding(horizontal = 24.dp, vertical = 12.dp),
+                                        textAlign = TextAlign.Center
+                                    )
 
-                                        Spacer(Modifier.height(6.dp))
+                                    Spacer(Modifier.height(40.dp))
+                                }
+                            },
+                            content =
+                                {
+                                    GuideFourthStep(
+                                        size = overlayItemSize,
+                                        onReminderClick = {
+                                            onReminderClick()
+                                            onDismiss()
+                                        }
+                                    )
+                                })
 
-                                        Text(
-                                            text = stringResource(R.string.guide_4_body),
-                                            color = Color.White,
-                                            fontWeight = FontWeight.Normal,
-                                            fontFamily = FontFamily(Font(R.font.nunito)),
-                                            fontSize = 16.sp,
-                                            lineHeight = 18.sp,
-                                            textAlign = TextAlign.Center
-                                        )
-
-                                        Spacer(Modifier.height(25.dp))
-
-                                        Text(
-                                            text = stringResource(R.string.guide_4_btn),
-                                            color = Color.White,
-                                            fontWeight = FontWeight.Normal,
-                                            fontFamily = FontFamily(Font(R.font.nunito)),
-                                            fontSize = 16.sp,
-                                            lineHeight = 18.sp,
-                                            modifier = Modifier
-                                                .clip(CircleShape)
-                                                .background(color = colorResource(R.color.PrimaryColorPrimary))
-                                                .clickable { onDismiss() }
-                                                .padding(horizontal = 24.dp, vertical = 12.dp),
-                                            textAlign = TextAlign.Center
-                                        )
-
-                                        Spacer(Modifier.height(40.dp))
-                                    }
-                                },
-                                content =
-                                    {
-                                        GuideFourthStep(
-                                            size = overlayItemSize,
-                                            onReminderClick = {
-                                                onReminderClick()
-                                                onDismiss()
-                                            }
-                                        )
-                                    })
-                        }
                     }
                 }
 
@@ -624,27 +635,50 @@ private fun GuideThirdStep(
 
 @Composable
 private fun GuideFourthStep(
-    size: DpSize, onReminderClick: () -> Unit,
+    size: DpSize?, onReminderClick: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
             Modifier
-                .size(size)
-                .clip(RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(100.dp))
                 .background(Color(0xFF2a2a2a))
                 .clickable {
-                    Log.d("On reminder click", "")
                     onReminderClick()
                 }, horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            BottomNavigationItem(
-                Modifier,
-                name = stringResource(R.string.reminder_title),
-                iconId = R.drawable.ic_nav_reminder_inactive,
-                showWarning = false,
-                isSelected = false,
-                isClickable = false
-            ) {}
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth(0.3f)
+                    .padding(horizontal = 2.dp)
+                    .clip(RoundedCornerShape(44.dp))
+                    .padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(modifier = Modifier.width(28.dp)) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_nav_reminder_inactive), contentDescription = null,
+                        tint = colorResource(R.color.StaticSecondary),
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(1.dp)
+                            .size(24.dp)
+                    )
+                }
+
+                Spacer(Modifier.height(2.dp))
+
+                Text(
+                    text = stringResource(R.string.reminder_title),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = FontFamily(Font(R.font.sf_pro)),
+                        fontWeight = FontWeight(500),
+                        color = colorResource( R.color.StaticSecondary),
+                        letterSpacing = 0.1.sp,
+                    )
+                )
+            }
+
         }
     }
 }

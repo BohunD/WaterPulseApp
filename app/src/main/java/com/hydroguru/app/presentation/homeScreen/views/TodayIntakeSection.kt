@@ -1,5 +1,6 @@
 package com.hydroguru.app.presentation.homeScreen.views
 
+import android.util.Log
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
@@ -32,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,12 +71,13 @@ internal fun TodayIntakeSection(
     dailyGoal: String,
     percentage: Float,
     waterMeasureName: String,
-    currentGuideStepIndex: Int,
-    onOverlayInfoReceived: (index: Int, info: OverlayPositionInfo) -> Unit,
+    onOverlayInfoReceived: (info1: OverlayPositionInfo, info2: OverlayPositionInfo, ) -> Unit,
     onSizeReceived: (index: Int, DpSize) -> Unit,
     onEdit: () -> Unit,
 ) {
 
+    var overlayInfo1 by remember { mutableStateOf<OverlayPositionInfo?>(null) }
+    var overlayInfo2 by remember { mutableStateOf<OverlayPositionInfo?>(null) }
     val gradientColors =
         listOf(Color(0xFF6BC4F5), Color(0xFFABDFFA))
     var mlLeftStr = ""
@@ -84,6 +87,11 @@ internal fun TodayIntakeSection(
             dailyGoal.toInt().minus(currentIntake.toInt())
         )
         mlLeftStr = if (mlLeft > 0) mlLeft.toString() else "0"
+    }
+    LaunchedEffect(overlayInfo1, overlayInfo2) {
+        if(overlayInfo1!=null && overlayInfo2 != null) {
+            onOverlayInfoReceived(overlayInfo1!!, overlayInfo2!!)
+        }
     }
     Row(
         modifier = Modifier
@@ -104,19 +112,16 @@ internal fun TodayIntakeSection(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(24.dp))
                     .onGloballyPositioned { coords ->
-                        if (currentGuideStepIndex == 1) {
-                            onOverlayInfoReceived(
-                                1,
-                                OverlayPositionInfo(
+                            overlayInfo1 = OverlayPositionInfo(
                                     position = coords.positionInWindow(),
                                     size = coords.size
                                 )
-                            )
+
                             val sizeDp = with(density) {
                                 coords.size.toSize().toDpSize()
                             }
                             onSizeReceived(1, sizeDp)
-                        }
+
                     }
 
                     .background(color = colorResource(R.color.ThemeRelatedMain))
@@ -194,19 +199,17 @@ internal fun TodayIntakeSection(
                         angle = 270f
                     )
                     .onGloballyPositioned { coords ->
-                        if (currentGuideStepIndex == 2) {
-                            onOverlayInfoReceived(
-                                2,
-                                OverlayPositionInfo(
+                              overlayInfo2 = OverlayPositionInfo(
                                     position = coords.positionInWindow(),
                                     size = coords.size
                                 )
-                            )
+
                             val sizeDp = with(density) {
                                 coords.size.toSize().toDpSize()
                             }
+                            Log.d("ON_SIZE_CHANGED", "2, sizeDp: $sizeDp")
                             onSizeReceived(2, sizeDp)
-                        }
+
                     }
                     .padding(2.dp)
 
@@ -313,7 +316,6 @@ internal fun TodayIntakeSection(
 
         }
     }
-
 }
 
 @Composable

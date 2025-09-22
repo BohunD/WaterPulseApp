@@ -7,6 +7,8 @@ import androidx.room.PrimaryKey
 data class RecordEntity (
     @PrimaryKey(autoGenerate = true)
     val id: Int = 1,
+    val clientRecordId: String = "",
+    val healthConnectRecordId: String = "",
     val volume: Int,
     val dateTime: String,
 

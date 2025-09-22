@@ -37,6 +37,7 @@ import com.hydroguru.app.domain.repository.RemoteConfigRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.presentation.common.formatNumberWithSpaces
 import com.hydroguru.app.presentation.joinPro.SubscriptionManager
+import com.hydroguru.app.presentation.util.HealthConnectUtils
 import com.hydroguru.app.presentation.util.convertJsonToTipInfoList
 import com.hydroguru.app.presentation.util.getWeekRange
 import com.hydroguru.app.presentation.widget.HorizontalWidget
@@ -974,7 +975,14 @@ class HomeScreenViewModel @Inject constructor(
                     }
                 }
 
-                val currentIntake = todayRecords?.sumOf { it.volume } ?: 0
+                val currentIntake = try{
+                    (HealthConnectUtils.readCurrentHydration().metricValue.toFloat() * 1000).toInt()
+                }catch (e:Exception){
+                    e.printStackTrace()
+                    todayRecords?.sumOf { it.volume } ?: 0
+                }
+                Log.d("currentIntake = try",  currentIntake.toString())
+
                 var currentPercentage = if (dailyGoal > 0) {
                     currentIntake.toFloat() / dailyGoal.toFloat()
                 } else {

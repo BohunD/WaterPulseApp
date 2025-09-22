@@ -3,7 +3,6 @@ package com.hydroguru.app.presentation.homeScreen
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.util.Log
 import android.view.ViewGroup
 import android.widget.Toast
@@ -92,11 +91,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.ImageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
-import com.airbnb.lottie.compose.LottieAnimation
-import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
-import com.airbnb.lottie.compose.animateLottieCompositionAsState
-import com.airbnb.lottie.compose.rememberLottieComposition
 import com.hydroguru.app.R
 import com.hydroguru.app.auth.GoogleAuthHelper
 import com.hydroguru.app.data.analytics.AnalyticsEvent
@@ -126,7 +120,6 @@ import com.hydroguru.app.presentation.homeScreen.views.IntakeCarousel
 import com.hydroguru.app.presentation.homeScreen.views.NotLoggedInNotification
 import com.hydroguru.app.presentation.homeScreen.views.NotificationsOffDialog
 import com.hydroguru.app.presentation.homeScreen.views.ShowRandomProDialog
-import com.hydroguru.app.presentation.homeScreen.views.StatisticsTabContent
 import com.hydroguru.app.presentation.homeScreen.views.TabView
 import com.hydroguru.app.presentation.homeScreen.views.TipsCollectionsSection
 import com.hydroguru.app.presentation.homeScreen.views.TodayIntakeSection
@@ -138,7 +131,6 @@ import com.hydroguru.app.presentation.util.ShareView
 import com.hydroguru.app.presentation.util.UnitConverter
 import com.hydroguru.app.presentation.util.gradientBackground
 import com.hydroguru.app.presentation.util.rememberHapticFeedbackHelper
-import com.hydroguru.app.ui.activity.MainActivity
 import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
 import com.hydroguru.app.ui.mvi.use
 import kotlinx.coroutines.CoroutineScope
@@ -444,9 +436,9 @@ fun HomeScreen(
                     state.goalIntake,
                     state.animationPercentage,
                     state.waterMeasureName,
-                    currentGuideStepIndex = currentGuideStepIndex,
-                    onOverlayInfoReceived = { index, info ->
-                        overlayInfoMap[index] = info
+                    onOverlayInfoReceived = { info1, info2 ->
+                        overlayInfoMap[1] = info1
+                        overlayInfoMap[2] = info2
                     },
                     onSizeReceived = { index, size ->
                         overlayItemSizeMap[index] = size
@@ -617,10 +609,9 @@ fun HomeScreen(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(bottom = 42.dp)
+                .padding(bottom = 54.dp)
                 .padding(horizontal = 14.dp)
                 .fillMaxWidth(0.33f)
-                .height(44.dp)
                 .onGloballyPositioned { coords ->
                     overlayInfoMap[4] = (
                             OverlayPositionInfo(
@@ -633,10 +624,12 @@ fun HomeScreen(
                     }
                     overlayItemSizeMap[4] = sizeDp
                 }
+                .height(44.dp)
+
         )
     }
 
-    if (isOverlayVisible && !state.userViewedMainScreen) {
+    if (true) {
         ManageOverlayItems(
             state,
             true,

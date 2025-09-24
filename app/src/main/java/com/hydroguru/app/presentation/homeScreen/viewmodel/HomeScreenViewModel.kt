@@ -37,7 +37,7 @@ import com.hydroguru.app.domain.repository.RemoteConfigRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.presentation.common.formatNumberWithSpaces
 import com.hydroguru.app.presentation.joinPro.SubscriptionManager
-import com.hydroguru.app.presentation.util.HealthConnectUtils
+import com.hydroguru.app.data.healthconnect.HealthConnectUtils
 import com.hydroguru.app.presentation.util.convertJsonToTipInfoList
 import com.hydroguru.app.presentation.util.getWeekRange
 import com.hydroguru.app.presentation.widget.HorizontalWidget

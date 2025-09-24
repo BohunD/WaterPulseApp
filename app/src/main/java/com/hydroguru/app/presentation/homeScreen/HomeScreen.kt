@@ -629,7 +629,7 @@ fun HomeScreen(
         )
     }
 
-    if (true) {
+    if (isOverlayVisible && !state.userViewedMainScreen) {
         ManageOverlayItems(
             state,
             true,

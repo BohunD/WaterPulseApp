@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.room.Room
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.work.WorkManager
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
@@ -13,6 +14,7 @@ import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
 import com.hydroguru.app.data.analytics.AnalyticsManager
 import com.hydroguru.app.data.analytics.RemoteConfigManager
 import com.hydroguru.app.data.db.AppDatabase
+import com.hydroguru.app.data.healthconnect.GoalUpdateSchedulerWrapper
 import com.hydroguru.app.data.notification.BootReceiver
 import com.hydroguru.app.data.notification.NotificationScheduler
 import com.hydroguru.app.data.repository.AuthenticationRepositoryImpl
@@ -159,6 +161,20 @@ object AppModule {
         @ApplicationContext context: Context
     ): DatabaseRepository = DatabaseRepositoryImpl(database, context)
 
+    @Provides
+    @Singleton
+    fun provideWorkManager(@ApplicationContext context: Context): WorkManager {
+        return WorkManager.getInstance(context)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGoalUpdateScheduler(
+        @ApplicationContext context: Context,
+        workManager: WorkManager
+    ): GoalUpdateSchedulerWrapper {
+        return GoalUpdateSchedulerWrapper(context, workManager)
+    }
 
     @Provides
     @Singleton

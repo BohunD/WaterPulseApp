@@ -136,7 +136,12 @@ dependencies {
     debugImplementation(libs.androidx.ui.test.manifest)
 
     implementation ("com.valentinilk.shimmer:compose-shimmer:1.0.5")
+    implementation ("androidx.work:work-runtime:2.10.4")
 
+    implementation ("androidx.hilt:hilt-work:1.2.0")
+    ksp ("androidx.hilt:hilt-compiler:1.2.0")
+
+    implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.6.2")
 
     implementation ("pro.userx:UserX:4.2.17.compose@aar")
 

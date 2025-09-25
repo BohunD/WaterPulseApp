@@ -43,7 +43,7 @@ import com.hydroguru.app.domain.models.PushType
 import com.hydroguru.app.presentation.ads.ConsentManager
 import com.hydroguru.app.presentation.navigation.MainNavigation
 import com.hydroguru.app.presentation.splashScreen.SPLASH_SCREEN_ROUTE
-import com.hydroguru.app.presentation.util.HealthConnectUtils
+import com.hydroguru.app.data.healthconnect.HealthConnectUtils
 import com.hydroguru.app.ui.theme.HydroGuruTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -145,7 +145,10 @@ class MainActivity : AppCompatActivity() {
                         if (HealthConnectUtils.checkPermissions()) {
                             //permissions are available , so continue performing actions on Health Connect
                             Log.d("CONNECT_READ_MINS", HealthConnectUtils.readMinsForInterval(interval).toString())
-                            mins = HealthConnectUtils.readMinsForInterval(interval)[0].metricValue
+                            mins = try{HealthConnectUtils.readMinsForInterval(interval)[0].metricValue}catch (e:Exception){
+                                e.printStackTrace()
+                                "0"
+                            }
                             Log.d("CONNECT_READ_STEPS", HealthConnectUtils.readStepsForInterval(interval).toString())
                             steps = HealthConnectUtils.readStepsForInterval(interval)[0].metricValue
                             distance = HealthConnectUtils.readDistanceForInterval(interval)[0].metricValue

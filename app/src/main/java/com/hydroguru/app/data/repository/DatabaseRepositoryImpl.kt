@@ -1,7 +1,6 @@
 package com.hydroguru.app.data.repository
 
 import android.content.Context
-import android.os.Build
 import android.util.Log
 import com.google.gson.Gson
 import com.hydroguru.app.data.db.AppDatabase
@@ -15,7 +14,7 @@ import com.hydroguru.app.domain.models.User
 import com.hydroguru.app.domain.models.toEntity
 import com.hydroguru.app.domain.models.toModel
 import com.hydroguru.app.domain.repository.DatabaseRepository
-import com.hydroguru.app.presentation.util.HealthConnectUtils
+import com.hydroguru.app.data.healthconnect.HealthConnectUtils
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

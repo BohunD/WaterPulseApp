@@ -1,13 +1,10 @@
-package com.hydroguru.app.presentation.util
+package com.hydroguru.app.data.healthconnect
 
 import android.content.Context
-import android.health.connect.datatypes.DataOrigin
-import android.health.connect.datatypes.Metadata
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.health.connect.client.HealthConnectClient
-import androidx.health.connect.client.deleteRecords
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
 import androidx.health.connect.client.records.DistanceRecord
@@ -37,7 +34,6 @@ import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.TimeZone
-import kotlin.math.min
 import kotlin.random.Random
 
 
@@ -140,9 +136,9 @@ object HealthConnectUtils {
             )
 
             trackDate = trackDate.plusDays(1)
+
         }
 
-        Log.d("Data", stepsData.toString())
         return stepsData
     }
 

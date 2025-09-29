@@ -76,7 +76,7 @@ interface HomeScreenContract {
         val tipsList: List<TipInfo> = listOf(),
         val daysOfChallenge: Int = 0,
         val challengeTargetDays: Int = 0,
-        val waterMeasureName: String = WaterMeasure.LITERS.name,
+        val waterMeasure: WaterMeasure = WaterMeasure.LITERS,
         val selectedChallenge: Challenge?=null,
         val showChallengeFinishedDialog: Boolean = false,
         val finishedChallengeDuration: Int = 0,
@@ -151,6 +151,7 @@ interface HomeScreenContract {
         data class InsertDailyGoalForDate(val goal: Int, val date: LocalDate): Event
         data object HideNotLoggedInDialog: Event
         data object HideGuide: Event
+        data object ForceProUser: Event
     }
 
     sealed interface Effect {

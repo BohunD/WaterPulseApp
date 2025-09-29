@@ -12,6 +12,7 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.ktx.remoteConfig
 import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
 import com.hydroguru.app.data.analytics.AnalyticsManager
+import com.hydroguru.app.data.analytics.AnalyticsManagerImpl
 import com.hydroguru.app.data.analytics.RemoteConfigManager
 import com.hydroguru.app.data.db.AppDatabase
 import com.hydroguru.app.data.healthconnect.GoalUpdateSchedulerWrapper
@@ -251,7 +252,7 @@ object AppModule {
     @Provides
     @Singleton
     fun provideAnalyticsManager(@ApplicationContext context: Context): AnalyticsManager {
-        return AnalyticsManager(context)
+        return AnalyticsManagerImpl(context)
     }
 
     @Provides

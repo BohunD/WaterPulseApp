@@ -56,7 +56,7 @@ import kotlin.math.sin
 fun TotalDrankSection(
     volume: Int,
     selectedItem: String,
-    waterMeasureName: String,
+    waterMeasure: WaterMeasure,
     onSelectPeriod: (String) -> Unit,
     onShareWithFriends: () -> Unit,
 ) {
@@ -90,7 +90,7 @@ fun TotalDrankSection(
                 modifier = Modifier.height(47.dp),
                 tint = Color.Unspecified
             )
-            val totalDrank = if (waterMeasureName == WaterMeasure.LITERS.name)
+            val totalDrank = if (waterMeasure == WaterMeasure.LITERS)
                 volume
             else UnitConverter.millilitersToOunces(volume)
             Row(verticalAlignment = Alignment.Bottom) {
@@ -107,7 +107,7 @@ fun TotalDrankSection(
                 )
                 Spacer(Modifier.width(3.dp))
                 Text(
-                    text = stringResource(if (waterMeasureName == WaterMeasure.LITERS.name) R.string.setup_goal_ml_placeholder else R.string.setup_goal_oz_placeholder),
+                    text = stringResource(waterMeasure.suffixId),
                     style = TextStyle(
                         fontSize = 14.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),

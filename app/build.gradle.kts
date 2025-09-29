@@ -77,6 +77,7 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.preview)
     implementation(libs.firebase.messaging.ktx)
+    implementation(libs.core.ktx)
     ksp (libs.dagger.hilt.compiler)
 
     implementation(libs.androidx.glance)

@@ -47,7 +47,7 @@ fun TotalDrankView(
     volume: Int,
     periodType: String,
     periodInterval: String,
-    waterMeasureName: String,
+    waterMeasure: WaterMeasure,
     onSizeCalculated: (Int, Int) -> Unit,
 ) {
 
@@ -177,7 +177,7 @@ fun TotalDrankView(
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
-                    text = if(waterMeasureName == WaterMeasure.LITERS.name) "$volume " else "${UnitConverter.millilitersToOunces(volume)} ",
+                    text = if(waterMeasure == WaterMeasure.LITERS) "$volume " else "${UnitConverter.millilitersToOunces(volume)} ",
                     style = TextStyle(
                         fontSize = 40.sp,
                         fontFamily = FontFamily(Font(R.font.nunito)),
@@ -187,7 +187,7 @@ fun TotalDrankView(
                     )
                 )
                 Text(
-                    text = if(waterMeasureName == WaterMeasure.LITERS.name) stringResource(R.string.setup_goal_ml_placeholder) else stringResource(R.string.setup_goal_oz_placeholder),
+                    text = stringResource(waterMeasure.suffixId),
                     style = TextStyle(
                         fontSize = 40.sp,
                         fontFamily = FontFamily(Font(R.font.nunito_light)),

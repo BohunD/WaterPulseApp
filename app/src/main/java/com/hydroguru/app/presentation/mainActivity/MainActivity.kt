@@ -38,6 +38,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
 import com.google.android.gms.ads.MobileAds
 import com.hydroguru.app.data.analytics.AnalyticsManager
+import com.hydroguru.app.data.analytics.AnalyticsManagerImpl
 import com.hydroguru.app.domain.models.PushAction
 import com.hydroguru.app.domain.models.PushType
 import com.hydroguru.app.presentation.ads.ConsentManager
@@ -56,7 +57,7 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
-        analyticsManager = AnalyticsManager(this)
+        analyticsManager = AnalyticsManagerImpl(this)
         setActivityContent()
         super.onCreate(savedInstanceState)
 

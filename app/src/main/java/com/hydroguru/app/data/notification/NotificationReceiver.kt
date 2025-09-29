@@ -16,6 +16,7 @@ import androidx.core.app.NotificationCompat
 import com.bumptech.glide.Glide
 import com.hydroguru.app.R
 import com.hydroguru.app.data.analytics.AnalyticsManager
+import com.hydroguru.app.data.analytics.AnalyticsManagerImpl
 import com.hydroguru.app.data.notification.NotificationScheduler.Companion.REQUEST_ID_30_DAYS
 import com.hydroguru.app.data.notification.NotificationScheduler.Companion.REQUEST_ID_3_DAYS
 import com.hydroguru.app.data.notification.NotificationScheduler.Companion.REQUEST_ID_7_DAYS

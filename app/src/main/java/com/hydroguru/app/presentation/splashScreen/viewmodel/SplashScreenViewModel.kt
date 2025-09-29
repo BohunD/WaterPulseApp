@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hydroguru.app.data.analytics.AnalyticsManager
+import com.hydroguru.app.data.analytics.AnalyticsManagerImpl
 import com.hydroguru.app.data.analytics.RemoteConfigManager
 import com.hydroguru.app.domain.models.AdScreenLocation
 import com.hydroguru.app.domain.models.AppSettings
@@ -17,7 +18,6 @@ import com.hydroguru.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject

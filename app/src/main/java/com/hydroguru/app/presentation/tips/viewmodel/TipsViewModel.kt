@@ -3,6 +3,7 @@ package com.hydroguru.app.presentation.tips.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hydroguru.app.data.analytics.AnalyticsManager
+import com.hydroguru.app.data.analytics.AnalyticsManagerImpl
 import com.hydroguru.app.domain.models.SubscriptionType
 import com.hydroguru.app.domain.repository.DatabaseRepository
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel

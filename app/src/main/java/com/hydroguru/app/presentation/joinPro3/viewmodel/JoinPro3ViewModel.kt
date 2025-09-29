@@ -1,7 +1,6 @@
 package com.hydroguru.app.presentation.joinPro3.viewmodel
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hydroguru.app.data.analytics.AnalyticsManager
@@ -11,7 +10,6 @@ import com.hydroguru.app.domain.repository.DatabaseRepository
 import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.domain.repository.RemoteConfigRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
-import com.hydroguru.app.presentation.joinPro2.viewmodel.JoinPro2Contract
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
 import com.hydroguru.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel

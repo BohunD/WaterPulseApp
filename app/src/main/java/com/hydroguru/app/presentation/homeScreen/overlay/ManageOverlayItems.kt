@@ -3,7 +3,6 @@ package com.hydroguru.app.presentation.homeScreen.overlay
 import android.util.Log
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +23,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -39,10 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.WaterMeasure
-import com.hydroguru.app.presentation.homeScreen.ButtonsRow
 import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract
 import com.hydroguru.app.presentation.homeScreen.views.IntakeCarousel
-import com.hydroguru.app.presentation.navigationBar.BottomNavigationItem
 import com.hydroguru.app.presentation.util.UnitConverter
 import com.hydroguru.app.presentation.util.gradientBackground
 
@@ -135,7 +131,7 @@ internal fun ManageOverlayItems(
 
                                                 Row(verticalAlignment = Alignment.Bottom) {
                                                     Text(
-                                                        text = if (state.waterMeasureName == WaterMeasure.OUNCES.name) state.goalIntake.toIntOrNull()
+                                                        text = if (state.waterMeasure == WaterMeasure.OUNCES) state.goalIntake.toIntOrNull()
                                                             ?.let {
                                                                 UnitConverter.millilitersToOunces(
                                                                     it
@@ -151,7 +147,7 @@ internal fun ManageOverlayItems(
 
                                                     Spacer(Modifier.width(3.dp))
                                                     Text(
-                                                        text = stringResource(if (state.waterMeasureName == WaterMeasure.OUNCES.name) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder),
+                                                        text = stringResource(state.waterMeasure.suffixId),
                                                         style = TextStyle(
                                                             fontSize = 14.sp,
                                                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -183,7 +179,7 @@ internal fun ManageOverlayItems(
                                             var mlLeftStr = ""
                                             if (state.goalIntake.isNotEmpty() && state.currentIntake.isNotEmpty()) {
                                                 val mlLeft =
-                                                    if (state.waterMeasureName == WaterMeasure.LITERS.name) state.goalIntake.toInt()
+                                                    if (state.waterMeasure == WaterMeasure.LITERS) state.goalIntake.toInt()
                                                         .minus(state.currentIntake.toInt()) else UnitConverter.millilitersToOunces(
                                                         state.goalIntake.toInt()
                                                             .minus(state.currentIntake.toInt())
@@ -274,7 +270,7 @@ internal fun ManageOverlayItems(
                                                                     ),
                                                                     color = colorResource(R.color.white),
                                                                 ),
-                                                                text = if (state.waterMeasureName == WaterMeasure.OUNCES.name) UnitConverter.millilitersToOunces(
+                                                                text = if (state.waterMeasure == WaterMeasure.OUNCES) UnitConverter.millilitersToOunces(
                                                                     state.currentIntake.toInt()
                                                                 )
                                                                     .toString() else state.currentIntake.toInt()
@@ -284,7 +280,7 @@ internal fun ManageOverlayItems(
                                                         }
                                                         Spacer(Modifier.width(3.dp))
                                                         Text(
-                                                            text = stringResource(if (state.waterMeasureName == WaterMeasure.OUNCES.name) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder),
+                                                            text = stringResource(state.waterMeasure.suffixId),
                                                             style = TextStyle(
                                                                 fontSize = 14.sp,
                                                                 fontFamily = FontFamily(
@@ -304,7 +300,7 @@ internal fun ManageOverlayItems(
                                                     Text(
                                                         text = (state.animationPercentage * 100).toInt()
                                                             .toString() + stringResource(R.string.home_percent_from_goal) + " • " + mlLeftStr + " " + stringResource(
-                                                            if (state.waterMeasureName == WaterMeasure.OUNCES.name) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder
+                                                            state.waterMeasure.suffixId
                                                         ) + stringResource(R.string.home_left),
                                                         style = TextStyle(
                                                             fontSize = 12.sp,
@@ -556,11 +552,11 @@ private fun GuideThirdStep(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            IntakeCarousel(state.waterMeasureName, state.defaultIntakeVolume) {}
+            IntakeCarousel(state.waterMeasure, state.defaultIntakeVolume, {}) {}
 
             Spacer(modifier = Modifier.size(20.dp))
 
-            ButtonsRow(
+          /*  ButtonsRow(
                 showBackBtn = !state.backButtonLocked,
                 challengeIsActive = state.challengeIsActive,
                 challengeDuration = state.daysOfChallenge,
@@ -569,7 +565,7 @@ private fun GuideThirdStep(
                 onBackBtnClicked = { },
                 onPlusBtnClicked = { onAddWaterClick() },
                 onChallengeButtonClicked = {},
-            )
+            )*/
 
             Spacer(Modifier.height(17.dp))
         }

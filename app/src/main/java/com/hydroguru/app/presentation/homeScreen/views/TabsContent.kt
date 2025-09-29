@@ -52,7 +52,7 @@ import com.hydroguru.app.presentation.util.gradientBackground
 
 @Composable
 internal fun HistoryTabContent(
-    mainActivityViewModel: MainActivityViewModel,
+    mainActivityViewModel: MainActivityViewModel?,
     state: HomeScreenContract.State,
     event: (Event) -> Unit,
     onReminderScreen: (Boolean) -> Unit,
@@ -194,7 +194,7 @@ internal fun StatisticsTabContent(
                     TotalDrankSection(
                         state.totalDrank,
                         state.selectedPeriod,
-                        state.waterMeasureName,
+                        state.waterMeasure,
                         onSelectPeriod = {
                             if (!state.availableDrankPeriods.contains(it) && state.isProUser == false) {
                                 if (it == context.getString(R.string.home_statistics_option_yearly) || it == context.getString(
@@ -215,7 +215,7 @@ internal fun StatisticsTabContent(
                                     state.totalDrank,
                                     state.selectedPeriod,
                                     state.totalDrankPeriodInterval,
-                                    state.waterMeasureName
+                                    state.waterMeasure
                                 ) { width, height ->
                                     heightTotalDrank = height
                                     widthTotalDrank = width

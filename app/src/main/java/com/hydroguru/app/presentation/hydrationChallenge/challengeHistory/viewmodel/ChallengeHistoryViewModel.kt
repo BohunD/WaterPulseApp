@@ -2,7 +2,7 @@ package com.hydroguru.app.presentation.hydrationChallenge.challengeHistory.viewm
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.hydroguru.app.data.analytics.AnalyticsManager
+import com.hydroguru.app.data.analytics.AnalyticsManagerImpl
 import com.hydroguru.app.domain.models.SharePlace
 import com.hydroguru.app.domain.repository.DatabaseRepository
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
@@ -21,7 +21,7 @@ private const val REWARD_90_DAYS = 90
 @HiltViewModel
 class ChallengeHistoryViewModel @Inject constructor(
     private val databaseRepository: DatabaseRepository,
-    private val analyticsManager: AnalyticsManager
+    private val analyticsManager: AnalyticsManagerImpl
 
 ) : ViewModel(),
     UnidirectionalViewModel<ChallengeHistoryContract.State, ChallengeHistoryContract.Event, ChallengeHistoryContract.Effect> by mvi(

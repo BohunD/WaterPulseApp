@@ -8,6 +8,7 @@ import com.google.gson.Gson
 import com.hydroguru.app.R
 import com.hydroguru.app.data.ApplicationResources
 import com.hydroguru.app.data.analytics.AnalyticsManager
+import com.hydroguru.app.data.analytics.AnalyticsManagerImpl
 import com.hydroguru.app.data.notification.NotificationType
 import com.hydroguru.app.domain.models.AppSettings
 import com.hydroguru.app.domain.models.Notification

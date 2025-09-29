@@ -521,6 +521,8 @@
     <string name="statistics_a_result_i_m_proud_of">A result I\'m proud of</string>
     <string name="statistics_perfection_knows_no_bounds">Perfection knows no bounds</string>
     <string name="three_days_in_row_goal_skipped">Three days in row goal skipped</string>
+    <string name="intake_carousel_add_water">"Add water intake "</string>
+    <string name="home_intake_plus_drink_btn">"+ Drink "</string>
 
 
 </resources>

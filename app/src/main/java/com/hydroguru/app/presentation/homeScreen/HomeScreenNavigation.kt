@@ -37,7 +37,7 @@ fun NavGraphBuilder.homeScreen(
         BackHandler {
             activity?.finish()
         }
-        HomeScreen(
+        HomeScreenRoute(
             mainActivityViewModel,
             onHistoryReminders,
             onReminderScreen,

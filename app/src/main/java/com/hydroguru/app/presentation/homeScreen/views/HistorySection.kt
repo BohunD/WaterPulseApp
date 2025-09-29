@@ -59,7 +59,7 @@ import java.time.format.DateTimeFormatter
 
 @Composable
 fun HistorySectionWithContent(
-    mainViewModel: MainActivityViewModel,
+    mainViewModel: MainActivityViewModel?,
     state: HomeScreenContract.State,
     onDotsClicked: (Record) -> Unit,
     onReminderDotsClicked: () -> Unit,
@@ -67,7 +67,7 @@ fun HistorySectionWithContent(
 ) {
     var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
     LaunchedEffect(Unit) {
-        if (!mainViewModel.isProUser.value && nativeAd == null) {
+        if (mainViewModel?.isProUser?.value == false && nativeAd == null) {
             nativeAd = mainViewModel.nativeAd.firstOrNull { it != null }
             if (nativeAd == null)
                 mainViewModel.loadNativeAd()
@@ -90,18 +90,18 @@ fun HistorySectionWithContent(
                 TurnOnNotificationsMessage { onTurnOnNotificationsClicked() }
             }
             state.todayIntakesList.forEachIndexed { index, record ->
-                val historyText = if (state.waterMeasureName == WaterMeasure.LITERS.name)
+                val historyText = if (state.waterMeasure == WaterMeasure.LITERS)
                     "+" + record.volume.toString() + " " + stringResource(R.string.setup_goal_ml_placeholder)
                 else "+" + UnitConverter.millilitersToOunces(record.volume)
                     .toString() + " " + stringResource(R.string.setup_goal_oz_placeholder)
 
                 if (index <= 2) {
-                    if (index == 1 && nativeAd != null && !mainViewModel.isProUser.value) {
+                    if (index == 1 && nativeAd != null && mainViewModel?.isProUser?.value == false) {
                         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                             LaunchedEffect(index) {
-                                mainViewModel.useNativeAd()
-                                mainViewModel.loadNativeAd()
-                                mainViewModel.trackAdShown(
+                                mainViewModel?.useNativeAd()
+                                mainViewModel?.loadNativeAd()
+                                mainViewModel?.trackAdShown(
                                     AnalyticsEvent.AdPlace.HISTORY_SCREEN,
                                     AnalyticsEvent.AdType.NATIVE
                                 )

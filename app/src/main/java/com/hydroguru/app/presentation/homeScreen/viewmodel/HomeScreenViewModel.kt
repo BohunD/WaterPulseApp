@@ -18,6 +18,7 @@ import com.hydroguru.app.R
 import com.hydroguru.app.data.ApplicationResources
 import com.hydroguru.app.data.analytics.AnalyticsManager
 import com.hydroguru.app.data.analytics.RemoteConfigManager
+import com.hydroguru.app.data.healthconnect.HealthConnectUtils
 import com.hydroguru.app.data.notification.NotificationScheduler
 import com.hydroguru.app.data.notification.NotificationType
 import com.hydroguru.app.domain.models.AdScreenLocation
@@ -30,6 +31,7 @@ import com.hydroguru.app.domain.models.TimeFormat
 import com.hydroguru.app.domain.models.TipInfo
 import com.hydroguru.app.domain.models.User
 import com.hydroguru.app.domain.models.UserType
+import com.hydroguru.app.domain.models.WaterMeasure
 import com.hydroguru.app.domain.repository.AuthenticationRepository
 import com.hydroguru.app.domain.repository.DatabaseRepository
 import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
@@ -37,7 +39,6 @@ import com.hydroguru.app.domain.repository.RemoteConfigRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
 import com.hydroguru.app.presentation.common.formatNumberWithSpaces
 import com.hydroguru.app.presentation.joinPro.SubscriptionManager
-import com.hydroguru.app.data.healthconnect.HealthConnectUtils
 import com.hydroguru.app.presentation.util.convertJsonToTipInfoList
 import com.hydroguru.app.presentation.util.getWeekRange
 import com.hydroguru.app.presentation.widget.HorizontalWidget
@@ -346,6 +347,8 @@ class HomeScreenViewModel @Inject constructor(
         is HomeScreenContract.Event.InsertDailyGoalForDate -> {
             insertDailyGoalForDate(event.goal, event.date)
         }
+
+        HomeScreenContract.Event.ForceProUser -> forceProUser()
     }
 
     private fun insertDailyGoalForDate(goal: Int, date: LocalDate){
@@ -943,7 +946,7 @@ class HomeScreenViewModel @Inject constructor(
                     }
                     if (user.waterMeasure.isNotEmpty()) {
                         updateUiState {
-                            copy(waterMeasureName = user.waterMeasure)
+                            copy(waterMeasure = try{WaterMeasure.valueOf(user.waterMeasure)}catch (e:Exception){WaterMeasure.LITERS})
                         }
                     }
                     if (user.timeFormat.isNotEmpty()) {
@@ -1717,7 +1720,7 @@ class HomeScreenViewModel @Inject constructor(
         return databaseRepository.getAppSettings()?.notificationsEnabled ?: false
     }
 
-    fun forceProUser() {
+    private fun forceProUser() {
         viewModelScope.launch {
             databaseRepository.getUser()?.let { localUser ->
                 databaseRepository.updateUser(localUser.copy(subscriptionType = SubscriptionType.PAID))

@@ -7,15 +7,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.AuthCredential
 import com.hydroguru.app.data.analytics.AnalyticsManager
-import com.hydroguru.app.domain.models.Challenge
-import com.hydroguru.app.domain.models.SubscriptionType
+import com.hydroguru.app.data.analytics.AnalyticsManagerImpl
 import com.hydroguru.app.domain.models.User
-import com.hydroguru.app.domain.models.UserType
 import com.hydroguru.app.domain.repository.AuthenticationRepository
 import com.hydroguru.app.domain.repository.DatabaseRepository
 import com.hydroguru.app.domain.repository.FirebaseDatabaseRepository
 import com.hydroguru.app.domain.repository.SharedPreferencesRepository
-import com.hydroguru.app.presentation.login.viewmodel.LoginContract
 import com.hydroguru.app.presentation.welcomePage.LanguageModel
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
 import com.hydroguru.app.ui.mvi.mvi

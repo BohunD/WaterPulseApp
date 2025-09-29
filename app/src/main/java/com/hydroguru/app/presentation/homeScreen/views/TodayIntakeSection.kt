@@ -33,7 +33,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,7 +69,7 @@ internal fun TodayIntakeSection(
     currentIntake: String,
     dailyGoal: String,
     percentage: Float,
-    waterMeasureName: String,
+    waterMeasure: WaterMeasure,
     onOverlayInfoReceived: (info1: OverlayPositionInfo, info2: OverlayPositionInfo, ) -> Unit,
     onSizeReceived: (index: Int, DpSize) -> Unit,
     onEdit: () -> Unit,
@@ -82,7 +81,7 @@ internal fun TodayIntakeSection(
         listOf(Color(0xFF6BC4F5), Color(0xFFABDFFA))
     var mlLeftStr = ""
     if (dailyGoal.isNotEmpty() && currentIntake.isNotEmpty()) {
-        val mlLeft = if (waterMeasureName == WaterMeasure.LITERS.name) dailyGoal.toInt()
+        val mlLeft = if (waterMeasure == WaterMeasure.LITERS) dailyGoal.toInt()
             .minus(currentIntake.toInt()) else UnitConverter.millilitersToOunces(
             dailyGoal.toInt().minus(currentIntake.toInt())
         )
@@ -160,7 +159,7 @@ internal fun TodayIntakeSection(
                 Row(verticalAlignment = Alignment.Bottom) {
                     if (dailyGoal.isNotEmpty()) {
                         Text(
-                            text = if (waterMeasureName == WaterMeasure.OUNCES.name) UnitConverter.millilitersToOunces(
+                            text = if (waterMeasure == WaterMeasure.OUNCES) UnitConverter.millilitersToOunces(
                                 dailyGoal.toInt()
                             ).toString() else dailyGoal,
                             style = TextStyle(
@@ -173,7 +172,7 @@ internal fun TodayIntakeSection(
                     }
                     Spacer(Modifier.width(3.dp))
                     Text(
-                        text = stringResource(if (waterMeasureName == WaterMeasure.OUNCES.name) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder),
+                        text = stringResource(if (waterMeasure == WaterMeasure.OUNCES) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder),
                         style = TextStyle(
                             fontSize = 14.sp,
                             fontFamily = FontFamily(Font(R.font.nunito)),
@@ -264,7 +263,7 @@ internal fun TodayIntakeSection(
                                     fontWeight = FontWeight(600),
                                     color = colorResource(R.color.white),
                                 ),
-                                intake = if (waterMeasureName == WaterMeasure.OUNCES.name) UnitConverter.millilitersToOunces(
+                                intake = if (waterMeasure == WaterMeasure.OUNCES) UnitConverter.millilitersToOunces(
                                     currentIntake.toInt()
                                 ) else currentIntake.toInt()
                             )
@@ -272,7 +271,7 @@ internal fun TodayIntakeSection(
                         }
                         Spacer(Modifier.width(3.dp))
                         Text(
-                            text = stringResource(if (waterMeasureName == WaterMeasure.OUNCES.name) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder),
+                            text = stringResource(if (waterMeasure == WaterMeasure.OUNCES) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder),
                             style = TextStyle(
                                 fontSize = 14.sp,
                                 fontFamily = FontFamily(Font(R.font.nunito)),
@@ -286,7 +285,7 @@ internal fun TodayIntakeSection(
                     Text(
                         text = (percentage * 100).toInt()
                             .toString() + stringResource(R.string.home_percent_from_goal) + " • " + mlLeftStr + " " + stringResource(
-                            if (waterMeasureName == WaterMeasure.OUNCES.name) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder
+                            if (waterMeasure == WaterMeasure.OUNCES) R.string.setup_goal_oz_placeholder else R.string.setup_goal_ml_placeholder
                         ) + stringResource(R.string.home_left),
                         style = TextStyle(
                             fontSize = 12.sp,
@@ -312,7 +311,7 @@ internal fun TodayIntakeSection(
                 .gradientBackground(colors = gradientColors, angle = 210f),
             contentAlignment = Alignment.Center
         ) {
-            TodayIntakeCircleContent(currentIntake, dailyGoal, percentage, waterMeasureName)
+            TodayIntakeCircleContent(currentIntake, dailyGoal, percentage, waterMeasure)
 
         }
     }
@@ -323,7 +322,7 @@ private fun TodayIntakeCircleContent(
     currentIntake: String,
     dayGoalIntake: String,
     percentage: Float,
-    waterMeasureName: String,
+    waterMeasure: WaterMeasure,
 ) {
     Box(
         modifier = Modifier
@@ -340,7 +339,7 @@ private fun TodayIntakeCircleContent(
         )
         if (dayGoalIntake.isNotEmpty()) {
             val goal =
-                if (waterMeasureName == WaterMeasure.OUNCES.name) UnitConverter.millilitersToOunces(
+                if (waterMeasure == WaterMeasure.OUNCES) UnitConverter.millilitersToOunces(
                     dayGoalIntake.toInt()
                 ).toString() else dayGoalIntake
             val stepsList = getStepsList(goal.toInt()).reversed()

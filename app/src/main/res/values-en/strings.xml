@@ -147,7 +147,7 @@
     <string name="notification_add_water_intake">+ Add water intake</string>
 
     <string name="home_welcome">"Welcome "</string>
-    <string name="home_water_intake_today">Water Intake Today</string>
+    <string name="home_water_intake_today">Today’s Water Intake</string>
     <string name="home_login_btn">Login</string>
     <string name="home_hydration_goal_title">Hydration Goal</string>
     <string name="home_hydration_goal_edit_btn">Edit</string>

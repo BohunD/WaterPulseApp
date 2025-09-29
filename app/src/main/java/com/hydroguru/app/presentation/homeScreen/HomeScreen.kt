@@ -456,177 +456,142 @@ fun HomeScreen(
                     }
                 }
 
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(14.dp))
 
-                TodayIntakeSection(
-                    state.currentIntake,
-                    state.goalIntake,
-                    state.animationPercentage,
-                    state.waterMeasure,
-                    onOverlayInfoReceived = { info1, info2 ->
-                        overlayInfoMap[1] = info1
-                        overlayInfoMap[2] = info2
-                    },
-                    onSizeReceived = { index, size ->
-                        overlayItemSizeMap[index] = size
-                    }
-                ) {
-                    onSetupDailyGoal()
-                }
-                Spacer(modifier = Modifier.height(18.dp))
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .onGloballyPositioned { coords ->
-                            overlayInfoMap[3] = (
-                                    OverlayPositionInfo(
-                                        position = coords.positionInWindow(),
-                                        size = coords.size
-                                    )
-                                    )
-                            val sizeDp = with(density) {
-                                coords.size.toSize().toDpSize()
-                            }
-                            overlayItemSizeMap[3] = sizeDp
-                        }) {
-                    Spacer(modifier = Modifier.height(9.dp))
-                    Text(
-                        text = stringResource(R.string.home_add_water_intake),
-                        style =
-                            TextStyle(
-                                fontSize = 14.sp,
-                                fontFamily = FontFamily(Font(R.font.nunito)),
-                                fontWeight = FontWeight(500),
-                                color = colorResource(R.color.StaticSecondary),
-                            ),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    IntakeCarousel(
-                        state.waterMeasure, state.defaultIntakeVolume,
-                        onSelectIntake = {
-                            event(Event.LockDefaultWaterIntake(it))
+                Column(modifier = Modifier.fillMaxSize().clip(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(
+                    colorResource(R.color.ThemeRelatedMain)
+                )) {
+                    TodayIntakeSection(
+                        state.currentIntake,
+                        state.goalIntake,
+                        state.animationPercentage,
+                        state.waterMeasure,
+                        state.defaultIntakeVolume,
+                        onOverlayInfoReceived = { info1, info2 ->
+                            overlayInfoMap[1] = info1
+                            overlayInfoMap[2] = info2
                         },
-                        onAddIntake = {
-                            mainViewModel?.trackWaterIntake()
-                            event(Event.AddWaterIntake)
+                        onSizeReceived = { index, size ->
+                            overlayItemSizeMap[index] = size
                         }
-                    )
-
-                    Spacer(modifier = Modifier.size(20.dp))
-
-                    /* ButtonsRow(
-                         showBackBtn = !state.backButtonLocked,
-                         challengeIsActive = state.challengeIsActive,
-                         challengeDuration = state.daysOfChallenge,
-                         challengeTarget = state.challengeTargetDays,
-                         onBackBtnClicked = { event(Event.ClickBack) },
-                         onPlusBtnClicked = {
-                             mainViewModel?.trackWaterIntake()
-                             event(Event.AddWaterIntake)
-                         },
-                         onChallengeButtonClicked = {
-                             if (state.challengeIsActive) {
-                                 onHydrationTrack()
-                             } else {
-                                 event(Event.ChangeChallengeDialogVisibility(true))
-                             }
-                         },
-                     )
-                     if (state.showNotLoggedInNotification) {
-                         NotLoggedInNotification(onClose = {
-                             event(Event.HideNotLoggedInNotification)
-                         }, onLogin = {
-                             event(Event.ChangeLoginDialogVisibility(true))
-                         })
-                     }*/ // TODO remove commented code, replace onChallengeButtonClicked
-                }
-                LaunchedEffect(state.tipsList) {
-                    val allImageUrls = state.tipsList
-                        .mapNotNull { it.images }
-                        .flatten()
-                    preloadTipImages(context, allImageUrls)
-                }
-
-                TipsCollectionsSection(itemsList = state.tipsList, onUpdateTips = {
-                    event(Event.UpdateTipsInfo)
-                }) {
-                    if (it.isLocked) {
-                        event(Event.SelectTip(it))
-                        event(Event.ChangeUnlockTipDialogVisibility(true))
-                    } else {
-                        onTips(it)
-                        event(Event.LogViewTipAnalytics(it.id))
+                    ) {
+                        onSetupDailyGoal()
                     }
-                }
-                Spacer(Modifier.height(25.dp))
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    TabView(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .clickable(
-                                    indication = null,
-                                    interactionSource = null,
-                                    onClick = { event(Event.SelectTab(HomeScreenTab.CALENDAR)) }),
-                        tab = HomeScreenTab.CALENDAR,
-                        isSelected = state.selectedTab == HomeScreenTab.CALENDAR,
-                    )
-                    TabView(
-                        modifier =
-                            Modifier
-                                .weight(1f)
-                                .clickable(
-                                    indication = null,
-                                    interactionSource = null,
-                                    onClick = { event(Event.SelectTab(HomeScreenTab.HISTORY)) }),
-                        tab = HomeScreenTab.HISTORY,
-                        isSelected = state.selectedTab == HomeScreenTab.HISTORY,
-                    )
-                }
+                    Spacer(modifier = Modifier.height(38.dp))
 
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(colorResource(R.color.ThemeRelatedMain))
-                ) {
-                    when (state.selectedTab) {
-                        HomeScreenTab.CALENDAR -> {
-                            state.currentStatisticsDay?.let {
-                                CalendarView(
-                                    selectedDate = it,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    user = state.currentUser,
-                                    showDataStoredDeeply = false,
-                                    headerText = state.currentCalendarMonth,
-                                    nextButtonEnabled = state.nextMonthBtnEnabled,
-                                    state.dailyGoals,
-                                    state.monthStatisticsList,
-                                    state.calendarAnimatedText,
-                                    event,
-                                    { onHistoryReminders(it) },
-                                    onAboutApp = onAboutApp,
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .onGloballyPositioned { coords ->
+                                overlayInfoMap[3] = (
+                                        OverlayPositionInfo(
+                                            position = coords.positionInWindow(),
+                                            size = coords.size
+                                        )
+                                        )
+                                val sizeDp = with(density) {
+                                    coords.size.toSize().toDpSize()
+                                }
+                                overlayItemSizeMap[3] = sizeDp
+                            }) {
+
+                        IntakeCarousel(
+                            state.waterMeasure, state.defaultIntakeVolume,
+                            onSelectIntake = {
+                                event(Event.LockDefaultWaterIntake(it))
+                            },
+                            onAddIntake = {
+                                mainViewModel?.trackWaterIntake()
+                                event(Event.AddWaterIntake)
+                            }
+                        )
+
+                        Spacer(modifier = Modifier.size(20.dp))
+
+                    }
+                    LaunchedEffect(state.tipsList) {
+                        val allImageUrls = state.tipsList
+                            .mapNotNull { it.images }
+                            .flatten()
+                        preloadTipImages(context, allImageUrls)
+                    }
+
+                    TipsCollectionsSection(itemsList = state.tipsList, onUpdateTips = {
+                        event(Event.UpdateTipsInfo)
+                    }) {
+                        if (it.isLocked) {
+                            event(Event.SelectTip(it))
+                            event(Event.ChangeUnlockTipDialogVisibility(true))
+                        } else {
+                            onTips(it)
+                            event(Event.LogViewTipAnalytics(it.id))
+                        }
+                    }
+                    Spacer(Modifier.height(25.dp))
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        TabView(
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .clickable(
+                                        indication = null,
+                                        interactionSource = null,
+                                        onClick = { event(Event.SelectTab(HomeScreenTab.CALENDAR)) }),
+                            tab = HomeScreenTab.CALENDAR,
+                            isSelected = state.selectedTab == HomeScreenTab.CALENDAR,
+                        )
+                        TabView(
+                            modifier =
+                                Modifier
+                                    .weight(1f)
+                                    .clickable(
+                                        indication = null,
+                                        interactionSource = null,
+                                        onClick = { event(Event.SelectTab(HomeScreenTab.HISTORY)) }),
+                            tab = HomeScreenTab.HISTORY,
+                            isSelected = state.selectedTab == HomeScreenTab.HISTORY,
+                        )
+                    }
+
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(colorResource(R.color.ThemeRelatedMain))
+                    ) {
+                        when (state.selectedTab) {
+                            HomeScreenTab.CALENDAR -> {
+                                state.currentStatisticsDay?.let {
+                                    CalendarView(
+                                        selectedDate = it,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        user = state.currentUser,
+                                        showDataStoredDeeply = false,
+                                        headerText = state.currentCalendarMonth,
+                                        nextButtonEnabled = state.nextMonthBtnEnabled,
+                                        state.dailyGoals,
+                                        state.monthStatisticsList,
+                                        state.calendarAnimatedText,
+                                        event,
+                                        { onHistoryReminders(it) },
+                                        onAboutApp = onAboutApp,
+                                    )
+                                }
+                            }
+
+                            HomeScreenTab.HISTORY -> {
+                                HistoryTabContent(
+                                    mainViewModel, state, event, onReminderScreen, {
+                                        onHistoryReminders(
+                                            LocalDate.now(),
+                                        )
+                                    },
+                                    onAboutApp
                                 )
                             }
                         }
 
-                        HomeScreenTab.HISTORY -> {
-                            HistoryTabContent(
-                                mainViewModel, state, event, onReminderScreen, {
-                                    onHistoryReminders(
-                                        LocalDate.now(),
-                                    )
-                                },
-                                onAboutApp
-                            )
-                        }
+                        Spacer(modifier = Modifier.height(bottomBarHeight + 151.dp))
                     }
-
-                    Spacer(modifier = Modifier.height(bottomBarHeight + 151.dp))
                 }
             }
         }

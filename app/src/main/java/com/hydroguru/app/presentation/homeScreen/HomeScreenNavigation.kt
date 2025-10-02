@@ -25,7 +25,7 @@ fun NavGraphBuilder.homeScreen(
     onGetPro: () -> Unit,
     onTips: (TipInfo) -> Unit,
     onHydrationTrack: () -> Unit,
-    onSetupDailyGoal: ()->Unit,
+    onEditDailyGoal: ()->Unit,
     onNotifications: ()->Unit,
     onProfile: ()->Unit,
     onAboutApp: () -> Unit
@@ -44,7 +44,7 @@ fun NavGraphBuilder.homeScreen(
             onGetPro,
             onTips,
             onHydrationTrack,
-            onSetupDailyGoal,
+            onEditDailyGoal,
             onNotifications,
             onProfile = onProfile,
             onAboutApp = onAboutApp

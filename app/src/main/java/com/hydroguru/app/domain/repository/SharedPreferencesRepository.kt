@@ -1,5 +1,6 @@
 package com.hydroguru.app.domain.repository
 
+import com.hydroguru.app.data.healthconnect.GoalReason
 import com.hydroguru.app.presentation.welcomePage.LanguageModel
 import java.time.LocalDate
 
@@ -109,4 +110,8 @@ interface SharedPreferencesRepository {
     fun saveNotificationReactedTimes()
 
     fun getNotificationReactedTimes(): Int
+
+    fun saveGoalReasons(reasons: List<GoalReason>)
+
+    fun getGoalReasons(): List<GoalReason>
 }

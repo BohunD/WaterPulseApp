@@ -8,6 +8,9 @@ import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 import androidx.core.content.edit
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import com.hydroguru.app.data.healthconnect.GoalReason
 import com.hydroguru.app.presentation.welcomePage.LanguageModel
 
 @Singleton
@@ -41,6 +44,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val LANGUAGE_KEY = "language"
         private const val NOTIFICATIONS_RECEIVED_KEY = "notifications_received"
         private const val NOTIFICATIONS_REACTED_KEY = "notifications_reacted"
+        private const val GOAL_REASON_KEY = "goal_reasons_json"
 
         private const val APP_THEME_AUTO = -1
         private val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
@@ -381,4 +385,14 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         return sharedPreferences.getInt(NOTIFICATIONS_REACTED_KEY, 0)
     }
 
+    override fun saveGoalReasons(reasons: List<GoalReason>) {
+        val json = Gson().toJson(reasons)
+        sharedPreferences.edit { putString(GOAL_REASON_KEY, json) }
+    }
+
+    override fun getGoalReasons(): List<GoalReason> {
+        val json = sharedPreferences.getString(GOAL_REASON_KEY, null) ?: return emptyList()
+        val type = object : TypeToken<List<GoalReason>>() {}.type
+        return Gson().fromJson(json, type)
+    }
 }

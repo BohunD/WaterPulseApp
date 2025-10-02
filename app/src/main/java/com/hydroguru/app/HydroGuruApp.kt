@@ -4,14 +4,12 @@ import android.app.Application
 import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
-import com.facebook.FacebookSdk
 import com.hydroguru.app.data.healthconnect.GoalUpdateScheduler
-import com.hydroguru.app.data.healthconnect.GoalUpdateSchedulerWrapper
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import pro.userx.UserX
 import javax.inject.Inject
+
 @HiltAndroidApp
 class HydroGuruApp : Application(), Configuration.Provider {
 
@@ -29,6 +27,7 @@ class HydroGuruApp : Application(), Configuration.Provider {
 
         try {
             GlobalScope.launch {
+                //GoalUpdateScheduler.runOnce(this@HydroGuruApp)
                 GoalUpdateScheduler.scheduleGoalUpdateWork(this@HydroGuruApp,1)
             }
         } catch (e: Exception) {

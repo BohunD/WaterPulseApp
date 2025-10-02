@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
@@ -39,14 +39,15 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
-import com.skydoves.cloudy.cloudy
 import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.TipInfo
+import com.skydoves.cloudy.cloudy
 import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.LocalDateTime
@@ -61,19 +62,15 @@ fun TipsCollectionsSection(
     onClick: (TipInfo) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Spacer(Modifier.height(22.dp))
-        Text(
-            modifier = Modifier.padding(start = 16.dp),
-            text = stringResource(R.string.home_daily_tips_title),
-            style = TextStyle(
-                fontSize = 24.sp,
-                lineHeight = 24.sp,
-                fontFamily = FontFamily(Font(R.font.nunito)),
-                fontWeight = FontWeight(800),
-                color = colorResource(R.color.ThemeRelatedContent),
-            )
+        if(itemsList.isNotEmpty()){
+        HorizontalDivider(
+            modifier = Modifier.fillMaxWidth().padding(22.dp),
+            color = colorResource(R.color.ThemeRelatedLines),
+            thickness = 1.dp
         )
-        Spacer(Modifier.height(14.dp))
+            }
+
+
         LazyRow(modifier = Modifier.fillMaxWidth()) {
             item {
                 Spacer(Modifier.width(16.dp))
@@ -256,25 +253,21 @@ fun getUnlockTimeLeft(unlockTime: String?): String {
 }
 
 @Composable
-private fun TipsPlaceholder() {
-    Box(modifier = Modifier
-        .fillMaxSize()
-        .background(colorResource(R.color.TipsPlaceholderMain))) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(colorResource(R.color.TipsPlaceholderLight),
-                        colorResource(R.color.TipsPlaceholderMain)
-                        )
-                    )
-                )
-        )
-        Icon(painter = painterResource(R.drawable.ic_logo_smile_gray),
-            contentDescription = null,
-            modifier = Modifier.align(Alignment.Center).size(43.dp),
-            tint = colorResource(R.color.TipsPlaceholderIcon)
-        )
+@Preview
+private fun TipsCollectionsSectionPreview(){
+    Column(modifier = Modifier.fillMaxSize().background(color = colorResource(R.color.ThemeRelatedMain)), verticalArrangement = Arrangement.Center) {
+        TipsCollectionsSection(
+            itemsList = listOf(TipInfo(
+                id = 0,
+                title = "title",
+                mainImage = "https://images.pexels.com/photos/674010/pexels-photo-674010.jpeg?cs=srgb&dl=pexels-anjana-c-169994-674010.jpg&fm=jpg",
+                images = listOf(),
+                isLocked = false,
+                isViewed = false,
+                unlockDateTime = null,
+                sortOrder = 1
+            )),
+            onUpdateTips = {}
+        ) { }
     }
 }

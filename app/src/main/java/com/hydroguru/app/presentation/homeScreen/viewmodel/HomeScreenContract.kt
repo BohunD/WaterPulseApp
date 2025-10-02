@@ -96,7 +96,8 @@ interface HomeScreenContract {
         val unreadNotificationsNumber: Int = 0,
         val calendarAnimatedText: String?=null,
         val challengeCompleted: Boolean = false,
-        val userViewedMainScreen: Boolean = true
+        val userViewedMainScreen: Boolean = true,
+        val showSetupHealthConnect: Boolean = false
     )
 
     sealed interface Event {
@@ -152,6 +153,7 @@ interface HomeScreenContract {
         data object HideNotLoggedInDialog: Event
         data object HideGuide: Event
         data object ForceProUser: Event
+        data object HideSetupHealthConnect: Event
     }
 
     sealed interface Effect {

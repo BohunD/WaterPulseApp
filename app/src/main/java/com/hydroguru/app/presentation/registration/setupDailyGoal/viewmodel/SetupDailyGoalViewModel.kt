@@ -30,7 +30,7 @@ const val GOAL_MIN_VALUE = GOAL_STEP
 
 const val GOAL_MAX_VALUE = 15000
 
-private const val GOAL_MAX_LENGTH = 5
+const val GOAL_MAX_LENGTH = 5
 
 @HiltViewModel
 class SetupDailyGoalViewModel @Inject constructor(
@@ -96,7 +96,6 @@ class SetupDailyGoalViewModel @Inject constructor(
             val user = databaseRepository.getUser()
             var dailyGoal = databaseRepository.getDailyGoalForDate(LocalDate.now())
             val weight = user?.weight
-            Log.d("USER:", user.toString())
             withContext(Dispatchers.Main) {
                 if (user != null && dailyGoal!=null) {
 

@@ -494,6 +494,12 @@ object HealthConnectUtils {
         )
     }
 
+    fun isHealthConnectAvailable(context: Context): Boolean {
+        val availabilityStatus =
+            HealthConnectClient.getSdkStatus(context, "com.google.android.apps.healthdata")
+        return availabilityStatus == HealthConnectClient.SDK_AVAILABLE
+    }
+
 
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     suspend fun writeHydration(liters: Double, clientRecordId: String): String? {

@@ -296,7 +296,7 @@ fun EnterWeightScreen(
             )
 
             Icon(
-                painter = painterResource(R.drawable.ic_arrow_down_up),
+                painter = painterResource(R.drawable.ic_arrow_down_rounded),
                 contentDescription = null,
                 modifier = Modifier.size(24.dp).onGloballyPositioned {
                     updateHeight(

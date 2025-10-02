@@ -524,6 +524,30 @@
     <string name="intake_carousel_add_water">"Add water intake "</string>
     <string name="home_intake_plus_drink_btn">"+ Drink "</string>
     <string name="home_intake_goal">Goal</string>
+    <string name="home_health_connect_title">Improve your water goal</string>
+    <string name="home_health_connect_body">Adjust your daily goal based on your lifestyle</string>
+    <string name="home_health_connect_btn">Set up Health Connect</string>
+    <string name="daily_goal_settings_header">Daily goal settings</string>
+    <string name="daily_goal_settings_base_daily_goal">Base Daily Goal</string>
+    <string name="daily_goal_settings_edit_btn">Edit</string>
+    <string name="change_goal_dialog_title">Water Daily Goal</string>
+    <string name="change_goal_dialog_description">This amount we will use to motivate you and count success</string>
+    <string name="change_goal_dialog_save_btn">Save</string>
+    <string name="daily_goal_settings_dynamic_goal_header">Dynamic Goal</string>
+    <string name="daily_goal_settings_today_final_goal">Today’s final goal</string>
+
+    <string name="health_connect_data_type_steps">Steps</string>
+    <string name="health_connect_data_type_mins">Mins</string>
+    <string name="health_connect_data_type_distance">Distance</string>
+    <string name="health_connect_data_type_sleep">Sleep</string>
+    <string name="health_connect_data_type_weight">Weight</string>
+    <string name="health_connect_data_type_hydration">Hydration</string>
+    <string name="health_connect_data_type_active_calories">Active Calories</string>
+    <string name="daily_goals_settings_based_on">Based on</string>
+    <string name="health_connect_description">HydroGuru tailors your water intake plan by taking into account personal parameters and external factors, ensuring more accurate daily recommendations.</string>
+    <string name="daily_goals_settings_updated_just_now">Updated just now</string>
+    <string name="daily_goals_settings_updated_mins_ago">Updated %1$s mins ago</string>
+    <string name="daily_goals_settings_updated_hours_ago">Updated %1$s hrs ago</string>
 
 
 </resources>

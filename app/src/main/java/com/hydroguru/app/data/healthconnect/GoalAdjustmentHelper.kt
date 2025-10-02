@@ -1,7 +1,10 @@
 package com.hydroguru.app.data.healthconnect
 
+import android.content.Context
 import android.util.Log
 import com.hydroguru.app.domain.models.DataType
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 data class GoalRule(
     val type: DataType,
@@ -10,6 +13,17 @@ data class GoalRule(
     val description: String
 )
 
+data class GoalReason(
+    val reason: String,
+    val value: String,
+    val waterVolume: Int,
+    val action: String,
+    val dateTime: String = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+)
+
+ const val GOAL_REASON_ADD = "Add"
+
+ const val GOAL_REASON_REMOVE = "Remove"
 
 object GoalAdjustmentHelper {
 
@@ -22,27 +36,25 @@ object GoalAdjustmentHelper {
         ),
         GoalRule(
             type = DataType.STEPS,
-            factor = 300.0 / 40.0,
+            factor = 300.0 / 400.0,
             unit = "steps",
             description = "40 кроків = 300 мл води"
         ),
         GoalRule(
             type = DataType.SLEEP,
-            factor = 200.0 / 180.0,
+            factor = - 200.0 / 180.0,
             unit = "minutes",
             description = "3 години сну = 200 мл води"
         )
     )
 
-
-    suspend fun calculateAdjustedGoal(baseGoal: Int): Pair<Int, List<String>> {
-        val explanations = mutableListOf<String>()
+    suspend fun calculateAdjustedGoal(context: Context, baseGoal: Int): Pair<Int, List<GoalReason>> {
+        val reasons = mutableListOf<GoalReason>()
         var extraWater = 0.0
 
         val calories = HealthConnectUtils.readActiveCaloriesToday().metricValue.toDouble()
         val steps = HealthConnectUtils.readStepsForInterval(1).lastOrNull()?.metricValue?.toDouble() ?: 0.0
         val sleep = HealthConnectUtils.readLastSleep()?.metricValue?.toDouble() ?: 0.0
-
 
         val dataMap = mapOf(
             DataType.ACTIVE_CALORIES to calories,
@@ -52,19 +64,35 @@ object GoalAdjustmentHelper {
 
         for (rule in rules) {
             val value = dataMap[rule.type] ?: continue
-            Log.d("GoalUpdate value", value.toString())
-
             val waterFromRule = value * rule.factor
-            Log.d("GoalUpdate waterFromRule", waterFromRule.toString())
 
-            if (waterFromRule > 0) {
+            if (waterFromRule != 0.0) {
+                val action = if (waterFromRule > 0) GOAL_REASON_ADD else GOAL_REASON_REMOVE
+
+                val displayValue = when (rule.type) {
+                    DataType.SLEEP,
+                    DataType.MINS -> {
+                        val hours = (value / 60).toInt()
+                        "${hours}h"
+                    }
+                    else -> value.toInt().toString()
+                }
+
+                reasons.add(
+                    GoalReason(
+                        reason = context.getString(rule.type.displayNameId),
+                        value = displayValue,
+                        waterVolume = kotlin.math.abs(waterFromRule.toInt()),
+                        action = action
+                    )
+                )
                 extraWater += waterFromRule
-                explanations.add("${rule.description} → +${waterFromRule.toInt()} мл (за ${value.toInt()} ${rule.unit})")
             }
+
         }
 
         val finalGoal = baseGoal + extraWater.toInt()
-
-        return Pair(finalGoal, explanations)
+        return Pair(finalGoal, reasons)
     }
+
 }

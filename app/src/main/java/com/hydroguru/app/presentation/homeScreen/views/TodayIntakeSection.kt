@@ -1,28 +1,18 @@
 package com.hydroguru.app.presentation.homeScreen.views
 
-import android.util.Log
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.with
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -44,12 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -63,14 +50,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.zIndex
 import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.WaterMeasure
-import com.hydroguru.app.presentation.common.WavesBoxHomeScreen
 import com.hydroguru.app.presentation.homeScreen.overlay.OverlayPositionInfo
 import com.hydroguru.app.presentation.util.UnitConverter
-import com.hydroguru.app.presentation.util.gradientBackground
 import kotlinx.coroutines.delay
 
 @Composable
@@ -207,7 +191,7 @@ internal fun TodayIntakeSection(
                 contentDescription = null,
                 tint = colorResource(R.color.ThemeRelatedContent),
                 modifier = Modifier
-                    .shadow(shape = CircleShape, spotColor = colorResource(R.color.ThemeRelatedContent), ambientColor = colorResource(R.color.ThemeRelatedContent), elevation = 8.dp)
+                    .shadow(shape = CircleShape, spotColor = colorResource(R.color.dark), ambientColor = colorResource(R.color.ThemeRelatedContent), elevation = 8.dp)
                     .align(Alignment.TopEnd)
                     .zIndex(1f)
                     .size(28.dp)

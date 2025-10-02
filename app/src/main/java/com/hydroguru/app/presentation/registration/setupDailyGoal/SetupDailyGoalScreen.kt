@@ -334,7 +334,7 @@ fun SetupDailyGoalScreen(goBack: () -> Unit, isCalculated: Boolean, onNext: () -
 
 
 @Composable
-private fun InputGoalTextField(
+fun InputGoalTextField(
     modifier: Modifier = Modifier,
     value: String,
     showDialog: Boolean,
@@ -406,7 +406,8 @@ private fun InputGoalTextField(
             ),
             style = TextStyle(
                 fontSize = 32.sp,
-                fontFamily = FontFamily(Font(R.font.nunito_light)),
+                fontFamily = FontFamily(Font(R.font.nunito)),
+                fontWeight = FontWeight(400),
                 color = colorResource(R.color.ThemeRelatedSecondary),
                 textAlign = TextAlign.Center,
 

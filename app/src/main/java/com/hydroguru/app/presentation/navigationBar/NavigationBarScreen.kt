@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -54,7 +53,6 @@ import com.hydroguru.app.presentation.homeScreen.homeScreen
 import com.hydroguru.app.presentation.homeScreen.navigateToHomeScreen
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.notificationsCenter.NOTIFICATIONS_ROUTE
-import com.hydroguru.app.presentation.profileScreen.PROFILE_SCREEN_ROUTE
 import com.hydroguru.app.presentation.profileScreen.navigateToProfileScreen
 import com.hydroguru.app.presentation.profileScreen.profileScreen
 import com.hydroguru.app.presentation.reminderScreen.REMINDER_SCREEN_ROUTE
@@ -102,6 +100,7 @@ fun NavigationBarScreen(
     previousRoute: String,
     openStatistics: Boolean = false,
     onSetupDailyGoal: () -> Unit,
+    onEditDailyGoal: () -> Unit,
     onProfileSettingsScreen: () -> Unit,
     onLogOut: () -> Unit,
     onRegistration: () -> Unit,
@@ -155,7 +154,7 @@ fun NavigationBarScreen(
                     onGetPro = { onGetPro(GetProPlace.HOME.name) },
                     onTips = { onTips(it) },
                     onHydrationTrack = { onHydrationTrack() },
-                    onSetupDailyGoal = { onSetupDailyGoal() },
+                    onEditDailyGoal = { onEditDailyGoal() },
                     onNotifications = onNotifications,
                     onProfile = {navController.navigateToProfileScreen()},
                     onAboutApp = onAboutApp

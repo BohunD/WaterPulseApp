@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -43,7 +44,6 @@ import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.DailyGoal
 import com.hydroguru.app.domain.models.User
 import com.hydroguru.app.presentation.homeScreen.viewmodel.HomeScreenContract.Event
-import com.hydroguru.app.presentation.util.gradientBackground
 import com.hydroguru.app.presentation.util.rememberHapticFeedbackHelper
 import kotlinx.coroutines.delay
 import java.text.BreakIterator
@@ -74,6 +74,7 @@ fun CalendarView(
             val year = firstDayOfMonth.year
             if ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)) 29 else 28
         }
+
         Month.APRIL, Month.JUNE, Month.SEPTEMBER, Month.NOVEMBER -> 30
         else -> 31
     }
@@ -87,7 +88,9 @@ fun CalendarView(
                 selectedDate.year == today.year
     }
 
-    val statisticsMap = statisticsList.associate { it.first.toIntOrNull()?.toString()?.padStart(2, '0') to it.second }
+    val statisticsMap = statisticsList.associate {
+        it.first.toIntOrNull()?.toString()?.padStart(2, '0') to it.second
+    }
     val goalsMap = dailyGoals.associateBy { LocalDate.parse(it.date) }
 
     fun resolveDailyGoalForDate(date: LocalDate): Int {
@@ -99,9 +102,18 @@ fun CalendarView(
         modifier = modifier
             .fillMaxWidth()
     ) {
+        Spacer(Modifier.height(24.dp))
+
         Row(
             modifier = Modifier
+                .padding(horizontal = 20.dp)
+                .shadow(
+                    shape = RoundedCornerShape(24.dp),
+                    spotColor = colorResource(R.color.ThemeRelatedContent).copy(0.5f),
+                    elevation = 8.dp
+                )
                 .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
                 .background(colorResource(R.color.ThemeRelatedMain))
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -114,6 +126,7 @@ fun CalendarView(
                     R.color.ThemeRelatedContent
                 ),
                 modifier = Modifier
+                    .padding(start = 20.dp)
                     .size(40.dp)
                     .clip(CircleShape)
                     .border(
@@ -137,7 +150,7 @@ fun CalendarView(
             val month = if (headerText.isNotEmpty()) headerText.substring(
                 0,
                 headerText.indexOf(' ')
-            ) else ""
+            ).substring(0,3) else ""
             val year = if (headerText.isNotEmpty()) headerText.substring(
                 headerText.indexOf(' '),
                 headerText.length
@@ -172,6 +185,7 @@ fun CalendarView(
                     R.color.ThemeRelatedTertiary
                 ),
                 modifier = Modifier
+                    .padding(end = 20.dp)
                     .size(40.dp)
                     .clip(CircleShape)
                     .border(
@@ -192,19 +206,6 @@ fun CalendarView(
             )
         }
         Box(modifier = Modifier.fillMaxWidth()) {
-            Box(Modifier.fillMaxWidth().height(1.dp).background(colorResource(R.color.ThemeRelatedLines)))
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .height(32.dp)
-                    .gradientBackground(
-                        colors = listOf(
-                            colorResource(R.color.CalendarTopGradient),
-                            colorResource(R.color.transparent),
-                        ), angle = 270f
-                    )
-            )
             Column(
                 modifier = modifier
                     .padding(top = 14.dp)
@@ -212,9 +213,12 @@ fun CalendarView(
                     .padding(horizontal = 16.dp)
             ) {
 
-                if(calendarAnimatedText!=null){
+                if (calendarAnimatedText != null) {
                     Spacer(Modifier.height(16.dp))
-                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_logo_smile),
                             contentDescription = null,
@@ -250,19 +254,24 @@ fun CalendarView(
                                     .padding(horizontal = 12.dp, vertical = 8.dp)
                             )
 
-                            Box(modifier = Modifier
-                                .padding(6.dp)
-                                .size(14.dp)
-                                .align(Alignment.TopEnd)
-                                .clip(CircleShape)
-                                .background(
-                                    colorResource(R.color.white).copy(alpha = 0.2f)
-                                )
-                                .clickable { event(Event.SetCalendarText(null)) }, contentAlignment = Alignment.Center){
-                                Icon(painter = painterResource(R.drawable.ic_cross),
+                            Box(
+                                modifier = Modifier
+                                    .padding(6.dp)
+                                    .size(14.dp)
+                                    .align(Alignment.TopEnd)
+                                    .clip(CircleShape)
+                                    .background(
+                                        colorResource(R.color.white).copy(alpha = 0.2f)
+                                    )
+                                    .clickable { event(Event.SetCalendarText(null)) },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_cross),
                                     contentDescription = null,
                                     tint = Color.White,
-                                    modifier = Modifier.size(10.dp))
+                                    modifier = Modifier.size(10.dp)
+                                )
                             }
                         }
                     }
@@ -317,7 +326,9 @@ fun CalendarView(
                                             painter = painterResource(id = icon),
                                             contentDescription = null,
                                             modifier = Modifier.size(24.dp),
-                                            tint = if(icon == R.drawable.ic_drop_gray) colorResource(R.color.ThemeRelatedLines) else Color.Unspecified
+                                            tint = if (icon == R.drawable.ic_drop_gray) colorResource(
+                                                R.color.ThemeRelatedLines
+                                            ) else Color.Unspecified
                                         )
                                     }
                                 }
@@ -336,10 +347,15 @@ fun CalendarView(
 
 @Composable
 fun AppTermsPolicyRow(
-    onAboutApp: () -> Unit
-){
+    onAboutApp: () -> Unit,
+) {
     Spacer(Modifier.height(16.dp))
-    Row(modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(
+        modifier = Modifier
+            .padding(horizontal = 16.dp)
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
         Text(
             text = stringResource(R.string.home_hydro_guru_2025),
             style = TextStyle(
@@ -374,7 +390,7 @@ fun AppTermsPolicyRow(
 fun AnimatedTypingText(
     fullText: String,
     modifier: Modifier = Modifier,
-    textStyle: TextStyle
+    textStyle: TextStyle,
 ) {
     val breakIterator = remember(fullText) { BreakIterator.getCharacterInstance() }
     var animatedText by remember { mutableStateOf("") }

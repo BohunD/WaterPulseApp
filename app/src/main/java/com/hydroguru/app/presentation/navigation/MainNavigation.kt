@@ -10,6 +10,8 @@ import com.hydroguru.app.domain.models.GetProPlace
 import com.hydroguru.app.domain.models.PaywallStage
 import com.hydroguru.app.presentation.aboutApp.aboutAppScreen
 import com.hydroguru.app.presentation.aboutApp.navigateToAboutAppScreen
+import com.hydroguru.app.presentation.dailygoalsettings.dailyGoalSettingsScreen
+import com.hydroguru.app.presentation.dailygoalsettings.navigateToDailyGoalSettingsRoute
 import com.hydroguru.app.presentation.dataprivacy.dataPrivacyScreen
 import com.hydroguru.app.presentation.dataprivacy.navigateToDataPrivacyScreen
 import com.hydroguru.app.presentation.historyReminders.historyRemindersScreen
@@ -157,6 +159,9 @@ fun MainNavigation(
                     fromProfile = true,
                 )
             },
+            onEditDailyGoal = {
+                navController.navigateToDailyGoalSettingsRoute()
+            },
             onProfileSettingsScreen = {
                 navController.navigateToProfileSettingsScreen()
             },
@@ -281,6 +286,10 @@ fun MainNavigation(
         )
 
         dataPrivacyScreen {
+            navController.popBackStack()
+        }
+
+        dailyGoalSettingsScreen {
             navController.popBackStack()
         }
     }

@@ -22,6 +22,7 @@ fun NavController.navigateToNavigationBar(startRoute: String = HOME_SCREEN_ROUTE
 fun NavGraphBuilder.navigationBarScreen(
     mainActivityViewModel: MainActivityViewModel,
     onSetupDailyGoal: () -> Unit,
+    onEditDailyGoal: () -> Unit,
     onProfileSettingsScreen: () -> Unit,
     onLogOut: () -> Unit,
     onRegistration: () -> Unit,
@@ -53,6 +54,7 @@ fun NavGraphBuilder.navigationBarScreen(
             previousRoute,
             openStatistics,
             onSetupDailyGoal,
+            onEditDailyGoal,
             onProfileSettingsScreen,
             onLogOut,
             onRegistration,

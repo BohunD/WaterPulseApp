@@ -93,7 +93,7 @@ class HomeScreenViewModel @Inject constructor(
     private val subscriptionManager: SubscriptionManager,
     @ApplicationContext private val context: Context,
     @ApplicationResources private val resources: Resources,
-    ) : ViewModel(),
+) : ViewModel(),
     UnidirectionalViewModel<HomeScreenContract.State, HomeScreenContract.Event, HomeScreenContract.Effect> by mvi(
         HomeScreenContract.State(),
     ) {
@@ -349,15 +349,21 @@ class HomeScreenViewModel @Inject constructor(
         }
 
         HomeScreenContract.Event.ForceProUser -> forceProUser()
+        HomeScreenContract.Event.HideSetupHealthConnect -> {
+            updateUiState {
+                copy(showSetupHealthConnect = false)
+            }
+        }
     }
 
-    private fun insertDailyGoalForDate(goal: Int, date: LocalDate){
+    private fun insertDailyGoalForDate(goal: Int, date: LocalDate) {
         viewModelScope.launch {
             databaseRepository.insertDailyGoal(
                 DailyGoal(
                     date = date.format(DateTimeFormatter.ISO_LOCAL_DATE),
                     goal = goal,
-                    updatedAt = LocalDateTime.of(date, LocalTime.now()).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+                    updatedAt = LocalDateTime.of(date, LocalTime.now())
+                        .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
                 )
             )
         }
@@ -495,7 +501,6 @@ class HomeScreenViewModel @Inject constructor(
                         currentChallenge = challenge
                     )
                         ?.let {
-                            Log.e("FIREBASE_UPDATE_USER", "UPDATE FROM start")
                             firebaseDatabaseRepository.updateUser(it)
                         }
                 }
@@ -585,8 +590,6 @@ class HomeScreenViewModel @Inject constructor(
                         updateUiState { copy(challengeCompleted = true) }
                     }
 
-                    Log.e("CHECK_CHALLENGE2", "daysOfChallenge: ${state.value.daysOfChallenge}")
-
                 }
             } else {
                 updateUiState {
@@ -617,7 +620,6 @@ class HomeScreenViewModel @Inject constructor(
                     }
                 }
             }
-            Log.e("CHECK_CHALLENGE3", "daysOfChallenge: ${state.value.daysOfChallenge}")
 
         }
     }
@@ -650,7 +652,6 @@ class HomeScreenViewModel @Inject constructor(
         }
 
         val daysTrial = user?.currentChallenge?.rewardProDays?.toLong() ?: 0L
-        Log.d("DAYS_TRIAl", daysTrial.toString())
         val formattedDateTime = today.plusDays(daysTrial).format(dateTimeFormatter)
         sharedPreferencesRepository.saveTrialEndDate(formattedDateTime)
 
@@ -853,22 +854,22 @@ class HomeScreenViewModel @Inject constructor(
         checkChallenge()
         viewModelScope.launch(Dispatchers.IO) {
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
-            val dailyGoalDeferred = async(Dispatchers.IO) { databaseRepository.getDailyGoalForDate(LocalDate.now()) }
+            val dailyGoalDeferred =
+                async(Dispatchers.IO) { databaseRepository.getDailyGoalForDate(LocalDate.now()) }
             val dailyGoalsDeferred = async(Dispatchers.IO) { databaseRepository.getDailyGoals() }
             val recordsDeferred = async(Dispatchers.IO) { databaseRepository.getAllRecords() }
             val trialEndDateStr = sharedPreferencesRepository.getTrialEndDate()
             var userViewedMainScreen = sharedPreferencesRepository.getUserViewedMainScreen()
 
             try {
-                if(!userViewedMainScreen){
+                if (!userViewedMainScreen) {
                     val showGuide = remoteConfigRepository.fetchShowGuide()
                     userViewedMainScreen = !showGuide
                 }
-            }catch (e:Exception){
+            } catch (e: Exception) {
                 e.printStackTrace()
             }
 
-            Log.d("userViewedMainScreen", "$userViewedMainScreen")
 
             updateUiState { copy(userViewedMainScreen = userViewedMainScreen) }
 
@@ -906,10 +907,7 @@ class HomeScreenViewModel @Inject constructor(
 
                     dailyGoalModel = databaseRepository.getDailyGoalForDate(LocalDate.now())
                 }
-                val dailyGoal = dailyGoalModel?.goal?: user?.dailyGoal?: 1000
-                Log.d("HOME_SCREEN_VM", "dailyGoal: $dailyGoal")
-                Log.d("HOME_SCREEN_VM", "user: $user")
-                Log.d("CHALLENGE: getInfoUser", user.toString())
+                val dailyGoal = dailyGoalModel?.goal ?: user?.dailyGoal ?: 1000
                 val allRecords = recordsDeferred.await()
                 try {
                     if (!allRecords.isNullOrEmpty()) {
@@ -925,7 +923,7 @@ class HomeScreenViewModel @Inject constructor(
                             updateUiState {
                                 copy(
                                     calendarAnimatedText =
-                                    resources.getString(R.string.home_animated_text)
+                                        resources.getString(R.string.home_animated_text)
                                 )
                             }
                         }
@@ -946,7 +944,13 @@ class HomeScreenViewModel @Inject constructor(
                     }
                     if (user.waterMeasure.isNotEmpty()) {
                         updateUiState {
-                            copy(waterMeasure = try{WaterMeasure.valueOf(user.waterMeasure)}catch (e:Exception){WaterMeasure.LITERS})
+                            copy(
+                                waterMeasure = try {
+                                    WaterMeasure.valueOf(user.waterMeasure)
+                                } catch (e: Exception) {
+                                    WaterMeasure.LITERS
+                                }
+                            )
                         }
                     }
                     if (user.timeFormat.isNotEmpty()) {
@@ -978,13 +982,16 @@ class HomeScreenViewModel @Inject constructor(
                     }
                 }
 
-                val currentIntake = try{
-                    (HealthConnectUtils.readCurrentHydration().metricValue.toFloat() * 1000).toInt()
-                }catch (e:Exception){
-                    e.printStackTrace()
+                val currentIntake = if (HealthConnectUtils.isHealthConnectAvailable(context)) {
+                    try {
+                        (HealthConnectUtils.readCurrentHydration().metricValue.toFloat() * 1000).toInt()
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                        todayRecords?.sumOf { it.volume } ?: 0
+                    }
+                } else {
                     todayRecords?.sumOf { it.volume } ?: 0
                 }
-                Log.d("currentIntake = try",  currentIntake.toString())
 
                 var currentPercentage = if (dailyGoal > 0) {
                     currentIntake.toFloat() / dailyGoal.toFloat()
@@ -1044,6 +1051,7 @@ class HomeScreenViewModel @Inject constructor(
                 }
 
                 if (todayRecords?.isNotEmpty() == true) {
+
                     updateUiState {
                         copy(
                             goalIntake = formatNumberWithSpaces(dailyGoal.toString()),
@@ -1103,7 +1111,6 @@ class HomeScreenViewModel @Inject constructor(
                 if (showRedAlert && allNotifications
                         .none { it.notificationTypeName == NotificationType.RedAlarm.name }
                 ) {
-                    Log.e("SAVE_RED_ALERT", "")
                     databaseRepository.addNotification(
                         Notification(
                             0,
@@ -1207,9 +1214,7 @@ class HomeScreenViewModel @Inject constructor(
                 }
             }
         }
-        Log.d("tipsJson", tipsJson.toString())
         val tipsFromDb = databaseRepository.getAllTips()
-        Log.d("tips from db", databaseRepository.getAllTips().toString())
 
         tipsFromDb.forEach { tip ->
             if (tip.isLocked && tip.unlockDateTime?.isNotEmpty() == true) {
@@ -1370,7 +1375,6 @@ class HomeScreenViewModel @Inject constructor(
                         monthStatisticsList = monthStatisticsList,
                     )
                 }
-                Log.e("MONTH_STATISTICS", monthStatisticsList.toString())
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -1516,7 +1520,6 @@ class HomeScreenViewModel @Inject constructor(
 
     private fun saveRecord() {
         val intake = state.value.defaultIntakeVolume
-        Log.e("INTAKE ADD", intake.toString())
 
         if (intake != 0) {
             if ((state.value.currentSessionSavedIntakes.size >= state.value.intakesLimitPerSession) && !state.value.afterThreeIntakesAdShown && state.value.isProUser == false && state.value.showWaterLimitDialogAd) {

@@ -3,20 +3,13 @@ package com.hydroguru.app.presentation.homeScreen
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
-import android.util.Log
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ExperimentalAnimationApi
-import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.with
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -41,7 +34,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,7 +54,6 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalConfiguration
@@ -78,7 +69,6 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -96,6 +86,7 @@ import coil3.request.ImageRequest
 import com.hydroguru.app.R
 import com.hydroguru.app.auth.GoogleAuthHelper
 import com.hydroguru.app.data.analytics.AnalyticsEvent
+import com.hydroguru.app.data.healthconnect.HealthConnectUtils
 import com.hydroguru.app.domain.models.Challenge
 import com.hydroguru.app.domain.models.LoginSource
 import com.hydroguru.app.domain.models.SharePlace
@@ -120,10 +111,10 @@ import com.hydroguru.app.presentation.homeScreen.views.DailyGoalAchievedDialogVi
 import com.hydroguru.app.presentation.homeScreen.views.HistoryTabContent
 import com.hydroguru.app.presentation.homeScreen.views.HydrationChallengeDialog
 import com.hydroguru.app.presentation.homeScreen.views.IntakeCarousel
-import com.hydroguru.app.presentation.homeScreen.views.NotLoggedInNotification
 import com.hydroguru.app.presentation.homeScreen.views.NotificationsOffDialog
+import com.hydroguru.app.presentation.homeScreen.views.SetupHealthConnectContainer
 import com.hydroguru.app.presentation.homeScreen.views.ShowRandomProDialog
-import com.hydroguru.app.presentation.homeScreen.views.TabView
+import com.hydroguru.app.presentation.homeScreen.views.TabsSelector
 import com.hydroguru.app.presentation.homeScreen.views.TipsCollectionsSection
 import com.hydroguru.app.presentation.homeScreen.views.TodayIntakeSection
 import com.hydroguru.app.presentation.homeScreen.views.UnlockTipDialog
@@ -133,7 +124,6 @@ import com.hydroguru.app.presentation.profileScreen.views.RateUsDialog
 import com.hydroguru.app.presentation.util.ShareView
 import com.hydroguru.app.presentation.util.UnitConverter
 import com.hydroguru.app.presentation.util.gradientBackground
-import com.hydroguru.app.presentation.util.rememberHapticFeedbackHelper
 import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
 import com.hydroguru.app.ui.mvi.use
 import kotlinx.coroutines.CoroutineScope
@@ -157,7 +147,7 @@ fun HomeScreenRoute(
     onGetPro: () -> Unit,
     onTips: (TipInfo) -> Unit,
     onHydrationTrack: () -> Unit,
-    onSetupDailyGoal: () -> Unit,
+    onEditDailyGoal: () -> Unit,
     onNotifications: () -> Unit,
     onProfile: () -> Unit,
     onAboutApp: () -> Unit,
@@ -174,7 +164,7 @@ fun HomeScreenRoute(
         onGetPro = onGetPro,
         onTips = onTips,
         onHydrationTrack = onHydrationTrack,
-        onSetupDailyGoal = onSetupDailyGoal,
+        onSetupDailyGoal = onEditDailyGoal,
         onNotifications = onNotifications,
         onProfile = onProfile,
         onAboutApp = onAboutApp
@@ -458,9 +448,14 @@ fun HomeScreen(
 
                 Spacer(Modifier.height(14.dp))
 
-                Column(modifier = Modifier.fillMaxSize().clip(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(
-                    colorResource(R.color.ThemeRelatedMain)
-                )) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                        .background(
+                            colorResource(R.color.ThemeRelatedMain)
+                        )
+                ) {
                     TodayIntakeSection(
                         state.currentIntake,
                         state.goalIntake,
@@ -505,96 +500,102 @@ fun HomeScreen(
                                 event(Event.AddWaterIntake)
                             }
                         )
+                        if(state.showSetupHealthConnect && !HealthConnectUtils.isHealthConnectAvailable(context)) {
+                            Spacer(modifier = Modifier.height(24.dp))
 
-                        Spacer(modifier = Modifier.size(20.dp))
-
-                    }
-                    LaunchedEffect(state.tipsList) {
-                        val allImageUrls = state.tipsList
-                            .mapNotNull { it.images }
-                            .flatten()
-                        preloadTipImages(context, allImageUrls)
-                    }
-
-                    TipsCollectionsSection(itemsList = state.tipsList, onUpdateTips = {
-                        event(Event.UpdateTipsInfo)
-                    }) {
-                        if (it.isLocked) {
-                            event(Event.SelectTip(it))
-                            event(Event.ChangeUnlockTipDialogVisibility(true))
-                        } else {
-                            onTips(it)
-                            event(Event.LogViewTipAnalytics(it.id))
-                        }
-                    }
-                    Spacer(Modifier.height(25.dp))
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        TabView(
-                            modifier =
-                                Modifier
-                                    .weight(1f)
-                                    .clickable(
-                                        indication = null,
-                                        interactionSource = null,
-                                        onClick = { event(Event.SelectTab(HomeScreenTab.CALENDAR)) }),
-                            tab = HomeScreenTab.CALENDAR,
-                            isSelected = state.selectedTab == HomeScreenTab.CALENDAR,
-                        )
-                        TabView(
-                            modifier =
-                                Modifier
-                                    .weight(1f)
-                                    .clickable(
-                                        indication = null,
-                                        interactionSource = null,
-                                        onClick = { event(Event.SelectTab(HomeScreenTab.HISTORY)) }),
-                            tab = HomeScreenTab.HISTORY,
-                            isSelected = state.selectedTab == HomeScreenTab.HISTORY,
-                        )
-                    }
-
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .background(colorResource(R.color.ThemeRelatedMain))
-                    ) {
-                        when (state.selectedTab) {
-                            HomeScreenTab.CALENDAR -> {
-                                state.currentStatisticsDay?.let {
-                                    CalendarView(
-                                        selectedDate = it,
-                                        modifier = Modifier.fillMaxWidth(),
-                                        user = state.currentUser,
-                                        showDataStoredDeeply = false,
-                                        headerText = state.currentCalendarMonth,
-                                        nextButtonEnabled = state.nextMonthBtnEnabled,
-                                        state.dailyGoals,
-                                        state.monthStatisticsList,
-                                        state.calendarAnimatedText,
-                                        event,
-                                        { onHistoryReminders(it) },
-                                        onAboutApp = onAboutApp,
-                                    )
-                                }
-                            }
-
-                            HomeScreenTab.HISTORY -> {
-                                HistoryTabContent(
-                                    mainViewModel, state, event, onReminderScreen, {
-                                        onHistoryReminders(
-                                            LocalDate.now(),
-                                        )
-                                    },
-                                    onAboutApp
+                            Box(modifier = Modifier.fillMaxWidth()) {
+                                SetupHealthConnectContainer()
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_cross),
+                                    modifier = Modifier
+                                        .padding(end = 24.dp, top = 4.dp)
+                                        .align(Alignment.TopEnd)
+                                        .clip(CircleShape)
+                                        .size(36.dp)
+                                        .scale(1.5f)
+                                        .clickable(onClick = {
+                                            event(Event.HideSetupHealthConnect)
+                                        })
+                                        .padding(8.dp),
+                                    tint = colorResource(R.color.ThemeRelatedContent),
+                                    contentDescription = null
                                 )
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(bottomBarHeight + 151.dp))
+                        LaunchedEffect(state.tipsList) {
+                            val allImageUrls = state.tipsList
+                                .mapNotNull { it.images }
+                                .flatten()
+                            preloadTipImages(context, allImageUrls)
+                        }
+
+                        TipsCollectionsSection(itemsList = state.tipsList, onUpdateTips = {
+                            event(Event.UpdateTipsInfo)
+                        }) {
+                            if (it.isLocked) {
+                                event(Event.SelectTip(it))
+                                event(Event.ChangeUnlockTipDialogVisibility(true))
+                            } else {
+                                onTips(it)
+                                event(Event.LogViewTipAnalytics(it.id))
+                            }
+                        }
+
+                        Spacer(Modifier.height(24.dp))
+
+                        TabsSelector(selectedTab = state.selectedTab, onSelectTab = {
+                            event(
+                                Event.SelectTab(
+                                    it
+                                )
+                            )
+                        })
+
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .background(colorResource(R.color.ThemeRelatedMain))
+                        ) {
+                            when (state.selectedTab) {
+                                HomeScreenTab.CALENDAR -> {
+                                    state.currentStatisticsDay?.let {
+                                        CalendarView(
+                                            selectedDate = it,
+                                            modifier = Modifier.fillMaxWidth(),
+                                            user = state.currentUser,
+                                            showDataStoredDeeply = false,
+                                            headerText = state.currentCalendarMonth,
+                                            nextButtonEnabled = state.nextMonthBtnEnabled,
+                                            state.dailyGoals,
+                                            state.monthStatisticsList,
+                                            state.calendarAnimatedText,
+                                            event,
+                                            { onHistoryReminders(it) },
+                                            onAboutApp = onAboutApp,
+                                        )
+                                    }
+                                }
+
+                                HomeScreenTab.HISTORY -> {
+                                    HistoryTabContent(
+                                        mainViewModel, state, event, onReminderScreen, {
+                                            onHistoryReminders(
+                                                LocalDate.now(),
+                                            )
+                                        },
+                                        onAboutApp
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(bottomBarHeight + 151.dp))
+                        }
                     }
                 }
             }
         }
+
         if (state.showIntakeAddedToast) {
             IntakeAddedToast(
                 Modifier.align(Alignment.BottomCenter),

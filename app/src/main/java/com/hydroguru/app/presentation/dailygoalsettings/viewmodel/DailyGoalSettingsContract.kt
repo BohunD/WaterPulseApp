@@ -20,7 +20,10 @@ interface DailyGoalSettingsContract {
         val goalStep: Int = GOAL_STEP,
         val goalMinValue: Int = GOAL_MIN_VALUE,
         val goalMaxValue: Int = GOAL_MAX_VALUE,
-        val goalReasons: List<GoalReason> = emptyList()
+        val goalReasons: List<GoalReason> = emptyList(),
+        val isStepsChecked: Boolean = true,
+        val isSleepChecked: Boolean = true,
+        val isActiveCaloriesChecked: Boolean = true,
     )
 
     sealed interface Event {
@@ -30,7 +33,10 @@ interface DailyGoalSettingsContract {
         data object OnPlusBtnClick: Event
         data object OnMinusBtnClick: Event
         data object OnSaveBtnClick: Event
-
+        data class OnStepsCheck(val checked: Boolean): Event
+        data class OnSleepCheck(val checked: Boolean): Event
+        data class OnActiveCaloriesCheck(val checked: Boolean): Event
+        data object GetInfoFromDb: Event
     }
 
     sealed interface Effect{

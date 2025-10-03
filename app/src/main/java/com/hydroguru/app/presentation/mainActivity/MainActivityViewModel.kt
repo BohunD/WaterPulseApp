@@ -12,6 +12,7 @@ import com.google.android.gms.ads.nativead.NativeAd
 import com.hydroguru.app.R
 import com.hydroguru.app.data.analytics.AnalyticsEvent
 import com.hydroguru.app.data.analytics.AnalyticsManager
+import com.hydroguru.app.data.healthconnect.GoalReason
 import com.hydroguru.app.domain.models.AppSettings
 import com.hydroguru.app.domain.models.DailyGoal
 import com.hydroguru.app.domain.models.GetProPlace
@@ -362,7 +363,7 @@ open class MainActivityViewModel @Inject constructor(
     }
 }
 
-class PreviewMainViewModel(val context: Context) : MainActivityViewModel(
+/*class PreviewMainViewModel(val context: Context) : MainActivityViewModel(
     context = context,
     sharedPreferencesRepository =  object : SharedPreferencesRepository {
     override fun saveDefaultWaterVolume(volume: Int) {}
@@ -442,7 +443,22 @@ class PreviewMainViewModel(val context: Context) : MainActivityViewModel(
 
     override fun saveNotificationReactedTimes() {}
     override fun getNotificationReactedTimes(): Int = 0
-},
+        override fun saveGoalReasons(reasons: List<GoalReason>) {
+            TODO("Not yet implemented")
+        }
+
+        override fun getGoalReasons(): List<GoalReason> {
+            TODO("Not yet implemented")
+        }
+
+        override fun saveFactorEnabled(factor: String, enabled: Boolean) {
+            TODO("Not yet implemented")
+        }
+
+        override fun getFactorEnabled(factor: String): Boolean {
+            TODO("Not yet implemented")
+        }
+    },
 
 databaseRepository = object : DatabaseRepository {
     override suspend fun addRecord(entity: Record) {}
@@ -595,4 +611,4 @@ databaseRepository = object : DatabaseRepository {
         override fun logPushPermission(success: Boolean) {
         }
     }
-)
+)*/

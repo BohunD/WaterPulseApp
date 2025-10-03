@@ -18,12 +18,14 @@ import com.hydroguru.app.R
 import com.hydroguru.app.data.ApplicationResources
 import com.hydroguru.app.data.analytics.AnalyticsManager
 import com.hydroguru.app.data.analytics.RemoteConfigManager
+import com.hydroguru.app.data.healthconnect.GOAL_REASON_ADD
 import com.hydroguru.app.data.healthconnect.HealthConnectUtils
 import com.hydroguru.app.data.notification.NotificationScheduler
 import com.hydroguru.app.data.notification.NotificationType
 import com.hydroguru.app.domain.models.AdScreenLocation
 import com.hydroguru.app.domain.models.Challenge
 import com.hydroguru.app.domain.models.DailyGoal
+import com.hydroguru.app.domain.models.HealthConnectDataType
 import com.hydroguru.app.domain.models.Notification
 import com.hydroguru.app.domain.models.Record
 import com.hydroguru.app.domain.models.SubscriptionType
@@ -853,6 +855,10 @@ class HomeScreenViewModel @Inject constructor(
     private fun getInfoFromDB() {
         checkChallenge()
         viewModelScope.launch(Dispatchers.IO) {
+            val isStepsChecked = sharedPreferencesRepository.getFactorEnabled(HealthConnectDataType.STEPS.name)
+            val isSleepChecked = sharedPreferencesRepository.getFactorEnabled(HealthConnectDataType.SLEEP.name)
+            val isActiveCaloriesChecked = sharedPreferencesRepository.getFactorEnabled(HealthConnectDataType.ACTIVE_CALORIES.name)
+
             val userDeferred = async(Dispatchers.IO) { databaseRepository.getUser() }
             val dailyGoalDeferred =
                 async(Dispatchers.IO) { databaseRepository.getDailyGoalForDate(LocalDate.now()) }
@@ -907,7 +913,20 @@ class HomeScreenViewModel @Inject constructor(
 
                     dailyGoalModel = databaseRepository.getDailyGoalForDate(LocalDate.now())
                 }
-                val dailyGoal = dailyGoalModel?.goal ?: user?.dailyGoal ?: 1000
+                var dynamicDailyGoal: Int? = dailyGoalModel?.goal
+                val goalsReasons = sharedPreferencesRepository.getGoalReasons()
+                goalsReasons.forEach {  reason->
+                    if(reason.reason == context.getString(HealthConnectDataType.STEPS.displayNameId) && !isStepsChecked){
+                        if(dynamicDailyGoal!=null) { if(reason.action == GOAL_REASON_ADD) dynamicDailyGoal-=reason.waterVolume else  dynamicDailyGoal+=reason.waterVolume}
+                    }
+                    if(reason.reason == context.getString(HealthConnectDataType.ACTIVE_CALORIES.displayNameId) && !isActiveCaloriesChecked){
+                        if(dynamicDailyGoal!=null) { if(reason.action == GOAL_REASON_ADD) dynamicDailyGoal-=reason.waterVolume else  dynamicDailyGoal+=reason.waterVolume}
+                    }
+                    if(reason.reason == context.getString(HealthConnectDataType.SLEEP.displayNameId) && !isSleepChecked){
+                        if(dynamicDailyGoal!=null) { if(reason.action == GOAL_REASON_ADD) dynamicDailyGoal-=reason.waterVolume else  dynamicDailyGoal+=reason.waterVolume}
+                    }
+                }
+                val dailyGoal = dynamicDailyGoal ?: user?.dailyGoal ?: 1000
                 val allRecords = recordsDeferred.await()
                 try {
                     if (!allRecords.isNullOrEmpty()) {

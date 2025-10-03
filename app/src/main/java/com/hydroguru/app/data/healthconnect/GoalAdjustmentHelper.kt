@@ -1,13 +1,12 @@
 package com.hydroguru.app.data.healthconnect
 
 import android.content.Context
-import android.util.Log
-import com.hydroguru.app.domain.models.DataType
+import com.hydroguru.app.domain.models.HealthConnectDataType
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 data class GoalRule(
-    val type: DataType,
+    val type: HealthConnectDataType,
     val factor: Double,
     val unit: String,
     val description: String
@@ -29,19 +28,19 @@ object GoalAdjustmentHelper {
 
     private val rules = listOf(
         GoalRule(
-            type = DataType.ACTIVE_CALORIES,
+            type = HealthConnectDataType.ACTIVE_CALORIES,
             factor = 200.0 / 500.0,
             unit = "kcal",
             description = "500 калорій = 200 мл води"
         ),
         GoalRule(
-            type = DataType.STEPS,
+            type = HealthConnectDataType.STEPS,
             factor = 300.0 / 400.0,
             unit = "steps",
             description = "40 кроків = 300 мл води"
         ),
         GoalRule(
-            type = DataType.SLEEP,
+            type = HealthConnectDataType.SLEEP,
             factor = - 200.0 / 180.0,
             unit = "minutes",
             description = "3 години сну = 200 мл води"
@@ -57,9 +56,9 @@ object GoalAdjustmentHelper {
         val sleep = HealthConnectUtils.readLastSleep()?.metricValue?.toDouble() ?: 0.0
 
         val dataMap = mapOf(
-            DataType.ACTIVE_CALORIES to calories,
-            DataType.STEPS to steps,
-            DataType.SLEEP to sleep
+            HealthConnectDataType.ACTIVE_CALORIES to calories,
+            HealthConnectDataType.STEPS to steps,
+            HealthConnectDataType.SLEEP to sleep
         )
 
         for (rule in rules) {
@@ -70,8 +69,8 @@ object GoalAdjustmentHelper {
                 val action = if (waterFromRule > 0) GOAL_REASON_ADD else GOAL_REASON_REMOVE
 
                 val displayValue = when (rule.type) {
-                    DataType.SLEEP,
-                    DataType.MINS -> {
+                    HealthConnectDataType.SLEEP,
+                    HealthConnectDataType.MINS -> {
                         val hours = (value / 60).toInt()
                         "${hours}h"
                     }

@@ -45,6 +45,7 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         private const val NOTIFICATIONS_RECEIVED_KEY = "notifications_received"
         private const val NOTIFICATIONS_REACTED_KEY = "notifications_reacted"
         private const val GOAL_REASON_KEY = "goal_reasons_json"
+        private const val FACTOR_PREFIX = "factor_enabled_"
 
         private const val APP_THEME_AUTO = -1
         private val dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
@@ -394,5 +395,13 @@ class SharedPreferencesRepositoryImpl @Inject constructor(private val sharedPref
         val json = sharedPreferences.getString(GOAL_REASON_KEY, null) ?: return emptyList()
         val type = object : TypeToken<List<GoalReason>>() {}.type
         return Gson().fromJson(json, type)
+    }
+
+    override fun saveFactorEnabled(factor: String, enabled: Boolean) {
+        sharedPreferences.edit { putBoolean("$FACTOR_PREFIX$factor", enabled) }
+    }
+
+    override fun getFactorEnabled(factor: String): Boolean {
+        return sharedPreferences.getBoolean("$FACTOR_PREFIX$factor", true)
     }
 }

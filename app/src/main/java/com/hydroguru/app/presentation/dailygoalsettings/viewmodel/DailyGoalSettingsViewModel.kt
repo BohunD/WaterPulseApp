@@ -4,8 +4,11 @@ import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hydroguru.app.data.healthconnect.GOAL_REASON_ADD
+import com.hydroguru.app.data.healthconnect.GoalUpdateScheduler
 import com.hydroguru.app.data.healthconnect.HealthConnectUtils
 import com.hydroguru.app.domain.models.DailyGoal
+import com.hydroguru.app.domain.models.HealthConnectDataType
 import com.hydroguru.app.domain.models.UserType
 import com.hydroguru.app.domain.models.WaterMeasure
 import com.hydroguru.app.domain.repository.DatabaseRepository
@@ -72,17 +75,47 @@ class DailyGoalSettingsViewModel @Inject constructor(
             setDailyGoal(event.goal)
         }
 
+        is DailyGoalSettingsContract.Event.OnActiveCaloriesCheck -> onActiveCaloriesCheck(event.checked)
+        is DailyGoalSettingsContract.Event.OnSleepCheck -> onSleepCheck(event.checked)
+        is DailyGoalSettingsContract.Event.OnStepsCheck -> onStepsCheck(event.checked)
+        DailyGoalSettingsContract.Event.GetInfoFromDb -> getDailyGoalFromDB()
     }
 
     init {
         getDailyGoalFromDB()
     }
 
+    private fun onActiveCaloriesCheck(checked: Boolean) {
+        sharedPreferencesRepository.saveFactorEnabled(HealthConnectDataType.ACTIVE_CALORIES.name, checked)
+        updateUiState { copy(isActiveCaloriesChecked = checked) }
+        getDailyGoalFromDB()
+    }
+
+    private fun onSleepCheck(checked: Boolean) {
+        sharedPreferencesRepository.saveFactorEnabled(HealthConnectDataType.SLEEP.name, checked)
+        updateUiState { copy(isSleepChecked = checked) }
+        getDailyGoalFromDB()
+    }
+
+    private fun onStepsCheck(checked: Boolean) {
+        sharedPreferencesRepository.saveFactorEnabled(HealthConnectDataType.STEPS.name, checked)
+        updateUiState { copy(isStepsChecked = checked) }
+        getDailyGoalFromDB()
+    }
+
+
+
     private fun getDailyGoalFromDB() {
         viewModelScope.launch(Dispatchers.IO) {
             val user = databaseRepository.getUser()
-            val dynamicDailyGoal = databaseRepository.getDailyGoalForDate(LocalDate.now())
+            var dynamicDailyGoalModel = databaseRepository.getDailyGoalForDate(LocalDate.now())
             val baseDailyGoal = databaseRepository.getUser()?.dailyGoal ?: 1000
+
+            val isStepsChecked = sharedPreferencesRepository.getFactorEnabled(HealthConnectDataType.STEPS.name)
+            val isSleepChecked = sharedPreferencesRepository.getFactorEnabled(HealthConnectDataType.SLEEP.name)
+            val isActiveCaloriesChecked = sharedPreferencesRepository.getFactorEnabled(HealthConnectDataType.ACTIVE_CALORIES.name)
+
+
             val currentWaterMeasure = try {
                 WaterMeasure.valueOf(
                     databaseRepository.getUser()?.waterMeasure ?: WaterMeasure.LITERS.name
@@ -90,11 +123,27 @@ class DailyGoalSettingsViewModel @Inject constructor(
             } catch (e: Exception) {
                 WaterMeasure.LITERS
             }
+            var dynamicDailyGoal: Int? = dynamicDailyGoalModel?.goal
+            Log.d("dynamicDailyGoal0", dynamicDailyGoal.toString())
+
             val goalsReasons = sharedPreferencesRepository.getGoalReasons()
+            goalsReasons.forEach {  reason->
+                if(reason.reason == context.getString(HealthConnectDataType.STEPS.displayNameId) && !isStepsChecked){
+                    if(dynamicDailyGoal!=null) { if(reason.action == GOAL_REASON_ADD) dynamicDailyGoal-=reason.waterVolume else  dynamicDailyGoal+=reason.waterVolume}
+                }
+                if(reason.reason == context.getString(HealthConnectDataType.ACTIVE_CALORIES.displayNameId) && !isActiveCaloriesChecked){
+                    if(dynamicDailyGoal!=null) { if(reason.action == GOAL_REASON_ADD) dynamicDailyGoal-=reason.waterVolume else  dynamicDailyGoal+=reason.waterVolume}
+                }
+                if(reason.reason == context.getString(HealthConnectDataType.SLEEP.displayNameId) && !isSleepChecked){
+                    if(dynamicDailyGoal!=null) { if(reason.action == GOAL_REASON_ADD) dynamicDailyGoal-=reason.waterVolume else  dynamicDailyGoal+=reason.waterVolume}
+                }
+            }
+            Log.d("dynamicDailyGoal", dynamicDailyGoal.toString())
             Log.d(
                 "isHealthConnectAvailable",
                 HealthConnectUtils.isHealthConnectEnabled().toString()
             )
+
             withContext(Dispatchers.Main) {
                 if (user != null) {
 
@@ -107,14 +156,16 @@ class DailyGoalSettingsViewModel @Inject constructor(
                                     baseDailyGoal
                                 )
                                     .toString(),
-                                dynamicDailyGoal = (dynamicDailyGoal?.goal
-                                    ?: baseDailyGoal).toString(),
+                                dynamicDailyGoal = (dynamicDailyGoal?:baseDailyGoal).toString(),
                                 goalStep = 1,
                                 goalMinValue = UnitConverter.millilitersToOunces(GOAL_MIN_VALUE),
                                 goalMaxValue = UnitConverter.millilitersToOunces(GOAL_MAX_VALUE),
                                 goalReasons = goalsReasons,
                                 currentWaterMeasure = currentWaterMeasure,
-                                isHealthConnectEnabled = HealthConnectUtils.isHealthConnectEnabled()
+                                isHealthConnectEnabled = HealthConnectUtils.isHealthConnectEnabled(),
+                                isStepsChecked = isStepsChecked,
+                                isActiveCaloriesChecked = isActiveCaloriesChecked,
+                                isSleepChecked = isSleepChecked
                             )
                         }
                     else
@@ -122,13 +173,15 @@ class DailyGoalSettingsViewModel @Inject constructor(
                             copy(
                                 baseDailyGoal = baseDailyGoal.toString(),
                                 currentBaseDailyGoal = baseDailyGoal.toString(),
-                                dynamicDailyGoal = (dynamicDailyGoal?.goal
-                                    ?: baseDailyGoal).toString(),
+                                dynamicDailyGoal = (dynamicDailyGoal?:baseDailyGoal).toString(),
                                 goalStep = 100,
                                 goalMinValue = (GOAL_MIN_VALUE),
                                 goalMaxValue = (GOAL_MAX_VALUE),
                                 goalReasons = goalsReasons,
-                                isHealthConnectEnabled = HealthConnectUtils.isHealthConnectEnabled()
+                                isHealthConnectEnabled = HealthConnectUtils.isHealthConnectEnabled(),
+                                isStepsChecked = isStepsChecked,
+                                isActiveCaloriesChecked = isActiveCaloriesChecked,
+                                isSleepChecked = isSleepChecked
                             )
                         }
 

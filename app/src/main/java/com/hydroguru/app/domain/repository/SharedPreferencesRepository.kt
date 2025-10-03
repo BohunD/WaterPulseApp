@@ -114,4 +114,8 @@ interface SharedPreferencesRepository {
     fun saveGoalReasons(reasons: List<GoalReason>)
 
     fun getGoalReasons(): List<GoalReason>
+
+    fun saveFactorEnabled(factor: String, enabled: Boolean)
+
+    fun getFactorEnabled(factor: String): Boolean
 }

@@ -60,30 +60,6 @@ class MainActivity : AppCompatActivity() {
             val scope = rememberCoroutineScope()
             val interval: Long = 1
 
-            val requestPermissions =
-                rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
-
-                }
-
-            LaunchedEffect(key1 = true) {
-                when (HealthConnectUtils.checkForHealthConnectInstalled(context)) {
-                    HealthConnectClient.SDK_UNAVAILABLE -> {
-                        Toast.makeText(
-                            context,
-                            "Health Connect client is not available for this device",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-
-                    HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> {
-                        //showHealthConnectInstallPopup = true
-                    }
-
-                    HealthConnectClient.SDK_AVAILABLE -> {
-                        val hasPermissions = HealthConnectUtils.checkPermissions()
-                    }
-                }
-            }
 
 
 

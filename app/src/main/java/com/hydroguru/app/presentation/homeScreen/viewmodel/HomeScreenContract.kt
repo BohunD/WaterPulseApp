@@ -97,7 +97,7 @@ interface HomeScreenContract {
         val calendarAnimatedText: String?=null,
         val challengeCompleted: Boolean = false,
         val userViewedMainScreen: Boolean = true,
-        val showSetupHealthConnect: Boolean = false
+        val showSetupHealthConnect: Boolean = true
     )
 
     sealed interface Event {

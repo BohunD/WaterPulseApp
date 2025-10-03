@@ -29,9 +29,10 @@ import com.hydroguru.app.R
 import com.hydroguru.app.data.healthconnect.GOAL_REASON_ADD
 import com.hydroguru.app.data.healthconnect.GoalReason
 import com.hydroguru.app.domain.models.WaterMeasure
+import com.hydroguru.app.presentation.common.CustomSwitchButton
 
 @Composable
-fun ReasonElement(reason: GoalReason, waterMeasure: WaterMeasure) {
+fun ReasonElement(reason: GoalReason, waterMeasure: WaterMeasure, isChecked: Boolean, onCheck: (Boolean) -> Unit) {
     val arrowIconId =
         if (reason.action == GOAL_REASON_ADD) R.drawable.ic_arrow_up_rounded else R.drawable.ic_arrow_down_rounded
     val bgColor = if (reason.action == GOAL_REASON_ADD) R.color.AccentsC100 else R.color.AccentsV100
@@ -90,6 +91,6 @@ fun ReasonElement(reason: GoalReason, waterMeasure: WaterMeasure) {
 
         Spacer(Modifier.weight(1f))
 
-        //CustomSwitchButton()
+        CustomSwitchButton(isChecked = isChecked, onText = "", offText = "", onCheckedChange = onCheck)
     }
 }

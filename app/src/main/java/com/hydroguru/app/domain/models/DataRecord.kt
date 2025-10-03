@@ -4,13 +4,13 @@ import com.hydroguru.app.R
 
 data class DataRecord(
     val metricValue: String,
-    val dataType: DataType,
+    val healthConnectDataType: HealthConnectDataType,
     val toDatetime: String,
     val fromDatetime: String,
     val intensity: Double? = null,
 )
 
-enum class DataType(val displayNameId: Int) {
+enum class HealthConnectDataType(val displayNameId: Int) {
     STEPS(R.string.health_connect_data_type_steps),
     MINS(R.string.health_connect_data_type_mins),
     DISTANCE(R.string.health_connect_data_type_distance),

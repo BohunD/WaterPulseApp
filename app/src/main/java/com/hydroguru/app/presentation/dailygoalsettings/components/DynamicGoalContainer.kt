@@ -1,5 +1,6 @@
 package com.hydroguru.app.presentation.dailygoalsettings.components
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
@@ -30,7 +31,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hydroguru.app.R
 import com.hydroguru.app.data.healthconnect.GoalReason
+import com.hydroguru.app.domain.models.HealthConnectDataType
 import com.hydroguru.app.domain.models.WaterMeasure
+import com.hydroguru.app.presentation.dailygoalsettings.viewmodel.DailyGoalSettingsContract
 
 @Composable
 fun DynamicGoalContainer(
@@ -39,7 +42,13 @@ fun DynamicGoalContainer(
     lastUpdateTimeText: String,
     goalReasons: List<GoalReason>,
     waterMeasure: WaterMeasure,
+    isStepsChecked: Boolean,
+    isSleepChecked: Boolean,
+    isActiveCaloriesChecked: Boolean,
+    event: (DailyGoalSettingsContract.Event) -> Unit,
 ) {
+    Log.d("IS_CHECKED22", "isStepsChecked $isStepsChecked, isSleepChecked $isSleepChecked, isActiveCaloriesChecked $isActiveCaloriesChecked")
+
     val bgColor = if (lastUpdateText.startsWith("+")) R.color.AccentsC100 else R.color.AccentsV100
     val arrowIconId =
         if (lastUpdateText.startsWith("+")) R.drawable.ic_arrow_up_rounded else R.drawable.ic_arrow_down_rounded
@@ -156,7 +165,25 @@ fun DynamicGoalContainer(
                 .padding(16.dp)
         ) {
             goalReasons.forEachIndexed { index, reason ->
-                ReasonElement(reason, waterMeasure)
+                when (reason.reason) {
+                    stringResource(HealthConnectDataType.STEPS.displayNameId) -> ReasonElement(
+                        reason,
+                        waterMeasure,
+                        isChecked = isStepsChecked,
+                        onCheck = { event(DailyGoalSettingsContract.Event.OnStepsCheck(it)) })
+
+                    stringResource(HealthConnectDataType.SLEEP.displayNameId) -> ReasonElement(
+                        reason,
+                        waterMeasure,
+                        isChecked = isSleepChecked,
+                        onCheck = { event(DailyGoalSettingsContract.Event.OnSleepCheck(it)) })
+
+                    stringResource(HealthConnectDataType.ACTIVE_CALORIES.displayNameId) -> ReasonElement(
+                        reason,
+                        waterMeasure,
+                        isChecked = isActiveCaloriesChecked,
+                        onCheck = { event(DailyGoalSettingsContract.Event.OnActiveCaloriesCheck(it)) })
+                }
 
                 if (index != goalReasons.size - 1) {
                     Spacer(Modifier.height(16.dp))

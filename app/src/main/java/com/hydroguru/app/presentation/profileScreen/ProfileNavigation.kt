@@ -26,9 +26,6 @@ fun NavGraphBuilder.profileScreen(
     composable(
         route = PROFILE_SCREEN_ROUTE,
     ) {
-        BackHandler {
-            onHomeScreen()
-        }
         ProfileScreen(
             mainViewModel = mainActivityViewModel,
             onSetupDailyGoal = onSetupDailyGoal,

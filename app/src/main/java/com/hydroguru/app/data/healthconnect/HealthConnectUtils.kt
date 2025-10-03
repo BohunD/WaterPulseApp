@@ -18,7 +18,7 @@ import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.health.connect.client.units.Volume
 import com.hydroguru.app.domain.models.DataRecord
-import com.hydroguru.app.domain.models.DataType
+import com.hydroguru.app.domain.models.HealthConnectDataType
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -126,7 +126,7 @@ object HealthConnectUtils {
             stepsData.add(
                 DataRecord(
                     metricValue = steps.toString(),
-                    dataType = DataType.STEPS,
+                    healthConnectDataType = HealthConnectDataType.STEPS,
                     fromDatetime = trackDate.atStartOfDay(ZoneId.systemDefault())
                         .format(dateTimeFormatter),
                     toDatetime = trackDate.atTime(LocalTime.MAX)
@@ -169,7 +169,7 @@ object HealthConnectUtils {
                         distanceData.add(
                             DataRecord(
                                 metricValue = "0",
-                                dataType = DataType.DISTANCE,
+                                healthConnectDataType = HealthConnectDataType.DISTANCE,
                                 toDatetime = trackTime.toLocalDate().atTime(LocalTime.MAX)
                                     .atZone(ZoneId.systemDefault()).format(dateTimeFormatter),
                                 fromDatetime = if (trackTime.toLocalDate()
@@ -185,7 +185,7 @@ object HealthConnectUtils {
                 distanceData.add(
                     DataRecord(
                         metricValue = (totaldistance ?: 0).toString(),
-                        dataType = DataType.DISTANCE,
+                        healthConnectDataType = HealthConnectDataType.DISTANCE,
                         toDatetime = dailyResult.endTime.atZone(ZoneId.systemDefault())
                             .minusSeconds(1)
                             .format(dateTimeFormatter),
@@ -207,7 +207,7 @@ object HealthConnectUtils {
                 distanceData.add(
                     DataRecord(
                         metricValue = "0",
-                        dataType = DataType.DISTANCE,
+                        healthConnectDataType = HealthConnectDataType.DISTANCE,
                         toDatetime = if (trackTime.toLocalDate()
                                 .isEqual(endTime.toLocalDate())
                         )
@@ -255,7 +255,7 @@ object HealthConnectUtils {
                         minutesData.add(
                             DataRecord(
                                 metricValue = "0",
-                                dataType = DataType.MINS,
+                                healthConnectDataType = HealthConnectDataType.MINS,
                                 toDatetime = trackTime.toLocalDate().atTime(LocalTime.MAX)
                                     .atZone(ZoneId.systemDefault()).format(dateTimeFormatter),
                                 fromDatetime = if (trackTime.toLocalDate()
@@ -272,7 +272,7 @@ object HealthConnectUtils {
                 minutesData.add(
                     DataRecord(
                         metricValue = (totalMins ?: 0).toString(),
-                        dataType = DataType.MINS,
+                        healthConnectDataType = HealthConnectDataType.MINS,
                         toDatetime = dailyResult.endTime.atZone(ZoneId.systemDefault())
                             .minusSeconds(1).format(dateTimeFormatter),
                         fromDatetime = if (dailyResult.startTime.toLocalDate()
@@ -293,7 +293,7 @@ object HealthConnectUtils {
                 minutesData.add(
                     DataRecord(
                         metricValue = "0",
-                        dataType = DataType.MINS,
+                        healthConnectDataType = HealthConnectDataType.MINS,
                         toDatetime = if (trackTime.toLocalDate()
                                 .isEqual(endTime.toLocalDate())
                         ) endTime.format(dateTimeFormatter) else trackTime.toLocalDate()
@@ -334,7 +334,7 @@ object HealthConnectUtils {
                 sleepData.add(
                     DataRecord(
                         metricValue = "0",
-                        dataType = DataType.SLEEP,
+                        healthConnectDataType = HealthConnectDataType.SLEEP,
                         toDatetime = startTime.plusSeconds(1).format(dateTimeFormatter),
                         fromDatetime = startTime.format(dateTimeFormatter)
                     )
@@ -349,7 +349,7 @@ object HealthConnectUtils {
                             DataRecord(
                                 metricValue = Duration.between(start, end).toMinutes()
                                     .toString(),
-                                dataType = DataType.SLEEP,
+                                healthConnectDataType = HealthConnectDataType.SLEEP,
                                 toDatetime = end.atZone(ZoneId.systemDefault())
                                     .format(dateTimeFormatter),
                                 fromDatetime = start.atZone(ZoneId.systemDefault())
@@ -365,7 +365,7 @@ object HealthConnectUtils {
                 sleepData.add(
                     DataRecord(
                         metricValue = Duration.between(start, end).toMinutes().toString(),
-                        dataType = DataType.SLEEP,
+                        healthConnectDataType = HealthConnectDataType.SLEEP,
                         toDatetime = end.atZone(ZoneId.systemDefault())
                             .format(dateTimeFormatter),
                         fromDatetime = start.atZone(ZoneId.systemDefault())
@@ -402,7 +402,7 @@ object HealthConnectUtils {
         return lastWeight?.let {
             DataRecord(
                 metricValue = it.weight.inKilograms.toString(),
-                dataType = DataType.WEIGHT,
+                healthConnectDataType = HealthConnectDataType.WEIGHT,
                 fromDatetime = it.time.atZone(ZoneId.systemDefault())
                     .format(dateTimeFormatter),
                 toDatetime = it.time.atZone(ZoneId.systemDefault())
@@ -434,7 +434,7 @@ object HealthConnectUtils {
             val durationMinutes = Duration.between(it.startTime, it.endTime).toMinutes()
             DataRecord(
                 metricValue = durationMinutes.toString(),
-                dataType = DataType.SLEEP,
+                healthConnectDataType = HealthConnectDataType.SLEEP,
                 fromDatetime = it.startTime.atZone(ZoneId.systemDefault())
                     .format(dateTimeFormatter),
                 toDatetime = it.endTime.atZone(ZoneId.systemDefault()).format(dateTimeFormatter)
@@ -464,7 +464,7 @@ object HealthConnectUtils {
 
         return DataRecord(
             metricValue = totalMinutes.toString(),
-            dataType = DataType.MINS,
+            healthConnectDataType = HealthConnectDataType.MINS,
             fromDatetime = todayStart.format(dateTimeFormatter),
             toDatetime = now.format(dateTimeFormatter)
         )
@@ -488,7 +488,7 @@ object HealthConnectUtils {
 
         return DataRecord(
             metricValue = totalLiters.toString(),
-            dataType = DataType.HYDRATION,
+            healthConnectDataType = HealthConnectDataType.HYDRATION,
             fromDatetime = todayStart.format(dateTimeFormatter),
             toDatetime = now.format(dateTimeFormatter)
         )
@@ -563,7 +563,7 @@ object HealthConnectUtils {
 
         return DataRecord(
             metricValue = totalCalories.toString(),
-            dataType = DataType.ACTIVE_CALORIES,
+            healthConnectDataType = HealthConnectDataType.ACTIVE_CALORIES,
             fromDatetime = todayStart.format(dateTimeFormatter),
             toDatetime = now.format(dateTimeFormatter)
         )

@@ -37,7 +37,7 @@ import com.hydroguru.app.presentation.util.rememberHapticFeedbackHelper
 @SuppressLint("UseOfNonLambdaOffsetOverload")
 @Composable
 fun CustomSwitchButton(
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     isChecked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     thumbColor: Color = Color.White,

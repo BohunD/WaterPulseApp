@@ -93,7 +93,7 @@ class DailyGoalSettingsViewModel @Inject constructor(
             val goalsReasons = sharedPreferencesRepository.getGoalReasons()
             Log.d(
                 "isHealthConnectAvailable",
-                HealthConnectUtils.isHealthConnectAvailable(context).toString()
+                HealthConnectUtils.isHealthConnectEnabled().toString()
             )
             withContext(Dispatchers.Main) {
                 if (user != null) {
@@ -114,9 +114,7 @@ class DailyGoalSettingsViewModel @Inject constructor(
                                 goalMaxValue = UnitConverter.millilitersToOunces(GOAL_MAX_VALUE),
                                 goalReasons = goalsReasons,
                                 currentWaterMeasure = currentWaterMeasure,
-                                isHealthConnectEnabled = HealthConnectUtils.isHealthConnectAvailable(
-                                    context
-                                )
+                                isHealthConnectEnabled = HealthConnectUtils.isHealthConnectEnabled()
                             )
                         }
                     else
@@ -130,9 +128,7 @@ class DailyGoalSettingsViewModel @Inject constructor(
                                 goalMinValue = (GOAL_MIN_VALUE),
                                 goalMaxValue = (GOAL_MAX_VALUE),
                                 goalReasons = goalsReasons,
-                                isHealthConnectEnabled = HealthConnectUtils.isHealthConnectAvailable(
-                                    context
-                                )
+                                isHealthConnectEnabled = HealthConnectUtils.isHealthConnectEnabled()
                             )
                         }
 

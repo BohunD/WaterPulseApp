@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,22 +23,24 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
@@ -52,6 +55,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowInsetsCompat
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.PermissionController
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -63,10 +68,12 @@ import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.hydroguru.app.R
 import com.hydroguru.app.auth.GoogleAuthHelper
+import com.hydroguru.app.data.healthconnect.HealthConnectUtils
 import com.hydroguru.app.domain.models.LoginSource
 import com.hydroguru.app.domain.models.SubscriptionType
 import com.hydroguru.app.presentation.aboutApp.OpenEmailSender
 import com.hydroguru.app.presentation.common.ButtonBack
+import com.hydroguru.app.presentation.common.CustomSwitchButton
 import com.hydroguru.app.presentation.common.LoadingAnimation
 import com.hydroguru.app.presentation.common.RoundedButton
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
@@ -78,11 +85,10 @@ import com.hydroguru.app.presentation.profileScreen.views.LoginBottomSheet
 import com.hydroguru.app.presentation.profileScreen.views.LogoutDialog
 import com.hydroguru.app.presentation.profileScreen.views.RateUsDialog
 import com.hydroguru.app.presentation.util.gradientBackground
-import com.hydroguru.app.presentation.welcomePage.LanguageModel
 import com.hydroguru.app.presentation.welcomePage.SelectLanguageBottomSheet
-import com.hydroguru.app.presentation.welcomePage.viewmodel.WelcomePageContract
 import com.hydroguru.app.ui.mvi.collectInLaunchedEffect
 import com.hydroguru.app.ui.mvi.use
+import kotlinx.coroutines.launch
 
 
 @Composable
@@ -201,6 +207,10 @@ fun ProfileScreen(
                     onProfileSettingsScreen()
                 }
             }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            HealthConnectSwitch(state, event)
 
             Spacer(modifier = Modifier.height(10.dp))
 
@@ -336,6 +346,123 @@ fun ProfileScreen(
         ButtonBack(modifier = Modifier.padding(start = 16.dp)) {
             goBack()
         }
+    }
+}
+
+@Composable
+fun HealthConnectSwitch(
+    state: ProfileScreenContract.State,
+    event: (ProfileScreenContract.Event) -> Unit
+) {
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    var showInstallPopup by remember { mutableStateOf(false) }
+
+    val requestPermissions = rememberLauncherForActivityResult(
+        PermissionController.createRequestPermissionResultContract()
+    ) { granted ->
+        if (granted.containsAll(HealthConnectUtils.PERMISSIONS)) {
+            Toast.makeText(context, "Health Connect enabled", Toast.LENGTH_SHORT).show()
+            event(ProfileScreenContract.Event.SetHealthConnectEnabled(true))
+        } else {
+            Toast.makeText(context, "Permissions rejected", Toast.LENGTH_SHORT).show()
+            event(ProfileScreenContract.Event.SetHealthConnectEnabled(false))
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+    ) {
+        ProfileButton(
+            containerColorId = R.color.ThemeRelatedMain,
+            textColorId = R.color.ThemeRelatedContent,
+            leftIconTint = Color.Unspecified,
+            leftIconId = R.drawable.ic_health_connect,
+            leftIconSize = 24.dp,
+            text = stringResource(R.string.profile_health_connect_btn),
+            showRightIcon = false,
+            isClickable = false,
+            rightIconTintId = R.color.ThemeRelatedTertiary,
+        ) { }
+
+        CustomSwitchButton(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 16.dp),
+            isChecked = state.isHealthConnectEnabled,
+            thumbColor = Color.White,
+            onText = "",
+            offText = "",
+            onCheckedChange = { isChecked ->
+                if (isChecked) {
+                    when (HealthConnectUtils.checkForHealthConnectInstalled(context)) {
+                        HealthConnectClient.SDK_UNAVAILABLE -> {
+                            Toast.makeText(
+                                context,
+                                "Health Connect is not supported on this device",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            event(ProfileScreenContract.Event.SetHealthConnectEnabled(false))
+                        }
+
+                        HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> {
+                            showInstallPopup = true
+                            event(ProfileScreenContract.Event.SetHealthConnectEnabled(false))
+                        }
+
+                        HealthConnectClient.SDK_AVAILABLE -> {
+                            coroutineScope.launch {
+                                if (HealthConnectUtils.checkPermissions()) {
+                                    Toast.makeText(
+                                        context,
+                                        "Already connected ✅",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    event(ProfileScreenContract.Event.SetHealthConnectEnabled(true))
+                                } else {
+                                    requestPermissions.launch(HealthConnectUtils.PERMISSIONS)
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    coroutineScope.launch {
+                        HealthConnectUtils.disableHealthConnect()
+                        Toast.makeText(context, "Health Connect disabled", Toast.LENGTH_SHORT).show()
+                        event(ProfileScreenContract.Event.SetHealthConnectEnabled(false))
+                    }
+                }
+            }
+        )
+    }
+
+    if (showInstallPopup) {
+        AlertDialog(
+            onDismissRequest = { showInstallPopup = false },
+            confirmButton = {
+                Text(
+                    text = "Install",
+                    modifier = Modifier.clickable {
+                        showInstallPopup = false
+                        val uriString =
+                            "market://details?id=com.google.android.apps.healthdata&url=healthconnect%3A%2F%2Fonboarding"
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW).apply {
+                                setPackage("com.android.vending")
+                                data = Uri.parse(uriString)
+                                putExtra("overlay", true)
+                                putExtra("callerId", this.`package`)
+                            }
+                        )
+                    },
+                    color = colorResource(R.color.PrimaryColorPrimary)
+                )
+            },
+            title = { Text("Install Health Connect") },
+            text = { Text("Health Connect is required to use dynamic goals.") }
+        )
     }
 }
 

@@ -64,24 +64,13 @@ internal fun HistoryTabContent(
     onAboutApp: () -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxWidth()) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(colorResource(R.color.ThemeRelatedLines))
-        )
 
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
                 .height(32.dp)
-                .gradientBackground(
-                    colors = listOf(
-                        colorResource(R.color.CalendarTopGradient),
-                        colorResource(R.color.transparent),
-                    ), angle = 270f
-                )
+
         )
         Column(
             modifier = Modifier.fillMaxWidth(),

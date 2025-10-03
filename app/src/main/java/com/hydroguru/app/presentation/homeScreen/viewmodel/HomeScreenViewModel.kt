@@ -982,7 +982,7 @@ class HomeScreenViewModel @Inject constructor(
                     }
                 }
 
-                val currentIntake = if (HealthConnectUtils.isHealthConnectAvailable(context)) {
+                val currentIntake = if (HealthConnectUtils.isHealthConnectEnabled()) {
                     try {
                         (HealthConnectUtils.readCurrentHydration().metricValue.toFloat() * 1000).toInt()
                     } catch (e: Exception) {

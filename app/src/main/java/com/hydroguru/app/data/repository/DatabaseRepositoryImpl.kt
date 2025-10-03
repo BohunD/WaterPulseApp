@@ -37,7 +37,10 @@ class DatabaseRepositoryImpl(
             database.recordDao().insert(entity.copy(clientRecordId = clientRecordId, healthConnectRecordId = hydrationRecordId.orEmpty()).toEntity())
         }catch (
             e:Exception
-        ){e.printStackTrace()}
+        ){
+            database.recordDao().insert(entity.copy(clientRecordId = clientRecordId, healthConnectRecordId = "").toEntity())
+            e.printStackTrace()
+        }
     }
 
     override suspend fun getAllRecords(): List<Record>? {

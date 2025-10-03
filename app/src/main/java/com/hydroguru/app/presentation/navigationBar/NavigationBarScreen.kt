@@ -99,19 +99,14 @@ fun NavigationBarScreen(
     startRoute: String,
     previousRoute: String,
     openStatistics: Boolean = false,
-    onSetupDailyGoal: () -> Unit,
+    onProfile: () -> Unit,
     onEditDailyGoal: () -> Unit,
-    onProfileSettingsScreen: () -> Unit,
-    onLogOut: () -> Unit,
-    onRegistration: () -> Unit,
     onSounds: () -> Unit,
     onGetPro: (String) -> Unit,
     onAboutApp: () -> Unit,
     onHistoryReminders: (LocalDate) -> Unit,
     onTips: (TipInfo) -> Unit,
     onHydrationTrack: () -> Unit,
-    onUnits: () -> Unit,
-    onWidgetSettings: () -> Unit,
     onNotifications: ()->Unit,
     ) {
     val bottomBarHeight = with(LocalDensity.current) {
@@ -156,7 +151,7 @@ fun NavigationBarScreen(
                     onHydrationTrack = { onHydrationTrack() },
                     onEditDailyGoal = { onEditDailyGoal() },
                     onNotifications = onNotifications,
-                    onProfile = {navController.navigateToProfileScreen()},
+                    onProfile = onProfile,
                     onAboutApp = onAboutApp
                 )
 
@@ -176,24 +171,7 @@ fun NavigationBarScreen(
                         selectedTabIndex = 0
                     })
 
-                profileScreen(
-                    mainActivityViewModel,
-                    onSetupDailyGoal,
-                    onProfileSettingsScreen,
-                    onLogOut,
-                    onRegistration,
-                    onGetPro = {
-                        onGetPro(GetProPlace.PROFILE.name)
-                    },
-                    onAboutApp,
-                    onHomeScreen = {
-                        navController.navigateToHomeScreen()
-                        selectedTabIndex = 0
-                    },
-                    onUnits = onUnits,
-                    onWidgetSettings = onWidgetSettings,
-                    goBack = {navController.popBackStack()}
-                )
+
             }
 
             val showReminderWarning = mainActivityViewModel.showReminderWarning.collectAsState()

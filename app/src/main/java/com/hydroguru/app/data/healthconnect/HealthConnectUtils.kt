@@ -494,12 +494,32 @@ object HealthConnectUtils {
         )
     }
 
-    fun isHealthConnectAvailable(context: Context): Boolean {
-        val availabilityStatus =
-            HealthConnectClient.getSdkStatus(context, "com.google.android.apps.healthdata")
-        return availabilityStatus == HealthConnectClient.SDK_AVAILABLE
+    suspend fun enableHealthConnect(context: Context): Boolean {
+        val status = checkForHealthConnectInstalled(context)
+        if (status != HealthConnectClient.SDK_AVAILABLE) return false
+
+        val granted = healthConnectClient?.permissionController?.getGrantedPermissions() ?: emptySet()
+        if (!granted.containsAll(PERMISSIONS)) {
+            Log.d("HealthConnect", "Permissions not granted, must request from UI")
+            return false
+        }
+        return true
     }
 
+    suspend fun disableHealthConnect() {
+        try {
+            healthConnectClient?.permissionController?.revokeAllPermissions()
+            Log.d("HealthConnect", "Permissions revoked, HealthConnect disabled")
+        } catch (e: Exception) {
+            Log.e("HealthConnect", "Failed to revoke permissions", e)
+        } finally {
+            healthConnectClient = null
+        }
+    }
+
+    fun isHealthConnectEnabled(): Boolean {
+        return healthConnectClient != null
+    }
 
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     suspend fun writeHydration(liters: Double, clientRecordId: String): String? {

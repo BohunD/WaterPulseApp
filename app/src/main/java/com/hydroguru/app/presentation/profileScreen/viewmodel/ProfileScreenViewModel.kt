@@ -1,5 +1,6 @@
 package com.hydroguru.app.presentation.profileScreen.viewmodel
 
+import android.content.Context
 import android.content.res.Resources
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
@@ -11,6 +12,7 @@ import com.hydroguru.app.R
 import com.hydroguru.app.data.ApplicationResources
 import com.hydroguru.app.data.analytics.AnalyticsManager
 import com.hydroguru.app.data.analytics.AnalyticsManagerImpl
+import com.hydroguru.app.data.healthconnect.HealthConnectUtils
 import com.hydroguru.app.domain.models.AppSettings
 import com.hydroguru.app.domain.models.AppTheme
 import com.hydroguru.app.domain.models.Challenge
@@ -30,6 +32,7 @@ import com.hydroguru.app.presentation.welcomePage.LanguageModel
 import com.hydroguru.app.ui.mvi.UnidirectionalViewModel
 import com.hydroguru.app.ui.mvi.mvi
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -45,6 +48,7 @@ class ProfileScreenViewModel @Inject constructor(
     private val sharedPreferencesRepository: SharedPreferencesRepository,
     private val analyticsManager: AnalyticsManager,
     @ApplicationResources private val resources: Resources,
+    @ApplicationContext private val context: Context,
 ) : ViewModel(),
     UnidirectionalViewModel<ProfileScreenContract.State, ProfileScreenContract.Event, ProfileScreenContract.Effect> by mvi(
         ProfileScreenContract.State(),
@@ -140,6 +144,21 @@ class ProfileScreenViewModel @Inject constructor(
 
             changeSelectLanguageSearchQuery(event.query)
 
+        }
+
+        is ProfileScreenContract.Event.SetHealthConnectEnabled -> setHealthConnectEnabled(event.enabled)
+    }
+
+    private fun setHealthConnectEnabled(enabled: Boolean){
+        viewModelScope.launch {
+            if (enabled) {
+                HealthConnectUtils.enableHealthConnect(context)
+            }else{
+                HealthConnectUtils.disableHealthConnect()
+            }
+            updateUiState{
+                copy(isHealthConnectEnabled = HealthConnectUtils.isHealthConnectEnabled())
+            }
         }
     }
 
@@ -325,7 +344,8 @@ class ProfileScreenViewModel @Inject constructor(
                     } + resources.getString(R.string.reminder_hour_abbreviated),
                     widgetVolume = widgetVolume,
                     selectedLanguage = language,
-                    initialLanguage = language
+                    initialLanguage = language,
+                    isHealthConnectEnabled = HealthConnectUtils.isHealthConnectEnabled()
                 )
             }
 

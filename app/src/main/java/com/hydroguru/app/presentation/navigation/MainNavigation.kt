@@ -16,6 +16,7 @@ import com.hydroguru.app.presentation.dataprivacy.dataPrivacyScreen
 import com.hydroguru.app.presentation.dataprivacy.navigateToDataPrivacyScreen
 import com.hydroguru.app.presentation.historyReminders.historyRemindersScreen
 import com.hydroguru.app.presentation.historyReminders.navigateToHistoryReminders
+import com.hydroguru.app.presentation.homeScreen.navigateToHomeScreen
 import com.hydroguru.app.presentation.hydrationChallenge.challengeHistory.challengeHistoryScreen
 import com.hydroguru.app.presentation.hydrationChallenge.challengeHistory.navigateToChallengeHistory
 import com.hydroguru.app.presentation.hydrationChallenge.hydrationTrack.hydrationTrackScreen
@@ -36,6 +37,8 @@ import com.hydroguru.app.presentation.notificationsCenter.notificationsScreen
 import com.hydroguru.app.presentation.onboarding_2.navigateToSelectOnboardingType
 import com.hydroguru.app.presentation.onboarding_2.onboardingScreen
 import com.hydroguru.app.presentation.profileScreen.PROFILE_SCREEN_ROUTE
+import com.hydroguru.app.presentation.profileScreen.navigateToProfileScreen
+import com.hydroguru.app.presentation.profileScreen.profileScreen
 import com.hydroguru.app.presentation.profileSettings.navigateToProfileSettingsScreen
 import com.hydroguru.app.presentation.profileSettings.profileSettingsScreen
 import com.hydroguru.app.presentation.registration.calculatingGoal.CALCULATING_GOAL_ROUTE
@@ -153,24 +156,13 @@ fun MainNavigation(
         )
         navigationBarScreen(
             mainActivityViewModel = mainActivityViewModel,
-            onSetupDailyGoal = {
-                navController.navigateToSetupDailyGoal(
-                    isCalculated = false,
-                    fromProfile = true,
-                )
+            onProfile = {
+                navController.navigateToProfileScreen()
             },
             onEditDailyGoal = {
                 navController.navigateToDailyGoalSettingsRoute()
             },
-            onProfileSettingsScreen = {
-                navController.navigateToProfileSettingsScreen()
-            },
-            onLogOut = {
-                navController.navigateToWelcomePage()
-            },
-            onRegistration = {
-                navController.navigateToSelectMetricsScreen()
-            },
+
             onSounds = {
                 navController.navigateToSoundsScreen()
             },
@@ -193,8 +185,6 @@ fun MainNavigation(
             onHistoryReminders = { navController.navigateToHistoryReminders(it) },
             onTips = { navController.navigateToTipsScreen(it) },
             onHydrationTrack = { navController.navigateToHydrationTrackScreen() },
-            onUnits = { navController.navigateToSelectMetricsScreen() },
-            onWidgetSettings = { navController.navigateToWidgetSettingsScreen() },
             onNotifications = { navController.navigateToNotifications() },
         )
         aboutAppScreen(onDataPrivacyScreen = { navController.navigateToDataPrivacyScreen() }) { navController.popBackStack() }
@@ -292,5 +282,46 @@ fun MainNavigation(
         dailyGoalSettingsScreen {
             navController.popBackStack()
         }
+
+        profileScreen(
+            mainActivityViewModel,
+            onSetupDailyGoal = {
+                navController.navigateToSetupDailyGoal(
+                    isCalculated = false,
+                    fromProfile = true,
+                )
+            },
+            onProfileSettingsScreen = {
+                navController.navigateToProfileSettingsScreen()
+            },
+            onLogOut = {
+                navController.navigateToWelcomePage()
+            },
+            onRegistration = {
+                navController.navigateToSelectMetricsScreen()
+            },
+            onGetPro = {
+                when (paywallStage.value) {
+                    PaywallStage.LIGHT -> navController.navigateToJoinPro3Screen(GetProPlace.CALCULATE_GOAL_DIALOG.name)
+                    PaywallStage.NORMAL_NO_LIFETIME -> navController.navigateToJoinPro2Screen(
+                        GetProPlace.CALCULATE_GOAL_DIALOG.name,
+                        false
+                    )
+
+                    PaywallStage.NORMAL_WITH_LIFETIME -> navController.navigateToJoinPro2Screen(
+                        GetProPlace.CALCULATE_GOAL_DIALOG.name
+                    )
+
+                    else -> navController.navigateToJoinPro3Screen(GetProPlace.CALCULATE_GOAL_DIALOG.name)
+                }
+            },
+            onAboutApp = { navController.navigateToAboutAppScreen() },
+            onHomeScreen = {
+                navController.navigateToHomeScreen()
+            },
+            onUnits = { navController.navigateToSelectMetricsScreen() },
+            onWidgetSettings = { navController.navigateToWidgetSettingsScreen() },
+            goBack = {navController.popBackStack()}
+        )
     }
 }

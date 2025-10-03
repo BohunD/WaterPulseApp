@@ -500,7 +500,7 @@ fun HomeScreen(
                                 event(Event.AddWaterIntake)
                             }
                         )
-                        if(state.showSetupHealthConnect && !HealthConnectUtils.isHealthConnectAvailable(context)) {
+                        if(state.showSetupHealthConnect && !HealthConnectUtils.isHealthConnectEnabled()) {
                             Spacer(modifier = Modifier.height(24.dp))
 
                             Box(modifier = Modifier.fillMaxWidth()) {

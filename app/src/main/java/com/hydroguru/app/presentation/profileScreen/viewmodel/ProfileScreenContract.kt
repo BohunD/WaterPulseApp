@@ -38,7 +38,8 @@ interface ProfileScreenContract {
         val selectedLanguage: LanguageModel = LanguageModel.ENGLISH,
         val showSelectLanguageBottomSheet: Boolean = false,
         val currentSelectLanguageSearchQuery: String = "",
-        val currentLanguagesList: List<LanguageModel> = LanguageModel.entries
+        val currentLanguagesList: List<LanguageModel> = LanguageModel.entries,
+        val isHealthConnectEnabled: Boolean = false
     )
 
     sealed interface Event{
@@ -59,6 +60,7 @@ interface ProfileScreenContract {
         data class ChangeLanguageBottomSheetVisibility(val visible: Boolean):Event
         data class SelectLanguage(val language: LanguageModel):Event
         data class ChangeSelectLanguageSearchQuery(val query: String):Event
+        data class SetHealthConnectEnabled(val enabled: Boolean): Event
     }
 
     sealed interface Effect{

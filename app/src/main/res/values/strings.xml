@@ -548,6 +548,7 @@
     <string name="daily_goals_settings_updated_just_now">Updated just now</string>
     <string name="daily_goals_settings_updated_mins_ago">Updated %1$s mins ago</string>
     <string name="daily_goals_settings_updated_hours_ago">Updated %1$s hrs ago</string>
+    <string name="profile_health_connect_btn">Health connect</string>
 
 
 </resources>

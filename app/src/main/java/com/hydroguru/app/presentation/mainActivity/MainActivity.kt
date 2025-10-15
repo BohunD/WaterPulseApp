@@ -25,6 +25,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import com.google.android.gms.ads.MobileAds
 import com.hydroguru.app.data.analytics.AnalyticsManager
@@ -37,6 +38,7 @@ import com.hydroguru.app.presentation.navigation.MainNavigation
 import com.hydroguru.app.presentation.splashScreen.SPLASH_SCREEN_ROUTE
 import com.hydroguru.app.ui.theme.HydroGuruTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -47,6 +49,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         analyticsManager = AnalyticsManagerImpl(this)
+        lifecycleScope.launch {
+            val enabled = HealthConnectUtils.enableHealthConnect(this@MainActivity)
+            Log.d("HealthConnect", "Enabled: $enabled")
+        }
         setActivityContent()
         super.onCreate(savedInstanceState)
 

@@ -193,6 +193,7 @@ fun DailyGoalSettingsScreen(
                 isStepsChecked = state.isStepsChecked,
                 isSleepChecked = state.isSleepChecked,
                 isActiveCaloriesChecked = state.isActiveCaloriesChecked,
+                isTemperatureChecked = state.isTemperatureChecked,
                 event = event,
             )
 

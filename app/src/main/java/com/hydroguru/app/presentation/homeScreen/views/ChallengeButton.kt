@@ -1,5 +1,6 @@
 package com.hydroguru.app.presentation.homeScreen.views
 
+import android.util.Log
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.SizeTransform

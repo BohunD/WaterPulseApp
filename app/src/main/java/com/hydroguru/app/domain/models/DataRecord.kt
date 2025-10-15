@@ -17,5 +17,6 @@ enum class HealthConnectDataType(val displayNameId: Int) {
     SLEEP(R.string.health_connect_data_type_sleep),
     WEIGHT(R.string.health_connect_data_type_weight),
     HYDRATION(R.string.health_connect_data_type_hydration),
-    ACTIVE_CALORIES(R.string.health_connect_data_type_active_calories)
+    ACTIVE_CALORIES(R.string.health_connect_data_type_active_calories),
+    TEMPERATURE(R.string.health_connect_data_type_temperature)
 }

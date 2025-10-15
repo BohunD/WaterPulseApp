@@ -520,5 +520,34 @@
     <string name="statistics_perfection_knows_no_bounds">الكمال لا يعرف حدودًا</string>
     <string name="three_days_in_row_goal_skipped">ثلاثة أيام متتالية لم يتحقق فيها الهدف</string>
 
+    <string name="intake_carousel_add_water">"أضف شرب الماء "</string>
+    <string name="home_intake_plus_drink_btn">"+ شراب "</string>
+    <string name="home_intake_goal">الهدف</string>
+    <string name="home_health_connect_title">حسّن هدفك المائي</string>
+    <string name="home_health_connect_body">اضبط هدفك اليومي حسب نمط حياتك</string>
+    <string name="home_health_connect_btn">إعداد Health Connect</string>
+    <string name="daily_goal_settings_header">إعدادات الهدف اليومي</string>
+    <string name="daily_goal_settings_base_daily_goal">الهدف الأساسي</string>
+    <string name="daily_goal_settings_edit_btn">تعديل</string>
+    <string name="change_goal_dialog_title">هدف الماء اليومي</string>
+    <string name="change_goal_dialog_description">سنستخدم هذا المقدار لتحفيزك واحتساب النجاح</string>
+    <string name="change_goal_dialog_save_btn">حفظ</string>
+    <string name="daily_goal_settings_dynamic_goal_header">الهدف الديناميكي</string>
+    <string name="daily_goal_settings_today_final_goal">الهدف النهائي اليوم</string>
+
+    <string name="health_connect_data_type_steps">الخطوات</string>
+    <string name="health_connect_data_type_mins">دقائق</string>
+    <string name="health_connect_data_type_distance">المسافة</string>
+    <string name="health_connect_data_type_sleep">النوم</string>
+    <string name="health_connect_data_type_weight">الوزن</string>
+    <string name="health_connect_data_type_hydration">الترطيب</string>
+    <string name="health_connect_data_type_active_calories">السعرات النشطة</string>
+    <string name="health_connect_data_type_temperature">درجة الحرارة</string>
+    <string name="daily_goals_settings_based_on">استنادًا إلى</string>
+    <string name="health_connect_description">يضبط HydroGuru خطة شربك بناءً على بياناتك وعوامل خارجية لتقديم توصيات أدق.</string>
+    <string name="daily_goals_settings_updated_just_now">تم التحديث الآن</string>
+    <string name="daily_goals_settings_updated_mins_ago">تم التحديث قبل %1$s دقيقة</string>
+    <string name="daily_goals_settings_updated_hours_ago">تم التحديث قبل %1$s ساعة</string>
+    <string name="profile_health_connect_btn">Health Connect</string>
 
 </resources>

@@ -22,6 +22,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hydroguru.app.R
+import kotlin.random.Random
 
 @Composable
 internal fun CupsContainer() {
@@ -31,9 +32,9 @@ internal fun CupsContainer() {
             append(
                 stringResource(
                     R.string.statistics_leaders_better_than,
-                    91
+                    Random.nextInt(65,75)
                 ) + "%"
-            ) // TODO CHANGE 91
+            )
         }
         append(stringResource(R.string.statistics_leaders_text_2))
     }

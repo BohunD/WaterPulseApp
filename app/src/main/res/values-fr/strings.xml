@@ -518,4 +518,34 @@
     <string name="statistics_perfection_knows_no_bounds">La perfection n’a pas de limites</string>
     <string name="three_days_in_row_goal_skipped">Trois jours d\'affilée sans atteindre l\'objectif</string>
 
+    <string name="intake_carousel_add_water">"Ajouter une prise d’eau "</string>
+    <string name="home_intake_plus_drink_btn">"+ Boisson "</string>
+    <string name="home_intake_goal">Objectif</string>
+    <string name="home_health_connect_title">Améliore ton objectif d’eau</string>
+    <string name="home_health_connect_body">Ajuste ton objectif selon ton mode de vie</string>
+    <string name="home_health_connect_btn">Configurer Health Connect</string>
+    <string name="daily_goal_settings_header">Paramètres quotidiens</string>
+    <string name="daily_goal_settings_base_daily_goal">Objectif de base</string>
+    <string name="daily_goal_settings_edit_btn">Modifier</string>
+    <string name="change_goal_dialog_title">Objectif d’eau quotidien</string>
+    <string name="change_goal_dialog_description">Cette valeur servira à te motiver et mesurer ta réussite</string>
+    <string name="change_goal_dialog_save_btn">Enregistrer</string>
+    <string name="daily_goal_settings_dynamic_goal_header">Objectif dynamique</string>
+    <string name="daily_goal_settings_today_final_goal">Objectif final du jour</string>
+
+    <string name="health_connect_data_type_steps">Pas</string>
+    <string name="health_connect_data_type_mins">Min</string>
+    <string name="health_connect_data_type_distance">Distance</string>
+    <string name="health_connect_data_type_sleep">Sommeil</string>
+    <string name="health_connect_data_type_weight">Poids</string>
+    <string name="health_connect_data_type_hydration">Hydratation</string>
+    <string name="health_connect_data_type_active_calories">Calories actives</string>
+    <string name="health_connect_data_type_temperature">Température</string>
+    <string name="daily_goals_settings_based_on">Basé sur</string>
+    <string name="health_connect_description">HydroGuru adapte ton plan d’eau selon tes données et les facteurs externes pour des conseils plus précis.</string>
+    <string name="daily_goals_settings_updated_just_now">Mis à jour maintenant</string>
+    <string name="daily_goals_settings_updated_mins_ago">Mis à jour il y a %1$s min</string>
+    <string name="daily_goals_settings_updated_hours_ago">Mis à jour il y a %1$s h</string>
+    <string name="profile_health_connect_btn">Health Connect</string>
+
 </resources>

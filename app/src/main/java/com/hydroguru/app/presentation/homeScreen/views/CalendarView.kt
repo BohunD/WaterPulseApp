@@ -109,12 +109,12 @@ fun CalendarView(
                 .padding(horizontal = 20.dp)
                 .shadow(
                     shape = RoundedCornerShape(24.dp),
-                    spotColor = colorResource(R.color.ThemeRelatedContent).copy(0.5f),
+                    spotColor = colorResource(R.color.dark).copy(0.5f),
                     elevation = 8.dp
                 )
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp))
-                .background(colorResource(R.color.ThemeRelatedMain))
+                .background(colorResource(R.color.ThemeRelatedWhiteOnWhite))
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
@@ -126,7 +126,7 @@ fun CalendarView(
                     R.color.ThemeRelatedContent
                 ),
                 modifier = Modifier
-                    .padding(start = 20.dp)
+                    .padding(start = 4.dp)
                     .size(40.dp)
                     .clip(CircleShape)
                     .border(
@@ -150,7 +150,7 @@ fun CalendarView(
             val month = if (headerText.isNotEmpty()) headerText.substring(
                 0,
                 headerText.indexOf(' ')
-            ).substring(0,3) else ""
+            ) else ""
             val year = if (headerText.isNotEmpty()) headerText.substring(
                 headerText.indexOf(' '),
                 headerText.length
@@ -185,7 +185,7 @@ fun CalendarView(
                     R.color.ThemeRelatedTertiary
                 ),
                 modifier = Modifier
-                    .padding(end = 20.dp)
+                    .padding(end = 4.dp)
                     .size(40.dp)
                     .clip(CircleShape)
                     .border(

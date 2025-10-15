@@ -1,5 +1,6 @@
 package com.hydroguru.app.presentation.homeScreen.views
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,7 +28,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.colorResource
@@ -38,17 +42,25 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.WaterMeasure
 import com.hydroguru.app.presentation.util.UnitConverter
 import com.hydroguru.app.presentation.util.gradientBackground
+import com.hydroguru.app.presentation.util.rememberHapticFeedbackHelper
 import kotlinx.coroutines.launch
 
 @Composable
-fun IntakeCarousel(waterMeasure: WaterMeasure, defaultIntake: Int, onSelectIntake: (Int) -> Unit, onAddIntake: () -> Unit) {
-    val intakeValues = listOf(150, 250, 350, 500)
+fun IntakeCarousel(
+    waterMeasure: WaterMeasure,
+    defaultIntake: Int,
+    onSelectIntake: (Int) -> Unit,
+    onAddIntake: () -> Unit,
+) {
+    val hapticFeedbackHelper = rememberHapticFeedbackHelper()
+    val intakeValues = listOf(150, 200, 250, 300, 350, 400, 450, 500, 550)
     val defaultPage = intakeValues.indexOf(defaultIntake).coerceAtLeast(0)
 
     val pagerState = rememberPagerState(
@@ -58,6 +70,27 @@ fun IntakeCarousel(waterMeasure: WaterMeasure, defaultIntake: Int, onSelectIntak
     val coroutineScope = rememberCoroutineScope()
     val userInteracted = remember { mutableStateOf(false) }
     val previousPage = remember { mutableStateOf(defaultPage) }
+
+    LaunchedEffect(pagerState.currentPage) {
+        if (userInteracted.value) {
+            val currentValue = intakeValues[pagerState.currentPage]
+            onSelectIntake(currentValue)
+
+            if (currentValue % 100 == 0) {
+                hapticFeedbackHelper.high()
+            } else {
+                hapticFeedbackHelper.low()
+            }
+        }
+    }
+
+    /* LaunchedEffect(pagerState.currentPageOffsetFraction) {
+         if (userInteracted.value && pagerState.currentPageOffsetFraction == 0f) {
+             hapticFeedbackHelper.medium()
+         }
+     }*/
+
+
 
     LaunchedEffect(pagerState.currentPage, pagerState.currentPageOffsetFraction) {
         if (pagerState.currentPage != previousPage.value || pagerState.currentPageOffsetFraction != 0f) {
@@ -149,31 +182,41 @@ fun IntakeCarousel(waterMeasure: WaterMeasure, defaultIntake: Int, onSelectIntak
 
                 Spacer(Modifier.height(16.dp))
 
-                Image(
-                    painter = painterResource(R.drawable.ic_intake_ruler),
-                    contentDescription = null,
+                val totalOffset = pagerState.currentPage + pagerState.currentPageOffsetFraction
+
+                RulerView(
                     modifier = Modifier
-                        .padding(start = 14.dp)
-                        .fillMaxWidth(),
-                    contentScale = ContentScale.FillWidth
+                        .padding(horizontal = 4.5.dp)
+                        .padding(end = 2.dp)
+                        .fillMaxWidth()
+                        .height(12.dp),
+                    scrollOffset = totalOffset,
+                    spacing = 3.dp,
+                    minorTickHeight = 7.dp,
+                    majorTickHeight = 12.dp,
+                    tickWidth = 1.dp,
+                    majorTickInterval = 15,
+                    tickColor = colorResource(R.color.ThemeRelatedLines),
                 )
 
 
             }
             Box(
-                modifier = Modifier.matchParentSize().gradientBackground(
-                    angle = 0f,
-                    colors = listOf(
-                        colorResource(R.color.ThemeRelatedMain).copy(alpha = 0.8f),
-                        colorResource(R.color.ThemeRelatedMain).copy(alpha = 0.6f),
-                        Color.Transparent,
-                        Color.Transparent,
-                        Color.Transparent,
-                        Color.Transparent,
-                        colorResource(R.color.ThemeRelatedMain).copy(alpha = 0.6f),
-                        colorResource(R.color.ThemeRelatedMain).copy(alpha = 0.8f),
+                modifier = Modifier
+                    .matchParentSize()
+                    .gradientBackground(
+                        angle = 0f,
+                        colors = listOf(
+                            colorResource(R.color.ThemeRelatedMain).copy(alpha = 0.8f),
+                            colorResource(R.color.ThemeRelatedMain).copy(alpha = 0.6f),
+                            Color.Transparent,
+                            Color.Transparent,
+                            Color.Transparent,
+                            Color.Transparent,
+                            colorResource(R.color.ThemeRelatedMain).copy(alpha = 0.6f),
+                            colorResource(R.color.ThemeRelatedMain).copy(alpha = 0.8f),
+                        )
                     )
-                )
             )
         }
 
@@ -187,7 +230,7 @@ fun IntakeCarousel(waterMeasure: WaterMeasure, defaultIntake: Int, onSelectIntak
                 .clickable(onClick = onAddIntake)
                 .background(color = colorResource(R.color.PrimaryColorPrimary))
                 .padding(vertical = 24.dp),
-                text = stringResource (R.string.home_intake_plus_drink_btn) + "$defaultIntake " + stringResource(
+            text = stringResource(R.string.home_intake_plus_drink_btn) + "$defaultIntake " + stringResource(
                 waterMeasure.suffixLowercaseId
             ),
             textAlign = TextAlign.Center,
@@ -214,7 +257,56 @@ private fun IntakeCarouselPreview() {
             defaultIntake = 150,
             onSelectIntake = {},
             onAddIntake = {}
-            )
+        )
 
+    }
+}
+
+@Composable
+fun RulerView(
+    modifier: Modifier = Modifier,
+    scrollOffset: Float = 0f,
+    majorTickInterval: Int = 10,
+    tickWidth: Dp = 2.dp,
+    minorTickHeight: Dp = 12.dp,
+    majorTickHeight: Dp = 24.dp,
+    tickColor: Color = Color.White,
+    spacing: Dp = 8.dp,
+) {
+    Canvas(modifier = modifier.clipToBounds()) {
+        val tickSpacingPx = spacing.toPx()
+        val tickWidthPx = tickWidth.toPx()
+        val minorHeightPx = minorTickHeight.toPx()
+        val majorHeightPx = majorTickHeight.toPx()
+        val startY = size.height / 2f
+
+        val visibleTickCount = (size.width / tickSpacingPx).toInt()
+        val tickCount = visibleTickCount * 3
+
+        val scaledOffset = scrollOffset * (tickSpacingPx * 15f)
+
+        val effectiveOffset = scaledOffset % (tickSpacingPx * majorTickInterval * 2)
+
+        translate(left = -effectiveOffset - size.width) {
+            for (i in -visibleTickCount until tickCount) {
+                val x = i * tickSpacingPx
+                val isMajor = i % majorTickInterval == 0
+                val lineHeight = if (isMajor) majorHeightPx else minorHeightPx
+
+                drawLine(
+                    color = tickColor,
+                    start = Offset(x, startY - lineHeight / 2),
+                    end = Offset(x, startY + lineHeight / 2),
+                    strokeWidth = tickWidthPx
+                )
+            }
+        }
+
+        drawLine(
+            color = Color(0xFF058CFA),
+            start = Offset(size.width / 2, 0f),
+            end = Offset(size.width / 2, size.height),
+            strokeWidth = tickWidthPx
+        )
     }
 }

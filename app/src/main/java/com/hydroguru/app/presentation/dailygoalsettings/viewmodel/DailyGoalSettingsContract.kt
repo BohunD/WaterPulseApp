@@ -23,6 +23,7 @@ interface DailyGoalSettingsContract {
         val goalReasons: List<GoalReason> = emptyList(),
         val isStepsChecked: Boolean = true,
         val isSleepChecked: Boolean = true,
+        val isTemperatureChecked: Boolean = true,
         val isActiveCaloriesChecked: Boolean = true,
     )
 
@@ -36,6 +37,7 @@ interface DailyGoalSettingsContract {
         data class OnStepsCheck(val checked: Boolean): Event
         data class OnSleepCheck(val checked: Boolean): Event
         data class OnActiveCaloriesCheck(val checked: Boolean): Event
+        data class OnTemperatureCheck(val checked: Boolean): Event
         data object GetInfoFromDb: Event
     }
 

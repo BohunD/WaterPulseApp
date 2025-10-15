@@ -520,4 +520,34 @@
     <string name="statistics_perfection_knows_no_bounds">Досконалості немає меж</string>
     <string name="three_days_in_row_goal_skipped">Три дні поспіль без досягнення мети</string>
 
+    <string name="intake_carousel_add_water">"Додай споживання води "</string>
+    <string name="home_intake_plus_drink_btn">"+ Випити "</string>
+    <string name="home_intake_goal">Ціль</string>
+    <string name="home_health_connect_title">Покращ свій водний план</string>
+    <string name="home_health_connect_body">Підлаштуй щоденну ціль під свій спосіб життя</string>
+    <string name="home_health_connect_btn">Налаштувати Health Connect</string>
+    <string name="daily_goal_settings_header">Налаштування щоденної цілі</string>
+    <string name="daily_goal_settings_base_daily_goal">Базова ціль</string>
+    <string name="daily_goal_settings_edit_btn">Редагувати</string>
+    <string name="change_goal_dialog_title">Щоденна водна ціль</string>
+    <string name="change_goal_dialog_description">Цю кількість ми використаємо, щоб мотивувати тебе та рахувати успіх</string>
+    <string name="change_goal_dialog_save_btn">Зберегти</string>
+    <string name="daily_goal_settings_dynamic_goal_header">Динамічна ціль</string>
+    <string name="daily_goal_settings_today_final_goal">Кінцева ціль сьогодні</string>
+
+    <string name="health_connect_data_type_steps">Кроки</string>
+    <string name="health_connect_data_type_mins">Хв</string>
+    <string name="health_connect_data_type_distance">Відстань</string>
+    <string name="health_connect_data_type_sleep">Сон</string>
+    <string name="health_connect_data_type_weight">Вага</string>
+    <string name="health_connect_data_type_hydration">Гідратація</string>
+    <string name="health_connect_data_type_active_calories">Активні калорії</string>
+    <string name="health_connect_data_type_temperature">Температура</string>
+    <string name="daily_goals_settings_based_on">На основі</string>
+    <string name="health_connect_description">HydroGuru налаштовує твій план водного балансу, враховуючи особисті дані та зовнішні фактори для точніших рекомендацій.</string>
+    <string name="daily_goals_settings_updated_just_now">Оновлено щойно</string>
+    <string name="daily_goals_settings_updated_mins_ago">Оновлено %1$s хв тому</string>
+    <string name="daily_goals_settings_updated_hours_ago">Оновлено %1$s год тому</string>
+    <string name="profile_health_connect_btn">Health Connect</string>
+
 </resources>

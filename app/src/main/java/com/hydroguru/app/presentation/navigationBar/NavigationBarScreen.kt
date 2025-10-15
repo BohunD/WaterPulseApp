@@ -53,8 +53,6 @@ import com.hydroguru.app.presentation.homeScreen.homeScreen
 import com.hydroguru.app.presentation.homeScreen.navigateToHomeScreen
 import com.hydroguru.app.presentation.mainActivity.MainActivityViewModel
 import com.hydroguru.app.presentation.notificationsCenter.NOTIFICATIONS_ROUTE
-import com.hydroguru.app.presentation.profileScreen.navigateToProfileScreen
-import com.hydroguru.app.presentation.profileScreen.profileScreen
 import com.hydroguru.app.presentation.reminderScreen.REMINDER_SCREEN_ROUTE
 import com.hydroguru.app.presentation.reminderScreen.navigateToReminderScreen
 import com.hydroguru.app.presentation.reminderScreen.reminderScreen
@@ -229,15 +227,15 @@ fun BottomNavigation(
         modifier = modifier
             .padding(horizontal = 14.dp)
             .fillMaxWidth()
-            .shadow(20.dp, CircleShape, spotColor = colorResource(R.color.ThemeRelatedContent))
+            .shadow(20.dp, CircleShape, spotColor = colorResource(R.color.dark))
             .clip(RoundedCornerShape(56.dp))
-            .background(Color(0xFFEFEFF3))
+            .background(colorResource(R.color.ThemeRelatedNavBar))
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(56.dp))
-                .background(Color(0xFFEFEFF3))
+                .background(colorResource(R.color.ThemeRelatedNavBar))
                 .padding(horizontal = 6.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
@@ -315,7 +313,7 @@ fun BottomNavigationItem(
         Box(modifier = Modifier.width(28.dp)) {
             Icon(
                 painter = painterResource(iconId), contentDescription = null,
-                tint = colorResource(if (isSelected) R.color.white else R.color.StaticSecondary),
+                tint = colorResource(if (isSelected) R.color.white else R.color.ThemeRelatedNavBarItemInactive),
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .padding(1.dp)

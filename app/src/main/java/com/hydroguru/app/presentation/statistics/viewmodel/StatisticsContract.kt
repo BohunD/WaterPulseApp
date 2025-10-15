@@ -1,5 +1,6 @@
 package com.hydroguru.app.presentation.statistics.viewmodel
 
+import android.content.Context
 import androidx.compose.runtime.Immutable
 import com.hydroguru.app.R
 import com.hydroguru.app.domain.models.WaterMeasure
@@ -32,6 +33,7 @@ interface StatisticsContract {
     data class State(
         val intakeGoal: Int = 0,
         val selectedPeriod: StatisticsPeriod = StatisticsPeriod.ALL_TIME,
+        val title: String = "",
         val daysOfIntake: Int = 1,
         val totalIntake: Int = 0,
         val averageIntakePerDayLiters: Float = 0f,
@@ -77,7 +79,8 @@ interface StatisticsContract {
     )
 
     sealed interface Event{
-        data class SelectPeriod(val period: StatisticsPeriod): Event
+        data class SelectPeriod(val context: Context, val period: StatisticsPeriod): Event
+        data class GetInfo(val context: Context): Event
     }
 
     sealed interface Effect{

@@ -517,6 +517,35 @@
     <string name="statistics_perfection_knows_no_bounds">Kesempurnaan tidak mengenal batas</string>
     <string name="three_days_in_row_goal_skipped">Tiga hari berturut-turut melewatkan target</string>
 
+    <string name="intake_carousel_add_water">"Tambah asupan air "</string>
+    <string name="home_intake_plus_drink_btn">"+ Minum "</string>
+    <string name="home_intake_goal">Target</string>
+    <string name="home_health_connect_title">Tingkatkan target airmu</string>
+    <string name="home_health_connect_body">Sesuaikan target harian dengan gaya hidupmu</string>
+    <string name="home_health_connect_btn">Atur Health Connect</string>
+    <string name="daily_goal_settings_header">Pengaturan target harian</string>
+    <string name="daily_goal_settings_base_daily_goal">Target dasar</string>
+    <string name="daily_goal_settings_edit_btn">Edit</string>
+    <string name="change_goal_dialog_title">Target air harian</string>
+    <string name="change_goal_dialog_description">Jumlah ini digunakan untuk memotivasi dan menghitung keberhasilanmu</string>
+    <string name="change_goal_dialog_save_btn">Simpan</string>
+    <string name="daily_goal_settings_dynamic_goal_header">Target dinamis</string>
+    <string name="daily_goal_settings_today_final_goal">Target akhir hari ini</string>
+
+    <string name="health_connect_data_type_steps">Langkah</string>
+    <string name="health_connect_data_type_mins">Menit</string>
+    <string name="health_connect_data_type_distance">Jarak</string>
+    <string name="health_connect_data_type_sleep">Tidur</string>
+    <string name="health_connect_data_type_weight">Berat</string>
+    <string name="health_connect_data_type_hydration">Hidrasi</string>
+    <string name="health_connect_data_type_active_calories">Kalori aktif</string>
+    <string name="health_connect_data_type_temperature">Suhu</string>
+    <string name="daily_goals_settings_based_on">Berdasarkan</string>
+    <string name="health_connect_description">HydroGuru menyesuaikan rencana asupan airmu berdasarkan data pribadi dan faktor luar untuk saran harian yang lebih akurat.</string>
+    <string name="daily_goals_settings_updated_just_now">Baru saja diperbarui</string>
+    <string name="daily_goals_settings_updated_mins_ago">Diperbarui %1$s menit lalu</string>
+    <string name="daily_goals_settings_updated_hours_ago">Diperbarui %1$s jam lalu</string>
+    <string name="profile_health_connect_btn">Health Connect</string>
 
 
 </resources>

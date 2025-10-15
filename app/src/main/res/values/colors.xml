@@ -16,6 +16,8 @@
     <color name="PrimaryColorPrimary10">#1A1675FF</color>
     <color name="PrimaryColorPrimary50">#801675FF</color>
     <color name="ThemeRelatedBG">#EFEFF3</color>
+    <color name="ThemeRelatedNavBar">#EFEFF3</color>
+    <color name="ThemeRelatedNavBarItemInactive">#898C8E</color>
     <color name="ThemeRelatedMain">#FFFFFF</color>
     <color name="ThemeRelatedContent">#141A1E</color>
     <color name="ThemeRelatedContent10">#0D141A1E</color>

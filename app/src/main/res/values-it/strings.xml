@@ -521,4 +521,34 @@
     <string name="three_days_in_row_goal_skipped">Tre giorni consecutivi senza raggiungere l\'obiettivo</string>
 
 
+    <string name="intake_carousel_add_water">"Aggiungi assunzione d’acqua "</string>
+    <string name="home_intake_plus_drink_btn">"+ Bevanda "</string>
+    <string name="home_intake_goal">Obiettivo</string>
+    <string name="home_health_connect_title">Migliora il tuo obiettivo d’acqua</string>
+    <string name="home_health_connect_body">Adatta il tuo obiettivo giornaliero al tuo stile di vita</string>
+    <string name="home_health_connect_btn">Configura Health Connect</string>
+    <string name="daily_goal_settings_header">Impostazioni giornaliere</string>
+    <string name="daily_goal_settings_base_daily_goal">Obiettivo base</string>
+    <string name="daily_goal_settings_edit_btn">Modifica</string>
+    <string name="change_goal_dialog_title">Obiettivo giornaliero d’acqua</string>
+    <string name="change_goal_dialog_description">Useremo questa quantità per motivarti e contare i tuoi progressi</string>
+    <string name="change_goal_dialog_save_btn">Salva</string>
+    <string name="daily_goal_settings_dynamic_goal_header">Obiettivo dinamico</string>
+    <string name="daily_goal_settings_today_final_goal">Obiettivo finale di oggi</string>
+
+    <string name="health_connect_data_type_steps">Passi</string>
+    <string name="health_connect_data_type_mins">Min</string>
+    <string name="health_connect_data_type_distance">Distanza</string>
+    <string name="health_connect_data_type_sleep">Sonno</string>
+    <string name="health_connect_data_type_weight">Peso</string>
+    <string name="health_connect_data_type_hydration">Idratazione</string>
+    <string name="health_connect_data_type_active_calories">Calorie attive</string>
+    <string name="health_connect_data_type_temperature">Temperatura</string>
+    <string name="daily_goals_settings_based_on">Basato su</string>
+    <string name="health_connect_description">HydroGuru adatta il tuo piano d’idratazione secondo i tuoi dati e fattori esterni per consigli più precisi.</string>
+    <string name="daily_goals_settings_updated_just_now">Aggiornato ora</string>
+    <string name="daily_goals_settings_updated_mins_ago">Aggiornato %1$s min fa</string>
+    <string name="daily_goals_settings_updated_hours_ago">Aggiornato %1$s h fa</string>
+    <string name="profile_health_connect_btn">Health Connect</string>
+
 </resources>

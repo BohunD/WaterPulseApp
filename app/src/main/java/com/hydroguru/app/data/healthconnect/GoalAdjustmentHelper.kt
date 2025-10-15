@@ -20,9 +20,8 @@ data class GoalReason(
     val dateTime: String = LocalDateTime.now().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
 )
 
- const val GOAL_REASON_ADD = "Add"
-
- const val GOAL_REASON_REMOVE = "Remove"
+const val GOAL_REASON_ADD = "Add"
+const val GOAL_REASON_REMOVE = "Remove"
 
 object GoalAdjustmentHelper {
 
@@ -41,9 +40,15 @@ object GoalAdjustmentHelper {
         ),
         GoalRule(
             type = HealthConnectDataType.SLEEP,
-            factor = - 200.0 / 180.0,
+            factor = -200.0 / 180.0,
             unit = "minutes",
-            description = "3 години сну = 200 мл води"
+            description = "3 години сну = -200 мл води"
+        ),
+        GoalRule(
+            type = HealthConnectDataType.TEMPERATURE,
+            factor = 100.0 / 10.0,
+            unit = "°C",
+            description = "Кожні +10°C = +100 мл води"
         )
     )
 
@@ -55,43 +60,41 @@ object GoalAdjustmentHelper {
         val steps = HealthConnectUtils.readStepsForInterval(1).lastOrNull()?.metricValue?.toDouble() ?: 0.0
         val sleep = HealthConnectUtils.readLastSleep()?.metricValue?.toDouble() ?: 0.0
 
+        val temperature = 0.0
+
         val dataMap = mapOf(
             HealthConnectDataType.ACTIVE_CALORIES to calories,
             HealthConnectDataType.STEPS to steps,
-            HealthConnectDataType.SLEEP to sleep
+            HealthConnectDataType.SLEEP to sleep,
+            HealthConnectDataType.TEMPERATURE to temperature
         )
 
         for (rule in rules) {
             val value = dataMap[rule.type] ?: continue
             val waterFromRule = value * rule.factor
 
-            if (waterFromRule != 0.0) {
-                val action = if (waterFromRule > 0) GOAL_REASON_ADD else GOAL_REASON_REMOVE
-
-                val displayValue = when (rule.type) {
-                    HealthConnectDataType.SLEEP,
-                    HealthConnectDataType.MINS -> {
-                        val hours = (value / 60).toInt()
-                        "${hours}h"
-                    }
-                    else -> value.toInt().toString()
+            val action = if (waterFromRule > 0) GOAL_REASON_ADD else GOAL_REASON_REMOVE
+            val displayValue = when (rule.type) {
+                HealthConnectDataType.SLEEP,
+                HealthConnectDataType.MINS -> {
+                    val hours = (value / 60).toInt()
+                    "${hours}h"
                 }
-
-                reasons.add(
-                    GoalReason(
-                        reason = context.getString(rule.type.displayNameId),
-                        value = displayValue,
-                        waterVolume = kotlin.math.abs(waterFromRule.toInt()),
-                        action = action
-                    )
-                )
-                extraWater += waterFromRule
+                else -> value.toInt().toString()
             }
 
+            reasons.add(
+                GoalReason(
+                    reason = context.getString(rule.type.displayNameId),
+                    value = displayValue,
+                    waterVolume = kotlin.math.abs(waterFromRule.toInt()),
+                    action = action
+                )
+            )
+            extraWater += waterFromRule
         }
 
         val finalGoal = baseGoal + extraWater.toInt()
         return Pair(finalGoal, reasons)
     }
-
 }

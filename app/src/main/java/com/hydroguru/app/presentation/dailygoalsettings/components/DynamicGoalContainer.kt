@@ -45,9 +45,9 @@ fun DynamicGoalContainer(
     isStepsChecked: Boolean,
     isSleepChecked: Boolean,
     isActiveCaloriesChecked: Boolean,
+    isTemperatureChecked: Boolean,
     event: (DailyGoalSettingsContract.Event) -> Unit,
 ) {
-    Log.d("IS_CHECKED22", "isStepsChecked $isStepsChecked, isSleepChecked $isSleepChecked, isActiveCaloriesChecked $isActiveCaloriesChecked")
 
     val bgColor = if (lastUpdateText.startsWith("+")) R.color.AccentsC100 else R.color.AccentsV100
     val arrowIconId =
@@ -183,6 +183,12 @@ fun DynamicGoalContainer(
                         waterMeasure,
                         isChecked = isActiveCaloriesChecked,
                         onCheck = { event(DailyGoalSettingsContract.Event.OnActiveCaloriesCheck(it)) })
+
+                    stringResource(HealthConnectDataType.TEMPERATURE.displayNameId) -> ReasonElement(
+                        reason,
+                        waterMeasure,
+                        isChecked = isTemperatureChecked,
+                        onCheck = { event(DailyGoalSettingsContract.Event.OnTemperatureCheck(it)) })
                 }
 
                 if (index != goalReasons.size - 1) {

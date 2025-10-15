@@ -3,6 +3,7 @@ package com.hydroguru.app.presentation.homeScreen
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.util.Log
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -364,12 +365,18 @@ fun HomeScreen(
                         challengeTarget = state.challengeTargetDays,
                         showAnimation = true
                     ) {
+                        Log.d("CHALLENGE_BTN", "state.challengeIsActive: ${state.challengeIsActive}")
                         if (state.challengeIsActive) {
                             onHydrationTrack()
                         } else {
                             event(Event.ChangeChallengeDialogVisibility(true))
                         }
                     }
+
+                    LaunchedEffect(state.showChallengeDialog) {
+                        Log.d("CHALLENGE_DIALOG_LAUNCHED", "${state.showChallengeDialog}")
+                    }
+
 
                     Spacer(Modifier.weight(1f))
 
@@ -629,7 +636,7 @@ fun HomeScreen(
         )
     }
 
-    if (isOverlayVisible && !state.userViewedMainScreen) {
+    /*if (isOverlayVisible && !state.userViewedMainScreen) {
         ManageOverlayItems(
             state,
             true,
@@ -659,7 +666,10 @@ fun HomeScreen(
                     currentGuideStepIndex += 1
             }
         )
-    } else if (state.userViewedMainScreen) {
+    }
+    else*/
+
+    //if (state.userViewedMainScreen) {
         ManageDialogs(
             state,
             event,
@@ -675,7 +685,7 @@ fun HomeScreen(
             onTips,
             onReminderScreen,
         )
-    }
+    //}
 
 
 }
@@ -1064,7 +1074,18 @@ private fun ManageDialogs(
                 onDismiss = { event(Event.ChangeUnlockTipDialogVisibility(false)) },
             )
         }
-    } else if (state.showChallengeDialog && !state.challengeIsActive) {
+    } else if (state.showRateUsDialog) {
+        RateUsDialog(
+            selectedRate = state.selectedRating,
+            onSelectRating = { event(Event.SelectRating(it)) },
+            onRate = { event(Event.ChangeRateUsDialogVisibility(false, true)) },
+            onDismiss = { event(Event.ChangeRateUsDialogVisibility(false, false)) },
+        )
+    }
+    Log.d("CHALLENGE_DIALOG1", "state.showChallengeDialog: ${state.showChallengeDialog}")
+
+    if (state.showChallengeDialog && !state.challengeIsActive) {
+        Log.d("CHALLENGE_DIALOG", "")
         HydrationChallengeDialog(
             selectedChallengeDuration = state.selectedChallenge?.durationDays ?: 3,
             onStart = { event(Event.StartChallenge) },
@@ -1092,13 +1113,6 @@ private fun ManageDialogs(
                     )
                 event(Event.SelectChallenge(challenge))
             },
-        )
-    } else if (state.showRateUsDialog) {
-        RateUsDialog(
-            selectedRate = state.selectedRating,
-            onSelectRating = { event(Event.SelectRating(it)) },
-            onRate = { event(Event.ChangeRateUsDialogVisibility(false, true)) },
-            onDismiss = { event(Event.ChangeRateUsDialogVisibility(false, false)) },
         )
     }
 }

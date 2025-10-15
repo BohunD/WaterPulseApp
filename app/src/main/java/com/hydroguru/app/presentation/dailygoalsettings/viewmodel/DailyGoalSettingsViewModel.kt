@@ -79,6 +79,7 @@ class DailyGoalSettingsViewModel @Inject constructor(
         is DailyGoalSettingsContract.Event.OnSleepCheck -> onSleepCheck(event.checked)
         is DailyGoalSettingsContract.Event.OnStepsCheck -> onStepsCheck(event.checked)
         DailyGoalSettingsContract.Event.GetInfoFromDb -> getDailyGoalFromDB()
+        is DailyGoalSettingsContract.Event.OnTemperatureCheck -> onTemperatureCheck(event.checked)
     }
 
     init {
@@ -103,6 +104,12 @@ class DailyGoalSettingsViewModel @Inject constructor(
         getDailyGoalFromDB()
     }
 
+    private fun onTemperatureCheck(checked: Boolean) {
+        sharedPreferencesRepository.saveFactorEnabled(HealthConnectDataType.TEMPERATURE.name, checked)
+        updateUiState { copy(isTemperatureChecked = checked) }
+        getDailyGoalFromDB()
+    }
+
 
 
     private fun getDailyGoalFromDB() {
@@ -114,6 +121,7 @@ class DailyGoalSettingsViewModel @Inject constructor(
             val isStepsChecked = sharedPreferencesRepository.getFactorEnabled(HealthConnectDataType.STEPS.name)
             val isSleepChecked = sharedPreferencesRepository.getFactorEnabled(HealthConnectDataType.SLEEP.name)
             val isActiveCaloriesChecked = sharedPreferencesRepository.getFactorEnabled(HealthConnectDataType.ACTIVE_CALORIES.name)
+            val isTemperatureChecked = sharedPreferencesRepository.getFactorEnabled(HealthConnectDataType.TEMPERATURE.name)
 
 
             val currentWaterMeasure = try {
@@ -135,6 +143,9 @@ class DailyGoalSettingsViewModel @Inject constructor(
                     if(dynamicDailyGoal!=null) { if(reason.action == GOAL_REASON_ADD) dynamicDailyGoal-=reason.waterVolume else  dynamicDailyGoal+=reason.waterVolume}
                 }
                 if(reason.reason == context.getString(HealthConnectDataType.SLEEP.displayNameId) && !isSleepChecked){
+                    if(dynamicDailyGoal!=null) { if(reason.action == GOAL_REASON_ADD) dynamicDailyGoal-=reason.waterVolume else  dynamicDailyGoal+=reason.waterVolume}
+                }
+                if(reason.reason == context.getString(HealthConnectDataType.TEMPERATURE.displayNameId) && !isTemperatureChecked){
                     if(dynamicDailyGoal!=null) { if(reason.action == GOAL_REASON_ADD) dynamicDailyGoal-=reason.waterVolume else  dynamicDailyGoal+=reason.waterVolume}
                 }
             }

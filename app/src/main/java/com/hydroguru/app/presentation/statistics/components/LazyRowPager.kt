@@ -1,8 +1,10 @@
 package com.hydroguru.app.presentation.statistics.components
 
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.snapping.SnapPosition
@@ -31,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
@@ -42,10 +45,15 @@ import com.hydroguru.app.R
 import com.hydroguru.app.presentation.statistics.LocalStateComposition
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlin.math.abs
 
 @Composable
 internal fun LazyRowPager() {
     val state = LocalStateComposition.current
+
+    val context = LocalContext.current
 
     val listSize = Int.MAX_VALUE
 
@@ -57,6 +65,12 @@ internal fun LazyRowPager() {
     val flingBehavior = rememberSnapFlingBehavior(lazyListState, snapPosition = SnapPosition.Start)
 
     var previousItemWidthPx by remember { mutableStateOf(0) }
+
+    val referenceData = remember {
+        val inputStream = context.resources.openRawResource(R.raw.water_volume_comparisons_real)
+        val jsonString = inputStream.bufferedReader().use { it.readText() }
+        Json.decodeFromString<List<VolumeReference>>(jsonString)
+    }
 
     LaunchedEffect(isUserScrolling) {
         while (true) {
@@ -113,10 +127,17 @@ internal fun LazyRowPager() {
                 }
 
                 val realIndex = index % 3
+                val totalLiters = state.totalIntake / 1000
+                val closest = referenceData.minByOrNull { abs(it.liters - totalLiters) }
 
                 val (headerText, bodyText) = when (realIndex) {
-                    0 -> "\uD83C\uDFCA" to
-                            stringResource(R.string.statistics_card_1_body)
+                    0 -> {
+                        if (closest != null) {
+                            closest.icon to closest.title
+                        } else {
+                            "💧" to "${totalLiters} L"
+                        }
+                    }
 
                     1 -> "\uD83E\uDD1F" to
                             stringResource(
@@ -139,7 +160,11 @@ internal fun LazyRowPager() {
                         else -> Color(0xFFD73159).copy(alpha = 0.1f)
                     },
                     headerText = headerText,
-                    bodyText = bodyText
+                    bodyText = bodyText,
+                    onClick = {
+                        if(realIndex == 0 && !closest?.message.isNullOrEmpty())
+                            Toast.makeText(context,  closest?.message!!, Toast.LENGTH_SHORT).show()
+                    }
                 )
             }
         }
@@ -152,10 +177,12 @@ internal fun PagerItem(
     backgroundColor: Color,
     headerText: String,
     bodyText: String,
+    onClick: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
             .background(backgroundColor)
             .padding(12.dp)
     ) {
@@ -171,3 +198,11 @@ internal fun PagerItem(
         )
     }
 }
+
+@Serializable
+data class VolumeReference(
+    val liters: Int,
+    val icon: String,
+    val title: String,
+    val message: String
+)

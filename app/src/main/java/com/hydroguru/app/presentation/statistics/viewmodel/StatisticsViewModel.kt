@@ -207,6 +207,13 @@ class StatisticsViewModel @Inject constructor(
                     "$daysCount " + context.getString(R.string.statistics_days)
                 }
             }
+
+            val averageIntakePerDayLiters = if (totalDays > 0) {
+                (((totalIntake / 1000f) / totalDays) * 10).roundToInt() / 10f
+            } else {
+                0f
+            }
+
             updateUiState {
                 copy(
                     daysOfIntake = totalDays,
@@ -222,7 +229,8 @@ class StatisticsViewModel @Inject constructor(
                     notificationsReactedTimes = notificationsReactedTimes,
                     threeDaysFullyHydratedTimes = threeDaysFullyHydratedTimes,
                     threeDaysSkippedTimes = threeDaysSkippedTimes,
-                    title = title
+                    title = title,
+                    averageIntakePerDayLiters = averageIntakePerDayLiters
                 )
             }
         }

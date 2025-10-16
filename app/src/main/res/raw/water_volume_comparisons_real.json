@@ -1,0 +1,248 @@
+[
+  {
+    "liters": 1,
+    "icon": "🍼",
+    "title": "Water bottle",
+    "message": "A standard drinking bottle (about 1 L)."
+  },
+  {
+    "liters": 10,
+    "icon": "🪣",
+    "title": "Bucket",
+    "message": "A typical household bucket holds around 10 L."
+  },
+  {
+    "liters": 20,
+    "icon": "🧊",
+    "title": "Cooler bottle",
+    "message": "Office water cooler bottle ~19–20 L."
+  },
+  {
+    "liters": 30,
+    "icon": "🐫",
+    "title": "Camel’s day",
+    "message": "About a camel’s daily drinking need (~20–30 L)."
+  },
+  {
+    "liters": 40,
+    "icon": "🧳",
+    "title": "Carry-on volume",
+    "message": "Many carry-on suitcases are ~35–45 L in volume."
+  },
+  {
+    "liters": 50,
+    "icon": "🐎",
+    "title": "Horse’s day",
+    "message": "Within a horse’s typical daily range (~20–55 L)."
+  },
+  {
+    "liters": 60,
+    "icon": "🐠",
+    "title": "Aquarium 60 L",
+    "message": "Common ‘nano’/small home aquarium size."
+  },
+  {
+    "liters": 70,
+    "icon": "🧺",
+    "title": "Storage tub",
+    "message": "Large plastic storage bin ~60–70 L."
+  },
+  {
+    "liters": 80,
+    "icon": "🛢️",
+    "title": "Small rain barrel",
+    "message": "Compact garden rain barrel around 80 L."
+  },
+  {
+    "liters": 90,
+    "icon": "🛝",
+    "title": "Kids paddling pool",
+    "message": "Small inflatable paddling pool ~70–100 L."
+  },
+  {
+    "liters": 100,
+    "icon": "🛁",
+    "title": "Small bathtub",
+    "message": "A modest bathtub filled (~90–120 L)."
+  },
+  {
+    "liters": 200,
+    "icon": "🛢️",
+    "title": "Large rain barrel",
+    "message": "Common garden barrel capacity ~200 L."
+  },
+  {
+    "liters": 300,
+    "icon": "🐘",
+    "title": "Elephant upper-day",
+    "message": "At the high end, elephants may drink up to ~200 L/day; 300 L is above typical."
+  },
+  {
+    "liters": 400,
+    "icon": "🛢️",
+    "title": "Two big barrels",
+    "message": "≈2×200 L rain barrels filled."
+  },
+  {
+    "liters": 500,
+    "icon": "🧊",
+    "title": "Half IBC tank",
+    "message": "Half of a 1000 L IBC tote (0.5 m³)."
+  },
+  {
+    "liters": 600,
+    "icon": "🚿",
+    "title": "Small water tank",
+    "message": "Home/boat/RV fresh water tank ~500–600 L."
+  },
+  {
+    "liters": 700,
+    "icon": "🧱",
+    "title": "Site water tote",
+    "message": "Mid-size construction water tote ~700 L."
+  },
+  {
+    "liters": 800,
+    "icon": "🏊",
+    "title": "Backyard pool (small)",
+    "message": "Small above-ground pool on the shallow side."
+  },
+  {
+    "liters": 900,
+    "icon": "🛶",
+    "title": "Canoe displacement",
+    "message": "Approx. volume to fully swamp a large canoe (order of magnitude)."
+  },
+  {
+    "liters": 1000,
+    "icon": "🧊",
+    "title": "IBC tank",
+    "message": "One full 1000 L IBC tote (1 m³)."
+  },
+  {
+    "liters": 1250,
+    "icon": "🛁",
+    "title": "Big hot tub",
+    "message": "A roomy 4–6 person hot tub ≈1200–1600 L."
+  },
+  {
+    "liters": 1500,
+    "icon": "🛥️",
+    "title": "Small boat bilge",
+    "message": "Order of magnitude of water to flood a small runabout."
+  },
+  {
+    "liters": 1750,
+    "icon": "🏊‍♂️",
+    "title": "Plunge pool",
+    "message": "Compact plunge pool volume."
+  },
+  {
+    "liters": 2000,
+    "icon": "🚚",
+    "title": "Pickup bed tank",
+    "message": "Common portable water tank for pickups ~1500–2000 L."
+  },
+  {
+    "liters": 2250,
+    "icon": "🧊",
+    "title": "Ice block 2.25 m³",
+    "message": "If frozen, a 1.5×1×1.5 m ice block (approx.)."
+  },
+  {
+    "liters": 2500,
+    "icon": "🛁",
+    "title": "25 bathtubs",
+    "message": "Assuming ~100 L each, ~25 tubs."
+  },
+  {
+    "liters": 2750,
+    "icon": "🌿",
+    "title": "Irrigation tote set",
+    "message": "Multiple farm totes totaling ~2.75 m³."
+  },
+  {
+    "liters": 3000,
+    "icon": "🏡",
+    "title": "Rain tank",
+    "message": "Standard home rainwater collector around 3 m³."
+  },
+  {
+    "liters": 3250,
+    "icon": "🏗️",
+    "title": "Curing water",
+    "message": "Water reserved for concrete curing (mid-size project)."
+  },
+  {
+    "liters": 3500,
+    "icon": "🚒",
+    "title": "Small fire engine tank",
+    "message": "Many small fire engines carry ~3000–4000 L."
+  },
+  {
+    "liters": 3750,
+    "icon": "🐟",
+    "title": "Public aquarium rack",
+    "message": "Several display tanks totaling ~3–4 m³."
+  },
+  {
+    "liters": 4000,
+    "icon": "⛲",
+    "title": "Town fountain",
+    "message": "A modest decorative fountain volume."
+  },
+  {
+    "liters": 4250,
+    "icon": "🚜",
+    "title": "Field sprayer",
+    "message": "Large agricultural sprayer tank ~4000+ L."
+  },
+  {
+    "liters": 4500,
+    "icon": "🧯",
+    "title": "Fire drill reserve",
+    "message": "Training water reserve on site."
+  },
+  {
+    "liters": 4750,
+    "icon": "🛥️",
+    "title": "Harbor washdown",
+    "message": "Water to hose a line of small boats (estimate)."
+  },
+  {
+    "liters": 5000,
+    "icon": "🏞️",
+    "title": "Garden pond",
+    "message": "A medium backyard pond ≈5 m³."
+  },
+  {
+    "liters": 6000,
+    "icon": "🛢️",
+    "title": "Farm cistern",
+    "message": "Common polyethylene farm cistern ~6 m³."
+  },
+  {
+    "liters": 7000,
+    "icon": "🦛",
+    "title": "Hippo soak (pool)",
+    "message": "Water depth/volume for a zoo hippo pool zone (pool volume, not drinking)."
+  },
+  {
+    "liters": 8000,
+    "icon": "🚛",
+    "title": "Water bowser",
+    "message": "Towed site bowser capacities often ~5–10 m³."
+  },
+  {
+    "liters": 9000,
+    "icon": "🏗️",
+    "title": "Construction tank",
+    "message": "Site tank or bowser near 9 m³."
+  },
+  {
+    "liters": 10000,
+    "icon": "🏊",
+    "title": "Small swimming pool",
+    "message": "Typical small in-ground pool ≈10 m³."
+  }
+]
